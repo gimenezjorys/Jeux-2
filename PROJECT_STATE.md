@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 1 (audit de marché) en cours.
+Dernière mise à jour : 14/12/2026 — Phase 2 (concept) en cours, comité de lecture envoyé.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -18,8 +18,10 @@ Dernière mise à jour : 14/12/2026 — Phase 1 (audit de marché) en cours.
 - Par défaut tant que non tranché : tout asset final doit autoriser l'usage commercial.
 - Outils écartés pour les assets finaux : Suno, Udio, ElevenLabs, Recraft, Microsoft Designer, Tripo, Kimi, Copilot (licences gratuites non commerciales). Gemini images et Bing : maquettes seulement.
 
+- Phase 2 : 20 concepts générés et critiqués en interne, 8 retenus dans `CONCEPTS.md`.
+
 ## Problèmes ouverts
 - Aucun.
 
 ## Missions en attente
-- Aucune. Prochain lot : comité de lecture des concepts (phase 2).
+- M07, M08, M09 (comité de lecture). Ensuite : synthèse des 5 meilleurs, notation pondérée, recommandation → POINT DE VALIDATION N°1.

@@ -1,0 +1,721 @@
+{
+ "concepts": [
+  {
+   "title": "Boulet (titre de travail : « Tout doit tomber »)",
+   "pitch": "Un incrémental de démolition où l'on ne clique jamais : on balance du doigt un boulet au bout d'une chaîne pour raser, immeuble après immeuble, une ville de 10 000 briques avant la sirène de fin de chantier.",
+   "formula": "Genre éprouvé : incrémental actif à manches de 45 s avec arbre d'améliorations et échéance (lignée Bills Must Be Paid, signal faible « incrémental de destruction »). Mécanique intemporelle : physique à une entrée avec échec drôle (pendule, mécanique 3) + juice d'impact (9). Idée originale : le seul verbe est BALANCER ; la puissance vient de l'élan que le joueur construit par son geste, pas d'un clic, et la ligne d'horizon de la ville sert à la fois de sauvegarde, de barre de progression et de fin.",
+   "five_second_hook": "Un doigt fait osciller une grue ; le boulet part en arc, traverse trois étages, micro-pause, 400 briques s'effondrent en cascade et les pièces jaillissent vers le compteur pendant qu'une sirène clignote.",
+   "loop_30s": "Glisser le doigt gauche-droite pour donner de l'élan au pendule, relâcher au bon moment pour frapper les points faibles (piliers colorés) ; les briques tombées deviennent des gravats = monnaie. La sirène coupe la manche à 45 s.",
+   "loop_5min": "Entre deux manches, 1 achat parmi un petit arbre lisible en icônes (chaîne plus longue, boulet plus lourd, boulet double, rebond, explosif sur pilier). Toutes les 5 manches, le « permis » de l'immeuble expire : s'il n'est pas rasé, il est reconstruit à 50 % (on garde les améliorations). Un immeuble rasé débloque le suivant, plus haut et fait d'un nouveau matériau.",
+   "loop_weeks": "Fin réelle : 12 immeubles puis la Tour finale (environ 2 à 3 h au total), écran de fin avec temps de complétion et nombre de coups. Ensuite : « Nouvelle ville » générée par graine avec un modificateur (vent, boulet aimanté, gravité lunaire), chantier du jour identique pour tous, record personnel de temps.",
+   "references_and_difference": "Bills Must Be Paid (manche chronométrée + échéance) : ici ni tirelires ni clic, mais un pendule à inertie et une structure qui s'effondre. Jeux de démolition Flash/physiques (niveaux faits main, puzzle) : ici c'est un incrémental finissable à ville générée. A Game About Digging A Hole : même échelle d'améliorations finie, verbe et vue différents. Le boulet passe de la taille d'une bille à celle d'un immeuble (variable multipliée par 10 000 : briques détruites par coup).",
+   "content_by_rules": "Immeubles générés par règles : largeur, hauteur, grille de matériaux (points de vie, valeur), position des piliers, motif de façade, le tout depuis une table de données et une graine. Effondrement par règle de support sur grille (une cellule sans appui tombe), pas de corps rigides. Coûts et gains par formules exponentielles dans un fichier de données ; modificateurs de ville = lignes de données.",
+   "assets_needed": "Presque tout en formes dessinées par code : briques rectangulaires, chaîne en segments, grue en silhouette, particules de poussière et gravats. Un fond de ciel en dégradé + silhouettes de ville. 10 à 15 icônes d'amélioration (CC0 Kenney ou générées). Sons CC0 : impacts, effondrement, sirène, pièces. Une police de chiffres.",
+   "main_risk": "Performance et lisibilité de l'effondrement de milliers de cellules sur mobile bas de gamme, et sensation du pendule au tactile (trop mou ou trop nerveux = jeu raté). À valider par un prototype d'une semaine sur le seul geste avant tout le reste.",
+   "angle": "incremental"
+  },
+  {
+   "title": "Dix Mille Ricochets",
+   "pitch": "On lance un galet d'un coup de doigt et on tape au rythme de chaque rebond pour traverser un lac de 100 km ; chaque galet qui coule reste au fond et finit par former un gué qui rapproche la rive d'en face.",
+   "formula": "Genre éprouvé : jeu de lancer à améliorations (lignée Flash « lance, gagne, améliore, relance », mécanique 1). Mécanique intemporelle : ricochets + timing à un doigt avec redémarrage instantané (mécaniques 3 et 4). Idée originale : l'échec construit le monde ; les galets coulés s'empilent en îlots permanents qui deviennent de nouveaux points de départ, donc aucune manche n'est perdue et le lac lui-même est la sauvegarde.",
+   "five_second_hook": "Un galet file à ras de l'eau, plic-plic-plic, 40 rebonds de plus en plus serrés avec des ronds dans l'eau, il coule... et une petite pile de pierres émerge de la surface avec un drapeau : nouveau point de départ.",
+   "loop_30s": "Glisser pour régler angle et force, relâcher. À chaque rebond, un tap dans le bon tempo conserve la vitesse (tap parfait = accélération, tap raté = perte d'élan). Le galet coule en 15 à 40 s ; distance et rebonds donnent des coquillages.",
+   "loop_5min": "Dépenser entre deux lancers : forme du galet (plus plat), bras, fenêtre de tempo plus large, rebond sur nénuphar, poisson-tremplin. Chaque galet coulé ajoute une pierre à l'endroit où il tombe ; 20 pierres au même tronçon = îlot = nouveau point de lancer avancé. Soleil couchant : 10 lancers par « journée », la journée se termine par un bilan.",
+   "loop_weeks": "Fin réelle : atteindre l'autre rive (la distance par lancer passe de 10 m à 100 km, soit ×10 000 ; environ 2 à 3 h), avec temps de complétion affiché. Ensuite : nouveaux lacs générés par graine (courants, vent, glace qui fait glisser sans rebond), lac du jour identique pour tous avec 5 lancers et distance à partager.",
+   "references_and_difference": "Jeux de lancer à améliorations de l'ère Flash : ici le terrain est persistant et modifié par vos échecs, et la manche demande un geste rythmique continu au lieu d'être regardée. Stickman Hook / Space Waves : même lisibilité à un doigt, mais avec une méta incrémentale et une fin. Aucun ricochet n'est aléatoire : pas de mécanique de chance.",
+   "content_by_rules": "Le lac est une bande 1D générée par graine : tronçons avec type (eau calme, courant, nénuphars, bancs de poissons, vent) tirés d'une table de données selon la distance. Physique du rebond = formule (vitesse, angle, qualité du tap). Courbes de coûts dans un fichier de données. Les îlots sont un simple tableau « pierres par tronçon » sauvegardé en local.",
+   "assets_needed": "Eau en bandes et ronds dessinés par code, galet = ellipse, îlots = piles de cailloux (3 ou 4 sprites simples), parallaxe de collines en dégradés, nénuphars et poissons en formes simples. Sons CC0 très importants : le « plic » dont la hauteur monte avec la série, plouf final. Icônes d'amélioration CC0.",
+   "main_risk": "Profondeur : un lancer + un tempo peut devenir monotone au bout de 20 minutes si les tronçons et améliorations ne changent pas le geste. Il faut que chaque palier introduise une règle de rebond nouvelle, et vérifier que le tempo reste jouable avec la latence tactile et audio des navigateurs mobiles.",
+   "angle": "incremental"
+  },
+  {
+   "title": "Grande Marée",
+   "pitch": "On modèle du doigt un château de sable en vue de profil, puis la vague arrive et juge : ce qui reste debout rapporte, et le château doit grandir de 10 cm à 1 km avant la marée du siècle.",
+   "formula": "Genre éprouvé : incrémental à manches courtes avec échéance forcée (la « facture » de Bills Must Be Paid devient une vague visible) croisé avec la défense (Orc Problem). Mécanique intemporelle : construire puis subir l'épreuve, améliorer, recommencer (mécanique 1) + juice de l'impact. Idée originale : le sable est en quantité fixe ; creuser ici pour empiler là, donc chaque mur crée une douve, et l'ennemi unique est une vague dont la taille est multipliée par 10 000 au fil du jeu.",
+   "five_second_hook": "Un doigt monte un rempart de sable grain par grain, la mer se retire, un compte à rebours de mouettes, puis une vague s'écrase : la moitié du château fond en coulées, le donjon et son drapeau tiennent, des coquillages pleuvent.",
+   "loop_30s": "30 s de modelage : maintenir le doigt sur une colonne la creuse, glisser dépose le sable ailleurs (profil de hauteurs 1D). Puis 8 s de vague automatique : l'eau érode ce qu'elle touche, les douves l'absorbent. Chaque étage de donjon encore debout paie.",
+   "loop_5min": "Dépenser les coquillages : sable mouillé plus solide, seau (dépôt plus rapide), galets brise-lames, crabes qui réparent pendant la vague, étages de donjon plus rentables. Toutes les 5 vagues, une « grande marée » annoncée par la lune : si le drapeau tombe, le château revient au dernier palier atteint (améliorations conservées).",
+   "loop_weeks": "Fin réelle : 8 plages d'échelle croissante (pâté de sable, plage, digue, falaise... château dans les nuages) et la Vague du Siècle comme épreuve finale, environ 2 à 3 h, temps de complétion affiché. Ensuite : plage du jour (même profil de départ et même série de vagues pour tous, score de hauteur survivante), plages à modificateurs (vent, pluie, double vague).",
+   "references_and_difference": "Sir, We Have an Orc Problem (défense + spectacle de masse) : ici un seul « ennemi » physique simulé en 1D, léger pour un navigateur mobile. Bills Must Be Paid : l'échéance n'est plus un chiffre mais un objet du décor que l'on voit arriver. Tower defense classiques : pas de tours ni de chemins, seulement une matière que l'on déplace. The King is Watching : même principe d'un seul twist lisible.",
+   "content_by_rules": "Plages générées par graine : profil initial, stock de sable, rochers fixes. Vagues définies par données (hauteur, énergie, nombre de fronts, délai) avec une courbe de croissance. Érosion par règle simple sur tableau de colonnes (énergie de vague contre solidité de la colonne, pente maximale du sable). Améliorations et paliers dans un fichier de données ; simulation déterministe donc testable automatiquement.",
+   "assets_needed": "Sable et eau en colonnes et courbes dessinées par code, écume en particules, ciel en dégradé avec lune dont la phase sert de compte à rebours. Quelques sprites simples : drapeau, crabe, coquillages, mouettes, seau. Sons CC0 : ressac, vague, sable, cloche. Icônes d'amélioration.",
+   "main_risk": "Lisibilité de la cause à effet : si le joueur ne comprend pas pourquoi son mur a fondu, la frustration remplace l'envie de refaire. La règle d'érosion doit rester simple et montrée (surbrillance des zones fragiles), et le modelage au doigt sur petit écran portrait doit être précis malgré le doigt qui masque le sable.",
+   "angle": "incremental"
+  },
+  {
+   "title": "Sillons",
+   "pitch": "Vue de dessus dans un désert : on trace du doigt des sillons depuis une source pour amener 10 000 gouttes aux graines avant que le soleil de midi n'assèche tout, et la carte verdit pour de bon jusqu'à devenir une oasis entière.",
+   "formula": "Genre éprouvé : incrémental actif à manches courtes avec carte persistante (croissance visible façon Monkey Mart, sans échec dur). Mécanique intemporelle : guider un flux (famille tri/flux, tendance 4) + amélioration permanente (mécanique 1). Idée originale : la progression n'est pas un nombre mais la couleur de la carte ; chaque case arrosée reste verte, retient l'eau et produit de l'ombre, donc le joueur redessine le monde au lieu de remplir une jauge, et l'échéance est le soleil qui traverse l'écran.",
+   "five_second_hook": "Un doigt trace une courbe dans le sable ocre ; un flot de gouttes bleues la suit en scintillant, atteint une rangée de graines, et une traînée de verdure et de fleurs éclot en cascade pendant que l'ombre d'un soleil avance sur la carte.",
+   "loop_30s": "Le soleil traverse l'écran en 60 s. Tracer des sillons depuis la source ; l'eau y coule, se divise aux embranchements, s'évapore sur le sable nu et tient mieux sur les cases déjà vertes. Chaque graine atteinte fleurit et donne du pollen (monnaie).",
+   "loop_5min": "Entre deux journées : débit de la source, longueur de tracé, sillons plus profonds (moins d'évaporation), palmiers d'ombre, citernes qui gardent l'eau pour le lendemain. Saison sèche tous les 5 jours : les cases vertes isolées de la source redeviennent sable, ce qui pousse à construire un réseau connecté plutôt que des taches éparses.",
+   "loop_weeks": "Fin réelle : carte verte à 100 % (environ 2 à 3 h), avec vue d'ensemble de l'oasis dessinée par le joueur et temps de complétion ; chaque oasis est unique, donc partageable en capture. Ensuite : nouveaux déserts par graine (rochers, dunes mouvantes, deux sources, vent de sable), désert du jour identique pour tous avec un seul tracé à optimiser.",
+   "references_and_difference": "Where's My Water? (guider l'eau en creusant) : c'était un puzzle à niveaux faits main en vue de côté ; ici un incrémental en vue de dessus, sur une carte unique générée et persistante, sans solution imposée. Pixel Flow! et les jeux de flux : même plaisir de regarder le plateau se résoudre, sans difficulté réglée pour vendre. Unharvest (incrémental inversé) : ici on fait pousser, et il y a une fin nette.",
+   "content_by_rules": "Carte générée par bruit et graine : sable, roche, dunes, emplacement des graines et de la source. Eau = particules suivant le graphe des sillons tracés (pas de vraie simulation de fluide) avec règles d'évaporation par type de case. Types de plantes en données (coût en eau, pollen, ombre). Saisons et modificateurs = tables. Tout est déterministe à partir de la graine et du tracé.",
+   "assets_needed": "Cases de sable et d'herbe en tuiles simples (CC0 ou générées, 10 à 15 tuiles), gouttes et scintillements en particules, 6 à 8 petits sprites de plantes, ombre du soleil dessinée par code. Sons CC0 : eau qui coule, éclosion en gamme montante, vent. Icônes d'amélioration.",
+   "main_risk": "Moins de tension et de spectacle immédiat que les autres concepts : sur un portail, une vignette « désert et sillons » peut moins attirer, et le rythme peut sembler lent. Il faut un flot de gouttes très dense et très juteux, et vérifier que tracer au doigt sur une petite carte portrait reste précis.",
+   "angle": "incremental"
+  },
+  {
+   "title": "Bulle",
+   "pitch": "On maintient le doigt pour gonfler une bulle de savon qui avale tout ce qu'elle englobe, on relâche pour encaisser avant qu'une épine ne la crève, et de palier en palier la bulle passe de la taille d'un pois à celle de la planète.",
+   "formula": "Genre éprouvé : incrémental court et actif à paliers d'échelle (échelle finie façon A Game About Digging A Hole). Mécanique intemporelle : tenter sa chance et s'arrêter à temps (mécanique 8), ici sans aucun hasard caché ni imagerie de jeu d'argent : le danger est visible et se déplace. Idée originale : la variable unique est la TAILLE, multipliée par 10 000 ; le geste tenir/relâcher ne change jamais, mais la caméra dézoome et le monde change d'échelle (jardin, ville, nuages, orbite).",
+   "five_second_hook": "Un doigt posé : une bulle irisée gonfle, englobe pissenlits, papillons puis une maison entière, une abeille fonce vers elle, le doigt se lève une fraction de seconde avant, la bulle s'envole et tout son contenu se déverse en pluie de points ; puis la caméra recule et la maison devient minuscule.",
+   "loop_30s": "Poser le doigt où l'on veut : la bulle gonfle tant qu'on maintient et capture ce qu'elle recouvre ; plus elle est grosse, plus le multiplicateur monte. Relâcher = encaisser. Si un piquant mobile (abeille, chardon, cerf-volant, satellite) la touche avant, elle éclate et son contenu est perdu. Le flacon de savon limite la manche à environ 60 s de gonflage.",
+   "loop_5min": "Dépenser : savon plus épais (une touche gratuite), gonflage plus rapide, flacon plus grand, bulles jumelles, aimant à pollen. Chaque palier a un prix d'entrée et un nuage d'averse qui approche : si l'averse arrive avant le paiement, le butin non dépensé est lessivé (améliorations conservées). Payer = dézoom spectaculaire vers l'échelle suivante avec de nouveaux objets et de nouveaux piquants.",
+   "loop_weeks": "Fin réelle : 7 échelles jusqu'à la bulle qui enveloppe la Terre (environ 2 h), temps de complétion et plus grosse bulle affichés. Ensuite : mode « un seul souffle » quotidien (même disposition pour tous, une seule bulle, score à partager), mondes à modificateurs (vent, piquants rapides, bulles qui fusionnent).",
+   "references_and_difference": "Filler (jeu Flash où l'on gonfle des boules en évitant des balles) : même geste de gonflage, mais but, structure et sensation différents ; ici on capture et on encaisse, avec méta incrémentale, changement d'échelle et fin. CloverPit / Scritchy Scratchy (tendance « tenter sa chance ») : même tension d'arrêt à temps, mais tout le risque est spatial et lisible, sans tirage ni machine. Jeux d'avalement par la taille : ici on ne se déplace pas, on choisit où et combien de temps.",
+   "content_by_rules": "Chaque échelle = une ligne de données : liste d'objets (valeur, taille, densité), types de piquants (vitesse, trajectoire : droite, orbite, zigzag), prix du palier, délai d'averse. Disposition tirée par graine à chaque manche. Score par formule (somme des valeurs × facteur de taille). Arbre d'améliorations et courbes dans un fichier de données ; ajouter une échelle = ajouter une ligne et quelques sprites.",
+   "assets_needed": "Bulle dessinée par code (cercle, reflet irisé, tremblement, éclatement en particules). Environ 8 petits sprites par échelle, soit une cinquantaine au total, très simples (silhouettes colorées générées ou CC0) : c'est le poste d'art le plus lourd des cinq concepts. Fonds en dégradés. Sons CC0 : gonflage dont la hauteur monte, pop, pluie de points.",
+   "main_risk": "Stratégie dominante : si de petites bulles sûres rapportent autant que les grosses, la tension disparaît ; si seules les grosses comptent, le jeu devient punitif. L'équilibrage du multiplicateur de taille est le coeur du jeu et doit être réglé par simulation automatique. Risque secondaire : la ressemblance du geste avec Filler doit être assumée et clairement dépassée dès la première minute.",
+   "angle": "incremental"
+  },
+  {
+   "title": "Tout Doit Tomber (EN : Timber Town)",
+   "pitch": "Un jeu d'empilement à un doigt où l'on bâtit la tour la plus haute et la plus bancale possible, puis où on la fait s'écrouler sur un quartier à démolir : la chute rapporte les points.",
+   "formula": "Genre éprouvé : incrémental actif à manches courtes (manche de 40-60 s, monnaie, amélioration permanente, manche meilleure) avec une vraie fin. Mécanique intemporelle : empiler des blocs qui tombent d'une grue en va-et-vient (un tap = lâcher). Twist original : l'effondrement n'est pas l'échec mais la récolte. La tour est construite au bord d'un quartier de vieux bâtiments à raser ; plus elle est haute et penchée du bon côté, plus sa chute va loin et déclenche de réactions en chaîne.",
+   "five_second_hook": "Une tour absurde de frigos, pianos et vaches gonflables vacille, bascule au ralenti, s'abat sur une rangée de maisons qui tombent comme des dominos, et un compteur de gravats explose en chiffres. On comprend sans texte : empiler haut, tout faire tomber.",
+   "loop_30s": "La grue balance un objet, tap pour lâcher. Chaque objet posé de travers fait pencher la tour (jauge d'inclinaison visible par une simple flèche). Après 8 à 15 objets, la tour tombe, seule ou parce que le joueur tape le bouton « pousser ». Ralenti, chaîne de destruction, gravats convertis en monnaie. Relance en un tap, sans écran intermédiaire.",
+   "loop_5min": "6 à 8 manches enchaînées sur un même quartier doté d'une barre de démolition. Entre deux manches, un arbre d'améliorations en icônes : objets plus lourds, grue plus haute, objet spécial (boule rebondissante, baril à ressort, aimant), vent favorable, bonus de chaîne. Quartier rasé à 100 % : nouveau quartier avec une règle physique différente (pente, pont, trampolines, immeubles élastiques).",
+   "loop_weeks": "Une carte de 12 quartiers avec une fin réelle (la ville est entièrement reconstruite en parc) et un chrono total de complétion affiché, ce que les joueurs réclament selon l'audit (trou 4). Ensuite : mode « chantier du jour » (même graine pour tous, un seul essai, score partageable en image), collection d'objets débloqués, médailles par quartier. Sauvegarde locale.",
+   "references_and_difference": "Références : les jeux de tour à un tap (lignée Tower Bloxx), les incrémentaux de destruction cités comme signal faible dans l'audit (Every Last Grain, Unharvest), Bills Must Be Paid pour la manche courte qui achète toujours quelque chose. Différence : dans tous les jeux d'empilement, la chute est la punition ; ici elle est le but et le moment de spectacle, donc l'échec n'existe presque pas, il est seulement plus ou moins rentable. Le joueur vise une tour volontairement penchée, ce qui inverse l'adresse habituelle. Je n'ai pas vérifié par recherche qu'aucun jeu existant ne combine déjà ces deux idées : à contrôler avant de s'engager.",
+   "content_by_rules": "Un quartier = une graine + quelques paramètres (nombre de bâtiments, hauteurs, matériaux avec solidité, relief, un modificateur physique). Les bâtiments sont des assemblages de rectangles générés par règles. Les objets à empiler sont une table de données (forme, masse, rebond, effet). L'arbre d'améliorations est un fichier de données. Aucun niveau dessiné à la main ; un simulateur automatique peut jouer des milliers de manches pour équilibrer les coûts.",
+   "assets_needed": "Formes dessinées par code (rectangles, poutres, toits) avec contour épais et palette limitée ; une vingtaine de sprites d'objets rigolos générés par IA ou tirés de packs CC0 (Kenney) ; particules de poussière et gravats ; 15 à 20 sons CC0 (chocs, craquements, klaxon) ; une boucle musicale. Physique : Matter.js intégré à Phaser.",
+   "main_risk": "La physique : une tour de corps rigides peut trembler ou se comporter différemment selon l'appareil, et une grande chaîne de destruction peut ramer sur mobile. Il faut plafonner le nombre de corps actifs (endormir les gravats, les convertir en particules) et prototyper la sensation de chute en premier. Second risque : si empiler droit ou de travers ne change pas assez le gain, il n'y a plus d'adresse et le jeu devient un simple clicker.",
+   "angle": "arcade-meta"
+  },
+  {
+   "title": "Sillage (EN : Afterline)",
+   "pitch": "Un jeu de ricochet où chaque tir laisse sa trajectoire derrière lui sous forme de mur lumineux solide : au bout de cinq tirs, on joue dans un labyrinthe qu'on a soi-même dessiné.",
+   "formula": "Genre éprouvé : roguelite de score à quota croissant en runs courts (structure Balatro, sans cartes ni hasard de casino). Mécanique intemporelle : viser en tirant le doigt en arrière, lâcher, la balle ricoche et casse des cibles (Breakout, Peggle). Twist original : le tracé complet de chaque tir se fige en mur rebondissant pour les tirs suivants. Le joueur construit son propre terrain, pour le meilleur (couloirs à ricochets infinis) ou pour le pire (il s'enferme).",
+   "five_second_hook": "Une balle part, rebondit, et laisse derrière elle un trait néon qui se solidifie. Le tir suivant ricoche vingt fois dans le couloir créé par le premier, le compteur de rebonds s'emballe et l'écran vibre. Variante drôle : la balle reste coincée dans une cage que le joueur vient de dessiner et fait « ding ding ding » sur place.",
+   "loop_30s": "Glisser pour viser (ligne de prévisualisation du premier rebond), lâcher. La balle vit tant qu'elle a de l'élan ; chaque rebond sur une cible rapporte, chaque rebond sur un ancien tracé multiplie. Le tracé se fige. Cinq tirs par salle pour atteindre le quota affiché par une jauge.",
+   "loop_5min": "Un run = 6 à 8 salles à quota croissant. Après chaque salle, choix d'1 amélioration sur 3 en icônes : tracés qui accélèrent la balle, tracés qui la dédoublent, tracé le plus ancien qui explose, balle lourde qui traverse un mur, premier tir fantôme sans tracé. Quota raté : la salle s'effondre en confettis de néon et le run redémarre immédiatement.",
+   "loop_weeks": "Monnaie permanente gagnée à chaque run pour débloquer de nouvelles balles de départ (chacune change la façon de tracer : courbe, zigzag, pointillé qui laisse des trous), de nouvelles formes de salles et des niveaux de difficulté. Défi quotidien à graine commune, dont le résultat partageable est le dessin final des tracés : une image unique par joueur, très lisible en vignette.",
+   "references_and_difference": "Références : Peggle et BALL x PIT pour le plaisir du ricochet, Balatro pour le quota et les synergies qui cassent les maths, Count Your Clones (signal faible de l'audit) pour l'idée de coopérer avec ses actions passées. Différence : dans les jeux de ricochet existants le terrain est donné ; ici le terrain est la trace du joueur, donc chaque tir est à la fois un coup et un acte de construction, et l'ordre des tirs compte. Ce n'est ni un casse-briques ni un tireur de bulles. Je n'ai pas vérifié qu'aucun jeu n'utilise déjà des trajectoires solidifiées : à contrôler.",
+   "content_by_rules": "Une salle = forme de l'arène (liste de polygones paramétrés) + disposition des cibles tirée par règles (grappes, anneaux, lignes) + quota calculé par formule à partir de la profondeur du run. Les améliorations sont des données (déclencheur + effet). La physique est déterministe, avec un calcul maison de rebond sur segments : un robot peut donc jouer des milliers de runs pour régler quotas et synergies, et le défi du jour est reproductible.",
+   "assets_needed": "Presque tout en code : lignes lumineuses, cercles, particules, traînées. Une police d'icônes simples pour les améliorations (dessinées en vecteur ou générées par IA puis nettoyées). Sons synthétiques dont la hauteur monte à chaque rebond (gamme musicale), ce qui donne une identité sonore sans compositeur.",
+   "main_risk": "La lisibilité : après cinq tracés l'écran peut devenir un fouillis où le joueur ne prévoit plus rien, et le jeu bascule de l'adresse vers le hasard. Il faut limiter la longueur des tracés, faire vieillir visuellement les anciens et garder une prévisualisation honnête. Second risque : la précision de visée au doigt en portrait sur petit écran.",
+   "angle": "arcade-meta"
+  },
+  {
+   "title": "Ça Repousse (EN : Bounce Garden)",
+   "pitch": "Un jeu de lancer à améliorations où chaque atterrissage raté plante un champignon-trampoline définitif à l'endroit du crash : à force d'échouer, le joueur cultive sa propre piste de rebonds vers l'horizon.",
+   "formula": "Genre éprouvé : le « lanceur » à améliorations hérité des jeux Flash (lancer, voler, retomber, acheter, relancer). Mécanique intemporelle : un seul geste de catapulte (tirer en arrière, lâcher) puis un tap en vol pour un petit coup d'aile. Twist original : le monde est persistant et chaque crash y laisse un rebond permanent. L'échec fabrique littéralement le contenu, et la carte de chaque joueur est unique.",
+   "five_second_hook": "Une grosse graine avec des yeux est catapultée, s'écrase tête la première dans un « pouf » ; un champignon géant pousse à cet endroit. Lancer suivant : elle retombe dessus, « boing », repart deux fois plus loin, rebondit sur trois autres champignons à la suite et sort de l'écran.",
+   "loop_30s": "Tirer pour régler angle et force, lâcher. En vol, un ou deux taps de battement d'aile (jauge visible). Atterrissage : un champignon pousse (plus gros si l'impact est violent). La distance devient des spores, la monnaie. Relance en un tap.",
+   "loop_5min": "Dix à quinze lancers. Le joueur dépense ses spores dans un petit arbre en icônes : puissance de catapulte, nombre de battements, élasticité des champignons. Il peut aussi déraciner ou déplacer un champignon mal placé, ce qui ajoute une vraie décision de jardinage : viser volontairement un trou de la piste pour la compléter plutôt que chercher la distance maximale.",
+   "loop_weeks": "Le monde est une longue bande divisée en 6 à 8 biomes (prairie, canyon à vent contraire, lac où l'on ricoche, nuages), avec une destination finale visible dès le départ (la montagne au loin) et un chrono de complétion. À chaque biome, un nouveau type de pousse se débloque (tournesol-canon, liane-balançoire, nénuphar). Après la fin : nouvelle graine de monde avec un personnage différent (plus lourd, planeur), et « vent du jour » commun à tous les joueurs.",
+   "references_and_difference": "Références : les lanceurs Flash à améliorations (Learn to Fly, Burrito Bison) pour la boucle, A Game About Digging A Hole pour l'échelle d'améliorations finie et la fin, How to Fish pour le comique des corps projetés. Différence : dans un lanceur classique le parcours est identique à chaque essai et seules les statistiques montent ; ici la progression est inscrite dans le décor, visible d'un coup d'œil, et elle se compose à la main. Deux joueurs n'ont jamais la même piste, ce qui donne des captures d'écran et des clips personnels. Je n'ai pas vérifié l'absence d'un jeu équivalent : à contrôler.",
+   "content_by_rules": "Le relief est généré par bruit à partir d'une graine, avec des paramètres par biome (pente, vent, obstacles, surfaces). Les types de pousses sont une table de données (rebond, angle, effet). Les coûts suivent une formule. La piste elle-même est du contenu créé par le joueur, sauvegardé en local sous forme de simple liste de positions. Aucun niveau fait main.",
+   "assets_needed": "Un personnage-graine expressif en 4 ou 5 poses (IA puis retouche, ou formes en code avec yeux animés) ; 6 à 8 sprites de pousses ; décors en couches de collines dessinées par code avec dégradés ; particules de terre et de spores ; sons CC0 de « boing » à hauteur variable. Physique simple calculée à la main (projectile + rebonds), sans moteur lourd, donc fiable et testable.",
+   "main_risk": "L'équilibre : la piste peut devenir si efficace que le joueur n'a plus rien à faire qu'à regarder, ou au contraire les premiers lancers peuvent sembler trop faibles et faire fuir avant la première minute. Il faut un premier champignon dès le premier lancer et un premier rebond en chaîne avant 30 secondes. Second risque : en portrait, un jeu horizontal demande une caméra bien pensée (zoom arrière dynamique).",
+   "angle": "arcade-meta"
+  },
+  {
+   "title": "Mille Morceaux (EN : Ten Thousand Pieces)",
+   "pitch": "Un jeu de découpe au doigt où rien ne disparaît : chaque morceau tranché rebondit et peut être retranché, jusqu'à transformer un seul légume géant en dix mille confettis en trente secondes.",
+   "formula": "Genre éprouvé : incrémental actif à manches chronométrées avec commandes à honorer. Mécanique intemporelle : trancher d'un glissement de doigt ou de souris. Twist original : la multiplication. Au lieu de trancher une pluie d'objets qui disparaissent, on tranche un seul objet dont les morceaux restent en jeu, rebondissent et se recoupent ; un seul trait traverse tout ce qu'il croise. C'est la méthode « multiplier une variable par 10 000 » relevée dans l'audit.",
+   "five_second_hook": "Une pastèque de la taille de l'écran tombe. Un trait : deux moitiés. Trois traits rapides : seize morceaux qui rebondissent. Deux secondes plus tard, un trait unique traverse un nuage de morceaux, le compteur passe de 300 à 2 000 et l'écran déborde de confettis colorés.",
+   "loop_30s": "L'objet tombe dans une cuve à fond rebondissant. Le joueur glisse pour trancher ; chaque trait consomme un peu d'une jauge d'affûtage qui se recharge. Les morceaux trop petits deviennent de la « poussière » comptée et aspirée. Des intrus tombent parfois (enclume, caillou) : les toucher fait rebondir la lame avec un « clong » comique et vide la jauge. Fin du chrono : comptage des morceaux, paiement.",
+   "loop_5min": "Six à huit manches. Chaque manche répond à la commande d'un client (une fête qui veut 500 confettis, puis 5 000, puis 50 000) affichée par une simple jauge. Entre les manches, améliorations en icônes : lame plus longue, double trait, fond plus rebondissant, ventilateur qui regroupe les morceaux, scie automatique dans un coin, objets plus gros. Commande ratée : le client reçoit trois gros bouts sur la tête, on recommence la manche sans rien perdre.",
+   "loop_weeks": "Une série d'objets à débloquer dont chacun a sa propre règle physique (gelée qui se recolle, oignon en couches, ballon qui s'envole, glaçon qui glisse), des lames spéciales, un palier final annoncé (le million de morceaux en une manche) qui sert de fin, puis un prestige qui ajoute des modificateurs. Record du jour sur un objet imposé commun à tous.",
+   "references_and_difference": "Références : Fruit Ninja pour le geste, Bills Must Be Paid pour la manche courte avec échéance, Sir We Have an Orc Problem pour le spectacle de masse qui fonctionne en vidéo courte. Différence : dans un jeu de tranchage classique on réagit à des objets qui passent et l'adresse consiste à ne rien rater ; ici il n'y a qu'un objet et l'adresse consiste à choisir où et quand tracer pour traverser le plus de morceaux à la fois. Le plaisir vient de la croissance exponentielle visible, pas du réflexe. Je n'ai pas vérifié l'absence d'un jeu équivalent : à contrôler.",
+   "content_by_rules": "Chaque objet est un polygone + des paramètres (rebond, masse, règle spéciale) ; la découpe est un algorithme de division de polygones, donc toutes les formes de morceaux sont produites par calcul. Les commandes suivent une courbe mathématique. Les améliorations sont une table de données. Un robot qui trace des traits au hasard ou selon une heuristique permet de tester et d'équilibrer automatiquement.",
+   "assets_needed": "Formes pleines dessinées par code, avec couleur de peau et couleur de chair (un contour et un intérieur), donc aucun sprite indispensable ; quelques visages de clients en icônes ; particules ; sons de tranche CC0 à hauteur variable et un « clong » d'enclume ; traînée de lame en code.",
+   "main_risk": "La performance : des milliers de morceaux physiques sont impossibles en navigateur mobile. Il faut une astuce solide dès le prototype (physique simplifiée maison, fusion des petits morceaux en particules purement visuelles, plafond de corps réels autour de 150 à 200) sans que le joueur sente la triche. Second risque : le geste peut tourner au gribouillage frénétique sans décision ; la jauge d'affûtage et les intrus doivent rendre chaque trait réfléchi.",
+   "angle": "arcade-meta"
+  },
+  {
+   "title": "Queue Leu Leu (EN : Tag Along)",
+   "pitch": "Un jeu de balancier à un doigt où chaque petite créature sauvée s'accroche derrière le héros : on finit par se balancer avec une guirlande de vingt bestioles qui change le poids, l'élan et les pouvoirs du grappin.",
+   "formula": "Genre éprouvé : roguelite d'action en runs de 2 à 4 minutes avec construction de build. Mécanique intemporelle : le grappin à un bouton (maintenir pour s'accrocher au point le plus proche, relâcher pour voler), héritée de la corde ninja. Twist original : le build est physiquement attaché au joueur. Chaque créature recueillie rejoint la chaîne et apporte son poids et son effet ; la chaîne se voit, pendouille, se cogne et modifie la façon de se balancer.",
+   "five_second_hook": "Un petit personnage se balance au bout d'un fil avec une ribambelle de bestioles colorées accrochées les unes aux autres, qui fouettent l'air comme une queue de cerf-volant. Il rate une prise : toute la guirlande s'écrase en cascade, une bestiole après l'autre, avec un petit cri différent chacune.",
+   "loop_30s": "Maintenir pour s'accrocher, relâcher au bon moment pour s'élancer. Des créatures attendent sur le parcours, isolées ou par groupes de trois : passer dessus les ajoute à la queue, et le chemin emprunté est le choix (c'est le « 1 parmi 3 » fait par la trajectoire, sans menu). Effets lisibles par la forme : ballon (allège), enclume (alourdit mais casse les obstacles), fusée (poussée au relâchement), aimant (attire les pièces), ressort (rebond au sol une fois).",
+   "loop_5min": "Un run traverse 3 ou 4 zones générées, séparées par un nid où l'on peut déposer des créatures contre de la monnaie ou les garder pour leur pouvoir : tension simple entre encaisser et pousser sa chance, sans aucune imagerie de jeu d'argent. Toucher le sol ou un piquant fait perdre les dernières créatures de la queue, pas tout le run ; plus de queue = fin, redémarrage immédiat.",
+   "loop_weeks": "Les créatures déposées peuplent un village-arbre qui grandit visuellement et débloque de nouvelles espèces (une quinzaine), de nouveaux héros de départ (corde élastique, double grappin) et des zones. Carnet des espèces à compléter, combinaisons spéciales à découvrir (trois ballons = vol plané), parcours du jour à graine commune avec meilleure longueur de queue ramenée.",
+   "references_and_difference": "Références : Stickman Hook pour la prise en main en un doigt, Vampire Survivors pour l'empilement de synergies en run court, les jeux « serpent » pour la queue qui s'allonge. Différence : Stickman Hook est une suite de niveaux faits main, courts, sans progression ; ici le parcours est généré, le run est une prise de risque continue, et surtout les améliorations ne sont pas des chiffres dans un menu mais des corps physiques qui alourdissent et déforment le balancement. Plus on réussit, plus le jeu devient difficile et drôle à regarder. Je n'ai pas vérifié l'absence d'un jeu équivalent : à contrôler.",
+   "content_by_rules": "Le parcours est assemblé à partir de règles de placement des points d'accroche (distance maximale atteignable calculée selon le poids courant de la chaîne, ce qui garantit qu'un passage existe toujours), avec une densité de dangers et de créatures fixée par une courbe de difficulté. Les espèces sont une table de données (masse, effet, déclencheur). Les zones sont des jeux de paramètres. Un robot simple (relâcher à angle fixe) permet de vérifier automatiquement que chaque graine est franchissable.",
+   "assets_needed": "Créatures en formes simples (rond + yeux + un accessoire distinctif), faisables en code ou en une planche de sprites générée par IA ; corde et chaîne dessinées en lignes ; décors en silhouettes sur couches de parallaxe ; particules ; une quinzaine de petits cris et « boings » CC0. Chaîne simulée par intégration de Verlet maison, légère et stable.",
+   "main_risk": "La sensation du balancier : si le poids de la chaîne rend le contrôle frustrant au lieu de drôle, le twist se retourne contre le jeu. Il faut régler très tôt l'influence réelle du poids (probablement plus visuelle que physique au début) et garantir par le générateur que chaque passage reste franchissable. Second risque : la ressemblance de surface avec Stickman Hook sur la vignette ; la guirlande de créatures doit être l'élément central de l'image et du titre.",
+   "angle": "arcade-meta"
+  },
+  {
+   "title": "Secoue-Verger (Shake Orchard)",
+   "pitch": "On secoue un arbre fruitier dont les fruits visibles sont le « paquet » : ils tombent au hasard dans une cagette, et l'on greffe, taille et apprivoise des animaux pour truquer la chute jusqu'à faire exploser le score.",
+   "formula": "Genre éprouvé : roguelite à quota croissant et synergies qui cassent les maths (structure Balatro / CloverPit, tendance 5, trou 2). Mécanique intemporelle : choisir 1 amélioration sur 3 et empiler les synergies. Idée originale : la chance est un objet visible et tactile. L'arbre affiche toutes les probabilités (chaque fruit est une « carte », sa maturité est sa chance de tomber) et l'on modifie le hasard en touchant l'arbre lui-même, pas un menu.",
+   "five_second_hook": "Un doigt touche l'arbre, une onde le secoue, une dizaine de fruits se décrochent en cascade en heurtant ceux du dessous, s'alignent dans la cagette, trois pommes côte à côte fusionnent en un bocal doré et un gros multiplicateur gonfle. Aucun texte : fruits, chiffres, jauge de commande.",
+   "loop_30s": "Choisir où toucher l'arbre (l'onde a un rayon ; les fruits mûrs tombent presque sûrement, les verts rarement ; un fruit qui tombe peut décrocher ceux du dessous). Les fruits se rangent dans la cagette dans l'ordre de chute ; les séries de fruits identiques voisins et les suites comptent, multipliées par les animaux actifs. 3 secousses par journée pour remplir la commande.",
+   "loop_5min": "Une saison dure 3 journées à commande croissante. Entre deux journées : choisir 1 parmi 3 (greffe qui change l'espèce d'une branche, taille qui retire des fruits pour épurer le « paquet », animal-talisman : l'écureuil fait tomber à coup sûr ce qu'il touche, l'abeille mûrit les voisins, le pic relance une chute ratée). Un run complet = 4 saisons, 6 à 9 minutes, échec si une commande n'est pas remplie.",
+   "loop_weeks": "Déblocage de nouvelles espèces d'arbres (règles de départ différentes : arbre large, arbre à étages, arbre qui repousse vite), d'animaux et de greffes ; niveaux de difficulté successifs par arbre ; verger du jour à graine commune avec score comparable et partageable en émojis ; carnet des combinaisons découvertes. Sauvegarde locale.",
+   "references_and_difference": "Références : Balatro et CloverPit (quota + objets qui cassent les maths), Luck be a Landlord (composition qui évolue). Différences : aucun symbole de jeu d'argent, aucune main ni levier ; le « paquet » est spatial et entièrement visible (position des fruits = cascades), le geste est un toucher localisé avec choix du point d'impact, et la manipulation de chance se fait par jardinage sur l'arbre.",
+   "content_by_rules": "L'arbre est un graphe de branches généré par règles (L-system simple à graine) ; chaque branche a une espèce et une cadence de repousse. Fruits, animaux et greffes sont des lignes de données (valeur, déclencheur, effet) lues par un moteur d'effets unique. Les commandes suivent une courbe paramétrée. Un simulateur automatique joue des milliers de runs pour équilibrer et détecter les combos infinis.",
+   "assets_needed": "Arbre et branches dessinés par code ; 8 à 10 sprites de fruits et 12 à 15 animaux simples (IA ou pack CC0 type Kenney) ; cagette, bocaux ; particules de feuilles ; une vingtaine de sons (secousse, chocs, « ploc », montée de multiplicateur) ; icônes universelles au lieu de texte.",
+   "main_risk": "Lisibilité des probabilités sur petit écran portrait (maturité, rayon, cascades) et profondeur : il faut 40+ objets vraiment synergiques pour tenir des semaines, sinon le jeu se résume à « toucher la zone la plus mûre ». Risque secondaire : structure perçue comme un Balatro reskinné si l'aspect spatial n'est pas assez déterminant.",
+   "angle": "luck-puzzle"
+  },
+  {
+   "title": "Gonfle ! (Puff Up)",
+   "pitch": "On maintient le doigt pour gonfler une bulle de savon qui avale tout ce qui flotte autour : plus elle est grosse, plus elle rapporte, mais elle peut éclater, et la zone de danger est dessinée à l'écran et se remodèle avec les améliorations.",
+   "formula": "Genre éprouvé : score-builder roguelite à quota en manches très courtes. Mécanique intemporelle : tenter sa chance et s'arrêter à temps (Can't Stop, mécanique 8). Idée originale : le joueur dose son risque en continu avec un seul appui maintenu, et la loi du hasard est visible (un anneau « zone d'éclatement » autour de la bulle) et modifiable (on la repousse, on y creuse des poches sûres).",
+   "five_second_hook": "Un doigt appuie : une bulle irisée grossit, engloutit des étoiles et un « ×2 », sa peau vire du vert à l'orange en tremblant, le joueur relâche juste avant l'anneau rouge, tout est aspiré dans le compteur ; la bulle suivante, tenue trop longtemps, éclate en pluie de gouttes.",
+   "loop_30s": "Choisir où poser le doigt dans un ciel d'objets flottants (gemmes, multiplicateurs, épines qui crèvent à coup sûr), maintenir pour gonfler, relâcher pour encaisser somme × multiplicateurs avalés. Le seuil d'éclatement est tiré au hasard dans l'anneau affiché, de façon uniforme. 5 souffles par ciel pour atteindre le quota.",
+   "loop_5min": "Un run = 8 ciels à quota croissant (5 à 8 min). Après chaque ciel, 1 amélioration parmi 3 : savon épais (anneau repoussé), seconde peau (un éclatement pardonné par ciel), bulle qui se divise au lieu d'éclater, aimant, bulles encaissées qui restent en l'air et peuvent être ré-avalées (multiplication imbriquée). Des ciels « défi » facultatifs paient double.",
+   "loop_weeks": "Nouveaux savons de départ (styles de jeu : prudent, explosif, bulles jumelles), nouveaux objets flottants et types de ciels (vent, nuages qui masquent) ; paliers de difficulté ; ciel du jour à graine commune ; collection de bulles décoratives débloquées par exploits.",
+   "references_and_difference": "Références : CloverPit et Scritchy Scratchy (récompense variable + quota), jeux de table « stop ou encore ». Différences : pas de tirage discret ni d'imagerie de loterie ; le risque est analogique, spatial et affiché honnêtement, et la position de la bulle par rapport aux objets est une vraie décision. Ce n'est pas un jeu de bulles à éclater ou à viser : on n'en crée qu'une à la fois et on la protège.",
+   "content_by_rules": "Chaque ciel est généré par graine : densité d'objets, part d'épines, vitesse de dérive, quota, selon une courbe de difficulté. Objets et améliorations sont des données (forme, valeur, effet sur l'anneau ou le score). Un robot joue avec différentes stratégies d'arrêt pour vérifier que chaque quota est atteignable sans chance extrême.",
+   "assets_needed": "Quasi tout dessiné par code : bulles (dégradés, reflets, déformation), anneau de danger, particules de gouttes ; une quinzaine de petites icônes d'objets (CC0) ; fonds de ciel en dégradé ; sons de gonflement à hauteur montante, éclatement doux, encaissement. Fonctionne à l'identique en portrait et en paysage.",
+   "main_risk": "La frustration d'un éclatement perçu comme injuste, et le risque que la stratégie optimale soit triviale (toujours relâcher au bord de l'anneau). La décision de placement et les améliorations doivent créer de vrais dilemmes ; sinon le jeu s'épuise en dix minutes.",
+   "angle": "luck-puzzle"
+  },
+  {
+   "title": "Retourne-Crêpes (Flip Stack)",
+   "pitch": "Une pile de crêpes en désordre, un seul geste : glisser la spatule quelque part et retourner tout ce qui est au-dessus, pour ranger la pile de la plus grande à la plus petite en un minimum de coups, client après client.",
+   "formula": "Genre éprouvé : puzzle de tri/ordre sans chrono (tendance 4, trou 5). Mécanique intemporelle : trier avec une contrainte forte, ici le tri de crêpes par retournement de préfixe. Idée originale : l'unique coup possible inverse l'ordre de tout ce qu'il touche, et les garnitures-roguelite changent la règle du retournement (crêpe à face brûlée à cacher, sirop qui colle deux crêpes, beurre qui glisse).",
+   "five_second_hook": "Une pile bancale de crêpes de tailles mélangées ; le doigt touche le milieu, la moitié haute saute en l'air, se retourne d'un bloc et retombe en rebondissant ; deux coups plus tard la pile est une pyramide parfaite, des pièces tombent dans le bocal à pourboires.",
+   "loop_30s": "Lire la pile (5 à 9 crêpes), toucher l'endroit où glisser la spatule, regarder le retournement, recommencer jusqu'à l'ordre parfait. Le nombre de coups optimal est affiché honnêtement ; chaque coup au-delà puise dans le bocal à pourboires, chaque coup économisé le remplit.",
+   "loop_5min": "Un service = 7 clients (4 à 7 min). Avant chaque client, on choisit entre 2 commandes (facile et peu payée, ou garnie d'un malus et bien payée). Entre clients, 1 ustensile parmi 3 : double spatule (retourner un segment du milieu une fois), fourchette (échanger deux voisines), cloche (figer le bas de la pile). Le service échoue si le bocal est vide.",
+   "loop_weeks": "Nouvelles garnitures-règles et ustensiles débloqués avec les pourboires cumulés ; crêperies successives (pile double sur deux assiettes, crêpes bicolores) ; pile du jour identique pour tous avec comparaison au nombre de coups optimal ; médailles « service parfait ». Sauvegarde locale.",
+   "references_and_difference": "Références : Arrows et Pixel Flow (une seule décision, zéro règle à apprendre), Is This Seat Taken? (contraintes drôles, sans chrono), Minato (classique + modificateurs). Différences : ni tubes de couleur ni embouteillage ; le problème du tri de crêpes n'a pas de titre dominant sur les portails, la résolution est physique et comique, et le jeu n'a ni plateau artificiellement étroit ni offre d'échec : le minimum de coups annoncé est toujours vrai.",
+   "content_by_rules": "Chaque pile est une permutation tirée par graine, filtrée par sa distance optimale (difficulté = nombre de coups minimum) calculée par recherche en largeur ou IDA* dans un worker ; les garnitures sont des règles de données appliquées par le même moteur que le solveur, donc solvabilité et minimum garantis. Les clients et commandes sont des combinaisons paramétrées taille/garnitures/récompense.",
+   "assets_needed": "Crêpes en ellipses dessinées par code avec déformation et rebond ; 8 à 10 sprites de garnitures ; spatule, assiette, bocal ; 6 à 8 visages de clients simples (CC0 ou IA) ; sons de « flap », rebonds, pièces. Pile verticale idéale en portrait, pile + file de clients côte à côte en paysage.",
+   "main_risk": "Le tri par retournement devient vite abstrait et difficile au-delà de 7 crêpes pour un public 12+ ; la variété doit venir des garnitures et non de la taille. Risque de boucle perçue comme répétitive si moins d'une douzaine de règles réellement différentes.",
+   "angle": "luck-puzzle"
+  },
+  {
+   "title": "Bascule (Clack Marbles)",
+   "pitch": "Sur un circuit à billes en bois, chaque bille qui passe fait basculer les aiguillages qu'elle traverse : on choisit seulement quelle bille lâcher ensuite pour que chaque couleur arrive dans le bon godet.",
+   "formula": "Genre éprouvé : puzzle de flux où le plateau se résout seul après une décision (famille « flow », 6 des 10 premiers puzzles hybrid-casual selon l'audit). Mécanique intemporelle : trouver le bon ordre de sortie. Idée originale : le plateau a de la mémoire. Chaque bille réécrit le chemin de la suivante en faisant basculer les aiguillages, donc l'ordre de lâcher est tout le puzzle.",
+   "five_second_hook": "Une bille rouge descend, « clac », l'aiguillage bascule, elle tombe dans le godet rouge ; la bleue lâchée ensuite prend le même départ mais part de l'autre côté. Le désordre de billes en haut devient des godets bien remplis en bas.",
+   "loop_30s": "2 ou 3 goulottes contiennent des billes colorées ; un appui long montre en pointillé le trajet qu'aurait la bille de tête, un toucher la lâche. Elle traverse 3 à 5 rangées d'aiguillages à bascule et atterrit dans un godet. Bonne couleur : le godet se remplit ; mauvaise : la bille remonte et coûte un jeton d'erreur.",
+   "loop_5min": "Un parcours = 8 planches de taille croissante (5 à 8 min) avec 3 jetons d'erreur pour tout le parcours, jamais vendus. Entre les planches, 1 pièce parmi 3 : cale (bloquer un aiguillage pour une bille), goulotte tampon, bille joker, tremplin qui renvoie une bille en haut. Planches « défi » facultatives à pièges (aiguillage double, croisement) contre une pièce rare.",
+   "loop_weeks": "Nouvelles pièces de circuit introduites une à une (aiguillage à trois positions, tapis, godet qui déborde vers le voisin) ; ateliers thématiques débloqués ; planche du jour commune avec score = billes sans erreur ; mode « maître » sans aperçu de trajet ; collection de billes décoratives.",
+   "references_and_difference": "Références : Pixel Flow! (une décision, très regardable), Arrows (ordre de sortie), le jouet mécanique Turing Tumble pour la bascule. Différences : ni convoyeur ni pixels à remplir ; le plateau change d'état à chaque coup, ce qui crée de l'anticipation plutôt que de la gestion de place, et le jeu est honnête : planches solvables par construction, aperçu du trajet, aucune offre d'échec. Aucun clou ni rebond aléatoire : ce n'est pas un plinko, tout est déterministe.",
+   "content_by_rules": "Génération à l'envers : on tire un réseau d'aiguillages en couches et des files de billes par graine, on simule un ordre de lâcher aléatoire et l'on fixe les couleurs des godets d'après les arrivées, donc au moins une solution existe. Un comptage exhaustif des ordres valides mesure la difficulté (part d'ordres gagnants) et écarte les planches triviales ou injustes. Pièces et pièges sont des types de nœuds décrits en données.",
+   "assets_needed": "Planche en bois, rails et aiguillages dessinés par code (ou textures bois CC0) ; billes en dégradés ; godets ; petites particules de sciure ; sons de bois très soignés (roulement, « clac », chute dans le godet) qui portent l'essentiel du plaisir. Disposition verticale naturelle en portrait, planche centrée avec files latérales en paysage.",
+   "main_risk": "Charge mentale : prévoir l'état des bascules trois billes à l'avance peut tourner à l'essai-erreur, surtout sur mobile. L'aperçu de trajet et des planches petites sont indispensables, et il faut vérifier tôt par des tests de joueurs que la première minute est comprise sans texte.",
+   "angle": "luck-puzzle"
+  },
+  {
+   "title": "Mille Ricochets (Skipping Stones)",
+   "pitch": "On lance un galet sur un étang : chaque rebond risque un peu plus de couler, mais nénuphars, grenouilles et tortues que l'on pose soi-même sur l'eau relancent, dévient et multiplient jusqu'à des ricochets sans fin.",
+   "formula": "Genre éprouvé : roguelite de ricochets à builds (BALL x PIT, familles casse-briques et Peggle, mécanique 4) avec quota croissant. Mécanique intemporelle : physique à une entrée, tirer-relâcher, redémarrage instantané. Idée originale : le galet a une « chance de couler » visible qui monte à chaque rebond, et tout le build consiste à aménager son propre étang pour tromper cette jauge.",
+   "five_second_hook": "Vue de dessus : le doigt tire en arrière et relâche, le galet file en laissant des ronds dans l'eau, une jauge de risque grimpe à chaque « ploc », une grenouille le renvoie d'un coup de patte et remet la jauge à zéro, une tortue double le score, puis le galet coule dans un petit remous.",
+   "loop_30s": "Viser (angle et force au glisser-relâcher), regarder la chaîne de rebonds : chaque rebond rapporte, déclenche les habitants touchés par son onde, puis subit un tirage visible contre la jauge de risque. 3 galets par étang pour atteindre le quota ; relance immédiate.",
+   "loop_5min": "Un run = 8 étangs à quota croissant (6 à 9 min). Après chaque étang, 1 habitant ou galet parmi 3, que l'on place soi-même sur l'eau : nénuphar (+points), grenouille (dévie et réinitialise le risque), tortue (×2), roseau (seconde chance si le galet devait couler), libellule (porte le galet par-dessus un obstacle). L'étang aménagé persiste et grossit pendant tout le run.",
+   "loop_weeks": "Collection de galets de départ (plat : risque lent ; lourd : grandes ondes ; double : se sépare en deux), nouveaux habitants, étangs à règles propres (courant, glace, îlots) ; paliers de difficulté ; étang du jour à graine commune ; record du plus long ricochet affiché en permanence comme objectif personnel.",
+   "references_and_difference": "Références : BALL x PIT et Peggle (ricochets lisibles en 1 s, découverte de builds), Balatro (droit de casser le jeu), Stickman Hook (un geste, relance instantanée). Différences : pas de briques, pas de clous ni de chute par gravité ; la trajectoire est horizontale, la durée de vie du galet est un pari explicite et le joueur construit le terrain lui-même, ce qui mêle adresse (viser) et manipulation de chance (jauge).",
+   "content_by_rules": "Étangs générés par graine : forme des berges, obstacles, courants, quota selon une courbe. Habitants et galets sont des données (déclencheur à l'onde, effet sur trajectoire, score ou jauge) lues par un moteur d'effets ; la physique est un rebond paramétrique simple, sans moteur lourd, donc reproductible et testable par simulation de milliers de lancers.",
+   "assets_needed": "Eau, ondes concentriques et sillage dessinés par code et particules ; galets en formes simples ; 12 à 15 sprites d'habitants vus de dessus (IA ou CC0) ; berges en tuiles CC0 ; sons d'eau variés avec hauteur qui monte à chaque rebond. Étang recadré automatiquement : lancer du bas vers le haut en portrait, de gauche à droite en paysage.",
+   "main_risk": "Dosage adresse/chance : si la visée compte peu, le joueur regarde passivement ; si elle compte trop, les builds perdent leur intérêt. Les boucles infinies (grenouille vers grenouille) exigent un plafond, une accélération et un arrêt propre, et la visée doit rester précise au pouce sur petit écran.",
+   "angle": "luck-puzzle"
+  },
+  {
+   "title": "Extinction des Feux (EN : Lights Out, City)",
+   "pitch": "Un incrémental inversé où l'on éteint une ville de 10 000 fenêtres en balayant du doigt, pour faire réapparaître les étoiles avant l'aube.",
+   "formula": "Genre éprouvé : incrémental court, actif et finissable (manche de 45 s, monnaie, amélioration permanente, trou 1 et 4 de l'audit). Mécanique intemporelle : réactions en chaîne et « juice » sur chaque geste. Idée originale : le compteur descend au lieu de monter. On part d'une ville saturée de lumière et la récompense est le ciel étoilé qui se révèle à mesure qu'on éteint, pendant que les habitants rallument derrière nous.",
+   "five_second_hook": "Un doigt balaie une tour. Les fenêtres jaunes s'éteignent en cascade avec un « clic » chacune, le compteur « 10 000 » chute, et dans le ciel noir au-dessus des étoiles s'allument une à une.",
+   "loop_30s": "Une nuit dure 45 s. On balaie les fenêtres pour les éteindre, on vise les disjoncteurs (un toucher éteint tout un immeuble en chaîne) et on surveille les habitants qui rallument : une fenêtre rallumée contamine ses voisines. À l'aube la manche s'arrête, et chaque étoile visible rapporte une « poussière d'étoile ».",
+   "loop_5min": "Entre deux nuits, un arbre d'améliorations sans texte (icônes et chiffres) : balayage plus large, coupures qui se propagent par les câbles, vent qui souffle les lampadaires, papillons de nuit automatiques, habitants qui s'endorment plus vite. Tous les 3 à 4 nuits un nouveau quartier s'ouvre (néons, stade, phare) avec sa propre règle de rallumage. Échéance façon « facture » : si le quartier n'est pas sous un seuil de lumière avant la pleine lune, il se rallume en partie.",
+   "loop_weeks": "Fin réelle en 2 à 4 h cumulées : la ville entière est noire, la Voie lactée est complète, et le temps de complétion s'affiche. Ensuite, « nouvelle ville » sur une autre graine avec modificateurs (ville verticale, ville-île), constellations à compléter comme collection, et une « nuit du jour » sur graine quotidienne avec record personnel.",
+   "references_and_difference": "Références de boucle : Bills Must Be Paid (manche courte et échéance), Unharvest et Every Last Grain (incrémental inversé). Différences : ni tirelires ni ferme ; le plateau est un réseau électrique où tout se propage (éteindre et rallumer sont deux contagions opposées), la progression se lit à l'envers (moins = mieux), et la récompense est un second tableau, le ciel, qui se remplit. Aucun jeu cité dans l'audit n'utilise ce double écran ville/ciel.",
+   "content_by_rules": "La ville est générée par graine : grille d'immeubles (hauteur, largeur, densité de fenêtres), graphe de câbles reliant immeubles et disjoncteurs, taux de rallumage par type d'habitant. Chaque quartier est une ligne de données (palette, densité, règle spéciale). Les étoiles et constellations sont un tirage de points par graine. L'arbre d'améliorations est un tableau JSON coût/effet. Un simulateur sans rendu peut rejouer 1 000 nuits avec un robot pour équilibrer les coûts.",
+   "assets_needed": "Presque tout en formes dessinées par code : rectangles (immeubles, fenêtres), dégradé de ciel, points lumineux avec halo additif, particules. Quelques icônes d'améliorations (pack CC0 type Kenney ou Game-icons). 10 à 15 sons courts CC0 (clics d'interrupteur accordés sur une gamme, bourdonnement, grillons) et une nappe d'ambiance. Aucune animation de personnage.",
+   "main_risk": "Que le geste de balayer devienne monotone au bout de 10 minutes : il faut que chaque quartier change vraiment la décision (où couper, dans quel ordre) et pas seulement les chiffres. Second risque : 10 000 fenêtres animées sur un téléphone d'entrée de gamme, à traiter par rendu en texture unique et non par objets Phaser individuels. À vérifier avant de retenir : qu'aucun jeu publié n'utilise déjà ce titre ou ce cadre exact.",
+   "angle": "wildcard"
+  },
+  {
+   "title": "Moi × 12 (EN : Me × 12)",
+   "pitch": "Un jeu d'adresse où chaque boucle de 8 secondes enregistre votre geste, puis le rejoue en fantôme pendant que vous gérez la suite : à la fin, douze « vous » se passent les objets comme une chaîne humaine.",
+   "formula": "Genre éprouvé : arcade de rattrapage à une entrée, redémarrage instantané, avec choix d'1 amélioration sur 3 entre les boucles. Mécanique intemporelle : physique simple à un doigt et rebonds. Idée originale : on coopère avec ses propres boucles passées. Le temps repart toutes les 8 s, les mêmes objets retombent au même moment, et vos anciens gestes les rattrapent tout seuls pendant que vous prenez en charge les nouveaux.",
+   "five_second_hook": "Six paniers translucides bougent tout seuls en parfaite synchronisation et se renvoient des fruits par rebond, pendant qu'un septième, bien opaque, suit le doigt du joueur pour attraper le seul fruit que personne ne couvre.",
+   "loop_30s": "Boucle de 8 s : des objets tombent selon une partition fixe. On glisse le doigt pour déplacer son panier. À la fin de la boucle, le geste devient un fantôme qui le rejouera à l'identique. La boucle suivante ajoute de nouveaux objets à la même partition : les fantômes gèrent l'ancien, on gère le nouveau. Trois objets au sol et la partie s'arrête.",
+   "loop_5min": "Toutes les 2 boucles, choix d'1 outil sur 3 pour le prochain enregistrement : panier large, panier-trampoline (renvoie l'objet vers un autre fantôme), aimant, panier qui dédouble l'objet. On construit ainsi une machine de Rube Goldberg faite de soi-même. Un jeton rare permet de réenregistrer un fantôme raté. Une partie dure 12 à 20 boucles, soit 2 à 4 minutes, avec un score par objet livré et un bonus par passe entre fantômes.",
+   "loop_weeks": "Déblocage permanent de nouveaux outils et de « partitions » (pluie régulière, rafales, objets lourds qui rebondissent). Défi du jour sur graine identique pour tous avec record personnel. Objectifs de maîtrise sans texte (icônes) : finir avec 12 fantômes, faire une chaîne de 5 passes, finir sans réenregistrer. Partage d'un replay sous forme de lien contenant la graine et les gestes compressés, sans serveur.",
+   "references_and_difference": "Références : Count Your Clones (coopérer avec ses boucles en cycles courts, prototype de game jam cité par l'audit) et les jeux de rattrapage d'arcade. Différences : ce n'est ni une plateforme ni un puzzle à solution unique. C'est une jonglerie à score où la partition des objets est elle aussi une boucle qui s'épaissit, et où les outils transforment les fantômes en relais physiques. Le cœur du jeu est la passe entre deux versions de soi, absente du prototype d'origine tel que l'audit le décrit. À vérifier en jouant le prototype avant de se lancer.",
+   "content_by_rules": "Une partition est une liste générée par graine : (instant dans la boucle, colonne, type d'objet), avec une règle d'ajout par boucle (nombre et écart minimal garantissant qu'un panier peut physiquement l'atteindre). Les outils sont des lignes de données (largeur, restitution, effet). La simulation est à pas fixe et déterministe, donc un fantôme n'est qu'un tableau de positions. Un robot peut vérifier automatiquement que chaque partition reste jouable jusqu'à la boucle 12.",
+   "assets_needed": "Formes dessinées par code : paniers en arcs épais, fantômes en transparence avec couleur par boucle, traînées de particules. Un jeu de 8 à 10 sprites d'objets simples (fruits ou formes géométriques, pack CC0 ou IA). Sons : une note par fantôme pour que la boucle devienne une petite mélodie qui s'enrichit, plus impacts et alarme d'objet au sol. Une barre de boucle circulaire en haut d'écran.",
+   "main_risk": "La lisibilité : avec 8 fantômes et plus, l'écran peut devenir illisible et le joueur ne sait plus ce qui reste à couvrir. Il faut un marquage très clair des objets « orphelins » avant leur chute. Second risque : une erreur enregistrée tôt pourrit toute la partie, d'où le jeton de réenregistrement. Troisième risque : le déterminisme strict de la physique entre navigateurs, à garantir par un pas fixe et une physique maison très simple plutôt que Matter.js.",
+   "angle": "wildcard"
+  },
+  {
+   "title": "La Criée aux Fleurs (EN : Petal Drop)",
+   "pitch": "Un roguelite de score où l'on compose un jardin en achetant des fleurs dont le prix baisse sous vos yeux, face à des acheteurs rivaux qui les raflent si vous attendez trop.",
+   "formula": "Genre éprouvé : roguelite à quota croissant et synergies « qui cassent les maths » (tendance 5, trou 2 : manipuler le risque sans imagerie de jeu d'argent). Mécanique intemporelle : tenter sa chance et s'arrêter à temps, puis poser sur une petite grille. Idée originale : le draft est une enchère descendante en temps réel. Attendre fait baisser le prix, mais trois rivaux simulés, aux goûts affichés, prennent ce qu'ils veulent à leur seuil.",
+   "five_second_hook": "Cinq fleurs alignées, chacune avec une étiquette de prix qui dégringole (9, 8, 7...). Une main rivale s'approche d'une tulipe. Le joueur tape juste avant elle : la fleur saute dans son jardin et des abeilles démarrent un comptage de points en cascade.",
+   "loop_30s": "Une criée dure 20 à 30 s. Les prix des 5 lots baissent chaque seconde. On tape pour acheter au prix courant avec son budget limité. Chaque rival montre une icône de ce qu'il convoite et une jauge d'impatience. On pose ensuite chaque fleur sur un jardin de 4×4 cases. Puis les abeilles passent de fleur en fleur et le score se calcule à l'écran, sans intervention.",
+   "loop_5min": "Une partie compte 8 criées, soit 5 à 8 minutes. Après chaque criée, le quota à atteindre monte. Les fleurs ont des règles d'adjacence simples en icônes (double si voisine d'une couleur, compte pour toute sa rangée, attire une abeille de plus). Les invendus au prix plancher sont presque gratuits mais médiocres. Lire les rivaux devient la compétence : laisser filer ce qu'ils veulent pour acheter le reste très bas.",
+   "loop_weeks": "Déblocage de nouvelles variétés, de jardins de formes différentes et de nouveaux rivaux aux comportements distincts (le pressé, le collectionneur d'une couleur, le radin). Paliers de difficulté croissants. Criée du jour sur graine commune avec record personnel. Herbier à compléter comme collection. À terme, porte ouverte vers une version payante plus riche (tendance 6).",
+   "references_and_difference": "Références : Balatro et CloverPit pour la structure à quota, Veggie Brawl pour l'enchère descendante en draft (prototype de jam, aucun jeu commercial selon l'audit). Différences : pas de cartes, pas de machine, pas de combat. La tension vient d'un marché vivant et lisible, pas d'un tirage. Le résultat est un jardin qu'on regarde se faire butiner. L'enchère est représentée par des étiquettes qui tombent, volontairement pas par un cadran rond, pour éviter toute ressemblance avec une roulette.",
+   "content_by_rules": "Chaque fleur est une ligne de données : couleur, forme, prix de départ, vitesse de baisse, règle de score. Les lots d'une criée sont tirés par graine selon une table de rareté par manche. Un rival est un triplet (préférence, seuil d'achat, budget). Le quota suit une courbe. Un simulateur sans rendu joue des milliers de parties avec des stratégies automatiques pour repérer les combinaisons trop fortes et régler les prix.",
+   "assets_needed": "20 à 30 sprites de fleurs très simples et lisibles (formes géométriques colorées dessinées par code ou générées par IA puis nettoyées), 3 ou 4 mains ou silhouettes de rivaux, une abeille animée en 2 images, tuiles de jardin. Étiquettes de prix en chiffres uniquement. Sons : tic de baisse de prix qui accélère, « pop » d'achat, notes montantes pendant le butinage. Packs CC0 suffisants.",
+   "main_risk": "C'est le concept le plus exigeant en équilibrage et en apprentissage sans texte : enchère, rivaux et règles d'adjacence font trois couches à faire comprendre en moins d'une minute. Il faudra une première criée ultra simplifiée (un seul rival, deux fleurs, pas de règle spéciale). Risque secondaire : la pression du temps réel peut rebuter le public puzzle sans chrono ; prévoir un rythme lent au début. Vérifier aussi que le thème « enchère » passe bien le filtre anti-jeu-d'argent de CrazyGames : on dépense un budget de partie, jamais une mise avec gain aléatoire.",
+   "angle": "wildcard"
+  },
+  {
+   "title": "Un Seul Trait (EN : One Line, One Flood)",
+   "pitch": "Chaque jour une vallée différente et un seul trait à dessiner : on trace une digue, puis on regarde l'orage déferler et on compare ses maisons sauvées à la courbe des autres scores.",
+   "formula": "Genre éprouvé : puzzle quotidien « même grille pour tous », un seul essai, résultat partageable (tendance 8, trou 6). Mécanique intemporelle : défi du jour plus physique regardable où le plateau se résout seul après une unique décision. Idée originale : toute la partie tient en un seul geste dessiné, suivi de 20 secondes de simulation d'eau spectaculaire. Le jeu est une image forte, pas une grille austère.",
+   "five_second_hook": "Une vallée colorée avec des petites maisons. Un doigt trace une ligne courbe. La pluie tombe, des milliers de gouttes bleues dévalent la pente, butent contre le trait, contournent, et un compteur de maisons au sec s'affiche pendant que l'eau monte.",
+   "loop_30s": "On observe la vallée, puis on dessine un trait d'une longueur d'encre limitée. On valide, l'orage se déclenche, l'eau coule selon le relief et le trait. Fin en 20 s : maisons sauvées, eau captée dans le réservoir, encre restante. Le score se place sur un histogramme de répartition.",
+   "loop_5min": "Après la vallée du jour (essai unique), une « expédition » enchaîne 5 vallées générées : l'encre non utilisée se reporte sur la suivante, donc on économise ou on dépense. Entre deux vallées, choix d'1 outil sur 3 pour le trait (trait éponge qui absorbe, trait canal qui accélère l'eau, trait en deux morceaux). Des modes d'entraînement illimités sur graine aléatoire remplissent les sessions de 10 minutes.",
+   "loop_weeks": "Rendez-vous quotidien avec série de jours consécutifs, calendrier des vallées passées rejouables, médailles par tranche de l'histogramme. Thèmes hebdomadaires par règles (lave lente le mercredi, neige qui fond le week-end). Partage d'une image du résultat et d'un lien qui contient le trait, pour que l'autre voie votre solution après avoir joué.",
+   "references_and_difference": "Références : enclose.horse (une grille par jour, un essai, comparaison) et Pixel Flow! (une décision, puis le plateau se résout). Différences : pas de grille abstraite ni de clôture case par case. On dessine librement dans un paysage et le verdict est une simulation de fluide. La vignette et la vidéo d'aperçu se font toutes seules, ce qui manque aux quotidiens textuels cités par l'audit.",
+   "content_by_rules": "La vallée du jour vient de la date : carte de hauteurs par bruit, position des maisons, des sources de pluie et du réservoir, budget d'encre. L'eau est un automate cellulaire sur grille grossière (rapide, déterministe, identique partout). Point à assumer : sans serveur, un vrai histogramme partagé est impossible. Solution proposée : un script de génération joue chaque vallée avec quelques centaines de tracés automatiques et embarque la répartition dans les données du jeu, clairement présentée comme telle. Elle garantit aussi que chaque vallée a une bonne solution. Un vrai classement pourra s'y substituer si un portail en fournit un.",
+   "assets_needed": "Relief rendu par code (courbes de niveau ou bandes de couleur), eau en particules ou cellules avec reflets, trait au pinceau avec texture simple. 5 ou 6 sprites de maisons et d'arbres (CC0 ou IA). Sons : pluie, tonnerre doux, ruissellement dont l'intensité suit la quantité d'eau, petite fanfare par maison sauvée. Un écran de résultat soigné, car c'est lui qui est partagé.",
+   "main_risk": "Le contenu d'une seule journée est court : sans l'expédition et l'entraînement, le temps de jeu moyen restera loin des 10 minutes demandées par CrazyGames. C'est donc l'expédition qui doit être aussi bonne que le quotidien. Second risque : la simulation d'eau doit être à la fois crédible, déterministe et légère sur mobile. Troisième risque : l'histogramme simulé peut décevoir des joueurs qui attendent de vrais scores humains ; il faut le dire honnêtement dans l'interface. La tendance « quotidien » n'est confirmée que par une source dans l'audit.",
+   "angle": "wildcard"
+  },
+  {
+   "title": "Sol Élastique (EN : Bouncy Ground)",
+   "pitch": "On ne dirige pas les 300 petites billes vivantes qui migrent : on joue le sol, qu'on tire et relâche comme une corde de guitare pour les catapulter par-dessus les obstacles.",
+   "formula": "Genre éprouvé : arcade physique à une entrée, échec drôle et redémarrage instantané (tendance 3), en parcours roguelite avec choix d'1 mutation sur 3. Mécanique intemporelle : physique à un doigt et spectacle de masse (« multiplier une variable par 10 000 »). Idée originale : l'environnement est le jouet. Le joueur n'a aucun personnage ; il déforme le terrain lui-même, et toute une foule réagit.",
+   "five_second_hook": "Une foule de billes à gros yeux roule vers un ravin. Un doigt tire le sol vers le bas comme un élastique, le relâche : « boing », 300 billes s'envolent en gerbe, la plupart passent le ravin, quelques-unes retombent en couinant.",
+   "loop_30s": "Le troupeau avance seul vers la droite (ou vers le haut en portrait). On appuie et on tire n'importe où sur la ligne de sol pour creuser une cuvette ou tendre un tremplin, puis on relâche pour lancer. Un creux maintenu sert aussi d'abri ou de rampe. Chaque zone dure 30 à 40 s et se termine par un comptage des billes arrivées au nid.",
+   "loop_5min": "Une migration traverse 5 zones générées, soit 3 à 5 minutes. Entre deux zones, choix d'1 mutation sur 3 pour le troupeau : billes collantes qui s'agglutinent, billes qui se divisent à l'impact, billes légères qui planent, sol plus nerveux. Les obstacles se combinent (ravins, vent, plafonds, zones de sol rigide qu'on ne peut pas tirer). Le score est le nombre de billes à l'arrivée, avec un bonus pour les vols groupés.",
+   "loop_weeks": "Les billes sauvées remplissent un nid permanent qui débloque de nouveaux troupeaux de départ (gros et lourds, minuscules et nombreux), de nouveaux biomes et des mutations rares. Migration du jour sur graine commune avec record personnel. Défis de maîtrise en icônes (arriver avec 100 %, finir sans mutation). Les moments absurdes se prêtent naturellement à la vidéo courte.",
+   "references_and_difference": "Références : Stickman Hook et Drive Mad pour l'entrée unique et l'échec drôle, Sir, We Have an Orc Problem pour le spectacle de masse physique. Différences : on ne contrôle ni véhicule ni héros, et il n'y a pas de niveaux faits main. Le joueur manipule le décor, la foule est la jauge de vie, et la partie est un parcours roguelite généré. Ce n'est pas non plus un jeu de tracé de ligne : le sol existe déjà, on le pince.",
+   "content_by_rules": "Une zone est une suite de segments tirés par graine dans une table (plat, ravin de largeur L, mur de hauteur H, couloir de vent, sol rigide), avec un budget de difficulté par zone et une règle qui garantit qu'un lancer correct passe chaque obstacle. Les mutations et troupeaux sont des lignes de données (masse, rebond, adhérence, effet). Le sol est une chaîne de points à ressorts. Un robot qui lance au bon moment peut tester automatiquement des milliers de zones.",
+   "assets_needed": "Billes dessinées par code : cercles colorés avec deux yeux qui regardent dans la direction du mouvement, écrasement et étirement procéduraux. Sol en ruban épais déformable, décors de fond en aplats par biome. Particules de poussière et d'éclaboussures. Sons : « boing » dont la hauteur dépend de la tension, petits cris variés par changement de hauteur d'un même échantillon, nappe par biome. Aucun sprite animé à la main.",
+   "main_risk": "La performance : 300 corps physiques plus un sol déformable sur un navigateur mobile dépassent probablement ce que Matter.js tient à 60 images par seconde. Il faudra une physique maison simplifiée (cercles contre une ligne de hauteur, collisions entre billes approximées) et un nombre de billes adaptatif. Second risque : la sensation du geste. Si tirer le sol n'est pas immédiatement délicieux, le concept s'effondre, donc c'est à prototyper en premier, en une journée, avant tout le reste. Troisième risque : la part de hasard dans une foule peut frustrer si le joueur ne sent pas son influence.",
+   "angle": "wildcard"
+  }
+ ],
+ "reviews": [
+  {
+   "lens": "feasibility",
+   "reviews": [
+    {
+     "title": "Boulet (titre de travail : « Tout doit tomber »)",
+     "score_0_10": 7,
+     "fatal_flaw": "Pas de défaut fatal, mais deux risques sous-estimés : le ressenti du pendule piloté au doigt (injection d'élan, relâcher) demande beaucoup d'itérations manuelles qu'aucun test unitaire ne valide, et 10 000 briques avec chutes animées et particules peuvent faire tomber le framerate sur mobile si chaque brique est un objet Phaser.",
+     "strongest_point": "L'effondrement par règle de support sur grille (remplissage par diffusion depuis le sol) au lieu de corps rigides : déterministe, testable en unitaire, simulable sans rendu par un robot.",
+     "fix": "Pendule maison à pas fixe (angle + vitesse angulaire, collision cercle contre grille). Briques rendues dans une texture dynamique ou un Blitter, une seule tour à l'écran (quelques centaines à 1 500 cellules), briques tombantes converties en particules plafonnées à environ 300. Le robot joue un relâcher à angle fixe pour équilibrer."
+    },
+    {
+     "title": "Dix Mille Ricochets",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun défaut fatal. Risque réel : la fenêtre de tap sur des rebonds de plus en plus serrés devient dépendante du framerate et de la latence tactile, et l'équilibrage d'une progression ×10 000 avec des îlots persistants est délicat (le joueur peut rester bloqué ou tout court-circuiter).",
+     "strongest_point": "Monde 1D, physique entièrement en formule, sauvegarde réduite à un tableau « pierres par tronçon » : presque tout le jeu est de la logique pure testable, sans moteur physique, avec très peu d'entités à l'écran.",
+     "fix": "Juger le tap sur l'horodatage de l'évènement d'entrée comparé à l'instant de rebond simulé (pas sur la frame), imposer un intervalle minimal entre rebonds (environ 180 ms), et faire jouer par un robot la campagne complète avec trois niveaux de précision pour vérifier la durée de 2 à 3 h."
+    },
+    {
+     "title": "Grande Marée",
+     "score_0_10": 7.5,
+     "fatal_flaw": "Pas fatal, mais la règle d'érosion est le cœur du jeu et peut produire des résultats illisibles ou instables (oscillations de pente, sable non conservé) ; un robot capable de « sculpter » intelligemment est nettement plus dur à écrire qu'un robot de lancer, donc l'équilibrage automatique est moins fiable qu'annoncé.",
+     "strongest_point": "Tout l'état est un tableau 1D de hauteurs avec quantité de sable conservée : simulation déterministe, tests de propriétés faciles (conservation, pente maximale), rendu en un seul polygone, aucun problème de performance.",
+     "fix": "Hauteurs en entiers (unités de sable), 64 à 96 colonnes, vague résolue en un passage gauche-droite avec budget d'énergie décroissant. Tests d'invariants à chaque pas. Robots à gabarits paramétrés (mur + douve de largeur et position données) explorés par recherche aléatoire. L'échelle « 10 cm à 1 km » reste purement cosmétique (même grille, habillage différent)."
+    },
+    {
+     "title": "Sillons",
+     "score_0_10": 5.5,
+     "fatal_flaw": "Complexité cachée : transformer un tracé libre au doigt en graphe propre (embranchements, croisements, boucles, tracés qui se recoupent), y faire circuler 10 000 gouttes-particules avec division et évaporation, sur une carte persistante avec saison sèche testant la connectivité. Beaucoup de cas limites et un nombre d'entités risqué sur mobile.",
+     "strongest_point": "L'état de progression est une simple grille de cases (sable ou vert), donc sauvegarde, test de connectivité et critère de fin sont triviaux et déterministes.",
+     "fix": "Abandonner le tracé libre et les particules comme vérité : le doigt peint des cases de sillon sur la grille (environ 40×24), l'eau est une quantité par case propagée par un parcours en largeur depuis la source avec perte par case. Les gouttes ne sont qu'un effet visuel plafonné à 200 ou 300 sprites qui suivent le flux calculé."
+    },
+    {
+     "title": "Bulle",
+     "score_0_10": 7,
+     "fatal_flaw": "Le code est simple mais le contenu ne l'est pas : 7 échelles, une cinquantaine de sprites cohérents en style, des trajectoires de piquants et un dézoom de transition par échelle. C'est du travail quasi manuel d'art et de réglage qui gonfle le calendrier, et la cohérence graphique avec des sprites générés est difficile à tenir.",
+     "strongest_point": "Mécanique réduite à un cercle qui grossit, des tests de recouvrement cercle-cercle et des trajectoires paramétriques : zéro moteur physique, déterministe avec un générateur à graine, robot trivial (stratégies de durée de maintien).",
+     "fix": "Réduire à 4 ou 5 échelles, 5 sprites par échelle issus d'un seul pack CC0 (Kenney) ou de silhouettes dessinées par code. Piquants limités à trois trajectoires. Le dézoom est un simple fondu entre deux scènes à échelle fixe, pas une caméra continue."
+    },
+    {
+     "title": "Tout Doit Tomber (EN : Timber Town)",
+     "score_0_10": 3,
+     "fatal_flaw": "Tout repose sur Matter.js : empilement d'objets irréguliers (réputé instable et tremblant dans Matter), bascule d'une tour, dominos de bâtiments en rectangles, plus une règle physique différente par quartier (élastique, trampolines, pont). Résultat difficile à rendre reproductible entre appareils, donc « chantier du jour identique pour tous » non garanti, centaines de corps trop lourds pour un mobile milieu de gamme, et bugs de physique impossibles à couvrir par tests unitaires.",
+     "strongest_point": "Aucun niveau fait main : quartiers et objets sont des données et des graines, et la boucle « empiler puis récolter la chute » se comprend sans texte.",
+     "fix": "Retirer le moteur généraliste : la tour est une pile logique (décalages horizontaux cumulés donnant un centre de masse et un angle de chute calculés), la chute est un arc scripté dont la portée dépend de hauteur et d'inclinaison, et les bâtiments tombent en dominos par règle de grille comme dans « Boulet ». Garder l'aspect physique uniquement en animation et particules."
+    },
+    {
+     "title": "Sillage (EN : Afterline)",
+     "score_0_10": 6.5,
+     "fatal_flaw": "La robustesse numérique du rebond sur segments est plus dure qu'annoncé : la balle naît sur son propre tracé, les tracés se croisent en angles aigus et se superposent, d'où effet tunnel, balle coincée ou rebonds infinis. Les améliorations (dédoublement, tracés courbes, pointillés) multiplient ces cas et le nombre de segments.",
+     "strongest_point": "Physique maison déterministe à peu d'entités (une balle, quelques centaines de segments), rendu entièrement en code, donc simulation sans rendu par robot et défi quotidien réellement reproductible.",
+     "fix": "Collision continue analytique cercle balayé contre segment avec recul d'un epsilon et normale stable, tracé solide uniquement une fois le tir terminé, plafond de rebonds et perte d'élan par rebond garantissant la terminaison, tracés droits seulement en première version, test de fuzzing (un million de tirs aléatoires sans traversée ni blocage) avant d'ajouter des améliorations."
+    },
+    {
+     "title": "Ça Repousse (EN : Bounce Garden)",
+     "score_0_10": 7,
+     "fatal_flaw": "Pas fatal : l'état persistant créé par le joueur rend l'équilibrage difficile (une piste de champignons peut produire des rebonds en chaîne qui cassent la courbe de progression), et les pousses spéciales par biome (canon, liane-balançoire, ricochet sur lac) sont chacune une mini-mécanique à coder et tester.",
+     "strongest_point": "Projectile et rebonds calculés à la main sur un relief en carte de hauteurs, contenu sauvegardé en simple liste de positions : léger, déterministe à pas fixe, sans moteur physique, peu d'entités.",
+     "fix": "Limiter la première version à 4 biomes et 3 types de pousses purement paramétriques (coefficient de rebond, angle imposé, bonus de vitesse), sans liane. Plafonner l'énergie restituée et le nombre de champignons par tronçon. Robot qui joue la campagne entière avec sa propre piste persistante pour valider la durée."
+    },
+    {
+     "title": "Mille Morceaux (EN : Ten Thousand Pieces)",
+     "score_0_10": 2,
+     "fatal_flaw": "Dix mille à un million de polygones arbitraires qui rebondissent, se heurtent et se redécoupent en temps réel : irréalisable à 60 images par seconde dans un navigateur mobile, et la découpe géométrique de polygones (éclats dégénérés, morceaux minuscules, erreurs d'arrondi) est une source de bugs sans fin. Les objets à règle spéciale (gelée qui se recolle, oignon en couches) aggravent tout.",
+     "strongest_point": "L'image de départ est immédiatement lisible, et les formes pleines en code suppriment presque tout besoin de sprites.",
+     "fix": "Tricher franchement : les morceaux sont des disques ou des rectangles sans collision entre eux (rebond sur la cuve uniquement), un trait coupe tout morceau dont le centre est à moins d'un rayon de la ligne et le remplace par deux morceaux de masse moitié. Plafond de 500 à 800 morceaux affichés, le reste agrégé en compteur et en « poussière ». Abandonner les objets à règle physique propre."
+    },
+    {
+     "title": "Queue Leu Leu (EN : Tag Along)",
+     "score_0_10": 4,
+     "fatal_flaw": "Empilement de systèmes délicats : grappin pendulaire, chaîne de Verlet de 20 corps qui modifie masse et élan et se cogne au décor, 15 espèces à effets physiques, génération de parcours devant garantir la franchissabilité pour un poids de chaîne variable (preuve quasi impossible, le robot à angle fixe ne couvre qu'un cas), plus un village méta. Trop pour quelques semaines sans bugs.",
+     "strongest_point": "Verlet maison à pas fixe est stable et déterministe, et le nombre d'entités reste faible ; le build visible sur le personnage évite tout menu.",
+     "fix": "Rendre la chaîne purement cosmétique (suiveurs avec retard, sans collision ni rétroaction physique) et réduire son effet à deux scalaires sur le héros (masse totale, bonus). Six espèces en première version, points d'accroche placés à distance fixe prudente, village reporté."
+    },
+    {
+     "title": "Secoue-Verger (Shake Orchard)",
+     "score_0_10": 6,
+     "fatal_flaw": "Le moteur d'effets et ses synergies : 8 à 10 fruits, 12 à 15 animaux et des greffes, soit 30 à 40 règles conçues à la main dont les interactions (ordres de déclenchement, relances, combos infinis) génèrent des bugs combinatoires. De plus, un arbre en L-system doit rester lisible et touchable sur un écran de téléphone, ce qui est loin d'être acquis.",
+     "strongest_point": "Aucune physique réelle n'est nécessaire : chute, cascade et rangement en cagette sont de la logique sur graphe avec générateur à graine, donc simulables par milliers de parties sans rendu.",
+     "fix": "Remplacer le L-system par un arbre à gabarit fixe (3 étages, 12 à 15 emplacements de fruits larges). Chute résolue instantanément en logique puis rejouée en animation. Première version avec 5 fruits et 8 animaux, ordre de résolution strict documenté, tests de propriétés (terminaison, score borné) sur le moteur d'effets."
+    },
+    {
+     "title": "Gonfle ! (Puff Up)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun défaut fatal. Points de vigilance : les améliorations imbriquées (bulle qui se divise, bulles encaissées ré-avalables) introduisent des cas de score récursifs, et la garantie « quota atteignable sans chance extrême » dépend d'un robot dont les stratégies doivent ressembler au jeu humain.",
+     "strongest_point": "Le plus léger du lot : cercles, anneau, tests de recouvrement, tirage uniforme à graine, quasi aucun sprite, portrait et paysage identiques. Robot d'arrêt à seuil trivial à écrire.",
+     "fix": "Pas fixe, générateur à graine unique par ciel, objets à dérive lente plafonnés à environ 60. Livrer d'abord 8 améliorations non récursives et n'ajouter le ré-avalage qu'après un test de propriété bornant le score. Bulle rendue par texture pré-calculée plutôt que par dégradé recalculé à chaque frame."
+    },
+    {
+     "title": "Retourne-Crêpes (Flip Stack)",
+     "score_0_10": 9,
+     "fatal_flaw": "Aucun défaut fatal. Seule complexité cachée : chaque garniture-règle doit vivre à la fois dans le jeu et dans le solveur, et l'espace d'états explose avec les faces brûlées (9 crêpes signées, environ 186 millions d'états) ; l'optimum « honnête » devient ambigu dès que des ustensiles sont en jeu.",
+     "strongest_point": "Logique purement discrète, sans physique ni temps réel : états minuscules, solveur exact, tests unitaires exhaustifs, 60 images par seconde garanties, art en ellipses dessinées par code.",
+     "fix": "Une seule fonction de transition partagée par le jeu et le solveur. Limiter à 8 crêpes quand la face brûlée est active (environ 10 millions d'états, BFS bidirectionnel ou IDA* avec heuristique des ruptures). Afficher l'optimum calculé sans ustensiles. Pré-générer les piles par difficulté hors ligne pour ne pas faire attendre le téléphone."
+    },
+    {
+     "title": "Bascule (Clack Marbles)",
+     "score_0_10": 8.5,
+     "fatal_flaw": "Aucun défaut fatal. Risque : chaque nouvelle pièce (aiguillage à trois positions, tapis, godet qui déborde, tremplin qui renvoie en haut) complique la simulation et la génération à l'envers, et le tracé de rails courbes lisibles générés par code pour des réseaux arbitraires demande un vrai travail de mise en page.",
+     "strongest_point": "Aucune physique : la bille suit un chemin dans un graphe à bascules, la génération à l'envers garantit une solution et le comptage exhaustif des ordres (quelques dizaines de milliers d'entrelacements au plus) mesure la difficulté exactement.",
+     "fix": "Réseau en treillis régulier à couches (type planche de Galton) pour que le dessin des rails soit trivial. Animation par interpolation le long de segments précalculés. Limiter la première version à l'aiguillage simple, la cale et la goulotte tampon, et borner à 12 billes par planche pour garder le comptage exhaustif instantané."
+    },
+    {
+     "title": "Mille Ricochets (Skipping Stones)",
+     "score_0_10": 6.5,
+     "fatal_flaw": "La promesse de « ricochets sans fin » se heurte au moteur d'effets : grenouilles qui remettent le risque à zéro, tortues multiplicatrices et secondes chances créent des boucles infinies et des scores non bornés, tandis que les berges de forme arbitraire, les courants et les îlots ajoutent de vraies collisions polygonales au « rebond paramétrique simple ».",
+     "strongest_point": "Peu d'entités, physique maison paramétrique, hasard tiré par graine et affiché : simulable par milliers de lancers sans rendu pour régler les quotas.",
+     "fix": "Étang rectangulaire ou elliptique sans berges complexes. Trajectoire résolue rebond par rebond comme une suite discrète de points (pas d'intégration continue), chaque habitant déclenchable un nombre fini de fois par lancer et plafond dur de rebonds, vérifiés par test de terminaison sur des aménagements aléatoires."
+    },
+    {
+     "title": "Extinction des Feux (EN : Lights Out, City)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun défaut fatal côté logique. Le risque est le rendu : 10 000 fenêtres avec halo additif, plus les étoiles, plus un son par fenêtre éteinte saturent le remplissage d'écran et le canal audio d'un téléphone milieu de gamme si chaque fenêtre est un objet.",
+     "strongest_point": "L'état est un tableau de bits avec un automate de rallumage et un graphe de câbles : déterministe, trivial à tester et à simuler sur 1 000 nuits, art presque entièrement fait de rectangles.",
+     "fix": "Un quartier à l'écran à la fois (1 000 à 2 000 fenêtres) dessiné dans une texture dynamique mise à jour seulement pour les cases modifiées, halo pré-cuit dans la texture au lieu d'un mélange additif par fenêtre. Sons regroupés (au plus 8 à 10 voix, hauteur selon le rythme d'extinction). Balayage converti en cases par tracé de ligne entre deux positions du doigt."
+    },
+    {
+     "title": "Moi × 12 (EN : Me × 12)",
+     "score_0_10": 6,
+     "fatal_flaw": "Les fantômes rejouent des positions, pas des résultats : dès qu'un nouvel objet ou un panier-trampoline modifie une trajectoire, un ancien fantôme rate ce qu'il attrapait, par effet papillon. La « jouabilité garantie jusqu'à la boucle 12 » dépend des enregistrements du joueur et n'est donc pas vérifiable par robot, et la moindre divergence de pas de simulation casse tout.",
+     "strongest_point": "Simulation à pas fixe avec très peu d'entités (12 paniers, quelques dizaines d'objets), fantômes stockés en tableaux de positions, rendu en formes de code : léger et reproductible.",
+     "fix": "Supprimer les collisions entre objets et attribuer chaque objet capturé à son fantôme : la capture enregistrée est rejouée comme un évènement, pas resimulée. Trampolines à trajectoire de sortie fixe en arc précalculé. Positions en entiers, pas de 1/60 s découplé du rendu, test de rejeu bit à bit en intégration continue."
+    },
+    {
+     "title": "La Criée aux Fleurs (EN : Petal Drop)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun défaut fatal technique. Le coût caché est le contenu : 20 à 30 fleurs à règles d'adjacence plus des rivaux à comportements distincts, conçus et équilibrés à la main, et une interface dense (5 lots, 3 rivaux, jardin 4×4, budget) à faire tenir lisiblement sur un téléphone en portrait.",
+     "strongest_point": "Zéro physique : enchère à ticks, rivaux en triplets de données, score sur grille 4×4. Tout est logique pure, déterministe par graine, simulable par milliers de parties sans rendu.",
+     "fix": "Enchère pilotée par ticks logiques d'une seconde (pas par temps de frame) pour un comportement identique partout. Première version à 12 fleurs et 3 rivaux, règles limitées à quatre familles d'adjacence. Pose automatique proposée par défaut pour alléger l'interface. Robot glouton et robot patient pour régler prix et quotas."
+    },
+    {
+     "title": "Un Seul Trait (EN : One Line, One Flood)",
+     "score_0_10": 6.5,
+     "fatal_flaw": "Trois difficultés cachées : un automate d'eau à la fois convaincant, stable et strictement identique sur tous les appareils (les flottants et l'ordre de mise à jour comptent), la conversion du trait en barrière étanche (fuites en diagonale), et l'histogramme pré-calculé qui suppose soit un calendrier fini embarqué, soit des reconstructions régulières, avec des tracés automatiques aléatoires peu représentatifs de joueurs humains.",
+     "strongest_point": "Une seule décision puis une simulation sur grille grossière : très peu de code d'interaction, contenu quotidien entièrement dérivé de la date, aucun niveau fait main.",
+     "fix": "Automate en entiers sur une grille d'environ 96×160 avec ordre de balayage fixe, trait épaissi à 2 cellules en connexité 4. Rendu des cellules dans une texture (pas de particules). Histogramme calculé à l'exécution dans un worker à partir de la graine du jour avec des robots à gabarits (traits devant chaque maison, en travers du talweg), plutôt qu'embarqué. Tests de rejeu par somme de contrôle."
+    },
+    {
+     "title": "Sol Élastique (EN : Bouncy Ground)",
+     "score_0_10": 4,
+     "fatal_flaw": "300 billes en collision entre elles et avec un sol déformable à ressorts, plus des mutations collantes et de division qui multiplient les entités : c'est exactement le cas à éviter (masse d'entités, physique difficile à stabiliser et à rendre reproductible). La règle « un lancer correct franchit chaque obstacle » est invérifiable simplement pour une foule étalée.",
+     "strongest_point": "Aucun sprite à produire et une idée d'entrée unique très claire ; la génération par segments tirés d'une table reste simple.",
+     "fix": "Supprimer les collisions bille contre bille (billes fantômes avec simple répulsion visuelle), sol modélisé comme une carte de hauteurs 1D régie par une équation d'onde à pas fixe, 120 à 150 billes au maximum avec division plafonnée, mutation « collante » retirée. Robot à gabarit de lancer testant le taux de survie par segment."
+    }
+   ]
+  },
+  {
+   "lens": "hook-retention",
+   "reviews": [
+    {
+     "title": "Boulet (titre de travail : « Tout doit tomber »)",
+     "score_0_10": 7.5,
+     "fatal_flaw": "Le plaisir dépend entièrement de la sensation du pendule : si donner de l'élan par glissements demande plus de 5 à 10 s avant le premier impact, ou si l'effondrement sur grille (sans corps rigides) paraît mécanique, le joueur part avant la première cascade. L'expiration du permis avec reconstruction à 50 % punit en plus les joueurs moyens.",
+     "strongest_point": "La démolition se comprend sans un mot et fait une vignette très cliquable (boulet, immeuble qui s'écroule). La ligne d'horizon comme barre de progression donne une raison visible de continuer jusqu'à la fin.",
+     "fix": "Démarrer chaque manche avec le boulet déjà en mouvement pour que le premier impact arrive en moins de 3 s. Ajouter des débris à inertie (quelques gros blocs en fausse physique) pour vendre la cascade. Remplacer la reconstruction à 50 % par un simple bonus manqué pendant les 3 premiers immeubles."
+    },
+    {
+     "title": "Dix Mille Ricochets",
+     "score_0_10": 6.5,
+     "fatal_flaw": "Le spectacle est pauvre : une bande d'eau 1D et un galet donnent une vignette terne et un jeu visuellement identique de la minute 1 à la minute 60. Le tap en rythme sur des rebonds de plus en plus serrés devient vite injouable, et la limite de 10 lancers par « journée » avec bilan casse le redémarrage instantané.",
+     "strongest_point": "L'échec qui construit un gué permanent : aucune manche n'est perdue, et le drapeau qui avance est une progression lisible et personnelle. Le « plic » à hauteur montante est un très bon signal sonore.",
+     "fix": "Supprimer le quota de 10 lancers et le bilan. Remplacer le tap par rebond par un maintien/relâche tolérant, ou un tap seulement sur les objets bonus. Changer le décor tous les 2 à 3 km (roseaux, cascade, mer, banquise) et montrer la rive d'en face dès le premier écran."
+    },
+    {
+     "title": "Grande Marée",
+     "score_0_10": 5.5,
+     "fatal_flaw": "30 s de modelage avant la première récompense, avec un geste ambigu (maintenir creuse, glisser dépose) sur un profil 1D : le joueur ne sait pas ce qu'est un bon château avant d'avoir perdu plusieurs vagues. La construction lente précède le plaisir, ce qui est exactement la longue mise en place à pénaliser.",
+     "strongest_point": "La vague comme juge visible et inévitable est un excellent moment de tension, et l'échelle de 10 cm à 1 km donne un but clair.",
+     "fix": "Première vague à 8 s sur un château déjà à moitié construit, puis phases de modelage de 12 à 15 s. Un seul geste (glisser = pousser le sable). Afficher en fantôme la ligne d'eau attendue pour que la règle se lise sans texte."
+    },
+    {
+     "title": "Sillons",
+     "score_0_10": 6.5,
+     "fatal_flaw": "Les règles qui font l'intérêt (évaporation selon la case, division aux embranchements, rétention sur le vert) sont invisibles sans explication, et la saison sèche qui retransforme le vert en sable détruit la récompense centrale, la carte qui verdit pour de bon. Ce recul risque de faire partir le joueur vers la 5e journée.",
+     "strongest_point": "Tracer une ligne et voir l'eau puis la verdure la suivre est immédiatement satisfaisant. La carte qui change de couleur est une progression qu'on voit, et le contraste ocre/vert se lit bien en vignette.",
+     "fix": "Supprimer la régression : les cases isolées ne redeviennent pas sable, elles cessent seulement de produire (teinte jaunie). Montrer l'évaporation par l'amincissement du filet d'eau. Faire fleurir la première graine en moins de 5 s, avec une source collée aux graines sur la carte 1."
+    },
+    {
+     "title": "Bulle",
+     "score_0_10": 7,
+     "fatal_flaw": "La profondeur est mince : tenir/relâcher sans autre décision s'épuise vers 5 à 7 minutes si chaque échelle n'apporte que de nouveaux sprites. L'averse qui lessive le butin non dépensé est une punition peu lisible qui tombe sur les joueurs les plus hésitants.",
+     "strongest_point": "C'est le concept le plus immédiat du lot : un doigt, une bulle qui gonfle, un danger visible. Le dézoom d'échelle (pois, maison, planète) est une récompense spectaculaire et une promesse claire pour la vignette.",
+     "fix": "Donner à chaque échelle une vraie règle nouvelle (objets qui fuient, piquants qui chassent la bulle, bulles qui fusionnent) plutôt qu'un simple changement de décor. Retirer l'averse, ou la limiter à un bonus perdu. Premier dézoom avant la 3e minute."
+    },
+    {
+     "title": "Tout Doit Tomber (EN : Timber Town)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun flaw mortel, mais un risque sérieux : 8 à 15 lâchers avant la chute repoussent la récompense à 25-30 s par manche, et un joueur qui empile mal obtient une chute décevante dès la première manche. Matter.js avec des piles et des dominos peut aussi ramer sur mobile bas de gamme, ce qui ruinerait le moment clé.",
+     "strongest_point": "Inverser l'empilement (l'effondrement est la récolte) se comprend en une image, et la tour de frigos et de vaches qui s'abat sur des maisons fait la meilleure vignette des vingt. Les quartiers à règle physique changeante et la fin réelle soutiennent les 10 minutes et plus.",
+     "fix": "Manche 1 avec 4 objets seulement et une chute garantie spectaculaire en moins de 12 s, puis allonger progressivement. Plafonner le nombre de corps actifs et endormir les débris pour tenir 60 images par seconde. Rendre le bouton « pousser » disponible dès le début."
+    },
+    {
+     "title": "Sillage (EN : Afterline)",
+     "score_0_10": 6,
+     "fatal_flaw": "L'idée (le tracé devient un mur) ne se comprend qu'au deuxième tir, et l'esthétique néon abstraite donne une vignette générique noyée parmi les casse-briques. La structure à quota en 5 tirs fait échouer les débutants sans qu'ils sachent pourquoi, et une balle coincée dans une cage, c'est de l'attente passive.",
+     "strongest_point": "Le couloir à ricochets qu'on a soi-même dessiné, avec la gamme sonore qui monte, est un moment très fort, et le dessin final partageable est unique à chaque joueur.",
+     "fix": "Salle 1 avec un tracé déjà posé pour que le premier tir ricoche 15 fois. Ajouter un bouton d'accélération ou une fin automatique quand la balle boucle. Pas d'échec possible sur les 3 premières salles. Donner un thème concret (billard, flipper lumineux avec personnage) pour la vignette."
+    },
+    {
+     "title": "Ça Repousse (EN : Bounce Garden)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun flaw mortel, mais deux risques. Les premiers lancers sont courts et plats avant que la piste existe, alors que c'est la minute décisive. En fin de partie, chaque lancer retraverse toute la piste déjà cultivée, ce qui allonge l'attente avant la zone nouvelle. Le déracinement/déplacement de champignons ajoute un menu de gestion qui ralentit la boucle.",
+     "strongest_point": "Le lanceur à améliorations a fait ses preuves sur les portails web, et l'échec qui plante un trampoline permanent rend chaque lancer utile. Le personnage-graine expressif et la montagne visible au loin donnent une vignette et un but.",
+     "fix": "Placer 2 ou 3 champignons d'origine pour que le tout premier lancer enchaîne déjà trois rebonds. Débloquer un point de départ avancé à chaque biome, ou accélérer automatiquement la traversée des zones connues. Reporter le déplacement de champignons après 10 minutes et le réduire à un glisser direct sur la carte."
+    },
+    {
+     "title": "Mille Morceaux (EN : Ten Thousand Pieces)",
+     "score_0_10": 7.5,
+     "fatal_flaw": "Gribouiller au hasard est probablement la stratégie optimale, donc la maîtrise s'épuise vite et le temps de jeu plafonne vers 6 à 8 minutes. Dix mille polygones découpés en temps réel menacent aussi la fluidité, et un ralentissement au pic tue précisément le moment promis.",
+     "strongest_point": "Le geste de trancher est connu de tous et gratifiant dès la première seconde, sans rien à lire. La pastèque géante qui explose en confettis est une vignette et une vidéo courte évidentes.",
+     "fix": "Récompenser la précision : bonus pour un trait qui traverse beaucoup de morceaux d'un coup, objets à règle propre dès la manche 3 (gelée qui se recolle). Convertir les petits morceaux en particules sans collision pour tenir la fréquence d'images. Ajouter un tiroir d'améliorations permanentes visibles pour porter la session."
+    },
+    {
+     "title": "Queue Leu Leu (EN : Tag Along)",
+     "score_0_10": 6.5,
+     "fatal_flaw": "Le balancier à un bouton a une barrière d'adresse réelle : une bonne part des joueurs tombent en boucle pendant la première minute. La chaîne qui alourdit et modifie l'élan rend le contrôle moins prévisible justement quand on réussit. Dépasser 50 % de joueurs après une minute est douteux sans assistance.",
+     "strongest_point": "La guirlande de bestioles qui pendouille et s'écrase en cascade est charmante et fait une bonne vignette. Le build visible physiquement, choisi par la trajectoire plutôt que par un menu, est élégant.",
+     "fix": "Première zone sans sol mortel (filet rebondissant) avec accroche automatique généreuse, et courbe de poids très douce pour les 5 premières créatures. Afficher l'arc prévu au relâchement pendant les premiers runs. Faire apparaître le village-arbre dès la fin du premier run."
+    },
+    {
+     "title": "Secoue-Verger (Shake Orchard)",
+     "score_0_10": 4.5,
+     "fatal_flaw": "Le fun repose sur la compréhension de règles : maturité = probabilité, séries et suites dans la cagette, effets des animaux, greffes, taille du « paquet ». Rien de cela ne se devine en 5 secondes, et il n'y a que 3 gestes par journée, donc très peu d'action. Le public qui clique sur une vignette de pommier attend un jeu de ferme, pas un Balatro.",
+     "strongest_point": "Rendre le hasard visible et tactile sur l'arbre est une vraie idée, et la cascade de fruits qui se décrochent est agréable à regarder.",
+     "fix": "Réduire le score à une règle unique visible (trois fruits identiques voisins fusionnent). Passer à 8-10 secousses rapides par journée avec repousse immédiate. Supprimer l'échec de commande sur le premier run et n'introduire les animaux qu'un par un, chacun démontré par son animation."
+    },
+    {
+     "title": "Gonfle ! (Puff Up)",
+     "score_0_10": 5.5,
+     "fatal_flaw": "Le seuil d'éclatement tiré au hasard dans un anneau est vécu comme injuste : le joueur relâche « à temps » et perd quand même sans comprendre. Avec 5 souffles et un quota, deux éclatements malchanceux terminent un run dès le premier ciel. C'est la version la moins lisible et la moins spectaculaire de l'idée de bulle, sans le dézoom d'échelle.",
+     "strongest_point": "Le dosage continu du risque par un seul appui maintenu est immédiat, et l'anneau de danger remodelable est une bonne base de build.",
+     "fix": "Rendre le danger déterministe et visible (épines mobiles, peau qui se fissure à un point fixe) et garder l'aléa uniquement sur les gains. Fusionner avec « Bulle » : conserver son changement d'échelle et y greffer le choix d'1 amélioration sur 3."
+    },
+    {
+     "title": "Retourne-Crêpes (Flip Stack)",
+     "score_0_10": 5,
+     "fatal_flaw": "Le retournement de préfixe est contre-intuitif : la plupart des joueurs tâtonnent sans stratégie, et l'affichage du nombre de coups optimal, avec un bocal qui se vide à chaque coup en trop, transforme ce tâtonnement en punition. C'est un casse-tête cérébral et lent, sans montée en puissance visible.",
+     "strongest_point": "Un seul geste, une animation de retournement drôle, et un état gagné (la pyramide) qui se lit instantanément. Le thème crêpes donne une vignette correcte.",
+     "fix": "Retirer le coût par coup supplémentaire sur le premier service : étoiles bonus au lieu de pénalité. Commencer à 3-4 crêpes et montrer en fantôme le résultat du retournement avant de valider. Ajouter une crêperie persistante qui s'agrandit pour donner une raison de revenir."
+    },
+    {
+     "title": "Bascule (Clack Marbles)",
+     "score_0_10": 5,
+     "fatal_flaw": "Le puzzle exige de simuler mentalement l'état des aiguillages sur plusieurs billes : c'est un effort de planification que le public large abandonne vite, et les 3 jetons d'erreur pour tout un parcours sanctionnent durement l'essai-erreur naturel. L'appui long pour l'aperçu est un geste caché que beaucoup ne découvriront pas.",
+     "strongest_point": "Le plaisir sensoriel du circuit en bois (roulement, « clac ») est réel, et le plateau qui se résout seul après une décision est agréable à regarder. La génération à l'envers garantit des planches solvables.",
+     "fix": "Afficher l'aperçu du trajet en permanence pour la bille de tête. Remplacer les jetons d'erreur par une simple perte d'étoile et un bouton annuler. Planches d'ouverture à 2 billes et 1 aiguillage, résolues en 10 s, avec un atelier persistant à décorer comme fil rouge."
+    },
+    {
+     "title": "Mille Ricochets (Skipping Stones)",
+     "score_0_10": 5,
+     "fatal_flaw": "Le joueur fait un geste puis regarde : l'essentiel de la manche est passif, et le tirage aléatoire contre la jauge de risque fait couler le galet sans faute de sa part. Le cœur du jeu (placer des habitants) est une mise en place qui n'apparaît qu'après le premier étang, donc la première minute montre un jeu de lancer quelconque.",
+     "strongest_point": "L'étang qu'on aménage et qui persiste pendant tout le run donne une machine à réactions en chaîne personnelle, avec un son de rebond à hauteur montante très gratifiant.",
+     "fix": "Donner un rôle actif pendant le vol (un tap par rebond pour baisser le risque, comme dans « Dix Mille Ricochets »). Faire placer une grenouille avant le tout premier lancer. Rendre le naufrage déterministe (seuil visible) plutôt que tiré au sort."
+    },
+    {
+     "title": "Extinction des Feux (EN : Lights Out, City)",
+     "score_0_10": 6,
+     "fatal_flaw": "Un compteur qui descend et un écran qui s'assombrit vont contre le réflexe de récompense, et les habitants qui rallument derrière soi donnent une impression de travail défait. La vignette sombre se voit mal sur une grille de portail. Balayer des rectangles reste un geste pauvre en décision passé les 5 premières minutes.",
+     "strongest_point": "Le balayage qui éteint en cascade avec des clics accordés est immédiat et apaisant, et le ciel étoilé qui se révèle est une récompense originale et belle. La fin réelle est claire.",
+     "fix": "Faire du ciel la vedette : compteur d'étoiles qui monte, constellations qui s'animent, vignette centrée sur la Voie lactée au-dessus d'une ville à moitié éteinte. Limiter le rallumage à des cibles ponctuelles à attraper (un habitant qu'on endort d'un tap). Disjoncteurs en chaîne dès la première nuit."
+    },
+    {
+     "title": "Moi × 12 (EN : Me × 12)",
+     "score_0_10": 5,
+     "fatal_flaw": "La première boucle est un banal jeu de panier qui rattrape des fruits. L'idée qui fait tout l'intérêt (les fantômes) n'apparaît qu'après 8 à 16 s et ne se comprend pas sur une vignette. La charge mentale grimpe vite, un fantôme raté pourrit toutes les boucles suivantes, et trois objets au sol arrêtent tout.",
+     "strongest_point": "Le moment où six paniers fantômes se passent les fruits en synchronisation, avec la mélodie qui s'enrichit, est mémorable et très partageable en vidéo.",
+     "fix": "Boucles de 4 à 5 s au début pour que le premier fantôme arrive en moins de 6 s. Démarrer avec un fantôme préenregistré déjà actif. Réenregistrement gratuit de la dernière boucle, et échec remplacé par un score plutôt qu'un arrêt pendant les premières parties."
+    },
+    {
+     "title": "La Criée aux Fleurs (EN : Petal Drop)",
+     "score_0_10": 3.5,
+     "fatal_flaw": "Tout repose sur la lecture : prix qui baissent, budget, goûts et seuils de trois rivaux, règles d'adjacence par fleur, quota. Cinq étiquettes chiffrées à surveiller en temps réel, puis un placement sur grille, puis un comptage passif. Incompréhensible en 5 secondes, et la vignette (des fleurs avec des prix) ne promet aucune action.",
+     "strongest_point": "L'enchère descendante en temps réel crée une vraie tension d'une seconde, et le tap juste avant la main rivale est un bon moment.",
+     "fix": "Réduire à une seule fleur aux enchères à la fois avec un seul rival visible, supprimer le budget chiffré (jauge), et remplacer la grille 4×4 par un bouquet à règle unique (couleurs identiques voisines). Même ainsi, ce concept convient mieux à une version payante qu'à un portail web."
+    },
+    {
+     "title": "Un Seul Trait (EN : One Line, One Flood)",
+     "score_0_10": 5,
+     "fatal_flaw": "La partie phare dure 40 secondes en un seul essai : c'est incompatible avec 10 minutes de jeu moyen, et les modes annexes (expédition, entraînement) sont le vrai jeu mais relégués au second plan. L'histogramme simulé présenté à la place des scores réels affaiblit la promesse de comparaison, et on ne saisit pas pourquoi un trait est meilleur qu'un autre sans rejouer.",
+     "strongest_point": "Un geste, puis 20 s de déluge à regarder : l'accroche se comprend sans texte et l'image de résultat est faite pour être partagée. Le rendez-vous quotidien donne une vraie raison de revenir.",
+     "fix": "Faire de l'expédition le mode par défaut dès l'ouverture, avec 3 essais par vallée et fantôme du trait précédent pour apprendre. Garder la vallée du jour comme bonus à essai unique. Utiliser le classement du portail au lieu d'un histogramme simulé."
+    },
+    {
+     "title": "Sol Élastique (EN : Bouncy Ground)",
+     "score_0_10": 7.5,
+     "fatal_flaw": "Jouer le sol plutôt qu'un personnage demande un instant d'adaptation, et un troupeau étalé rend un seul lancer incapable de sauver tout le monde : le joueur voit son compteur fondre sans pouvoir y remédier. Il manque aussi une progression permanente visible dans les 5 premières minutes.",
+     "strongest_point": "300 billes à gros yeux projetées en gerbe par un sol-élastique : nouveau, drôle, compris en un geste, et une vignette comme une vidéo courte très cliquables. Les échecs sont comiques plutôt que frustrants.",
+     "fix": "Regrouper le troupeau avant chaque obstacle (goulet ou barrière qui s'ouvre) pour qu'un bon lancer en sauve 80 %. Première zone avec un seul ravin et une main fantôme montrant tirer-relâcher. Montrer le nid qui se remplit à la fin de chaque zone, avec un premier déblocage avant la 4e minute."
+    }
+   ]
+  },
+  {
+   "lens": "originality-clone",
+   "reviews": [
+    {
+     "title": "Boulet (titre de travail : « Tout doit tomber »)",
+     "score_0_10": 3,
+     "fatal_flaw": "Créneau déjà occupé sur le portail visé. « Wrecking Launch » est sur CrazyGames avec les tags One Button + Incremental + Destroy : balancer un boulet, relâcher au bon moment, gagner de l'argent par immeuble démoli, acheter des améliorations (https://www.crazygames.com/game/wrecking-launch-tic). Sur itch : « WRECK LOOP » (boulet + contrats chronométrés + crédits, https://itch.io/t/6993626/wreck-loop-tow-a-wrecking-ball-and-demolish-city-blocks-free-browser-game) et « Smash Down: Demolition Ball » (https://itch.io/games/tag-upgrades/tag-wrecking-ball). Constat tiré des extraits de recherche, jeux non joués. Le « on ne clique jamais, on balance » ne se voit pas en vignette : un boulet qui casse un immeuble ressemble à tous les autres. Le titre de travail est en plus identique à celui du concept d'empilement.",
+     "strongest_point": "L'élan construit par le geste plutôt que par le clic, et la ligne d'horizon de la ville qui sert de barre de progression et de fin. Thème sans dérive (ni jeu d'argent, ni horreur, ni alcool).",
+     "fix": "Abandonner tel quel, ou changer l'objet : garder le pendule mais retirer le couple boulet/immeuble (cloche géante, araignée au bout de son fil, lustre). Sinon fusionner l'idée de skyline-sauvegarde dans Timber Town, dont le twist est bien plus visible."
+    },
+    {
+     "title": "Dix Mille Ricochets",
+     "score_0_10": 4,
+     "fatal_flaw": "L'incrémental de ricochets existe déjà et il est médiatisé : « RippleLoop – Incremental game about skipping stones » (https://itch.io/games/new-and-popular/tag-incremental/tag-stone-skipping, article https://www.thenerdytype.com/post/rippleloop-turns-skipping-stones-into-an-incredibly-satisfying-incremental), avec exactement « lancer, rebondir, améliorer, aller plus loin ». S'y ajoutent « Ricochet Clicker » et « Obby: +1 Stone Skipping » (https://yandex.com/games/app/obby-1-stone-skipping-625168). Constat sur extraits, non joués. Le pitch et le titre seront lus comme un clone ; le twist des îlots n'apparaît qu'après 20 galets, donc absent de la vignette et des 5 premières secondes. Doublon interne avec « Mille Ricochets ».",
+     "strongest_point": "« L'échec construit le monde » : les galets coulés forment un gué permanent. C'est le seul élément que je n'ai vu décrit chez aucun concurrent, et il donne une fin physique lisible.",
+     "fix": "Faire du gué le sujet, pas du ricochet : titre et vignette sur la pile de pierres qui émerge (« Le Gué »), îlot visible dès le 3e lancer et non le 20e. À défaut, abandonner au profit de « Ça Repousse », qui porte la même idée sans le thème déjà pris."
+    },
+    {
+     "title": "Grande Marée",
+     "score_0_10": 5,
+     "fatal_flaw": "Le pitch « construire un château de sable avant la marée » est déjà la description mot pour mot de plusieurs jeux itch (« Build a sandcastle before the tide. Every wave climbs higher », « Build your own sandcastles and see if they survive the tide », plus « Sandcastle » de lbmadscientist) : https://itch.io/games/tag-sandcastle. Aucun n'a de signal de succès visible et je n'ai pas trouvé de version incrémentale à échéance, mais le thème n'est pas neuf et un joueur dira « encore un château de sable ». Constat sur extraits.",
+     "strongest_point": "La conservation du sable (creuser ici crée une douve là) est une vraie règle originale, tactile et lisible ; la vague comme « facture » visible est une bonne traduction de Bills Must Be Paid. Thème parfaitement propre.",
+     "fix": "Mettre la règle « sable en quantité fixe » dans la vignette et la première seconde (le trou se creuse sous le doigt pendant que le mur monte). Vérifier en jouant les 2 ou 3 jeux itch du tag avant de s'engager, et éviter le mot « tide/marée » seul dans le titre anglais."
+    },
+    {
+     "title": "Sillons",
+     "score_0_10": 5,
+     "fatal_flaw": "Le thème « verdir un désert en incrémental » est déjà pris en 2026 : un incrémental actif où l'on transforme un désert en forêt (vidéo https://www.youtube.com/watch?v=Z2IrFiqpEVo), « I created a game where you have to turn the entire desert green » (https://www.reddit.com/r/IndieGameDevs/comments/1xregc5/i_created_a_game_where_you_have_to_turn_the/) et « Keep Watering » (https://www.youtube.com/watch?v=0-Ba9uB3CFo). Le geste « tracer un chemin pour l'eau » rappelle par ailleurs Where's My Water et les jeux de tuyaux. Je n'ai pas trouvé la combinaison exacte tracé + manche chronométrée, mais ni le thème ni le geste ne sont neufs séparément. Constat sur extraits.",
+     "strongest_point": "La progression est la couleur de la carte et non un nombre, et l'oasis finale est un dessin propre à chaque joueur, donc partageable. C'est une identité visuelle réelle.",
+     "fix": "Quitter le désert (thème déjà exploité) pour un support où le tracé EST l'image : givre qui fond, encre sur papier, lave qui fertilise. Faire du dessin final le résultat partagé dès la première manche."
+    },
+    {
+     "title": "Bulle",
+     "score_0_10": 5,
+     "fatal_flaw": "Le fantasme « grossir en avalant tout, du pois à la planète, avec dézoom par paliers » est celui de Katamari, Hole.io et Tasty Planet : déjà vu des dizaines de fois sur les portails, donc étiquette « générique » probable malgré le geste différent. Doublon interne avec « Gonfle ! ». Vocabulaire à surveiller : « encaisser » et « tenter sa chance » tirent vers le jeu d'argent, même si ici le danger est visible et sans hasard. Aucun clone direct trouvé pour le geste tenir/relâcher, mais ma recherche sur ce point n'a rien donné de pertinent, ce qui n'est pas une preuve d'absence.",
+     "strongest_point": "Aucun hasard caché : l'épine se voit et se déplace, donc le « s'arrêter à temps » est une adresse, pas un pari. C'est la version propre de la mécanique 8.",
+     "fix": "Fusionner avec « Gonfle ! » en gardant cette version sans tirage aléatoire. Remplacer l'escalade d'échelle à la Katamari par une règle propre à la bulle (bulles qui restent en l'air et se ré-avalent, fusion). Bannir « encaisser » de l'interface et du pitch."
+    },
+    {
+     "title": "Tout Doit Tomber (EN : Timber Town)",
+     "score_0_10": 7,
+     "fatal_flaw": "La première moitié de la manche est un jeu d'empilement à grue (Tower Bloxx, Stack, des centaines de clones sur les portails) : si la vignette ou les 5 premières secondes montrent l'empilement, un portail et les joueurs y verront un clone de plus. Ma recherche n'a remonté que des jeux d'empilement classiques (ex. https://plays.org/physics-stack/), aucun où la chute est la récolte, mais une seule requête ne prouve pas l'absence. Titre français partagé avec le concept Boulet.",
+     "strongest_point": "Inversion nette et visible : l'effondrement est le but, pas l'échec. L'image de la tour d'objets absurdes qui s'abat sur un quartier en dominos est lisible sans texte et se prête à la vidéo courte. Thème sans dérive.",
+     "fix": "Vignette et première seconde sur la chute, jamais sur l'empilement. Raccourcir la phase d'empilement (5 à 8 objets) et donner un vrai contrôle sur la direction de chute, pour que le jeu soit perçu comme un jeu de démolition par domino. Garder « Timber Town », libérer le titre français."
+    },
+    {
+     "title": "Sillage (EN : Afterline)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun clone trouvé, mais le genre « roguelite de balles qui rebondissent » se remplit vite : BALL x PIT, et « Paklonk! », roguelite de balles et de murs annoncé le 02/12/2026 (https://rogueliker.com/paklonk-announced-steam-page-trailer/, mécanique exacte non vérifiée). Le rendu « néon sur fond noir » est le style le plus générique des portails et peut suffire à faire classer le jeu comme asset flip, quelle que soit la mécanique.",
+     "strongest_point": "Le twist est immédiatement visible et, à ma connaissance, non exploité : la trajectoire devient un mur, on joue dans son propre dessin (un peu de Tron/Snake appliqué à Peggle). L'image partagée du défi quotidien est unique par joueur. Structure à quota sans carte ni imagerie de casino.",
+     "fix": "Abandonner le néon pour une matière identifiable (encre, craie, fil de laine tendu entre des clous) afin que la capture ne ressemble à aucun jeu de balles existant. Vérifier Paklonk! à sa sortie. Faire du tracé figé le centre de la vignette."
+    },
+    {
+     "title": "Ça Repousse (EN : Bounce Garden)",
+     "score_0_10": 6,
+     "fatal_flaw": "La base est le lanceur Flash le plus copié qui soit (Burrito Bison, Learn to Fly, Toss the Turtle) : catapulte, tap en vol, distance = monnaie. Les trampolines sur la piste existent déjà dans ces jeux ; la nouveauté est qu'ils sont posés par les crashs du joueur, ce qui ne se voit pas au premier lancer. Même idée que « Dix Mille Ricochets » (doublon interne). Ma requête de recherche sur ce twist précis n'a rien donné d'exploitable : absence de clone non vérifiée.",
+     "strongest_point": "L'échec qui plante un rebond permanent, plus la possibilité de déplacer les champignons, transforme le lanceur en jardinage de piste : décision réelle, carte unique par joueur.",
+     "fix": "Faire pousser le champignon dès le tout premier crash, en gros plan, et faire rebondir dessus au deuxième lancer, pour que le twist soit vu en 10 secondes. Vignette : la piste de champignons, pas la catapulte. Refaire une recherche ciblée (« launcher persistent bounce pads ») avant de trancher."
+    },
+    {
+     "title": "Mille Morceaux (EN : Ten Thousand Pieces)",
+     "score_0_10": 4,
+     "fatal_flaw": "Geste, cadrage et fruit sont ceux de Fruit Ninja : la pastèque tranchée au doigt sera lue comme un clone avant que la multiplication ne soit comprise. Et le croisement « trancher + incrémental » est déjà encombré en 2026 : « SliceCremental » (https://pipapou.itch.io/slicecremental), « Slice Fruit Incremental » (https://gumu-gu.itch.io/slice-fruit-incremental), « Slice of Fortune » (https://bitbybitoriginal.itch.io/slice-of-fortune), plus un projet annoncé sur r/incremental_games. Constat sur extraits ; je n'ai pas vérifié si l'un d'eux garde les morceaux en jeu.",
+     "strongest_point": "La règle « rien ne disparaît, tout se recoupe » est une vraie application de « multiplier une variable par 10 000 » et produit un spectacle de masse à partir d'une seule forme dessinée par code.",
+     "fix": "Sortir du fruit et du couteau : découper du papier, du verre, un glaçon, une planète, avec un outil qui n'est pas une lame (fil, laser, cheveu). Montrer le nuage de 2 000 morceaux dans la vignette, pas le premier trait. Jouer SliceCremental avant de décider."
+    },
+    {
+     "title": "Queue Leu Leu (EN : Tag Along)",
+     "score_0_10": 5,
+     "fatal_flaw": "Le verbe et le contrôle sont ceux de Stickman Hook (maintenir pour s'accrocher, relâcher pour voler), que l'audit qualifie lui-même de « formule ancienne et clonée » : un portail qui en héberge déjà des dizaines verra d'abord un jeu de grappin de plus. Le dépôt au nid décrit comme « encaisser ou pousser sa chance » est un vocabulaire à éviter. Pas de recherche spécifique faite sur le twist de la chaîne.",
+     "strongest_point": "Le build physiquement accroché au personnage : la guirlande de bestioles se voit, pèse et se cogne. C'est lisible en vignette et drôle à l'échec.",
+     "fix": "Rendre la chaîne actrice et pas seulement lest : elle s'enroule, s'accroche, sert elle-même de second grappin. Personnage non stickman et silhouette de guirlande en vignette. Reformuler le nid sans « encaisser »."
+    },
+    {
+     "title": "Secoue-Verger (Shake Orchard)",
+     "score_0_10": 6,
+     "fatal_flaw": "Deux risques. D'abord un jeu de 2026 sur le même geste : « Shake It Co! », où l'on secoue un arbre fruitier pour faire fortune (https://www.youtube.com/watch?v=YZE0S51JFRk) ; je n'ai lu que des titres de vidéos, genre et structure non vérifiés. Ensuite la cagette où « trois pommes côte à côte fusionnent en bocal doré » avec multiplicateur qui gonfle est, visuellement, une ligne gagnante de machine à sous à symboles de fruits : dérive vers l'imagerie de jeu d'argent, exactement ce que le trou 2 de l'audit demande d'éviter. La structure reste par ailleurs celle de Balatro trait pour trait.",
+     "strongest_point": "La chance est un objet qu'on touche : chaque fruit affiche sa probabilité par sa maturité, et on truque le hasard sur l'arbre, pas dans un menu. C'est la meilleure réponse du lot au trou « manipuler la chance sans casino ».",
+     "fix": "Remplacer la cagette en ligne par un score lié à la chute elle-même (cascade, fruits qui en décrochent d'autres, poids). Changer de fruits-symboles (pas de cerises, pas d'alignement de trois, pas de doré). Vérifier Shake It Co! en y jouant."
+    },
+    {
+     "title": "Gonfle ! (Puff Up)",
+     "score_0_10": 3,
+     "fatal_flaw": "Dérive vers le jeu d'argent. « Maintenir pendant que le gain monte, relâcher pour encaisser avant un seuil d'éclatement tiré au hasard » est la définition exacte des jeux de casino de type « crash » (Aviator et dérivés). Afficher l'anneau ne change pas la nature de la boucle : c'est un pari à multiplicateur avec retrait. Risque de refus pour un jeu 12+ et de commentaires « c'est un crash game ». Doublon interne avec « Bulle ».",
+     "strongest_point": "Le dosage continu du risque par un seul appui maintenu, et l'idée de remodeler la zone de danger par les améliorations.",
+     "fix": "Supprimer le tirage aléatoire : le danger doit être un objet visible et mobile (version « Bulle »). Fusionner les deux concepts, garder d'ici les bulles ré-avalées et la bulle qui se divise, et retirer « encaisser », « ×2 » flottants et tout compteur qui monte pendant l'appui."
+    },
+    {
+     "title": "Retourne-Crêpes (Flip Stack)",
+     "score_0_10": 3,
+     "fatal_flaw": "Reskin d'un problème de manuel et d'une appli existante : « Pancake Flip: Stack Sort Game » sur Google Play, même thème, même spatule, même règle (https://play.google.com/store/apps/details?id=com.pancakeflipgame), et une version web jouable depuis des années (https://www.movingai.com/SAS/PAN/). Le tri de crêpes est aussi un exercice d'algorithmique classique, avec solutions partout. Le jeu de base n'a aucune nouveauté ; seules les garnitures-règles en ont, et elles n'apparaissent ni dans le pitch ni dans la vignette.",
+     "strongest_point": "Honnêteté du puzzle : nombre de coups optimal affiché, solvabilité garantie par le solveur, pas de chrono. Bonne réponse au trou 5 de l'audit.",
+     "fix": "Si on garde l'idée, changer complètement d'habillage et faire des modificateurs le jeu dès la première pile (deux piles, faces brûlées, crêpes collées), présenté comme un quotidien « combien de coups au-dessus de l'optimal ». Sinon abandonner : c'est le concept le plus exposé au reproche de clone."
+    },
+    {
+     "title": "Bascule (Clack Marbles)",
+     "score_0_10": 5,
+     "fatal_flaw": "Rayon « tri de billes » saturé et un voisin direct : « Marble Gates: Ball Sort Puzzle » (lâcher les billes depuis des colonnes, elles roulent vers le tube de leur couleur, https://play.google.com/store/apps/details?id=com.marblegates.sortpuzzle ; je n'ai pas vérifié si les portes basculent), plus « Marble Sort » de Voodoo (77 000 notes, https://apps.apple.com/us/app/marble-sort-ball-color-puzzle/id6754558455). En vignette, billes colorées + godets colorés = clone de tri, quelle que soit la règle. L'aiguillage à bascule lui-même vient du jouet Turing Tumble.",
+     "strongest_point": "Le plateau à mémoire : chaque bille réécrit le chemin de la suivante, donc l'ordre est tout le puzzle. Règle profonde, déterministe, générée avec solution garantie, sans jeton vendu.",
+     "fix": "Sortir visuellement du rayon « ball sort » : bois brut, une seule couleur de bille et des godets à remplir en nombre plutôt qu'en couleur, ou faire de la bascule le héros de la vignette (gros plan sur le « clac »). Jouer Marble Gates pour mesurer le recouvrement réel."
+    },
+    {
+     "title": "Mille Ricochets (Skipping Stones)",
+     "score_0_10": 4,
+     "fatal_flaw": "Même thème déjà pris que l'autre concept de ricochets : « RippleLoop » (https://www.thenerdytype.com/post/rippleloop-turns-skipping-stones-into-an-incredibly-satisfying-incremental), dont les extraits mentionnent aussi des « pouvoirs » à débloquer. Par-dessus, la structure est celle de BALL x PIT et de Peggle à quota. Et la « chance de couler » tirée à chaque rebond, avec jauge qui monte, est un pari répété : le joueur regarde des tirages sans agir, ce qui rapproche la boucle d'un jeu de hasard plus que d'un jeu d'adresse. Doublon interne.",
+     "strongest_point": "Le joueur pose lui-même les habitants sur l'étang et l'aménagement persiste pendant le run : c'est un flipper qu'on construit, vu de dessus, ce qui le distingue des lanceurs de profil.",
+     "fix": "Remplacer le tirage de coulée par une règle déterministe (vitesse qui décroît, visible). Changer de thème pour quitter les ricochets (flipper de mare sans galet : une goutte, une graine) ou fusionner l'idée de placement dans Sillage, qui est plus neuf."
+    },
+    {
+     "title": "Extinction des Feux (EN : Lights Out, City)",
+     "score_0_10": 7,
+     "fatal_flaw": "Aucun jeu équivalent trouvé (une requête, résultats sans rapport direct : ce n'est pas une preuve). Deux réserves. Le titre anglais reprend « Lights Out », nom d'un puzzle électronique très connu et de centaines de clones : confusion et mauvais référencement garantis. Et sous l'habillage, le geste est un balayage pour faire disparaître des cases, proche de 10 Million Pixels cité par l'audit ; si le ciel étoilé n'est pas dans le cadre, il reste un « nettoyeur de pixels ».",
+     "strongest_point": "Le compteur qui descend et la récompense qui est une image (la Voie lactée qui apparaît) : inversion lisible, thème calme et original (pollution lumineuse), fin naturelle, tout en formes dessinées par code. Aucune dérive thématique ; l'obscurité est ici apaisante, pas horrifique.",
+     "fix": "Titre anglais sans « Lights Out » (par exemple autour de « Stars »). Composer l'écran pour que ville et ciel soient toujours visibles ensemble, y compris en vignette. Donner au geste une règle propre (câbles, disjoncteurs en chaîne) dès la première nuit pour ne pas être un simple balayage."
+    },
+    {
+     "title": "Moi × 12 (EN : Me × 12)",
+     "score_0_10": 7,
+     "fatal_flaw": "Le principe « coopérer avec ses boucles enregistrées » est connu depuis Cursor*10 et vient d'être remis en avant par « Count Your Clones » à la GMTK 2026 (https://malonov42.itch.io/count-your-clones), qui est toutefois un jeu d'aventure-puzzle, donc pas le même jeu. Le vrai risque est ailleurs : le support choisi, un panier qui rattrape des fruits qui tombent, est le gabarit d'arcade le plus générique qui existe ; en vignette on verra « catch the fruit ».",
+     "strongest_point": "L'application des boucles à un jeu d'adresse à un doigt, avec passes entre fantômes : la chaîne de douze paniers synchronisés est une image forte et la mélodie qui s'enrichit donne une identité sonore. Aucune dérive thématique.",
+     "fix": "Remplacer paniers et fruits par quelque chose qui n'évoque aucun jeu existant (jongleurs, mains, service de restaurant, chaîne de seaux) et montrer la chaîne complète en vignette. Se démarquer explicitement de Count Your Clones par le genre (arcade de score, pas puzzle)."
+    },
+    {
+     "title": "La Criée aux Fleurs (EN : Petal Drop)",
+     "score_0_10": 7,
+     "fatal_flaw": "L'idée centrale est empruntée à Veggie Brawl (favori GMTK 2026, cité par l'audit) : la reprendre est légitime, mais elle n'est donc pas « originale » et d'autres la reprendront vite. La seconde moitié (poser sur une grille 4×4 avec bonus d'adjacence, quota croissant) est du Balatro-like de jardin déjà très répandu. Des étiquettes de prix qui dégringolent sont peu lisibles en vignette. Le vocabulaire « tenter sa chance » et « enchère » reste à surveiller, sans que ce soit du jeu d'argent : aucun tirage, argent fictif, pas de mise.",
+     "strongest_point": "Tension en temps réel sans hasard : attendre fait baisser le prix, mais les rivaux aux goûts affichés raflent. Lire les rivaux est une compétence neuve dans un roguelite de score, et le thème fleuri écarte toute imagerie de casino.",
+     "fix": "Faire de la main rivale qui s'approche l'image centrale (vignette et première seconde). Simplifier ou singulariser la grille pour ne pas ressembler à un Balatro-like de plus. Jouer Veggie Brawl pour mesurer l'écart et le citer comme inspiration."
+    },
+    {
+     "title": "Un Seul Trait (EN : One Line, One Flood)",
+     "score_0_10": 5,
+     "fatal_flaw": "« Dessiner un trait puis regarder la physique » est un genre mobile surexploité depuis 2018 (Happy Glass, Save the Doge, « Water Draw: Physics Puzzle » https://play.google.com/store/apps/details?id=com.zabaron.waterdraw), et le thème barrière contre l'inondation existe en navigateur : « WaterStopper » (https://reallexi.io/games/waterstopper). Un portail y verra un « draw to save ». Autre point : l'histogramme « des autres scores » généré par des robots sera pris pour un faux classement s'il n'est pas étiqueté sans ambiguïté. Thème de catastrophe (maisons inondées) acceptable en 12+ mais à garder léger.",
+     "strongest_point": "Le format quotidien à essai unique avec une image forte répond directement au trou 6 de l'audit, et le lien qui contient le trait permet de comparer les solutions sans serveur.",
+     "fix": "Rendre le trait non générique : vue de dessus sur relief avec courbes de niveau (pas la vue de profil des « draw to save »), eau qui remplit une vallée entière. Libeller l'histogramme « tracés automatiques » en toutes lettres. Remplacer les maisons inondées par un enjeu plus doux (champs, nids, jardin)."
+    },
+    {
+     "title": "Sol Élastique (EN : Bouncy Ground)",
+     "score_0_10": 8,
+     "fatal_flaw": "Aucun équivalent identifié, mais je n'ai lancé aucune recherche dédiée à ce concept : absence de clone non vérifiée. Réserves : la foule de billes à gros yeux est un style déjà très vu, et « guider un troupeau sans le contrôler » rappelle Lemmings et les jeux de foule mobiles ; si la déformation du sol n'est pas l'image principale, le jeu passera pour un jeu de foule ordinaire.",
+     "strongest_point": "Le joueur n'a pas de personnage : il joue le terrain. Twist visible à la première seconde (le doigt tire le sol, 300 billes s'envolent), échec drôle, spectacle de masse fait pour la vidéo courte, tout en code. Aucune dérive thématique.",
+     "fix": "Faire une recherche ciblée avant d'investir (« deformable ground », « trampoline herd », « pull the ground »). Vignette centrée sur le doigt et le sol tendu. Donner aux billes une identité qui ne soit pas le blob à yeux standard."
+    }
+   ]
+  }
+ ]
+}
