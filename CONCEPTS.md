@@ -64,3 +64,8 @@ Les 8 ci-dessous sont retenus pour le comité de lecture externe (M07–M09), d�
 - Secoue-Verger : trop de règles à lire ; fruits alignés proches d'une machine à sous.
 - Un Seul Trait : genre « dessine un trait » surexploité ; partie de 40 s.
 - La Criée aux Fleurs : trois couches de règles à lire, accroche notée 3,5/10.
+
+## Antériorités découvertes par le comité (vérifiées le 14/12/2026)
+- **B. Nuit Noire** : « Switch Off the World (prototype) », itch.io, même prémisse (éteindre une ville fenêtre par fenêtre pour retrouver les étoiles). Prototype confidentiel (1 note), clicker méditatif sans manche ni chaîne. Source : M09.
+- **G. Grande Marée** : « Sandcastle », Steam, sortie le 15/12/2026, simulation sable et marée avec douves. Source : M09.
+- **H. Bascule** : « Marble Switchyard » (puzzle navigateur d'aiguillages à billes), en plus de « Marble Gates ». Source : M09.
