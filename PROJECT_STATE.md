@@ -24,4 +24,4 @@ Dernière mise à jour : 14/12/2026 — Phase 2 (concept) en cours, comité de l
 - Aucun.
 
 ## Missions en attente
-- M08, M09 (comité de lecture ; M07 reçue et intégrée). Ensuite : synthèse des 5 meilleurs, notation pondérée, recommandation → POINT DE VALIDATION N°1.
+- M07 (ChatGPT), M09 (DeepSeek) (comité de lecture ; M08 Gemini reçue et intégrée). Ensuite : synthèse des 5 meilleurs, notation pondérée, recommandation → POINT DE VALIDATION N°1.

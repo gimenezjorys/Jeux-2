@@ -1,4 +1,4 @@
-# M07 — Comité de lecture (ChatGPT, présumé : retour collé sans en-tête juste après la question sur les modes de ChatGPT)
+# M08 — Comité de lecture (Gemini, confirmé par l'utilisateur)
 
 Reçu le 14/12/2026.
 
