@@ -1,0 +1,12 @@
+# MISSIONS externes
+
+Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Réponses archivées dans `_external/`.
+
+| ID | IA | Objectif | Phase | Statut |
+|---|---|---|---|---|
+| M01 | Grok (DeepSearch) | Jeux dont on parle sur X depuis 3 mois, demandes des joueurs | 1 | envoyée (14/12/2026) |
+| M02 | Gemini (Deep Research) | Genres et mécaniques en croissance, chiffrés et sourcés | 1 | envoyée (14/12/2026) |
+| M03 | ChatGPT (recherche web) | Jeux les plus poussés en pub, accroches récurrentes | 1 | envoyée (14/12/2026) |
+| M04 | Perplexity (recherche Pro) | Tops actuels des portails web et d'itch.io | 1 | envoyée (14/12/2026) |
+
+Prévu au lot 2 (phase 1) : Gemini + liens YouTube (trailers choisis par Claude), Perplexity (vérification des chiffres des M01–M03).

@@ -1,0 +1,1213 @@
+[
+ {
+  "family": "research",
+  "verified": {
+   "tools": [
+    {
+     "name": "ChatGPT (Free)",
+     "use": "General assistant, research, design/code help",
+     "free_offer": "As claimed, not re-read by me today: $0; 'Unlimited text chats with GPT-6' subject to abuse guardrails (free models listed: GPT-6 Luna, GPT-6.1 Terra, GPT-5 Thinking Mini); Search: yes; Deep research 'Limited' (no number published); file uploads, data analysis, vision, image generation, memory: 'Limited'; instant context window 27K tokens. Training on content on by default, opt-out available.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "OpenAI Europe Terms of Use (re-read 14 Dec 2026): 'As between you and OpenAI, and to the extent permitted by applicable law, you (a) retain your ownership rights in Input and (b) own the Output. We hereby assign to you all our right, title, and interest, if any, in and to Output.' No plan distinction. The terms contain a 'Business use of the Services addendum': 'If you use our Services for commercial or business use, the following terms apply' (it mainly limits OpenAI's liability). No attribution clause found. 'Output may not be unique and other users may receive similar output'.",
+     "source_urls": [
+      "https://chatgpt.com/pricing",
+      "https://openai.com/policies/terms-of-use/",
+      "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt"
+     ],
+     "checked": "vendor page read (Europe terms of use re-read by fact-checker; pricing and deep research help article as read by the original researcher, not re-read)",
+     "note": "VERIFIED: ownership/assignment clause and business-use addendum found word for word in the Europe Terms of Use; I did not re-read the pricing page, so the free quotas rest on the original read."
+    },
+    {
+     "name": "Google Gemini (free, no AI plan)",
+     "use": "General assistant, Deep Research, YouTube video questions",
+     "free_offer": "As claimed, not re-read by me today: compute-based 'Standard limits' refreshing every 5 hours up to a weekly cap, no numbers published; 32k-token context without a plan; Deep Research available but with 'High' usage cost (no count published); also Canvas, connected apps, image generation, music generation, audio overviews, slides; no video generation or scheduled actions. YouTube questions need sign-in and Keep Activity ON.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Google Terms of Service (effective 30 Jul 2026, re-read): 'Some of our services allow you to generate original content. Google won't claim ownership over that content.' Prohibited: 'misleading others into thinking that generative AI content was created by a human'. Google's service-specific terms list (re-read) gives for 'Gemini Apps' only the Google ToS, the Generative AI Prohibited Use Policy and the Agentic Calling additional terms; none restricts use to personal purposes. The old Generative AI Additional Terms page (re-read) states they 'no longer apply' since 22 May 2024. There is no express commercial-use grant and no assignment of output to you: 'yes' rests on Google not claiming ownership and on the absence of any restriction. No attribution requirement found.",
+     "source_urls": [
+      "https://support.google.com/gemini/answer/16275805?hl=en",
+      "https://support.google.com/gemini/answer/16622858?hl=en",
+      "https://policies.google.com/terms?hl=en",
+      "https://policies.google.com/terms/service-specific?hl=en",
+      "https://policies.google.com/terms/generative-ai?hl=en"
+     ],
+     "checked": "vendor page read (Google ToS, service-specific terms list and old generative-AI terms re-read by fact-checker; limits and YouTube help pages as read by the original researcher, not re-read)",
+     "note": "VERIFIED: no ownership claim and no personal-use or non-commercial restriction in the terms that govern Gemini Apps; I read the US country version of the ToS and did not read the Generative AI Prohibited Use Policy in full. Do not present AI text as human-written. Keeping Activity on for the YouTube feature means chats may be used to improve Google services."
+    },
+    {
+     "name": "Grok (free)",
+     "use": "General assistant, web + X search",
+     "free_offer": "As claimed, not re-read by me today: Free $0 with Usage, Chat, Image generation and Grok Build agent all 'Limited'; no video generation, no API access; no numeric caps published. DeepSearch quota on free is not confirmed by any vendor page (third-party figures disagree).",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Consumer Terms (last updated 27 Oct 2026, re-read; vendor is 'SpaceX Super Intelligence LLC'): 'you retain your ownership rights to the User Content'. 'When using Output or SpaceXSI's name, logos, trademarks, or other brand elements, you are required to obtain our permission and attribute your generation of the Output to the Service, as detailed in our Brand Guidelines.' Brand Guidelines (dated 14 Feb 2025, read): 'If you used Grok to generate text or images, please attribute them to SpaceXSI and Grok by displaying one of the following phrases in a legible and noticeable manner wherever the Grok-generated material is published or distributed: Written with Grok / Created with Grok'. You also grant SpaceXSI an 'irrevocable, perpetual, transferable, sublicensable, royalty-free, and worldwide' licence over your content 'for any purpose'. The terms say developers and businesses are governed by separate Enterprise Terms, and EEA/UK/Swiss users are partly governed by 'Europe Specific Terms'.",
+     "source_urls": [
+      "https://x.ai/legal/terms-of-service",
+      "https://spacexsi.com/legal/brand-guidelines",
+      "https://grok.com/pricing"
+     ],
+     "checked": "vendor page read (consumer terms and Brand Guidelines read by fact-checker); pricing as read by the original researcher via structured extract; DeepSearch quota third-party only",
+     "note": "VERIFIED: the permission-and-attribution sentence is in the current terms, and the Brand Guidelines make it concrete: a visible 'Written with Grok' or 'Created with Grok' credit wherever the material is published. The terms also say 'obtain our permission' without saying how, and I did not read the Europe Specific Terms or the Enterprise Terms. Treat as research-only unless you accept the credit line and the permission ambiguity."
+    },
+    {
+     "name": "Perplexity (Free / Standard)",
+     "use": "Cited web research",
+     "free_offer": "As claimed, not re-read by me today: 'practically unlimited' basic searches; Pro Searches 3/day; Research (Deep Research) 1/month; file uploads 'Limited'; no advanced model choice, no image generation, no file/app creation.",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "As claimed, not re-read by me today. Terms of Service (version effective 1 Jan 2027): no clause assigning Output to the user; 'the Company does not claim any ownership in Your Content' (inputs/uploads). Section 5.2(a) forbids to 'copy, distribute... publish, license, create derivative works from, or offer for sale any information contained on, or obtained from or through, the Services' unless expressly permitted. Licence to use the Services is 'personal'.",
+     "source_urls": [
+      "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "https://www.perplexity.ai/hub/legal/terms-of-service"
+     ],
+     "checked": "vendor page read by the original researcher (help centre plan comparison, terms of service); not re-read by fact-checker",
+     "note": "UNVERIFIABLE: not re-checked because the claim is already 'unclear' and marked as read on the vendor's pages; nothing I read contradicts it. Use it to find and read sources, not to produce text shipped in the game."
+    },
+    {
+     "name": "Mistral Vibe (formerly Le Chat) - Free",
+     "use": "General assistant, EU-hosted",
+     "free_offer": "As claimed, not re-read by me today: Free plan with 'Limited messages and web searches', limited coding sessions, basic image generation and editing, connectors, limited document upload/libraries, 2 project folders, up to 5 scheduled tasks. No numeric caps published; free deep-research quota not stated. Per-feature availability only partly confirmed (table tick marks lost in extraction).",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "EEA Consumer Terms (effective 8 Oct 2026, re-read): 'you (i) retain all ownership rights in Input and (ii) own all Output. We assign to you all right, title, and interest, if any, in and to Output that we may have.' But: 'These Terms ... govern your personal use as an EEA consumer of Vibe', and 'We grant you a non-exclusive right to access and use the Mistral AI Products solely in your personal capacity'. 'If you are accessing the Mistral AI Products for business purposes, such as to integrate the Mistral AI Products with your own products or services that are distributed to third-party end users, please review our Commercial Terms of Service.' 'You must also not represent that any Output was generated by a human'. Image outputs may not be used to train a competing image generator. No attribution requirement found. Consumers outside the EEA are under separate 'rest of the world' consumer terms, not read.",
+     "source_urls": [
+      "https://mistral.ai/pricing",
+      "https://legal.mistral.ai/terms/eu-consumers-terms-of-service/",
+      "https://legal.mistral.ai/terms/commercial-terms-of-service/"
+     ],
+     "checked": "vendor page read (EEA consumer terms re-read by fact-checker; pricing as read by the original researcher); Commercial Terms and rest-of-world consumer terms not read",
+     "note": "VERIFIED: you own the output, but the consumer contract is for personal use and points business users to the Commercial Terms; 'conditional' stands. Whether a solo creator selling a game is using it 'for business purposes' is not settled by the text, and I did not read the Commercial Terms to see whether the free plan can be used under them."
+    },
+    {
+     "name": "DeepSeek (chat app)",
+     "use": "General assistant, reasoning, code",
+     "free_offer": "Free web/iOS/Android assistant; no message limits published by the vendor (third-party listing checked 11 Dec 2026). Third-party reports only: DeepThink reasoning, Search toggle and file upload are free; no dedicated Deep Research mode confirmed. Inputs/outputs may be used to improve the service.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Terms of Use (last update 27 Mar 2026, re-read) 4.2: '(2) We assign any rights, title, and interests - if any - in the Outputs of the Services to you' and '(3) You may apply the Inputs and Outputs of the Services to a wide range of use cases, including personal use, academic research, derivative product development, training other models (such as model distillation), etc., as long as such usage is legal and adhere to these Terms.' No personal-use-only clause found. 5.3: DeepSeek adds labels showing content is AI generated and 'You shall not delete, alter, forge, conceal, or attempt to circumvent such labels'. 4.3: inputs and outputs may be used, de-identified, to improve the services. No attribution requirement found. Operated by Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+     "source_urls": [
+      "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      "https://freeaiforthat.com/tools/deepseek"
+     ],
+     "checked": "vendor page read for terms (re-read by fact-checker); free-plan features third-party only (Free AI For That and web articles), not re-checked",
+     "note": "VERIFIED: output is assigned to you and 'derivative product development' is an allowed use; the word 'commercial' does not appear in the grant. The AI-label clause (5.3) speaks of labels 'within the platform'; whether it reaches text you copy into a game is not stated. Data is processed in China; avoid confidential material."
+    },
+    {
+     "name": "Kimi (Moonshot AI)",
+     "use": "Long-document assistant, agent/deep research",
+     "free_offer": "Vendor's international site kimi.ai (pricing article updated 8 Dec 2026, read): Free $0 with 'Basic' agent credits, 1 concurrent agent task, 2 scheduled tasks, 2 widget tasks, 2 projects, 500MB project storage; no Swarm, no priority queue. Paid: Plus $15, Pro $31, Max $79, Ultra $159 per month on annual billing. No numeric message or deep-research quota published for Free.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Two sets of terms exist. (1) kimi.ai Terms of Service (effective 5 Jan 2024, read today), the site that kimi.com's own terms send non-mainland-China users to: 'without the written consent of us and/or the relevant rights holders, (i) you have no authority to use Kimi and the content generated by Kimi in any commercial manner' and 'you may only use Kimi in a non-commercial, personal research, and study manner'. 'The ownership of the content generated based on Kimi is maintained by you'. Content may be used for training. Do not delete or conceal the 'deep synthesis service mark'. (2) kimi.com Terms of Services v2 (effective 12 Nov 2026, read today): 'These Terms of Service apply to users located within the mainland of the People's Republic of China. Users located outside the mainland ... should visit kimi.ai'. It says 'you own the intellectual property rights and other rights in your Input and Output' and has no express ban on commercial use, but 1.3 says 'The Service is for personal learning, research, appreciation, daily life, and entertainment' and AI-generated identifiers must not be removed.",
+     "source_urls": [
+      "https://www.kimi.ai/user/agreement/modelUse",
+      "https://www.kimi.com/user/agreement/modelUse?version=v2",
+      "https://www.kimi.ai/resources/kimi-k3-pricing",
+      "https://www.kimi.com/en/help/membership/membership-pricing"
+     ],
+     "checked": "vendor page read (kimi.ai terms, kimi.com v2 terms and kimi.ai pricing article all read by fact-checker)",
+     "note": "CORRECTED: the non-commercial clause quoted in the claim is on kimi.ai (the international terms), not the current kimi.com page; kimi.com now carries a v2 dated 12 Nov 2026 that applies only to mainland-China users. The verdict 'no' stands for anyone outside mainland China. Also, kimi.ai is the vendor's own site, so the Free tier is vendor-confirmed, not third-party."
+    },
+    {
+     "name": "Microsoft Copilot (free, consumer)",
+     "use": "General assistant with web grounding",
+     "free_offer": "As claimed for the pricing FAQ (not re-read): 'a limited free version of Copilot subject to available capacity and limits'; no numbers published; Microsoft account sign-in required. Microsoft support page (read today): 'Deep Research is being retired in the Copilot app for consumers starting August 18, 2026'; the alternative 'Researcher' is for Microsoft 365 Premium subscribers, so there is no free deep research.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Copilot Supplemental Terms of Use (effective 18 Aug 2026, re-read): 'You can only use Copilot for your own personal use.' 'We don't own Your Content, but we may use Your Content to operate Copilot and improve it.' No grant for commercial use and no assignment of output to the user found.",
+     "source_urls": [
+      "https://www.microsoft.com/en-us/microsoft-copilot/for-individuals/termsofuse",
+      "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "https://support.microsoft.com/en-us/microsoft-copilot/deep-research-in-microsoft-copilot"
+     ],
+     "checked": "vendor page read (terms and Deep Research support page read by fact-checker; pricing FAQ as read by the original researcher)",
+     "note": "VERIFIED: the personal-use-only sentence is in the current terms and the Deep Research retirement is confirmed on the full Microsoft support page (the claim had only an excerpt). Fine for learning and research, not for shipped text."
+    },
+    {
+     "name": "NotebookLM (now 'Gemini Notebook') - free",
+     "use": "Question answering and summaries grounded in your own sources (design docs, engine docs)",
+     "free_offer": "Vendor help page (re-read): 100 notebooks per user; 50 sources per notebook plus 500 notes sources; 'Access to Gemini models'; custom chat and analytics for everyone; advanced sharing paid only; no watermark removal (visible watermark on generated images and videos). Chat and generation quotas are on a separate usage-limits page, not read (a third-party listing reports a 5-hour refresh up to a weekly limit). 'Your data is protected, and is not used to train Gemini Notebook unless you provide feedback.'",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Vendor help page on applicable terms (read today): work accounts fall under Google Cloud terms, school accounts under Workspace for Education terms, and 'For other users accessing Gemini Notebook, the Google Terms of Service apply'. Same page: 'Some of our services, including Gemini Notebook, allow you to generate original content. Google won't claim ownership over that content.' Google ToS (re-read) has no personal-use or non-commercial restriction; it forbids 'misleading others into thinking that generative AI content was created by a human'. No express commercial-use grant and no assignment of output: 'yes' rests on Google not claiming ownership and the absence of any restriction. No attribution requirement found. Generated images and videos carry invisible SynthID plus a visible watermark on the free tier.",
+     "source_urls": [
+      "https://support.google.com/notebooklm/answer/16213268?hl=en",
+      "https://support.google.com/gemininotebook/answer/16179536?hl=en",
+      "https://policies.google.com/terms?hl=en",
+      "https://policies.google.com/terms/service-specific?hl=en",
+      "https://freeaiforthat.com/tools/gemini-notebook"
+     ],
+     "checked": "vendor page read (plans page, applicable-terms help page and Google ToS read by fact-checker); usage-quota refresh third-party only",
+     "note": "VERIFIED: the page mapping plans to terms, which the claim had not opened, confirms the Google ToS governs personal accounts and repeats the no-ownership statement. Chat/generation quotas and per-source size limits remain unchecked. You remain responsible for the rights in the sources you upload."
+    },
+    {
+     "name": "Google AI Studio (free tier)",
+     "use": "Large-context work with Gemini models (long docs, codebase, video/audio input), prototyping",
+     "free_offer": "As claimed, not re-read by me today: free input and output tokens on a subset of models (Gemini 4 Hydrogen, Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite, 3.1 Flash-Lite, 3 Flash Preview, 2.5 Flash-Lite, Gemma 4, several TTS/Live/Transcribe/Embedding models, Lyria 3). Not free: Gemini 4 Carbon, Neon, Argon, 3.1 Pro Preview, Nano Banana image models, Genie 4, Omni. Gemini 4 Hydrogen: 1,048,576-token context, multimodal input. Grounding with Google Search not available on the free tier for Hydrogen. Per-model free rate limits are shown only inside AI Studio.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Gemini API Additional Terms (effective 23 Mar 2026, re-read): 'Use of Google AI Studio and Gemini API is for developers building with Google AI models for professional or business purposes, not for consumer use.' 'Some of our Services allow you to generate original content. Google won't claim ownership over that content. You acknowledge that Google may generate the same or similar content for others'. Restriction: 'You may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom.' Unpaid Services: 'Google uses the content you submit to the Services and any generated responses to provide, improve, and develop Google products and services and machine learning technologies'; human reviewers may read inputs and outputs; 'Do not submit sensitive, confidential, or personal information to the Unpaid Services.' In the EEA, Switzerland and UK the paid-services data terms apply even to free use. Must be 18 or older.",
+     "source_urls": [
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://ai.google.dev/gemini-api/terms",
+      "https://ai.google.dev/gemini-api/docs/rate-limits",
+      "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen"
+     ],
+     "checked": "vendor page read (terms re-read by fact-checker; pricing, rate limits and model page as read by the original researcher)",
+     "note": "VERIFIED: the terms state the service is for professional or business purposes and Google claims no ownership, the clearest commercial footing in this list. Added a point the claim missed: if the game itself calls the Gemini API for players in the EEA, Switzerland or UK, the free tier may not be used; using the output as text or code in the game is not affected by that sentence."
+    }
+   ],
+   "better_alternatives": "After re-reading the vendors' terms, the ranking holds. For text that ships in a sold game: Google AI Studio (terms say it is for 'professional or business purposes'; no ownership claim) and ChatGPT Free (you own the output; business use addressed in the terms) are the clearest, then DeepSeek (output assigned to you, 'derivative product development' allowed, though 'commercial' is not named). Gemini and Gemini Notebook are 'yes' only because Google claims no ownership and sets no restriction; there is no express commercial grant. Mistral Vibe gives you the output but the free consumer contract is for personal use. Grok requires permission plus a visible 'Written with Grok' or 'Created with Grok' credit wherever the material is published. Keep Perplexity, Copilot and Kimi for research only (Kimi's international terms on kimi.ai ban commercial use of generated content without written consent; Copilot is personal-use only).\n\nOne correction to the original claims: Kimi. The non-commercial clause sits on kimi.ai (international terms, 5 Jan 2024); kimi.com now has a v2 (12 Nov 2026) that applies only to mainland-China users. kimi.ai is the vendor's own international site, so its Free tier is vendor-confirmed.\n\nNot re-checked by me: all free quotas and feature lists except Gemini Notebook, Kimi and the Copilot Deep Research retirement; the Perplexity terms; the Mistral Commercial Terms and rest-of-world consumer terms; Grok's Europe Specific Terms. The Freeaiforthat check tool was not used.\n\nCarried over from the original, still unverified: Claude free plan (third-party listing only, vendor terms not read); local open-weight models via Ollama or LM Studio avoid quotas and data sharing, but each model's licence must be checked individually. Renames confirmed on vendor pages today: NotebookLM is 'Gemini Notebook'; Mistral's consumer product is 'Vibe'; xAI's consumer terms are under 'SpaceX Super Intelligence LLC'. No memory notes were used."
+  },
+  "raw": {
+   "tools": [
+    {
+     "name": "ChatGPT (Free)",
+     "use": "General assistant, research, design/code help",
+     "free_offer": "Vendor pricing page (read 14 Dec 2026): $0; 'Unlimited text chats with GPT-6' (subject to abuse guardrails; free models listed: GPT-6 Luna, GPT-6.1 Terra, GPT-5 Thinking Mini); Search: yes; Deep research: 'Limited' (no number published; the in-product counter shows remaining tasks, monthly allowances reset 30 days after first use); file uploads, data analysis, vision, image generation, memory: 'Limited'; instant context window 27K tokens (~12 pages input). Training on content: on by default, opt-out available.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "OpenAI Terms of Use (Europe version read): 'As between you and OpenAI, and to the extent permitted by applicable law, you (a) retain your ownership rights in Input and (b) own the Output. We hereby assign to you all our right, title, and interest, if any, in and to Output.' No plan distinction; the terms contain a 'Business use of the Services addendum' ('If you use our Services for commercial or business use, the following terms apply'), so commercial use is anticipated. No attribution clause found. Output may not be unique.",
+     "source_urls": [
+      "https://chatgpt.com/pricing",
+      "https://openai.com/policies/terms-of-use/",
+      "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt"
+     ],
+     "checked": "vendor page read (pricing, Europe terms of use, deep research help article)",
+     "note": "Exact free deep-research count is not published; older third-party figures (e.g. 5/month) are not confirmed today."
+    },
+    {
+     "name": "Google Gemini (free, no AI plan)",
+     "use": "General assistant, Deep Research, YouTube video questions",
+     "free_offer": "Vendor help page (read): compute-based 'Standard limits' that refresh every 5 hours up to a weekly cap; no numbers published. Context window 32k tokens without a plan (128k Plus, 1M Pro/Ultra). Deep Research is ticked for users without a plan but has a 'High' usage cost, so only a few runs fit in the allowance (no count published). Also free: Canvas, connected apps, image generation (Nano Banana 3), music generation, audio overviews, slides. Not free: video generation, scheduled actions. YouTube: Gemini can find public YouTube videos and answer questions about/summarise them (requires sign-in and Keep Activity ON); not available in Live chats.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Google Terms of Service (effective 30 Jul 2026, read): 'Some of our services allow you to generate original content. Google won't claim ownership over that content.' Prohibited: 'misleading others into thinking that generative AI content was created by a human' and using AI-generated content to develop ML models. No ban on commercial use of outputs and no attribution requirement found. The old Generative AI Additional Terms no longer apply since 22 May 2024.",
+     "source_urls": [
+      "https://support.google.com/gemini/answer/16275805?hl=en",
+      "https://support.google.com/gemini/answer/16622858?hl=en",
+      "https://policies.google.com/terms?hl=en",
+      "https://policies.google.com/terms/generative-ai?hl=en"
+     ],
+     "checked": "vendor page read (limits help page, YouTube help page, Google ToS)",
+     "note": "The YouTube feature requires Gemini Apps Activity to be kept on, which means chats may be used to improve Google services. The help page describes finding videos and asking about them; it does not explicitly document pasting a link, and I did not verify whether analysis uses the video frames or only transcript/metadata."
+    },
+    {
+     "name": "Grok (free)",
+     "use": "General assistant, web + X search",
+     "free_offer": "Official pricing data (grok.com/pricing, read via structured extract): Free $0; Usage 'Limited', Chat 'Limited', Image generation 'Limited', Grok Build agent 'Limited'; no video generation, no API access. No numeric caps published. DeepSearch/DeeperSearch does not appear on the plan table; third-party sources say none of the xAI plan pages mention it today and disagree on the free cap (often quoted ~10 messages per 2 hours, unconfirmed).",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Consumer Terms (last updated 27 Oct 2026, vendor now styled 'SpaceXSI'): 'you retain your ownership rights to the User Content' (Input + Output). But: 'When using Output or SpaceXSI's name, logos, trademarks, or other brand elements, you are required to obtain our permission and attribute your generation of the Output to the Service, as detailed in our Brand Guidelines.' You also grant an irrevocable, perpetual, sublicensable licence over your content 'for any purpose', including improving products.",
+     "source_urls": [
+      "https://x.ai/legal/terms-of-service",
+      "https://grok.com/pricing"
+     ],
+     "checked": "vendor page read (consumer terms; pricing via structured extract of grok.com/pricing); DeepSearch availability and quotas third-party only",
+     "note": "The permission-and-attribution sentence is a real constraint for text shipped in a sold game; I did not read the Brand Guidelines to see how it applies in practice. Safer to use Grok for research than for shipped text."
+    },
+    {
+     "name": "Perplexity (Free / Standard)",
+     "use": "Cited web research",
+     "free_offer": "Vendor help centre (read): 'practically unlimited' basic searches; Pro Searches 3/day; Research (Deep Research) queries 1/month; file uploads 'Limited'; no advanced model choice, no image generation, no file/app creation. Data privacy 'Standard' (the AI-training opt-out is listed only for paid plans).",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Terms of Service (version effective 1 Jan 2027, read): no clause assigning Output to the user. 'the Company does not claim any ownership in Your Content' (Your Content = inputs/uploads). Section 5.2(a) forbids to 'copy, distribute... publish, license, create derivative works from, or offer for sale any information contained on, or obtained from or through, the Services' unless expressly permitted. The licence to use the Services is 'personal'. Output 'may also be subject to license and use restrictions set forth in a third-party LLM license'.",
+     "source_urls": [
+      "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "https://www.perplexity.ai/hub/legal/terms-of-service"
+     ],
+     "checked": "vendor page read (help centre plan comparison, terms of service)",
+     "note": "Use it to find and read sources, not to produce text shipped in the game. Third-party claims of '5 deep research per day' on free contradict the vendor table (1/month)."
+    },
+    {
+     "name": "Mistral Vibe (formerly Le Chat) - Free",
+     "use": "General assistant, EU-hosted",
+     "free_offer": "Vendor pricing page (read): Free plan with 'Limited messages and web searches', limited coding sessions, basic image generation and editing, 100+ connectors, document upload/libraries 'Limited', 2 project folders, up to 5 scheduled tasks, web + mobile. No numeric caps published. Deep research reports are mentioned only as 'more' on Pro; free quota not stated. Model training: opt-out available.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "EEA Consumer Terms (effective 8 Oct 2026, read): 'you (i) retain all ownership rights in Input and (ii) own all Output. We assign to you all right, title, and interest, if any, in and to Output'. But the access right is 'solely in your personal capacity', and business use is directed to the Commercial Terms. You 'must also not represent that any Output was generated by a human'. No attribution requirement found.",
+     "source_urls": [
+      "https://mistral.ai/pricing",
+      "https://legal.mistral.ai/terms/eu-consumers-terms-of-service/",
+      "https://legal.mistral.ai/terms/commercial-terms-of-service/"
+     ],
+     "checked": "vendor page read (pricing, EEA consumer terms); commercial terms seen only as a search excerpt",
+     "note": "You own the output, but the consumer contract covers personal use; whether a solo creator selling a game counts as 'business purposes' is ambiguous. The feature table on the pricing page lost its tick marks in extraction, so per-feature free availability is only partly confirmed."
+    },
+    {
+     "name": "DeepSeek (chat app)",
+     "use": "General assistant, reasoning, code",
+     "free_offer": "Free web/iOS/Android assistant; vendor publishes no message limits (Free AI For That, checked 11 Dec 2026 on deepseek.com). Third-party reports: DeepThink reasoning, Search toggle and file upload are free. No dedicated Deep Research mode confirmed. Inputs/outputs may be used to improve the service unless you turn off 'Improve the model for everyone'.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Terms of Use (last update 27 Mar 2026, read) 4.2: 'We assign any rights, title, and interests - if any - in the Outputs of the Services to you' and 'You may apply the Inputs and Outputs of the Services to a wide range of use cases, including personal use, academic research, derivative product development, training other models..., as long as such usage is legal and adhere to these Terms.' No attribution requirement found. Operated by Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+     "source_urls": [
+      "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      "https://freeaiforthat.com/tools/deepseek"
+     ],
+     "checked": "vendor page read for terms; free-plan features via third-party (Free AI For That and web articles)",
+     "note": "'Commercial' is not named word for word, but 'derivative product development' is explicitly allowed. Data is processed in China; avoid confidential material."
+    },
+    {
+     "name": "Kimi (Moonshot AI)",
+     "use": "Long-document assistant, agent/deep research",
+     "free_offer": "Not verified on a vendor page. The kimi.com help page lists only paid China plans (Go 49 yuan/month upward; Deep Research is described under Go). A third-party-looking page on kimi.ai shows a Free tier with 'Basic' agent credits and 1 concurrent agent task. No free quotas published.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Kimi Terms of Service on kimi.com (effective 5 Jan 2024, read): 'without the written consent of us... you have no authority to use Kimi and the content generated by Kimi in any commercial manner' and 'you may only use Kimi in a non-commercial, personal research, and study manner'. Ownership of generated content 'is maintained by you'. Kimi may use content for training. Do not remove the AI-generation mark.",
+     "source_urls": [
+      "https://www.kimi.com/user/agreement/modelUse",
+      "https://www.kimi.com/en/help/membership/membership-pricing",
+      "https://www.kimi.ai/resources/kimi-k3-pricing"
+     ],
+     "checked": "vendor page read for terms and paid-plan help page; free-tier contents third-party only",
+     "note": "The help page links a '?version=v2' of the user agreement that I did not read; it may differ. Until checked, treat as non-commercial: research only, no shipped text."
+    },
+    {
+     "name": "Microsoft Copilot (free, consumer)",
+     "use": "General assistant with web grounding",
+     "free_offer": "Vendor pricing FAQ (read): 'a limited free version of Copilot subject to available capacity and limits'; no numbers published; Microsoft account sign-in required. Per a Microsoft support page title/excerpt (search result, not opened): Deep Research was retired from the consumer Copilot app from 18 Aug 2026; the replacement 'Researcher' is for Microsoft 365 Premium/Pro subscribers, so no free deep research.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Copilot Supplemental Terms of Use (effective 18 Aug 2026, read): 'You can only use Copilot for your own personal use.' 'We don't own Your Content, but we may use Your Content to operate Copilot and improve it' (Your Content = prompts and responses). No grant for commercial use and no assignment of output to the user.",
+     "source_urls": [
+      "https://www.microsoft.com/en-us/microsoft-copilot/for-individuals/termsofuse",
+      "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "https://support.microsoft.com/en-us/microsoft-copilot/deep-research-in-microsoft-copilot"
+     ],
+     "checked": "vendor page read (terms, pricing FAQ); Deep Research retirement from vendor support page excerpt only",
+     "note": "Microsoft does not claim the output, but the licence is personal-use only; I marked 'no' on that basis. Fine for learning and research, not for shipped text."
+    },
+    {
+     "name": "NotebookLM (now 'Gemini Notebook') - free",
+     "use": "Question answering and summaries grounded in your own sources (design docs, engine docs)",
+     "free_offer": "Vendor help page (read): 100 notebooks per user; 50 sources per notebook (plus 500 notes sources); 'Access to Gemini models'; custom chat and analytics for everyone; no watermark removal (visible watermark on generated images/videos). Chat/generation quotas are not numbered on this page (they are on a separate usage-limits page I did not open; Free AI For That reports a 5-hour refresh up to a weekly limit). 'Your data is protected, and is not used to train Gemini Notebook unless you provide feedback.'",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Governed for personal accounts by the Google Terms of Service (read): 'Google won't claim ownership over that content.' No commercial-use ban or attribution requirement found. Generated media carry invisible SynthID plus a visible watermark on the free tier.",
+     "source_urls": [
+      "https://support.google.com/notebooklm/answer/16213268?hl=en",
+      "https://policies.google.com/terms?hl=en",
+      "https://freeaiforthat.com/tools/gemini-notebook"
+     ],
+     "checked": "vendor page read (plans page, Google ToS); usage-quota refresh via third-party",
+     "note": "I did not open the page mapping each plan to its applicable terms. Per-source size limits and audio/video overview quotas were not checked. You remain responsible for the rights in the sources you upload."
+    },
+    {
+     "name": "Google AI Studio (free tier)",
+     "use": "Large-context work with Gemini models (long docs, codebase, video/audio input), prototyping",
+     "free_offer": "Vendor docs (read): free input and output tokens on a subset of models. Free of charge today: Gemini 4 Hydrogen, Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite, 3.1 Flash-Lite, 3 Flash Preview, 2.5 Flash-Lite, Gemma 4, several TTS/Live/Transcribe/Embedding models and Lyria 3. Not on the free tier: Gemini 4 Carbon, Neon, Argon, 3.1 Pro Preview, all Nano Banana image models, Genie 4, Omni. Gemini 4 Hydrogen: 1,048,576-token unified context, text/image/video/audio/document input, max output 65,536 (up to 1M with long decode). Grounding with Google Search is 'Not available' on the free tier for Hydrogen. Per-model free RPM/RPD are shown only inside AI Studio.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Gemini API Additional Terms (read): 'Google won't claim ownership over that content.' No commercial restriction on outputs found. Training: 'When you use Unpaid Services, including... Google AI Studio and the unpaid quota on Gemini API, Google uses the content you submit to the Services and any generated responses to provide, improve, and develop Google products and services and machine learning technologies'; human reviewers may read inputs/outputs; 'Do not submit sensitive, confidential, or personal information to the Unpaid Services.' Exception: in the EEA, Switzerland and UK the paid-services data terms apply even to free use (prompts/responses not used to improve products).",
+     "source_urls": [
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://ai.google.dev/gemini-api/terms",
+      "https://ai.google.dev/gemini-api/docs/rate-limits",
+      "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen"
+     ],
+     "checked": "vendor page read (pricing, terms, rate limits, model page)",
+     "note": "Whether free inputs are used for training depends on the account's region (EEA/CH/UK: no; elsewhere: yes). The pricing page says some projects need verification for the free tier. Context windows of the other free models were not individually checked."
+    }
+   ],
+   "better_alternatives": "For text that ships in a sold game, prefer the tools whose terms clearly give you the output: ChatGPT Free (you own the output; business use anticipated) and Google AI Studio (1M-token context free with Gemini 4 Hydrogen; no ownership claim), then DeepSeek and Gemini. Keep Perplexity, Copilot, Kimi and Grok for research and learning only. Other free options surfaced by Free AI For That (checked 11-12 Dec 2026, vendor terms not read by me): Claude free plan (chat with web search and file creation, limits every 5 hours and weekly). From memory, unverified today: running open-weight models locally (e.g. via Ollama or LM Studio) avoids quotas and data sharing, but each model's licence must be checked individually (Mistral's pricing FAQ notes that commercial deployments of some of its models need a separate licence). Renames to note: NotebookLM is now 'Gemini Notebook'; Le Chat is now 'Mistral Vibe'; xAI's consumer terms now sit under the 'SpaceXSI' name. No memory notes were used."
+  }
+ },
+ {
+  "family": "images",
+  "verified": {
+   "tools": [
+    {
+     "name": "ChatGPT image generation (Free plan)",
+     "use": "Concept art, illustrations, UI mock-ups, edits by prompt",
+     "free_offer": "Image creation is included on Free with a separate, unpublished limit; when reached, ChatGPT shows when you can retry. Free also gets a 512 MB Library and file/image uploads with their own unpublished limit. OpenAI publishes no number of images per day (the '3 uploads/day' figure in the original claim is not on the FAQ page as read today).",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "OpenAI Terms of Use (Europe version): \"As between you and OpenAI, and to the extent permitted by applicable law, you (a) retain your ownership rights in Input and (b) own the Output. We hereby assign to you all our right, title, and interest, if any, in and to Output.\" No plan distinction, no attribution required. \"Output may not be unique and other users may receive similar output\". The terms cover the consumer services \"including personal, non-commercial use\" (not a restriction) and contain a \"Business use of the Services addendum\": \"If you use our Services for commercial or business use, the following terms apply\" - stronger liability limits, you indemnify OpenAI for third-party claims, California law and courts.",
+     "source_urls": [
+      "https://openai.com/policies/terms-of-use/",
+      "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq"
+     ],
+     "checked": "vendor page read (terms of use + Free tier FAQ, re-read 14 Dec 2026 by fact-checker)",
+     "note": "VERIFIED: ownership/assignment clause and business-use addendum read on the vendor terms; no plan-based restriction found. Minor fix: the 3 uploads/day figure is not on the FAQ. Whether AI output is copyright-protected at all depends on national law; commercial users indemnify OpenAI."
+    },
+    {
+     "name": "Gemini app image generation/editing (Nano Banana, no AI plan)",
+     "use": "Image generation, prompt-based editing, transparent-background PNGs",
+     "free_offer": "Image generation is available without a Google AI plan, under compute-based limits with no published number; up to 4 images per prompt, 1K downloads without a plan (as reported by the original check of Google's help pages; not re-read by the fact-checker).",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Google Terms of Service (effective 30 July 2026, US version, read in full today): \"Some of our services allow you to generate original content. Google won't claim ownership over that content.\" The terms distinguish a \"consumer\" (\"personal, non-commercial purposes\") from a \"business user\" but do not forbid business use; they prohibit \"misleading others into thinking that generative AI content was created by a human\" and refer to the Generative AI Prohibited Use Policy. No explicit grant or prohibition of commercial use of Gemini app images was found, and no attribution requirement. The Gemini-specific additional terms were not read.",
+     "source_urls": [
+      "https://policies.google.com/terms",
+      "https://support.google.com/gemini/answer/16275805",
+      "https://support.google.com/gemini/answer/14286560"
+     ],
+     "checked": "vendor page read for the Google Terms of Service (fact-checker, 14 Dec 2026); Gemini help pages read by the original check only; SynthID/visible watermark from memory",
+     "note": "UNVERIFIABLE: the ownership sentence is now confirmed on Google's terms, but no written commercial-use permission exists for the consumer Gemini app, so it stays \"unclear\". The watermark statements remain from memory."
+    },
+    {
+     "name": "Microsoft Designer",
+     "use": "Image generation, simple design and photo edits",
+     "free_offer": "Free with a Microsoft account; \"A subscription may be required for those who want to create more frequently.\" No credit number published.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Microsoft Designer FAQ: \"Designer is licensed for personal, non-commercial use with your Microsoft account.\" (stated twice, including under Brand kits). AI images carry C2PA content credentials.",
+     "source_urls": [
+      "https://support.microsoft.com/en-us/designer/frequently-asked-questions-about-microsoft-designer"
+     ],
+     "checked": "vendor page read (support FAQ, re-read 14 Dec 2026; page updated 11 Sept 2026). The Designer supplement to the Microsoft Services Agreement was not read.",
+     "note": "VERIFIED: the non-commercial sentence is on the vendor FAQ. Not suitable for a game that will be sold."
+    },
+    {
+     "name": "Bing Image Creator",
+     "use": "Image generation",
+     "free_offer": "Free with a Microsoft account (sign-in required: \"Unauthenticated users will not be able to use the Online Services\"). No quota numbers on the terms page; Microsoft \"may limit the speed\".",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Bing Image Creator and Bing Video Creator Terms of Use (last updated March 2026): \"Microsoft does not claim ownership of Prompts, Creations...\" but you grant Microsoft and partners a broad licence to use them. No \"personal, non-commercial\" sentence in these terms, and no commercial-use permission either. They incorporate the Microsoft Services Agreement (not read), say \"The Online Services are for entertainment purposes\", give no non-infringement warranty, and you \"agree to indemnify and hold harmless Microsoft\" for \"your subsequent use of any content or Creations\". You may not remove content credentials.",
+     "source_urls": [
+      "https://www.bing.com/new/termsofuseimagecreator"
+     ],
+     "checked": "vendor page read (Bing terms, re-read 14 Dec 2026). Microsoft Services Agreement not read; quotas not verified.",
+     "note": "VERIFIED: wording confirmed; no explicit commercial permission and an indemnity for later use, so \"unclear\" is the right rating. Treat as risky for a sold game."
+    },
+    {
+     "name": "Leonardo.ai (Free)",
+     "use": "Game-style illustrations, textures, concept art",
+     "free_offer": "150 fast tokens per day, reset daily; model access \"Auto Only\"; basic quality settings; 1 personal collection. The pricing table lists Free creations as \"Public\", but the FAQ on the same page says every user, including Free, can make a generation private with the Private Mode toggle.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Terms of Service (last updated 4 Dec 2026) clause 8.4: ownership of a Free Generation \"will vest in us upon creation\" (Leonardo owns it), and \"We grant you a non-exclusive, royalty-free, worldwide and perpetual licence to use, reproduce, modify and distribute Free Generations you create, for any lawful purpose, including commercial purposes, provided that you comply with these Terms.\" Pricing FAQ: \"Can I use my generated images for commercial projects? Yes, on every plan.\" Public content is available to all users and Leonardo may use it for any commercial purpose including AI training (8.5, 8.7); content is provided \"as is\" with no non-infringement warranty (7.2). No attribution required. A generation counts as free only if made with free daily tokens and no active paid subscription; paid generations are owned by the user (8.3).",
+     "source_urls": [
+      "https://leonardo.ai/terms-of-service",
+      "https://leonardo.ai/pricing"
+     ],
+     "checked": "vendor pages read (terms of service and pricing page, 14 Dec 2026 by fact-checker)",
+     "note": "CORRECTED: commercial licence confirmed on vendor terms and pricing FAQ; token quota now confirmed on the vendor pricing page; the claim that free generations are always public is contradicted by the vendor FAQ (private toggle exists for Free). You get a non-exclusive licence, not ownership: acceptable for in-game art, weak for a logo or key brand art."
+    },
+    {
+     "name": "Ideogram",
+     "use": "Images with accurate text (logos, titles, posters)",
+     "free_offer": "No free generation for new accounts: \"A new account starts with browsing access\" and \"New accounts without a creator badge start with zero free credits, regardless of sign-in method.\" Only accounts created before 26 Nov 2026 03:30 UTC that were already eligible keep 30 credits/week (reset Saturday 00:00 UTC); creator-badge holders get 250 to 1,250/week. Weekly-free and pay-as-you-go generations are public.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Terms of Service: \"We do not claim any ownership rights in your User Input or User Output, and we do not restrict your ability to use User Output for your own purposes (including for commercial purposes).\" and \"to the extent we acquire any rights in any User Output, we hereby assign to you all right, title and interest\". No plan distinction, no attribution. Ideogram \"expressly disclaim[s] any liability arising from your use of any User Output for a commercial purpose\". Output may not be unique; public images are visible to other users.",
+     "source_urls": [
+      "https://docs.ideogram.ai/plans-and-billing/available-plans",
+      "https://ideogram.ai/legal/tos/",
+      "https://ideogram.ai/pricing/"
+     ],
+     "checked": "vendor pages read (docs and terms re-read 14 Dec 2026 by fact-checker; pricing-page FAQ quote from the original check, not re-read)",
+     "note": "VERIFIED: commercial use is permitted by the terms, but the free allowance only exists for legacy eligible accounts or badge holders; a new account cannot generate for free. The $10 minimum pack price was not re-checked."
+    },
+    {
+     "name": "Recraft (Free tier)",
+     "use": "Vector/SVG and icon generation",
+     "free_offer": "Free tier exists; quotas (3 generations per style per day, public images) come from a third-party directory and were not re-checked on the vendor site.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Terms of Service (last updated 21 Oct 2026) section 7.1: Free Tier assets are licensed \"for your personal use subject to the following restriction: (i) no commercial use of Free Tier Assets is permitted; (ii) Free Tier Assets are owned by Recraft and may not be sold, licensed or transferred; and (iii) Free Tier Assets may not be used to train artificial intelligence models\".",
+     "source_urls": [
+      "https://www.recraft.ai/legal/terms"
+     ],
+     "checked": "vendor terms page read (14 Dec 2026 by fact-checker); quotas third-party",
+     "note": "VERIFIED: the no-commercial-use clause is in the current vendor terms. Do not use free-tier output in a sold game."
+    },
+    {
+     "name": "Adobe Firefly (free)",
+     "use": "Image generation, generative fill, other generative features",
+     "free_offer": "Free users of Firefly, Express, Photoshop on the web and Adobe mobile apps \"get a limited number of free daily generations across all generative AI features, available on a curated set of models. These limits refresh each day\". The number is not published and \"The number of generations, features, and models are subject to change.\"",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Adobe generative credits FAQ (last updated 27 Nov 2026): \"For features without the beta label, you can use Adobe Firefly-generated outputs in your commercial projects. For features that are in beta, you can use the Adobe Firefly-generated outputs for your commercial projects unless explicitly stated otherwise in the product.\" No plan distinction stated; indemnification is only discussed for teams/enterprise customers. Attribution not mentioned.",
+     "source_urls": [
+      "https://helpx.adobe.com/creative-cloud/apps/generative-ai/generative-credits-faq.html"
+     ],
+     "checked": "vendor page read (generative credits FAQ, re-read 14 Dec 2026). Adobe General Terms and partner-model terms not read.",
+     "note": "VERIFIED: the commercial-use sentence is on the vendor FAQ with no free-plan exclusion. Not checked: Adobe General Terms and the terms of partner (non-Adobe) models offered in Firefly, which may differ; no indemnity for free users. Content Credentials statement is from memory."
+    },
+    {
+     "name": "Canva Free (AI image generation / Magic Media)",
+     "use": "Quick images, UI graphics, marketing visuals",
+     "free_offer": "A limited AI allowance with no published number (per the original check of Canva's AI usage help page, not re-read). The AI Product Terms confirm that limits are \"operational controls and not fixed entitlements\" and can change.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "AI Product Terms (last updated 30 Nov 2026): \"you own your Output, except for any Output that modifies or incorporates Licensed Content\" and \"You may use your Output for any lawful purpose, provided that you comply with these terms and that you accept that any such use is at your own risk.\" No plan distinction, no attribution. Prohibited: misleading anyone that the content is human-generated, removing AI provenance metadata/watermarks. Condition: output that edits or includes Canva library content is only licensed under the Content License Agreement (read today): Pro Content cannot be distributed standalone; Free Content can be downloaded standalone and used in designs for resale, but each item's source label must be checked (Education Content is non-commercial; Branded Content has stricter rules).",
+     "source_urls": [
+      "https://www.canva.com/policies/ai-product-terms/",
+      "https://www.canva.com/policies/content-license-agreement/",
+      "https://www.canva.com/help/ai-access/"
+     ],
+     "checked": "vendor pages read (AI Product Terms and Content License Agreement, 14 Dec 2026 by fact-checker); AI allowance help page read by the original check only",
+     "note": "VERIFIED: pure AI-generated images are owned by you and usable for any lawful purpose; the condition concerns Canva library elements. The Content License Agreement does not list games explicitly among permitted uses for images, so avoid shipping Canva stock elements as game sprites without checking the item's licence."
+    },
+    {
+     "name": "PixelLab",
+     "use": "Pixel-art sprites, rotations, animations, inpainting",
+     "free_offer": "\"Free trial\" tier, \"Free to start, no credit card\": 40 fast generations, then 5 slower generations per day (store up to 20). Images up to 200x200 px, rotation, inpainting, basic text animation, API access and MCP toolkit. Map tools not included.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Home page pricing lists \"License: Use generated images commercially\" under the Free trial tier, with the footnote: \"Use generations commercially in your games and other projects. The user owns the rights to the generations with the exception of using them to train models.\" Terms (last updated 30 Oct 2026) 1.3: \"You own the copyrights to your creations, permitting usage for both commercial and non-commercial purposes with no need for permission.\" 3.3: you may use outputs \"for any purpose, except for training other models\". No attribution. 4.1: you must comply with the Open RAIL-M licence (use-based restrictions).",
+     "source_urls": [
+      "https://www.pixellab.ai/",
+      "https://www.pixellab.ai/termsofservice"
+     ],
+     "checked": "vendor pages read (home page pricing section and terms, re-read 14 Dec 2026 by fact-checker)",
+     "note": "VERIFIED: free tier and commercial licence both shown on the vendor's own pages. Terms allow PixelLab to change usage limits; the free-trial-code activation step mentioned in the original claim was not confirmed."
+    }
+   ],
+   "better_alternatives": "Fact-check result: no \"commercial use allowed\" claim was refuted. Of the tools checked, the safest for a sold game on a zero budget are PixelLab's free tier (you own the output, commercial use explicit on the vendor's pricing and terms) for pixel art, ChatGPT Free (you own the output; a business-use addendum then applies) for general images, Adobe Firefly free (commercial use stated, small unpublished daily quota), and Leonardo Free (commercial licence, but Leonardo owns the image and your licence is non-exclusive). Avoid Recraft Free and Microsoft Designer (both explicitly non-commercial). Ideogram no longer gives free credits to new accounts. Gemini and Bing Image Creator have no written commercial permission.\n\nThe following alternatives from the original list were NOT verified by this fact-check and rest on memory or a third-party directory; check each licence before relying on it:\n- Local open-source generation (ComfyUI, Fooocus or similar with SDXL): no quota, private; SDXL's Open RAIL++-M licence is said to allow commercial use; FLUX.1 schnell is said to be Apache 2.0 while FLUX.1 dev is non-commercial. Needs a capable GPU.\n- Ready-made assets and free editors: Kenney.nl packs (said to be CC0), OpenGameArt (licence varies per asset), Krita, LibreSprite, Pixelorama (editor licences do not restrict your output).\n- Third-party directory only: Scenario's free daily credits said to be personal/evaluation use only; Meshy free 3D models said to be CC BY 4.0 (credit required); NightCafe 5 free credits a day (licence not checked)."
+  },
+  "raw": {
+   "tools": [
+    {
+     "name": "ChatGPT image generation (Free plan)",
+     "use": "Concept art, illustrations, UI mock-ups, edits by prompt",
+     "free_offer": "Image creation is included on Free with a separate, unpublished limit; when reached, ChatGPT shows when you can retry. Free also gets a 512 MB Library and limited uploads (a search snippet of OpenAI's help says 3 file uploads/day). No number of images per day is published by OpenAI.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "OpenAI Terms of Use (Europe version read): \"As between you and OpenAI, and to the extent permitted by applicable law, you (a) retain your ownership rights in Input and (b) own the Output. We hereby assign to you all our right, title, and interest, if any, in and to Output.\" No plan distinction, no attribution required. Output may not be unique. The terms contain a \"Business Use of the Services Addendum\" that applies if you use the service commercially (fewer consumer protections).",
+     "source_urls": [
+      "https://openai.com/policies/terms-of-use/",
+      "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq"
+     ],
+     "checked": "vendor page read (terms of use + Free tier FAQ, 14 Dec 2026); image quota number not published",
+     "note": "Whether AI output is protected by copyright at all depends on national law; the terms only settle rights between you and OpenAI."
+    },
+    {
+     "name": "Gemini app image generation/editing (Nano Banana, no AI plan)",
+     "use": "Image generation, prompt-based editing, transparent-background PNGs",
+     "free_offer": "\"Image generation with Nano Banana 3\" is available without a Google AI plan. Limits are compute-based \"standard limits\", refreshing every 5 hours up to a weekly cap; Google publishes no number. Up to 4 images per prompt; download resolution 1K without a plan (2K on paid). Editing requires age 18+.",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Google Terms of Service (search excerpt of the vendor page only): \"Google won't claim ownership over that content.\" The Gemini image help page only says to follow the Terms of Service and Prohibited Use Policy and to \"use your discretion before you rely on, publish, or use content\". I found no explicit grant or prohibition of commercial use for the consumer Gemini app, and no attribution requirement. Likely usable, but not confirmed in writing.",
+     "source_urls": [
+      "https://support.google.com/gemini/answer/16275805",
+      "https://support.google.com/gemini/answer/14286560",
+      "https://policies.google.com/terms"
+     ],
+     "checked": "vendor help pages read (limits, image features); ownership sentence seen only as a search excerpt of Google's terms; SynthID/visible watermark from memory",
+     "note": "SynthID invisible watermark (and a visible Gemini mark on free-tier images) is from memory; the pages read today did not mention it. The Gemini API terms carry the same \"won't claim ownership\" wording, but the unpaid API tier uses your data for training."
+    },
+    {
+     "name": "Microsoft Designer",
+     "use": "Image generation, simple design and photo edits",
+     "free_offer": "Free with a Microsoft account; \"A subscription may be required for those who want to create more frequently.\" Microsoft publishes no credit number (third-party directory: monthly credits, number unstated).",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Microsoft Designer FAQ: \"Designer is licensed for personal, non-commercial use with your Microsoft account.\" Images carry C2PA content credentials.",
+     "source_urls": [
+      "https://support.microsoft.com/en-us/designer/frequently-asked-questions-about-microsoft-designer"
+     ],
+     "checked": "vendor page read (support FAQ, page updated Sept 2026). The Designer supplement to the Microsoft Services Agreement was not read.",
+     "note": "Not suitable for a game that will be sold."
+    },
+    {
+     "name": "Bing Image Creator",
+     "use": "Image generation",
+     "free_offer": "Free with a Microsoft account (sign-in required). Quota/boost numbers were not found on the pages read; Microsoft \"may limit the speed\" of the service.",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Bing Image Creator and Video Creator Terms of Use (last updated March 2026): \"Microsoft does not claim ownership of Prompts, Creations...\" but you grant Microsoft a broad licence to use them. The old \"personal, non-commercial\" sentence is no longer in these terms, but they incorporate the Microsoft Services Agreement (not read in full), state \"The Online Services are for entertainment purposes\", give no non-infringement warranty and require you to indemnify Microsoft. You may not remove content credentials.",
+     "source_urls": [
+      "https://www.bing.com/new/termsofuseimagecreator"
+     ],
+     "checked": "vendor page read (Bing terms). Microsoft Services Agreement not read; boosts not verified.",
+     "note": "The wording changed versus the historical personal-use-only clause, but there is no explicit commercial permission. Treat as risky for a sold game."
+    },
+    {
+     "name": "Leonardo.ai (Free)",
+     "use": "Game-style illustrations, textures, concept art",
+     "free_offer": "150 fast tokens per day, renewed daily; 1 personal collection; free generations are public.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Terms of Service clause 8.4: ownership of Free Generations \"will vest in us upon creation\" (Leonardo owns them), but \"We grant you a non-exclusive, royalty-free, worldwide and perpetual licence to use, reproduce, modify and distribute Free Generations you create, for any lawful purpose, including commercial purposes\". Public content can be used by all other users and by Leonardo, including for training (8.5, 8.7). No attribution required. Paid generations are owned by the user (8.3).",
+     "source_urls": [
+      "https://leonardo.ai/terms-of-service",
+      "https://freeaiforthat.com/tools/leonardo-ai"
+     ],
+     "checked": "vendor terms page read; token quota from third-party directory (checked on leonardo.ai 11 Dec 2026)",
+     "note": "You get a licence, not ownership, and it is non-exclusive: other users may reuse your public images. Acceptable for in-game art, weak for a logo or key brand art."
+    },
+    {
+     "name": "Ideogram",
+     "use": "Images with accurate text (logos, titles, posters)",
+     "free_offer": "No free allowance for new accounts: \"New accounts without a creator badge start with zero free credits, regardless of sign-in method.\" Only accounts created before 26 Nov 2026 that were already eligible keep 30 credits/week (reset Saturday 00:00 UTC); creator-badge holders get 250 to 1,250/week. Free-credit and pay-as-you-go generations are public. Minimum paid entry: $10 credit pack.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Pricing FAQ: \"We do not claim ownership of your generated images, and you're free to use them for any purpose, including commercial use.\" Terms: \"to the extent we acquire any rights in any User Output, we hereby assign to you all right, title and interest\". No plan distinction, no attribution. Public images can be remixed and reused by other users on the service.",
+     "source_urls": [
+      "https://docs.ideogram.ai/plans-and-billing/available-plans",
+      "https://ideogram.ai/pricing/",
+      "https://ideogram.ai/legal/tos/"
+     ],
+     "checked": "vendor pages read (docs, pricing, terms)",
+     "note": "Commercial use is allowed, but the condition is having a legacy eligible account; a new account cannot generate for free. Third-party articles still describing 30 free credits/week are out of date."
+    },
+    {
+     "name": "Recraft (Free tier)",
+     "use": "Vector/SVG and icon generation",
+     "free_offer": "3 generations per style per day, up to 2 images per generation, 3 image uploads per day; images are public.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Terms section 7.1: Free Tier assets are licensed \"for your personal use\" with the restrictions \"(i) no commercial use of Free Tier Assets is permitted; (ii) Free Tier Assets are owned by Recraft and may not be sold, licensed or transferred\". Paid subscribers own their assets (7.2).",
+     "source_urls": [
+      "https://www.recraft.ai/legal/terms",
+      "https://freeaiforthat.com/tools/recraft"
+     ],
+     "checked": "vendor terms page read; quotas from third-party directory (checked on recraft.ai 12 Dec 2026)",
+     "note": "The historical restriction is still in force. Do not use free-tier output in a sold game."
+    },
+    {
+     "name": "Adobe Firefly (free)",
+     "use": "Image generation, generative fill, other generative features",
+     "free_offer": "\"A limited number of free daily generations across all generative AI features, available on a curated set of models\", refreshing each day; the number is not published and is \"subject to change\". The same FAQ also still describes free-plan monthly generative credits allocated on first use and expiring after one month, so the page is internally inconsistent.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Adobe generative credits FAQ: \"For features without the beta label, you can use Adobe Firefly-generated outputs in your commercial projects.\" Beta features: commercial use allowed \"unless explicitly stated otherwise in the product\". No plan distinction stated. Attribution not mentioned on the page read.",
+     "source_urls": [
+      "https://helpx.adobe.com/creative-cloud/apps/generative-ai/generative-credits-faq.html",
+      "https://freeaiforthat.com/tools/adobe-firefly"
+     ],
+     "checked": "vendor page read (generative credits FAQ). Adobe general terms and partner-model terms not read.",
+     "note": "The commercial statement covers Firefly models; third-party partner models offered inside Firefly may have their own terms (not checked). Content Credentials are attached to outputs (from memory)."
+    },
+    {
+     "name": "Canva Free (AI image generation / Magic Media)",
+     "use": "Quick images, UI graphics, marketing visuals",
+     "free_offer": "\"Limited AI allowance to try Canva's AI tools\"; no number published. Upscaler also draws on the allowance on Free. No Ultra mode, no Affinity premium AI tools, no video generation via assistants. Background remover needs a paid plan (third-party).",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "AI Product Terms (updated 30 Nov 2026): \"you own your Output, except for any Output that modifies or incorporates Licensed Content\" and \"You may use your Output for any lawful purpose\". No plan distinction, no attribution. You may not remove AI provenance metadata or present the output as human-made. Condition: Canva library elements (stock photos, graphics, templates) are only licensed under the Content License Agreement, which was not read today; from memory it forbids redistributing library content as standalone files.",
+     "source_urls": [
+      "https://www.canva.com/policies/ai-product-terms/",
+      "https://www.canva.com/help/ai-access/",
+      "https://www.canva.com/policies/content-license-agreement/"
+     ],
+     "checked": "vendor pages read (AI Product Terms, AI usage help). Content License Agreement not read (memory).",
+     "note": "Pure AI-generated images are fine for a sold game. Read the Content License Agreement before shipping anything built from Canva stock elements as game sprites."
+    },
+    {
+     "name": "PixelLab",
+     "use": "Pixel-art sprites, rotations, animations, inpainting",
+     "free_offer": "A free tier still exists (\"Free trial\", no credit card): 40 fast generations, then 5 slower generations per day (up to 20 stored). Images up to 200x200 px, rotation, inpainting, basic text animation, API and MCP access. Map tools not included.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Pricing section lists \"Use generated images commercially\" for the free trial: \"Use generations commercially in your games and other projects. The user owns the rights to the generations with the exception of using them to train models.\" Terms 1.3: \"You own the copyrights to your creations, permitting usage for both commercial and non-commercial purposes with no need for permission.\" No attribution. Must also comply with the Open RAIL-M licence.",
+     "source_urls": [
+      "https://www.pixellab.ai/",
+      "https://www.pixellab.ai/termsofservice"
+     ],
+     "checked": "vendor pages read (home page pricing section, terms updated 30 Oct 2026)",
+     "note": "The third-party directory wrongly reports no confirmed free offer; the vendor home page shows one. The docs FAQ mentions a free-trial code found at the end of a tutorial video (search snippet only), so activation may need that step."
+    }
+   ],
+   "better_alternatives": "For a sold game on a zero budget, the safest of the tools checked are PixelLab's free tier (you own the output, commercial use explicit) for pixel art, ChatGPT Free (you own the output) for general images, and Leonardo Free (commercial licence, but public and non-exclusive). Avoid Recraft Free and Microsoft Designer.\n\nOther options, not verified in depth today:\n- Local open-source generation (ComfyUI, Fooocus or similar, with SDXL): no quota, private. SDXL's Open RAIL++-M licence allows commercial use (from memory). FLUX.1 schnell is Apache 2.0, but FLUX.1 dev is non-commercial (from memory). Needs a capable GPU.\n- Hand-made or ready-made assets with clear licences: Kenney.nl asset packs (CC0, from memory), OpenGameArt (per-asset licence, check each), and free editors Krita (GPL), LibreSprite (GPL) and Pixelorama (MIT), whose licences do not restrict your output (from memory).\n- From the third-party directory only: Scenario's 50 free daily credits are for personal and evaluation use only (not commercial); Meshy's free 3D models are CC BY 4.0 (commercial use only with credit to Meshy); NightCafe gives 5 free credits a day (licence not checked)."
+  }
+ },
+ {
+  "family": "audio",
+  "verified": {
+   "tools": [
+    {
+     "name": "Suno (free plan)",
+     "use": "Song/music generation with vocals",
+     "free_offer": "50 song credits/day, free model v6-mini, standard features only, upload up to 8 min audio, shared queue (4 concurrent). Pricing page lists 'No monthly song downloads', 'No commercial rights', no add-on credits, no stem separation.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Pricing page (read in full 2026-12-14): Free = 'No commercial rights'; comparison table 'Commercial rights: Not included'. Commercial use rights start at Pro ($10/mo, $8/mo billed yearly). The page refers to the terms of service 'for limitations on commercial use'. The help-centre statement that Suno retains ownership of free-tier songs was not re-read in this check.",
+     "source_urls": [
+      "https://suno.com/pricing",
+      "https://help.suno.com/en/articles/2416769",
+      "https://help.suno.com/en/articles/2746945"
+     ],
+     "checked": "vendor page read (pricing page in full, re-read 2026-12-14); help-centre ownership wording not re-read",
+     "note": "VERIFIED: the vendor pricing page states 'No commercial rights' and no downloads on Free. Not usable for a sold game."
+    },
+    {
+     "name": "Udio (free plan)",
+     "use": "Song/music generation",
+     "free_offer": "10 credits/day and 100 credits/month (no rollover); up to 4 songs at once; max 3 full-length (2:10) generations per day.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Udio help centre (UMG partnership article, read in full): 'Note that downloading of audio, video, and stems has been disabled'. Tracks therefore cannot be exported into a game. The pricing page has no licence or commercial-rights row. Udio's terms of service on commercial rights were not read.",
+     "source_urls": [
+      "https://www.udio.com/pricing",
+      "https://help.udio.com/en/articles/12683565-changes-associated-with-the-universal-music-group-umg-partnership"
+     ],
+     "checked": "vendor page read (pricing page and help-centre article, both in full, 2026-12-14); terms of service not read",
+     "note": "VERIFIED: quotas and the download ban are confirmed on vendor pages. 'No' rests on the download ban; the commercial-rights wording in Udio's terms is unverified. Third-party source removed."
+    },
+    {
+     "name": "ElevenLabs (free plan)",
+     "use": "TTS voices, Sound Effects, Music",
+     "free_offer": "Per the original claim (pricing page not re-read here): 10,000 credits/month, includes TTS, Sound Effects, Music; no instant voice cloning.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Help centre (read in full): 'The free plan does not include a commercial license and cannot be used for any commercial purpose.' Published free-plan content must be attributed with 'elevenlabs.io' or '11.ai' in the title (for Eleven Music: reference 'Eleven Music'). 'Content created outside of a paid subscription (before or after) cannot be used commercially and always requires attribution when shared non-commercially.' Paid plans include a commercial licence except for Beta Services; Service-Specific Terms may add limits.",
+     "source_urls": [
+      "https://elevenlabs.io/pricing",
+      "https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform"
+     ],
+     "checked": "vendor page read (help-centre legal article in full, 2026-12-14); free quotas and Starter price not re-checked",
+     "note": "VERIFIED: licence wording confirmed on the vendor page. Free-plan assets cannot be upgraded later by subscribing. Even on paid plans, read the Service-Specific Terms for music before using it in a game (a Mubert blog excerpt claims games are excluded; that is a competitor's statement, unverified)."
+    },
+    {
+     "name": "Stable Audio (web app, free tier)",
+     "use": "Music and SFX generation (hosted)",
+     "free_offer": "50 credits/month (about 12 full-mix or 8 multi-track generations), resets on the 1st, no rollover; unlimited downloads; web app + DAW plugin included.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Pricing page: Free lists 'Commercial license'; 'Every plan downloads without a cap, and you own what you make.' Stability KB: 'You may use generated tracks and sound effects as background music or other audio assets in video games, mobile apps, and software projects, including on the Free plan, subject to the applicable Terms of Service and Acceptable Use Policy.' Terms of Service (effective 2026-09-30): 'we assign to you all of our right, title, and interest (if any) in the Outputs'. Prohibited: 'To represent or imply that an Output ... was human-generated', and removing any AI watermark or provenance marking. No attribution requirement. No indemnity: 'You are responsible for ensuring that your use does not violate anyone else's rights.' By default Stability may use your inputs and outputs for training (opt-out available).",
+     "source_urls": [
+      "https://stableaudio.com/pricing",
+      "https://kb.stability.ai/knowledge-base/stable-audio-commerical-and-usage-licensing",
+      "https://stability.ai/terms-of-service",
+      "https://stability.ai/use-policy"
+     ],
+     "checked": "vendor page read (pricing page, KB article and Terms of Service, all read 2026-12-14; the Acceptable Use Policy was not read)",
+     "note": "VERIFIED: three vendor pages agree, and the KB names video games on the Free plan explicitly. About 12 tracks/month only. Free-tier maximum track length is not stated (paid plans say up to 6 minutes)."
+    },
+    {
+     "name": "Stable Audio Open 1.0 / Stable Audio 3.0 open weights (self-hosted)",
+     "use": "Local SFX, ambiences and music generation",
+     "free_offer": "Free weights on Hugging Face (gated: accept licence). Open 1.0: up to 47 s stereo 44.1 kHz, better at SFX and field recordings than music, no realistic vocals. Stable Audio 3.0 Small and Medium also exist; their hardware figures (CPU-capable Small, about 6.5 GB VRAM for Medium) were not re-checked.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Stability AI Community License Agreement (read in full). Conditions: (1) you and your affiliates must make under USD $1,000,000 annual revenue from all sources, otherwise the licence terminates; (2) 'If You are using or distributing the Stability AI Materials for a Commercial Purpose, You must register with Stability AI'; (3) if you distribute the model, a derivative work 'or a product or service that uses any portion of them', you must provide a copy of the agreement, keep the Notice file attribution and 'prominently display \"Powered by Stability AI\"'; (4) outputs may not be used to train a foundational model; (5) must follow the Acceptable Use Policy; licence is revocable on breach. Outputs: 'As between You and Stability AI, You own any outputs generated from the Models ... to the extent permitted by applicable law', and outputs are excluded from the definition of Derivative Work.",
+     "source_urls": [
+      "https://stability.ai/community-license-agreement",
+      "https://stability.ai/core-models",
+      "https://stability.ai/license",
+      "https://huggingface.co/stabilityai/stable-audio-open-1.0",
+      "https://kb.stability.ai/knowledge-base/stable-audio-commerical-and-usage-licensing"
+     ],
+     "checked": "vendor page read (Community License Agreement, Core Models list, licence page, Open 1.0 model card, KB article; all 2026-12-14). Stable Audio 3 model cards and GitHub repo not read.",
+     "note": "CORRECTED: the claim 'No attribution clause found' was wrong, and it omitted the mandatory registration for commercial use. A game shipping only pre-generated audio files probably does not trigger the 'Powered by Stability AI' clause (outputs are not Derivative Works), but a game that bundles or calls the model does; the wording is not explicit, so treat as a risk. Confirmed: Stable Audio Open 1.0, 3.0 Small and 3.0 Medium are all on the Core Models list (updated 2026-05-20). The Gemma Terms note for SA3 Medium is unverified."
+    },
+    {
+     "name": "ACE-Step 1.5 (local) and acemusic.ai (hosted)",
+     "use": "Full-song music generation with lyrics, local or in browser",
+     "free_offer": "Local: open source, unlimited; base model under 4 GB VRAM; 1.5 XL (released 2026-04-02) needs at least 12 GB with offload, 20 GB+ recommended. Hosted acemusic.ai: ACE-Step v1.5 (incl. v1.5 XL) generations and MP3 downloads are free and use no credits (MP3 only, no WAV); other models: 4 songs/day, no downloads, no commercial rights on Free.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Local: README 'This project is licensed under MIT'; disclaimer says users are responsible for copyright compliance. Hosted: ACE Music Terms of Service (v. 2026-11-01, operator TimeDomain Inc.) section 4.2: for ACE-Step v1.5 outputs 'you retain ownership of those Outputs to the extent ownership rights exist under applicable law. You may use them for personal, educational, nonprofit, and commercial purposes without an additional license fee payable to ACE Music. Attribution to ACE Music is appreciated but is not required. These permissions are not conditional on maintaining a paid subscription.' Section 4.3: outputs of ALL OTHER models made on the Free plan 'may be used only for personal, non-commercial purposes', and upgrading does not fix that retroactively. Section 4.4: no guarantee of copyrightability, exclusivity or non-infringement. Section 5: you grant ACE Music a licence to use your content to train its models.",
+     "source_urls": [
+      "https://github.com/ACE-Music/ACE-Step-1.5",
+      "https://acemusic.ai/terms/",
+      "https://acemusic.ai/pricing/",
+      "https://acemusic.ai/help/articles/commercial-use-and-privacy/"
+     ],
+     "checked": "vendor page read (GitHub README, acemusic.ai pricing page and Terms of Service sections 4-5, all 2026-12-14; the MIT LICENSE file itself and the acceptable-use section were not read)",
+     "note": "VERIFIED: commercial use on Free holds ONLY for the ACE-Step v1.5 / v1.5 XL model. Selecting any other model on acemusic.ai (e.g. ACE Music v1) while on Free gives non-commercial output, so record which model made each track. Training-data provenance is not documented in what was read."
+    },
+    {
+     "name": "jsfxr / sfxr",
+     "use": "Retro 8-bit sound effects (coin, laser, jump, explosion)",
+     "free_offer": "Fully free, no account, unlimited; sfxr.me in the browser with WAV export, or the npm library to synthesise sounds at runtime. A paid 'Jsfxr Pro' exists for packs/zip export only.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "jsfxr repo UNLICENSE file: 'free and unencumbered software released into the public domain. Anyone is free to copy, modify, publish, use, compile, sell, or distribute this software ... for any purpose, commercial or non-commercial'. Original sfxr (author's page): 'Source code is available and you're free to use it for anything you please. I've put it under the MIT free software license.' Neither page states a separate licence for generated sounds; the author describes the tool as made to get sound effects into games, and no restriction on output is claimed.",
+     "source_urls": [
+      "https://github.com/chr15m/jsfxr",
+      "https://github.com/chr15m/jsfxr/blob/master/UNLICENSE",
+      "https://www.drpetter.se/project_sfxr.html",
+      "https://sfxr.me"
+     ],
+     "checked": "vendor page read (jsfxr README and UNLICENSE file, sfxr author's page; all 2026-12-14)",
+     "note": "CORRECTED: jsfxr is under the Unlicense (public-domain dedication), not MIT; no notice is needed even when embedding the library. The 'yes' is unchanged. The status of generated sounds rests on the absence of any restriction, not on an explicit output licence. The bundled riffwave.js licence was not checked."
+    },
+    {
+     "name": "Freesound",
+     "use": "Recorded sound effects and ambiences library",
+     "free_offer": "Free with an account for downloads, no stated quota. Each sound carries its own Creative Commons licence; search can be filtered by licence.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Per-sound licence (FAQ, read in full). CC0: 'you can do pretty much what you want with the sound. You could even sell the sound, ... but you can't claim you are the author!' CC BY 4.0: 'you should always mention the original creators of the sounds when you use them' (format: sound name, user, URL, licence). CC BY-NC: 'you can't earn any money with the piece of work you create', so excluded for a sold game. Legacy Sampling+: treated like BY-NC plus no advertising use; avoid.",
+     "source_urls": [
+      "https://freesound.org/help/faq/"
+     ],
+     "checked": "vendor page read (FAQ licence section in full, 2026-12-14)",
+     "note": "VERIFIED: use the CC0 filter (or CC BY with credits) and keep a list of sound IDs/URLs/licences. Freesound says uploads are user-submitted and may include unlawfully uploaded content, and that raw sounds can trigger YouTube Content ID claims."
+    },
+    {
+     "name": "Pixabay (music and sound effects)",
+     "use": "Royalty-free music tracks and SFX library",
+     "free_offer": "Free downloads of music and SFX; no quota stated on the licence pages.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Full terms, section 5: 'irrevocable, worldwide, perpetual ..., non-exclusive and royalty-free right to download, use, copy, modify or adapt the Content for commercial or non-commercial purposes'. Section 6: 'You do not need to credit Pixabay or the contributor'. Prohibited: selling or distributing content 'on a Standalone basis' ('as an image, audio, video ... or other digital file'); combining it with other media into a 'new' creative work is 'not Standalone use'. Also prohibited: 'giving the impression that Content was created by you' or that you hold ownership or exclusive rights; use in trademarks or business names. Pixabay does 'not warrant that any consents or licenses have been obtained' and warns that audio may contain third-party samples.",
+     "source_urls": [
+      "https://pixabay.com/service/terms/",
+      "https://pixabay.com/service/license-summary/"
+     ],
+     "checked": "vendor page read (licence summary in full and sections 5-6 of the full terms, 2026-12-14)",
+     "note": "VERIFIED: use inside a game is allowed without attribution. Added from the full terms: do not credit Pixabay tracks as your own composition, and do not sell them as a separate soundtrack. The Content ID remark in the original claim is from memory and remains unverified."
+    },
+    {
+     "name": "Other free music generators (Jen, Google Flow Music, Mubert, Uberduck, Veena)",
+     "use": "Alternative AI music generators checked for free-tier commercial rights",
+     "free_offer": "Jen: 20 credits/month (20 tracks), downloads yes, no WAV or stems. Google Flow Music: daily top-up credits, 2 concurrent generations, MP3/WAV/M4A downloads. Mubert and Uberduck: quotas not re-checked. Veena: free AI DAW with a daily request allowance.",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Jen: pricing page has no licence row; terms not read. Google Flow Music: pricing FAQ says use is 'subject to the Google Terms of Service and the Generative AI Prohibited Use Policy' and 'Google doesn't claim ownership of original content you create'; no plan names a commercial licence. Mubert: vendor licence page excerpt says 'The Free and Creator plans are for non-commercial use', so no. Uberduck: not verified on a vendor page. Veena: its own help page says 'commercial use is licensed on every plan, free included, and you own the Output you generate', but Veena's terms of service were not read.",
+     "source_urls": [
+      "https://www.jenmusic.ai/pricing",
+      "https://www.flowmusic.app/pricing",
+      "https://mubert.com/render/license",
+      "https://www.veena.studio/help/can-i-use-producer-ai-music-commercially"
+     ],
+     "checked": "vendor page read for Jen and Google Flow Music pricing and for Veena's help page (2026-12-14); Mubert via search excerpt of its vendor licence page; Uberduck not verified; no terms of service read for any of these",
+     "note": "UNVERIFIABLE: none of these has a free-tier commercial licence confirmed in its terms. Mubert free is non-commercial per the vendor. Veena's claim is the vendor's own marketing page; read its terms before relying on it."
+    }
+   ],
+   "better_alternatives": "Recommended free audio stack for a sold game, after re-checking vendor pages on 2026-12-14:\n1. SFX: jsfxr/sfxr for retro effects (jsfxr is public domain under the Unlicense, original sfxr is MIT; no restriction claimed on generated sounds), Freesound with the CC0 filter (no attribution), and Pixabay SFX (no attribution; not resold standalone; do not present as your own work).\n2. Music, hosted: Stable Audio free tier (50 credits/month; the vendor KB explicitly allows use in video games on the Free plan) for a few key tracks; acemusic.ai for volume, but ONLY with the ACE-Step v1.5 / v1.5 XL model (ToS section 4.2 allows commercial use, no attribution). Other models on acemusic.ai's Free plan are non-commercial.\n3. Music/SFX, local: ACE-Step 1.5 (MIT). Stable Audio Open 1.0 / 3.0 Small / 3.0 Medium under the Stability Community License: free commercially under $1M annual revenue, but commercial users must register with Stability AI, and distributing the model or a product that uses it requires the licence notice and a 'Powered by Stability AI' mention.\n4. Avoid on free plans: Suno (no commercial rights, no downloads), Udio (downloads disabled), ElevenLabs (non-commercial plus mandatory attribution), Mubert (non-commercial).\nNot verified in this check (from the original author's memory): Kenney.nl audio packs (CC0), OpenGameArt (per-asset licence), Incompetech (CC BY, credit required), Sonniss GDC bundles, free TTS models such as Kokoro and Piper, Uberduck, Veena's terms, Jen's terms.\nGeneral cautions: no vendor here indemnifies free users; Stability and ACE Music both state they do not guarantee outputs are copyrightable or non-infringing. Stability and Google forbid presenting AI output as human-made. Keep a record per asset of tool, model, plan, date and source URL."
+  },
+  "raw": {
+   "tools": [
+    {
+     "name": "Suno (free plan)",
+     "use": "Song/music generation with vocals",
+     "free_offer": "50 song credits/day (no rollover), free model v6-mini, standard features, upload up to 8 min audio, shared queue (4 concurrent). Pricing page lists 'No monthly song downloads', no stems, no add-on credits.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Pricing page: 'No commercial rights' on Free. Help centre: on the free (Basic) tier 'we retain ownership of the songs you generate, but you are allowed to use those songs for non-commercial purposes'. Commercial rights start at Pro ($8-10/mo) and only cover songs made while subscribed.",
+     "source_urls": [
+      "https://suno.com/pricing",
+      "https://help.suno.com/en/articles/2416769",
+      "https://help.suno.com/en/articles/2746945"
+     ],
+     "checked": "vendor page read (pricing page in full; help-centre articles via search excerpts of the vendor pages). Cross-checked with Freeaiforthat (dated 2026-12-12).",
+     "note": "Not usable for a sold game on the free plan: Suno owns the output, and the free plan no longer includes downloads."
+    },
+    {
+     "name": "Udio (free plan)",
+     "use": "Song/music generation",
+     "free_offer": "10 credits/day, capped at 100 credits/month (no rollover); up to 4 songs at once; max 3 full-length (2:10) generations per day.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Practically unusable: Udio help centre (UMG partnership article) states 'downloading of audio, video, and stems has been disabled', so tracks cannot be exported into a game on any plan. I did not read Udio's current terms on commercial rights; third-party reviews say they are reserved for paid tiers and that the planned licensed service is a streaming-only 'walled garden' with watermarking/fingerprinting.",
+     "source_urls": [
+      "https://www.udio.com/pricing",
+      "https://help.udio.com/en/articles/12683565-changes-associated-with-the-universal-music-group-umg-partnership",
+      "https://undetectr.com/blog/udio-review-2026"
+     ],
+     "checked": "vendor page read for quotas (pricing page); download ban from vendor help-centre excerpt (search result, not full page); commercial terms third-party only.",
+     "note": "Freeaiforthat does not list Udio as free: 'you can't keep what it makes'. Exclude from the pipeline."
+    },
+    {
+     "name": "ElevenLabs (free plan)",
+     "use": "TTS voices, Sound Effects, Music",
+     "free_offer": "10,000 credits/month (about 10 min of TTS), includes Text to Speech, Speech to Text, Sound Effects, Voice Design, Music, Image; 3 Studio projects; 3 custom voice slots; 128 kbps; 2 concurrent requests. No instant voice cloning.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Help centre: 'The free plan does not include a commercial license and cannot be used for any commercial purpose.' If published, must attribute with 'elevenlabs.io' or '11.ai' in the title (for Eleven Music: reference 'Eleven Music'). 'Content created outside of a paid subscription (before or after) cannot be used commercially and always requires attribution'. Commercial licence starts at Starter ($6/mo; currently $1 first month until Dec 29).",
+     "source_urls": [
+      "https://elevenlabs.io/pricing",
+      "https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform"
+     ],
+     "checked": "vendor page read (pricing page in full; help-centre article via search excerpt of the vendor page). Cross-checked with Freeaiforthat (dated 2026-12-11).",
+     "note": "Assets generated on Free cannot be 'upgraded' later by subscribing; they would have to be regenerated while on a paid plan."
+    },
+    {
+     "name": "Stable Audio (web app, free tier)",
+     "use": "Music and SFX generation (hosted)",
+     "free_offer": "50 credits/month (about 12 full-mix or 8 multi-track generations), resets on the 1st, no rollover; unlimited downloads; web app + DAW plugin included.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Pricing page lists 'Commercial license' on Free and 'you own what you make'. Stability KB: 'Commercial use is permitted for tracks generated on the Free plan, subject to the applicable Terms of Service and Acceptable Use Policy.' ToS (effective 2026-09-30) assign Stability's rights '(if any)' in outputs to the user. No attribution requirement found. You must not present output as human-made. The pricing page's $1M line concerns self-hosting the models.",
+     "source_urls": [
+      "https://stableaudio.com/pricing",
+      "https://kb.stability.ai/knowledge-base/stable-audio-commerical-and-usage-licensing",
+      "https://stability.ai/explainers/can-ai-generated-music-be-used-commercially",
+      "https://stableaudio.com/terms"
+     ],
+     "checked": "vendor page read (pricing page in full; KB and explainer via search excerpts; the full Terms of Service were not read). Cross-checked with Freeaiforthat (dated 2026-12-12).",
+     "note": "This is a change from the older 'free = non-commercial' rule. Only about 12 tracks/month, so reserve it for key themes. The free tier's maximum track length was not stated on the page."
+    },
+    {
+     "name": "Stable Audio Open 1.0 / Stable Audio 3.0 open weights (self-hosted)",
+     "use": "Local SFX, ambiences and music generation",
+     "free_offer": "Free weights on Hugging Face (gated: accept licence). Open 1.0: up to 47 s stereo 44.1 kHz, better at SFX than music, no realistic vocals. Stable Audio 3.0 (2026): Small and Small-SFX run on CPU (about 2.4 GB peak), Medium needs a CUDA GPU (about 6.5 GB VRAM, up to 380 s).",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Stability AI Community License: free for research, non-commercial and commercial use for individuals/organisations under USD $1M annual revenue (all sources); above that an Enterprise licence is required. Vendor FAQ: 'as between you and Stability, you own outputs generated from the Core Models' and may use them at your discretion, subject to law and the Acceptable Use Policy. No attribution clause found. Licence is revocable on breach. SA3 Medium also bundles components under the Gemma Terms of Use.",
+     "source_urls": [
+      "https://huggingface.co/stabilityai/stable-audio-open-1.0",
+      "https://stability.ai/license",
+      "https://huggingface.co/stabilityai/stable-audio-3-medium",
+      "https://github.com/Stability-AI/stable-audio-3"
+     ],
+     "checked": "vendor page read (Open 1.0 model card and stability.ai/license in full; the LICENSE.md text itself was not read; SA3 details via search excerpts of vendor pages).",
+     "note": "The licence page lists 'Stable Audio 3.0' as covered; I did not confirm Open 1.0 is on the Core Models list, though its model card points to the same licence. Open 1.0 was trained on CC0/CC BY/CC Sampling+ audio from Freesound and FMA."
+    },
+    {
+     "name": "ACE-Step 1.5 (local) and acemusic.ai (hosted)",
+     "use": "Full-song music generation with lyrics, local or in browser",
+     "free_offer": "Local: open source, unlimited. A newer version exists: ACE-Step 1.5, plus 1.5 XL (4B DiT, released 2026-04-02). Hardware: base 1.5 runs under 4 GB VRAM (Mac, AMD, Intel, CUDA supported); XL needs at least 12 GB with offload, 20 GB+ recommended. Hosted acemusic.ai: ACE-Step v1.5 generations and MP3 downloads are unlimited and use no credits; other models are limited to 4 songs/day with paid downloads.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Repo README: 'This project is licensed under MIT' (permissive; commercial use allowed; keep the licence notice only if redistributing the code/weights, not for generated audio). The README disclaimer asks users to verify originality and disclose AI involvement; authors accept no liability for infringement. acemusic.ai: 'unlimited generations and MP3 downloads, commercial use included' and 'permits personal and commercial use of your ACE-Step outputs under its Terms of Service'.",
+     "source_urls": [
+      "https://github.com/ACE-Music/ACE-Step-1.5",
+      "https://acemusic.ai/pricing/",
+      "https://acemusic.ai/ace-step/"
+     ],
+     "checked": "vendor page read (GitHub README in full; acemusic.ai via search excerpts of the vendor pages; its Terms of Service were not read).",
+     "note": "The repo now lives under ACE-Music/ACE-Step-1.5. The README warns that its GitHub Pages site is the only official project site, yet also links acemusic.ai as its hosted version. Training-data provenance is not documented in what I read."
+    },
+    {
+     "name": "jsfxr / sfxr",
+     "use": "Retro 8-bit sound effects (coin, laser, jump, explosion)",
+     "free_offer": "Fully free, no account, unlimited; sfxr.me in the browser with WAV export, or the npm library to synthesise sounds at runtime. A paid 'Jsfxr Pro' exists for packs/zip export only.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "The original sfxr is under the MIT licence (DrPetter's page: 'I've put it under the MIT free software license'). No vendor page I read states a licence for the generated sounds; they are parameter-synthesised by the user and no restriction is claimed. No attribution is asked for sounds; MIT notice applies only if you ship the sfxr/jsfxr code itself.",
+     "source_urls": [
+      "https://github.com/chr15m/jsfxr",
+      "https://www.drpetter.se/project_sfxr.html",
+      "https://sfxr.me"
+     ],
+     "checked": "vendor page read for the jsfxr README (which contains no licence statement); sfxr MIT from a search excerpt of the author's page; the status of generated sounds and jsfxr's own licence file are from memory, not verified.",
+     "note": "If jsfxr is embedded as a runtime library, check the repo's licence file first (I recall a permissive/public-domain dedication but did not verify it)."
+    },
+    {
+     "name": "Freesound",
+     "use": "Recorded sound effects and ambiences library",
+     "free_offer": "Free with an account for downloads, no stated quota. Each sound carries its own Creative Commons licence; search can be filtered by licence.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Per-sound licence. CC0: 'you can do pretty much what you want with the sound. You could even sell the sound, ... but you can't claim you are the author', no credit needed. CC BY 4.0: commercial use allowed but 'you should always mention the original creators'. CC BY-NC: 'you can't earn any money with the piece of work you create', so excluded for a sold game. Legacy Sampling+ sounds: avoid.",
+     "source_urls": [
+      "https://freesound.org/help/faq/"
+     ],
+     "checked": "vendor page read (FAQ licence section).",
+     "note": "Use the CC0 licence filter and keep a list of sound IDs/URLs/licences as evidence. Uploads are user-submitted, so Freesound does not guarantee the uploader had the rights."
+    },
+    {
+     "name": "Pixabay (music and sound effects)",
+     "use": "Royalty-free music tracks and SFX library",
+     "free_offer": "Free downloads of music and SFX; no quota stated on the licence page.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Content License summary: 'Use Content for free', 'without having to attribute the author', 'Modify or adapt Content into new works'. Prohibited: selling or distributing content 'on a Standalone basis' (unmodified, as-is), use in trademarks, misleading use, and commercial use of content showing recognisable brands. Embedding in a game is not standalone redistribution. Only the full licence is binding.",
+     "source_urls": [
+      "https://pixabay.com/service/license-summary/",
+      "https://pixabay.com/service/terms/"
+     ],
+     "checked": "vendor page read (licence summary; the full terms were not read).",
+     "note": "The summary does not mention games or Content ID explicitly. Some Pixabay tracks are registered with YouTube Content ID, which can trigger claims on trailers or streams (from memory, unverified). Do not ship the raw files as a separate soundtrack product."
+    },
+    {
+     "name": "Other free music generators (Jen, Google Flow Music, Mubert, Uberduck, Veena)",
+     "use": "Alternative AI music generators checked for free-tier commercial rights",
+     "free_offer": "Jen: 20 credits/month (20 tracks), downloads yes, no WAV or stems. Google Flow Music (ex-Producer.ai): daily top-up credits, 2 concurrent generations. Mubert: 25 tracks/month, 5 downloads. Uberduck: free tier, amount unpublished.",
+     "commercial_use_on_free": "unclear",
+     "licence_detail": "Jen: pricing page has no licence row; terms not read, so unclear. Google Flow Music: pricing FAQ says Google 'doesn't claim ownership of original content you create', but no plan names a commercial licence, so unclear. Mubert free: non-commercial only. Uberduck: commercial use needs a paid plan. Veena claims commercial use on every plan including free, but that is the vendor's own marketing seen in a search excerpt, unverified.",
+     "source_urls": [
+      "https://www.jenmusic.ai/pricing",
+      "https://www.flowmusic.app/pricing",
+      "https://freeaiforthat.com/free-ai-tools-for/make-music",
+      "https://www.veena.studio/help/can-i-use-producer-ai-music-commercially"
+     ],
+     "checked": "vendor page read for Jen pricing only; Google Flow Music via search excerpt of its pricing page; Mubert and Uberduck via Freeaiforthat (dated 2026-12-11/12); Veena unverified.",
+     "note": "The only free tiers with explicit commercial rights that I confirmed on vendor pages are Stable Audio (hosted) and ACE-Step on acemusic.ai."
+    }
+   ],
+   "better_alternatives": "Recommended free audio stack for a sold game, in order of licence safety:\n1. SFX: jsfxr/sfxr for retro effects (MIT tool, no restriction claimed on output) plus Freesound with the CC0 filter (no attribution) and Pixabay SFX (no attribution, not resold standalone).\n2. Music, hosted: Stable Audio free tier (50 credits/month, commercial licence and ownership stated on the vendor pricing page and KB) for a few key tracks; acemusic.ai with ACE-Step v1.5 for volume (unlimited, 'commercial use included' per its pricing page; read its ToS before shipping).\n3. Music/SFX, local: ACE-Step 1.5 (MIT, under 4 GB VRAM for the base model) and Stable Audio 3.0 Small / Small-SFX (CPU-capable) or Medium (about 6.5 GB VRAM) under the Stability Community License, free commercially under $1M annual revenue.\n4. Avoid on free plans: Suno (Suno owns output, non-commercial, no downloads), Udio (downloads disabled on all plans), ElevenLabs (non-commercial plus mandatory attribution), Mubert, Uberduck.\nNot verified in this session (from memory, check before relying on them): Kenney.nl audio packs (CC0), OpenGameArt (per-asset licence; filter CC0), Incompetech / Kevin MacLeod (CC BY, credit required), Sonniss GDC game-audio bundles (royalty-free, no attribution), and free TTS models for voices such as Kokoro and Piper (permissive code licences; check each voice model's licence). Firecrawl also surfaced Openverse and ccMixter as licence-filterable audio sources.\nGeneral caution: purely AI-generated audio may not be copyrightable in some jurisdictions, so 'ownership' granted by a vendor may not let you stop others copying it; Stability and Google terms also forbid presenting AI output as human-made."
+  }
+ },
+ {
+  "family": "assets3d",
+  "verified": {
+   "tools": [
+    {
+     "name": "Meshy",
+     "use": "AI text/image to 3D models",
+     "free_offer": "Free plan, no card: 100 credits/month (reset 1st of month, 00:00 UTC), up to 10 assets/month, 10 downloads/month (Meshy 6 Lite models only), 1 concurrent task, low queue priority, 20 animations. Not on Free: remesh, multi-view, AI texture editing, text-to-image, API, plugins, community model downloads.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Pricing page: \"CC BY 4.0 license (commercial use with attribution)\". Terms of Use 3.2: free-plan customers \"acknowledge and agree that Meshy owns all right, title, and interest, including all intellectual property rights, in and to the Customer Output and makes such rights available to free plan customers under the Creative Commons Attribution 4.0 International License ... as long as the free plan customer provides appropriate credit to Meshy.\" So Meshy owns the free output, and attribution is a licence condition, not a courtesy (the FAQ wording \"we kindly ask that you credit Meshy\" understates it). Only paid plans are \"Private & Customer owned\".",
+     "source_urls": [
+      "https://www.meshy.ai/pricing",
+      "https://www.meshy.ai/terms-of-use"
+     ],
+     "checked": "vendor page read (pricing + FAQ + Terms of Use section 3.2, 2026-12-14)",
+     "note": "CORRECTED: commercial use with attribution holds, but the Terms make Meshy the owner of free output and make the credit mandatory. Put a Meshy / CC BY 4.0 credit in the game credits and on the store page. Anyone else may reuse the same asset under CC BY. No Remesh on Free."
+    },
+    {
+     "name": "Tripo (Tripo AI / Tripo Studio)",
+     "use": "AI text/image to 3D models",
+     "free_offer": "Free plan: 200 credits/month (about 13 models), 1 concurrent task, standard queue, 10 models storage, 15 exports (H2.5 only), 1-day edit history, limited image generation.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Pricing page, Free plan: \"Public Models · Non-Commercial Use\"; Pro and above: \"Private Models · Commercial Use\". The help page grants commercial rights to \"paid users\" only. Full Terms not read.",
+     "source_urls": [
+      "https://www.tripo3d.ai/pricing",
+      "https://www.tripo3d.ai/help/privacy-policy/can-i-use-models-commercially"
+     ],
+     "checked": "vendor page read (pricing + help page, 2026-12-14); full Terms not read",
+     "note": "VERIFIED: pricing page still marks Free as non-commercial; Pro is $20/month (shown as $240 billed annually). Do not ship free Tripo output in a monetised game."
+    },
+    {
+     "name": "Kenney.nl",
+     "use": "Free 2D/3D/audio/UI asset packs",
+     "free_offer": "All packs on the asset pages are free to download, no account or quota.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Support page: \"all game assets on the asset pages are public domain licensed (CC0). You're free to use them, even in commercial projects.\" and \"Attribution is not required.\" Only restriction stated: \"Refrain from using the 'Kenney' logo seen on top of the page separately.\"",
+     "source_urls": [
+      "https://kenney.nl/support"
+     ],
+     "checked": "vendor page read (2026-12-14)",
+     "note": "VERIFIED: quotes match the live support page. Keep the licence file from each pack as proof."
+    },
+    {
+     "name": "OpenGameArt.org",
+     "use": "Community 2D/3D/audio asset bank",
+     "free_offer": "Free downloads, no quota. Licence is per asset: CC0, CC-BY 3.0/4.0, CC-BY-SA 3.0/4.0, OGA-BY 3.0/4.0, GPL 2/3.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "FAQ: \"Yes, you can use this art. Even in commercial projects. Be sure to follow the terms of the license, though.\" CC0: no credit. CC-BY: credit required, and per the FAQ \"distribute the work in a way that does not include DRM\". CC-BY-SA: same plus derivatives under the same licence. OGA-BY: CC-BY without the anti-DRM restriction. The FAQ itself says its summaries are not legal advice.",
+     "source_urls": [
+      "https://opengameart.org/content/faq"
+     ],
+     "checked": "vendor page read (FAQ, 2026-12-14)",
+     "note": "VERIFIED: FAQ text matches. Depends entirely on each asset's licence; prefer CC0 or OGA-BY. Uploads are not vetted, so check an asset is not ripped."
+    },
+    {
+     "name": "Google Fonts",
+     "use": "Fonts embedded in the game",
+     "free_offer": "All fonts are free and open source, no quota. Can be downloaded and bundled.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "FAQ: \"Yes, you can use them commercially, and even include them within a product that is sold commercially. Usage and redistribution conditions are specified in the license.\" Most fonts are SIL Open Font License; some Apache or Ubuntu Font License. Product Sans is excluded; Google Sans and Google Sans Flex are OFL since November 2025. Not on the page (from memory): OFL requires shipping the licence and copyright notice with the font file and forbids selling the font alone.",
+     "source_urls": [
+      "https://developers.google.com/fonts/faq"
+     ],
+     "checked": "vendor page read (FAQ, 2026-12-14); OFL obligations from memory",
+     "note": "VERIFIED: FAQ quotes match. Check the licence file of the specific font and ship it with the build. Bundle the files rather than calling the web API."
+    },
+    {
+     "name": "itch.io free CC0 asset packs",
+     "use": "Asset marketplace with a CC0 licence filter",
+     "free_offer": "A CC0 listing exists (itch.io/game-assets/assets-cc0, 3,045 results on 2026-12-14) with Free / Paid filters.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "The licence is declared by each creator. The listing is headed \"assets under Creative Commons Zero v1.0 Universal\". itch.io does not vet the tag, and some packs add custom terms, so read each pack's page and licence file.",
+     "source_urls": [
+      "https://itch.io/game-assets/assets-cc0"
+     ],
+     "checked": "vendor page read (listing page, 2026-12-14); individual pack licences not checked",
+     "note": "VERIFIED: the CC0 filter exists; which named packs appear in it was not checked. Commercial use depends on each pack's own licence text."
+    },
+    {
+     "name": "Upscayl",
+     "use": "Local AI image upscaler (desktop)",
+     "free_offer": "Free and open-source desktop app for Linux, macOS and Windows. Runs locally, no quota or account.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "The repository LICENSE file is GNU AGPL v3; the README says the backend is \"fully open-source under the AGPLv3 license\". Neither says anything about output images or about the licences of the bundled AI models. That AGPL does not reach output images, and that the default Real-ESRGAN models are BSD-3, are from memory and were not confirmed on a vendor page.",
+     "source_urls": [
+      "https://github.com/upscayl/upscayl",
+      "https://github.com/upscayl/upscayl/blob/main/LICENSE"
+     ],
+     "checked": "vendor page read (GitHub README + LICENSE, 2026-12-14); output and model licence points from memory",
+     "note": "CORRECTED: downgraded from yes to conditional. The app licence is confirmed, but commercial use of outputs depends on the model used and no vendor page states the model licences. Check each model's licence before use; avoid community models marked non-commercial."
+    },
+    {
+     "name": "rembg (local background removal)",
+     "use": "Background removal, CLI or Python, offline",
+     "free_offer": "Open source, runs locally, unlimited. Models are downloaded on first use.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "The code is MIT. The README says of bria-rmbg: \"The default.\" and \"RMBG-2.0 is released under a BRIA license that requires a paid agreement for commercial use. Model weights carry their own licenses, independent of rembg's MIT license — check the linked source before using any model commercially.\" BEN3/DINOv3-based weights carry Meta's DINOv3 licence. Source repos (search excerpts): U-2-Net is Apache-2.0, BiRefNet is MIT. DIS (isnet-general-use) says only \"Our code and evaluation metric use Apache License 2.0\"; an open issue asks whether the weights may be used commercially.",
+     "source_urls": [
+      "https://github.com/danielgatis/rembg",
+      "https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE",
+      "https://github.com/ZhengPeng7/BiRefNet",
+      "https://github.com/xuebinqin/DIS"
+     ],
+     "checked": "vendor page read (rembg README, 2026-12-14); model repo licences from GitHub search excerpts",
+     "note": "CORRECTED: the README itself confirms the default model (bria-rmbg) needs a paid agreement for commercial use, so running rembg without -m is not safe for a monetised game. Use `-m u2net` (Apache-2.0) or `-m birefnet-general` (MIT). isnet-general-use is no longer recommended as safe: its weights licence is unclear."
+    },
+    {
+     "name": "remove.bg",
+     "use": "Online background removal",
+     "free_offer": "None as a standalone service: the site closed on 1 December 2026 and moved into Canva; credits expired and the self-serve API stopped (API now at Leonardo.ai). Canva's Background Remover page offers \"a limited number of free high-resolution downloads\" (number not stated), then a paid plan.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Canva help: \"As of 1 December 2026, remove.bg's background removal functionality has migrated to Canva.\" \"Unused remove.bg credits expired on 1 December 2026.\" \"The self-serve API stopped accepting requests on 1 December 2026.\" Canva's terms for commercial use of the free trial downloads were not read.",
+     "source_urls": [
+      "https://www.canva.com/help/removebg-migrated-to-canva/",
+      "https://www.canva.com/features/background-remover/"
+     ],
+     "checked": "vendor page read (Canva help page + Canva Background Remover page, 2026-12-14)",
+     "note": "CORRECTED: closure verified, but the claim that Canva has no free replacement is wrong: Canva offers a limited free trial of the remover. Still drop it from the toolchain; use rembg locally with an explicit model."
+    },
+    {
+     "name": "Adobe Express (Free plan)",
+     "use": "Online background removal and quick design edits",
+     "free_offer": "Free plan on web and mobile: standard photo/video/document editing tools, 100,000+ templates, 4,000+ Adobe Fonts, 1M+ royalty-free Adobe Stock assets, 5 GB storage, 10-day version history. Adobe feature pages say the free plan includes \"dozens of Quick Action tools\"; the pricing table lists \"Remove Image Background\" under Quick Actions, but the Free-column mark could not be read.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Adobe General Terms 4.2: \"you ... retain all rights and ownership of your Content. We do not claim any ownership rights to your Content.\" No non-commercial restriction on free plans was found in the passages read (only for NFR versions). Adobe Stock licence page, Limited License – Adobe Express: you may not \"Download, export, or share the asset as a stand-alone file\" or \"Use the asset as a stand-alone file outside of the Adobe Express app\"; Audio Standard License excludes \"Apps or Video Games\". Adobe Express additional terms and Adobe Fonts terms were not read.",
+     "source_urls": [
+      "https://helpx.adobe.com/express/web/adobe-express-subscription/free.html",
+      "https://www.adobe.com/legal/terms.html",
+      "https://stock.adobe.com/license-terms",
+      "https://www.adobe.com/express/pricing"
+     ],
+     "checked": "vendor page read (Free plan page, General Terms extracts, Adobe Stock licence page, pricing page, 2026-12-14); Express-specific terms not read",
+     "note": "CORRECTED: replaced the 2022 community answer with vendor terms. A cut-out of your own image stays yours. Do not use Adobe Stock images, music or Adobe Fonts as game assets: stand-alone use is forbidden and stock audio needs an Extended licence for video games. Background removal on Free is likely but not confirmed in the pricing table."
+    },
+    {
+     "name": "Poki (web portal)",
+     "use": "Publishing a free web game with ad revenue",
+     "free_offer": "Free to submit, but curated: Poki decides which games it takes and offers an agreement if the game fits.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Not a licence. Poki's Terms & Conditions for Developers and a per-game agreement apply. Deal page: web-exclusive is the preferred model, \"By default, exclusive deals run for 5 years\", and web includes Discord and YouTube Playables; Steam, mobile stores and consoles stay yours. Non-exclusive (game already on other web platforms) gets \"a one-time flat license fee instead, with no revenue share\". Terms are stated as indicative.",
+     "source_urls": [
+      "https://developers.poki.com/guide/requirements-quality",
+      "https://developers.poki.com/guide/revenue-deal-types",
+      "https://developers.poki.com/guide/working-with-poki"
+     ],
+     "checked": "vendor page read (requirements + deal types pages, 2026-12-14); 100% / 50-50 split from vendor search excerpt; Terms PDF not read",
+     "note": "CORRECTED: requirements verified (desktop/mobile/tablet, 16:9, incognito, no external requests, no outgoing links, Poki SDK ads only, no in-app purchases, playable with ad blocker). Added: exclusivity is 5 years by default, and a game already live on other web portals only gets a flat fee with no revenue share. Publishing a web build on itch.io or CrazyGames first can therefore cost the revenue-share deal."
+    },
+    {
+     "name": "CrazyGames (web portal)",
+     "use": "Publishing a free web game with ad revenue",
+     "free_offer": "Free, open submission through the Developer Portal in two stages: Basic Launch, then Full Launch if selected.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Not a licence. Requirements page: in Basic Launch \"monetization is not available\"; \"The primary monetization mechanism we offer is through advertisement revenue share. Only ads served through our SDK are allowed\". FAQ: you can publish even if the game is live elsewhere \"as long as you hold the distribution rights\", and \"You retain full ownership.\" Developer Terms PDF not read.",
+     "source_urls": [
+      "https://docs.crazygames.com/requirements/intro/",
+      "https://docs.crazygames.com/faq/"
+     ],
+     "checked": "vendor page read (requirements intro + FAQ, 2026-12-14); revenue share percentage not found on these pages",
+     "note": "VERIFIED: Basic Launch limits match (initial download 50 MB, total 250 MB or 50 MB without SDK, 1,500 files, PEGI 12, no external ads or logins, no monetisation). Full Launch needs the SDK; in-game purchases are invite-only via Xsolla. No revenue percentage is published on the pages read; the 40-60% range is third-party and unverified."
+    },
+    {
+     "name": "itch.io (publishing)",
+     "use": "Hosting and selling the game (HTML5 or downloads)",
+     "free_offer": "Free hosting with no approval step. Limits on number of project pages and file size, about 10 files per page.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Creator FAQ: \"itch.io costs nothing to use\", \"Advertisements will never be placed on any of your pages\", \"You will always fully own your content\", no DRM. Payments page: \"You (the seller) can decide what percentage of your sales will go towards itch.io, from 0% to 100%\"; the example assumes \"the default rate, 10%\". Processor fees (about $0.30 + 2.9%) are passed to the seller.",
+     "source_urls": [
+      "https://itch.io/docs/creators/faq",
+      "https://itch.io/docs/creators/payments"
+     ],
+     "checked": "vendor page read (Creator FAQ + payments page, 2026-12-14)",
+     "note": "VERIFIED: the 10% default and 0% option are now confirmed on the payments page. No built-in ad monetisation. The FAQ warns against mass-produced or AI-generated page spam; payment processors' acceptable-use rules apply."
+    }
+   ],
+   "better_alternatives": "- 3D generation: Meshy Free is the only one of the two usable in a monetised game, but Meshy owns the free output and the credit is a licence condition (Terms 3.2). Tripo Free is non-commercial. Not checked: Hunyuan3D, TRELLIS (check each model licence). Blender covers retopology.\n- Assets with no attribution: Kenney (CC0, verified). Not checked on vendor pages: Quaternius, KayKit, Poly Haven, ambientCG.\n- Background removal: rembg locally with `-m u2net` (Apache-2.0) or `-m birefnet-general` (MIT). Never the default model (bria-rmbg needs a paid commercial agreement), and isnet-general-use has an unclear weights licence. Canva's remover has a limited free trial only. Clipdrop, Cutout.Pro, Removal.AI were not checked.\n- Upscaling: Upscayl is AGPL-3.0 software; confirm the licence of the model you pick. For pixel art use nearest-neighbour scaling.\n- Fonts: Google Fonts, bundled with their licence file.\n- Publishing order matters: Poki's revenue-share deal is web-exclusive (5 years by default, includes Discord and YouTube Playables), and a game already on other web portals gets only a flat fee. Decide on Poki before putting a web build on itch.io or CrazyGames. itch.io: 0-100% share, 10% default. CrazyGames Basic Launch earns nothing until Full Launch.\n- Not verified at all: Poki and CrazyGames developer terms PDFs, Adobe Express additional terms, Adobe Fonts terms, Canva terms, individual itch.io pack licences.\n- Memory: no notes were found for this session; nothing here comes from user memory."
+  },
+  "raw": {
+   "tools": [
+    {
+     "name": "Meshy",
+     "use": "AI text/image to 3D models",
+     "free_offer": "Free plan, no card: 100 credits/month (reset 1st of month, 00:00 UTC), up to 10 assets/month, 10 downloads/month (Meshy 6 Lite models only), 1 concurrent task, low queue priority, 20 animations. Not on Free: remesh, multi-view, AI texture editing, text-to-image, API, plugins, community model downloads.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Pricing page: \"CC BY 4.0 license (commercial use with attribution)\". FAQ: \"If you are on a premium plan, you own all assets you create with Meshy. If you are on a free plan, we grant you a CC BY 4.0 license instead.\" Selling is allowed for free users, \"but we kindly ask that you credit Meshy\". So: attribution to Meshy required, the user does not own the asset, and free assets are not private.",
+     "source_urls": [
+      "https://www.meshy.ai/pricing"
+     ],
+     "checked": "vendor page read (pricing + FAQ, 2026-12-14); Terms of Use not read",
+     "note": "Put a Meshy credit line in the game credits and on the store page. No Remesh on Free, so retopology must be done elsewhere (e.g. Blender)."
+    },
+    {
+     "name": "Tripo (Tripo AI / Tripo Studio)",
+     "use": "AI text/image to 3D models",
+     "free_offer": "Free plan: 200 credits/month (about 13 models), 1 concurrent task, standard queue, 10 models storage, 15 exports (H2.5 only), 1-day edit history, limited image generation.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Pricing page, Free plan: \"Public Models · Non-Commercial Use\"; Pro and above: \"Private Models · Commercial Use\". The help page describes commercial rights for paid users only. A Tripo blog post still says the free tier is CC BY 4.0, which contradicts the pricing page (I saw only its search excerpt). Treat free output as not usable in a sold game.",
+     "source_urls": [
+      "https://www.tripo3d.ai/pricing",
+      "https://www.tripo3d.ai/help/privacy-policy/can-i-use-models-commercially",
+      "https://www.tripo3d.ai/blog/commercial-use-ai-3d-models"
+     ],
+     "checked": "vendor page read (pricing + help page, 2026-12-14); blog seen as search excerpt only; full Terms not read",
+     "note": "The historical CC BY assumption no longer matches the pricing page. Use Meshy Free (CC BY 4.0) instead, or pay for Tripo Pro ($20/month)."
+    },
+    {
+     "name": "Kenney.nl",
+     "use": "Free 2D/3D/audio/UI asset packs",
+     "free_offer": "All packs on the asset pages are free to download, no account or quota.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Support page: \"all game assets on the asset pages are public domain licensed (CC0). You're free to use them, even in commercial projects.\" and \"Attribution is not required.\" Only restriction stated: do not use the Kenney logo separately.",
+     "source_urls": [
+      "https://kenney.nl/support"
+     ],
+     "checked": "vendor page read (2026-12-14)",
+     "note": "Safest asset source on this list. Keep the licence file from each pack as proof."
+    },
+    {
+     "name": "OpenGameArt.org",
+     "use": "Community 2D/3D/audio asset bank",
+     "free_offer": "Free downloads, no quota. Licence is per asset: CC0, CC-BY 3.0/4.0, CC-BY-SA 3.0/4.0, OGA-BY, GPL 2/3.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "FAQ: \"Yes, you can use this art. Even in commercial projects\", subject to each asset's licence. CC0: no credit needed. CC-BY: credit required and no DRM distribution. CC-BY-SA: credit, no DRM, derivatives under the same licence. GPL: risky for closed-source games. Suggested credit format: \"[asset name]\" by [author] licensed [licence]: [url].",
+     "source_urls": [
+      "https://opengameart.org/content/faq"
+     ],
+     "checked": "vendor page read (FAQ, 2026-12-14)",
+     "note": "Filter searches to CC0 (or OGA-BY, which drops the anti-DRM clause). Uploads are not vetted, so check that an asset is not ripped from a commercial game."
+    },
+    {
+     "name": "Google Fonts",
+     "use": "Fonts embedded in the game",
+     "free_offer": "All fonts are free and open source, no quota. Can be downloaded and bundled.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "FAQ: \"you can use them commercially, and even include them within a product that is sold commercially.\" Most fonts are SIL Open Font License; some Apache 2.0 or Ubuntu Font License. Product Sans is excluded. Google Sans and Google Sans Flex are OFL since November 2025. From memory, not on the page: OFL requires shipping the licence text and copyright notice with the font file, and forbids selling the font on its own.",
+     "source_urls": [
+      "https://developers.google.com/fonts/faq"
+     ],
+     "checked": "vendor page read (FAQ, 2026-12-14); OFL obligations from memory",
+     "note": "Bundle the font files in the build rather than calling the Google Fonts API: Poki blocks external requests, and it avoids sending player IPs to Google."
+    },
+    {
+     "name": "itch.io free CC0 asset packs",
+     "use": "Asset marketplace with a CC0 licence filter",
+     "free_offer": "A dedicated CC0 listing exists (itch.io/game-assets/assets-cc0), including Kenney, KayKit and SunnyLand packs. Many are free or pay-what-you-want.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "The licence is set by each creator. A pack tagged \"Creative Commons Zero v1.0 Universal\" allows commercial use with no attribution. Always read the pack's own page or licence file, because the tag is self-declared and some packs add custom terms.",
+     "source_urls": [
+      "https://itch.io/game-assets/assets-cc0"
+     ],
+     "checked": "vendor page read (listing metadata only, 2026-12-14); individual pack licences not checked",
+     "note": "Check each pack for AI-generated or ripped content. Poki and CrazyGames expect you to hold rights to everything in the build."
+    },
+    {
+     "name": "Upscayl",
+     "use": "Local AI image upscaler (desktop)",
+     "free_offer": "Free and open-source desktop app for Linux, macOS and Windows. Runs locally, no quota or account. Needs a Vulkan-capable GPU.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "The README states the backend is \"fully open-source under the AGPLv3 license\". The README sets no restriction on output images. From memory: the AGPL covers the software, not the images it produces, and the app itself is also AGPL-3.0. Caveat: bundled and custom models (Real-ESRGAN, Remacri, UltraSharp, HFA2k) have their own licences, and some community models are non-commercial.",
+     "source_urls": [
+      "https://github.com/upscayl/upscayl"
+     ],
+     "checked": "vendor page read (GitHub README, 2026-12-14); output and model licence points from memory",
+     "note": "For a sold game, use the default Real-ESRGAN models (BSD-3, from memory). Check the licence on openmodeldb.info before using Remacri, UltraSharp or Ultramix."
+    },
+    {
+     "name": "rembg (local background removal)",
+     "use": "Background removal, CLI or Python, offline",
+     "free_offer": "Open source, runs locally, unlimited. Models are downloaded on first use.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "The code is MIT. README: \"Model weights carry their own licenses, independent of rembg's MIT license — check the linked source before using any model commercially.\" RMBG-2.0 (BRIA) \"requires a paid agreement for commercial use\". BiRefNet variants with the DINOv3 encoder carry Meta's DINOv3 licence. A third-party checker says the default model is the one needing a paid agreement.",
+     "source_urls": [
+      "https://github.com/danielgatis/rembg",
+      "https://freeaiforthat.com/tools/rembg"
+     ],
+     "checked": "vendor page read (GitHub README, 2026-12-14); default-model claim from third-party; u2net/BiRefNet licences from memory",
+     "note": "Pick the model explicitly: `-m u2net` or `-m isnet-general-use` (Apache-2.0, from memory) or `-m birefnet-general` (MIT, from memory). Do not use bria-rmbg."
+    },
+    {
+     "name": "remove.bg",
+     "use": "Online background removal",
+     "free_offer": "None. The standalone site closed on 1 December 2026 and was migrated into Canva. Credits expired and the self-serve API stopped. The API now lives at Leonardo.ai.",
+     "commercial_use_on_free": "no",
+     "licence_detail": "Canva help: \"As of 1 December 2026, remove.bg's background removal functionality has migrated to Canva.\" Images exported before closure may still be used commercially. Canva's Background Remover \"is included with paid plans\", so there is no free replacement there.",
+     "source_urls": [
+      "https://www.canva.com/help/removebg-migrated-to-canva/",
+      "https://www.canva.com/pricing/"
+     ],
+     "checked": "vendor page read (Canva help page, 2026-12-14)",
+     "note": "Drop it from the toolchain. Use rembg locally or the Adobe Express quick action."
+    },
+    {
+     "name": "Adobe Express (Free plan)",
+     "use": "Online background removal and quick design edits",
+     "free_offer": "Free plan on web and mobile: standard photo/video editing tools, 100,000+ templates, 4,000+ Adobe Fonts, 1M+ free Adobe Stock assets, 5 GB storage. Third-party sources say background removal is included on Free; the Free plan page I read does not list it by name.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "An Adobe community manager answered (2022): \"Adobe Express can be used for business reasons like other Adobe products\", and that the licence of any stock assets used \"would be the only deciding factor\". For background removal on your own image, the result stays yours. Stock assets and templates must not be redistributed as standalone game assets. I did not read the current General Terms.",
+     "source_urls": [
+      "https://helpx.adobe.com/express/web/adobe-express-subscription/free.html",
+      "https://community.adobe.com/questions-329/using-adobe-express-free-plan-on-browser-for-commercial-use-1221415",
+      "https://www.presti.ai/blog/removebg-alternatives"
+     ],
+     "checked": "vendor page read (Free plan page + Adobe community answer from 2022); background removal on Free is third-party; Terms not read",
+     "note": "Fine for cutting out your own images. Avoid Adobe Stock and Adobe Fonts as game assets: fonts cannot be embedded in a game build from the free plan (from memory)."
+    },
+    {
+     "name": "Poki (web portal)",
+     "use": "Publishing a free web game with ad revenue",
+     "free_offer": "Free to submit, but curated: you apply via a form with a playable build or video.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Not a licence. Developer terms and a per-game agreement apply.",
+     "source_urls": [
+      "https://developers.poki.com/guide/requirements-quality",
+      "https://developers.poki.com/guide/working-with-poki",
+      "https://developers.poki.com/guide/revenue-deal-types",
+      "https://developers.poki.com/guide/share"
+     ],
+     "checked": "vendor page read (requirements page, 2026-12-14); revenue split and web-exclusive deal from vendor search excerpts",
+     "note": "Requirements: desktop, mobile and tablet support, 16:9, playable in incognito, no external requests (bundle everything), no splash branding or outgoing links, Poki SDK only for ads, no in-app purchases, playable with an ad blocker. Revenue: 100% to the developer for players they bring directly, 50/50 for players Poki brings. Deals are typically web-exclusive."
+    },
+    {
+     "name": "CrazyGames (web portal)",
+     "use": "Publishing a free web game with ad revenue",
+     "free_offer": "Free, open submission through the Developer Portal in two stages: Basic Launch, then Full Launch if selected.",
+     "commercial_use_on_free": "conditional",
+     "licence_detail": "Not a licence. Monetisation is an advertising revenue share through the CrazyGames SDK only.",
+     "source_urls": [
+      "https://docs.crazygames.com/requirements/intro/",
+      "https://docs.crazygames.com/faq/"
+     ],
+     "checked": "vendor page read (requirements intro, 2026-12-14); revenue share percentage not published",
+     "note": "Basic Launch: initial download 50 MB max, total 250 MB max (50 MB without SDK), 1,500 files max, PEGI 12, no external ads or logins, SDK optional, and no monetisation. Full Launch (by selection): SDK required, ads via SDK, in-game purchases by invitation (Xsolla). The revenue share percentage is not public; third-party reports range from 40% to 60%."
+    },
+    {
+     "name": "itch.io (publishing)",
+     "use": "Hosting and selling the game (HTML5 or downloads)",
+     "free_offer": "Free hosting with no approval step. HTML5 games are playable in the browser. Limits on number of projects and file size, about 10 files per page.",
+     "commercial_use_on_free": "yes",
+     "licence_detail": "Creator FAQ: \"itch.io costs nothing to use\", \"Advertisements will never be placed on any of your pages\", \"You will always fully own your content\", no DRM imposed. Open revenue sharing: you choose the percentage of sales given to itch.io.",
+     "source_urls": [
+      "https://itch.io/docs/creators/faq"
+     ],
+     "checked": "vendor page read (Creator FAQ, 2026-12-14); default 10% share from memory",
+     "note": "Open revenue share, default 10% and can be set to 0% (from memory). Payment processor fees are extra. No built-in ad monetisation, so income is sales or donations. Payout is either direct or collected by itch.io, which handles EU VAT."
+    }
+   ],
+   "better_alternatives": "- 3D generation: Meshy Free (CC BY 4.0, credit Meshy) is the only one of the two usable in a sold game; Tripo Free is now marked non-commercial. From memory, not checked: Hunyuan3D and TRELLIS can run locally or on Hugging Face, but check each model's licence. Blender (GPL; output is yours) covers retopology and clean-up.\n- 3D/2D assets with no attribution: Kenney (CC0, verified). From memory, not checked: Quaternius and KayKit (CC0), Poly Haven (CC0 HDRIs, textures, models), ambientCG (CC0 PBR textures). Sketchfab has CC0 and CC BY filters.\n- Background removal: rembg locally with an explicit model (`-m isnet-general-use` or `-m birefnet-general`) is unlimited and commercially safe. Online options were not checked on vendor pages: Clipdrop (20 removals a day) and Cutout.Pro or Removal.AI (low-resolution only) per freeaiforthat.com; Adobe Firefly has a free background remover page.\n- Upscaling: Upscayl with the default Real-ESRGAN models. For pixel art, use nearest-neighbour scaling instead of AI.\n- Fonts: Google Fonts (OFL), bundled in the build. Kenney Fonts are CC0.\n- Publishing: itch.io first (no gatekeeping, keep 90–100%), then CrazyGames Basic Launch (open submission, no revenue until Full Launch), then Poki (curated, 50/50 on Poki traffic, usually web-exclusive). Signing a Poki exclusive may conflict with CrazyGames or itch.io web builds, so decide the order before signing.\n- Memory: no notes were found for this session; nothing in this report comes from user memory."
+  }
+ }
+]
