@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 2 (concept) : synthèse faite, EN ATTENTE DU POINT DE VALIDATION N°1.
+Dernière mise à jour : 14/12/2026 — Phase 3 (conception) en cours. Validation n°1 obtenue le 14/12/2026 : concept « Ça Repousse ».
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
