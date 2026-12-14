@@ -1,8 +1,8 @@
-# AUDIT DE MARCHÉ — version 1.1 (14/12/2026)
+# AUDIT DE MARCHÉ — version 1.2 (14/12/2026)
 
 Cible : jeu 2D web (ordinateur + mobile navigateur), gratuit, itch.io puis CrazyGames, 12+, parties de 2 à 10 min.
 
-Sources : **C** = recherche de Claude (5 angles, chaque chiffre relu par un vérificateur, détail dans `_external/P1_recherche_claude.json`) · **G** = Gemini M02 · **K** = Grok M01 · **P** = Perplexity M04. **T** = ChatGPT M03 (publicités).
+Sources : **C** = recherche de Claude (5 angles, chaque chiffre relu par un vérificateur, détail dans `_external/P1_recherche_claude.json`) · **G** = Gemini M02 · **K** = Grok M01 · **P** = Perplexity M04. **T** = ChatGPT M03 (publicités) · **V** = Gemini M05 (trailers).
 Fiabilité : « lu » = page source ouverte par un agent ; « est. » = estimation d'un tiers (AppMagic, Gamalytic) ; « 2de main » = chiffre cité par un article, non confirmé à la source.
 
 ## 1. Jeux de référence
@@ -96,7 +96,15 @@ Hors périmètre malgré leur poids : coop « friendslop » (multijoueur temps r
 - **Conséquence pour nous** : la première seconde du jeu doit montrer un désordre lisible et le premier geste doit produire un résultat visible. C'est aussi ce qui fera la vignette et la vidéo d'aperçu exigées par CrazyGames.
 - **Réserve** : ChatGPT recommande de faire un tri de couleurs ou un embouteillage. Ce sont les familles les plus clonées de 2026 ; je n'en retiens que le langage visuel, pas le jeu.
 
-## 8. Contradictions et points non vérifiés
+## 8. Trailers : les 5 premières secondes (M05, 8 trailers analysés par Gemini)
+- **Tous démarrent dans l'action**, sans logo, avec une caméra fixe et lisible et une interface minimale.
+- **Une cause et son effet dans les 2 à 3 premières secondes** : casser, gratter, creuser, tomber. Concorde avec les accroches publicitaires (T).
+- **Le meilleur modèle pour nous : Bills Must Be Paid.** En 4 secondes on voit le geste, le gain, puis l'enjeu (la facture). Sa boucle complète tient dans un aperçu.
+- **Juxtaposer deux mécaniques familières dans la même image** (Slotbound) suffit à faire comprendre un mélange de genres.
+- **Rendu accessible à une production 2D par code** : seuls Bills Must Be Paid, Scritchy Scratchy et Level Devil ; les cinq autres reposent sur la 3D ou une densité physique coûteuse.
+- Réserve : visionnage réel par Gemini non vérifiable ; la description d'un trailer (Orc Problem) est douteuse.
+
+## 9. Contradictions et points non vérifiés
 - CrazyGames : 60 M de joueurs (page officielle, P) contre « 110 M de visites » (G). Retenu : 60 M. Part de revenus : non publiée (P) contre « 40–60 % » (G). Retenu : non publiée.
 - Demande web (heures jouées : hypercasual et puzzle) contre offre en hausse (simulation/idle) : un genre peut croître en sorties sans croître en temps de jeu. L'étude CrazyGames ne dit pas où elle classe les incrémentaux.
 - Bills Must Be Paid : absent du rapport Gemini alors que c'est la référence la plus proche de notre cadre.
