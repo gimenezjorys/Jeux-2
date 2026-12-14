@@ -1,9 +1,11 @@
 # ARCHITECTURE — Ça Repousse (EN : Bounce Garden)
 
-Version 1 — 14/12/2026. Document technique associé à `GDD.md` v1. À valider avant la maquette jouable (phase 5).
+Version 1.1 — 14/12/2026. Document technique associé à `GDD.md` v1. À valider avant la maquette jouable (phase 5).
+v1.1 : points d'API Phaser recontrôlés dans le paquet 4.3.0, montage haute densité essayé en Chromium headless (6.4), limites itch.io et noms du SDK CrazyGames lus dans les documentations officielles, 5 règles problématiques ajoutées (annexe P à T).
 
 **Conventions**
 - **VDT** = valeur de départ à tester. Tout nombre de ce document est une VDT, sauf ceux marqués **[MESURÉ]** (commande exécutée le 14/12/2026 dans le conteneur du projet).
+- **[LU]** = lu le 14/12/2026 dans une documentation officielle (non essayé).
 - **AVP** = à vérifier au premier prototype (point d'API ou de comportement non confirmé par un essai réel).
 - Les numéros « GDD x.y » renvoient aux sections de `GDD.md`.
 - Source des points d'API Phaser 4 : le paquet npm `phaser@4.3.0` lui-même (fichiers `skills/` et `changelog/v4/` livrés dans le paquet, types `types/phaser.d.ts`). Aucune API Phaser 3 n'est supposée exister.
@@ -24,11 +26,11 @@ Version 1 — 14/12/2026. Document technique associé à `GDD.md` v1. À valider
 | `vitest` | 5.1.2 | Tests unitaires | Compatible `vite ^8`, Node `^22.12` |
 | `@playwright/test` | 1.66.0 | Test de fumée navigateur | Chromium déjà présent dans le conteneur (WebGL2 en headless, voir `PROJECT_STATE.md`) |
 | `@biomejs/biome` | 2.6.11 | Lint + formatage | Remplace ESLint + Prettier (voir ci-dessous) |
-| `@types/node` | 22.x | Types pour `tools/` | Aligné sur Node 22 |
+| `@types/node` | 22.20.8 | Types pour `tools/` | Dernière de la branche 22 (`npm view @types/node@22 version`) ; la plus récente (26.6.12) viserait Node 26 |
 
 Tous sous licence libre (MIT ou Apache-2.0), gratuits.
 
-**Pourquoi pas ESLint.** `typescript-eslint@8.76.0` déclare `typescript >=4.8.4 <6.1.0` : incompatible avec TypeScript 7.0.2 [MESURÉ]. Biome analyse TypeScript sans dépendre du compilateur. Repli si Biome pose problème : redescendre à TypeScript 6.0.x avec ESLint 10.17.0 + typescript-eslint.
+**Pourquoi pas ESLint.** ESLint 10.17.0 et Prettier 3.10.3 existent, mais `typescript-eslint@8.76.0` déclare `typescript >=4.8.4 <6.1.0` : incompatible avec TypeScript 7.0.2 [MESURÉ]. Biome analyse TypeScript sans dépendre du compilateur. Repli si Biome pose problème : redescendre à TypeScript 6.0.x avec ESLint 10.17.0 + typescript-eslint.
 
 **Aucune autre dépendance d'exécution** : pas de moteur physique, pas de bibliothèque d'état, pas de bibliothèque de validation, pas de bibliothèque i18n. Tout ajout doit être justifié dans `PROJECT_STATE.md`.
 
@@ -56,7 +58,8 @@ Tous sous licence libre (MIT ou Apache-2.0), gratuits.
 
 ```
 /
-├─ index.html                  page unique, <div id="game">, aucun texte
+├─ index.html                  page unique, <div id="game">, aucun texte ; <meta name="viewport" content="width=device-width,
+│                              initial-scale=1, viewport-fit=cover"> obligatoire (sans elle, largeur mobile de 980 px [MESURÉ])
 ├─ package.json  package-lock.json
 ├─ vite.config.ts              base: './'
 ├─ vitest.config.ts
@@ -135,6 +138,7 @@ Tous sous licence libre (MIT ou Apache-2.0), gratuits.
 │  ├─ fixtures/                rejeux de référence, sauvegardes v1, v2…
 │  └─ e2e/                     smoke.spec.ts (Playwright)
 └─ tools/
+   ├─ sim_equilibrage_v0.py    EXISTANT : simulateur Python v0 (105 lignes), référence provisoire, retiré quand tools/sim donne les mêmes ordres de grandeur
    ├─ sim/                     balance.ts, bots.ts, out/ (ignoré par git)
    ├─ pack-atlas.mjs           assets-src → public/assets/atlas (AVP, section 6.2)
    ├─ check-size.mjs
@@ -320,6 +324,8 @@ Ordre fixe dans un pas (à ne jamais changer sans augmenter `SIM_VERSION`) : bat
 Précisions que le GDD laisse ouvertes et que le code fixe (VDT) :
 - **Porte** : atteinte dès que `x ≥ longueur du biome`, en vol ou au sol.
 - **Replacement après rebond** : la graine est repoussée le long du rayon géométrique (centre du chapeau → graine) jusqu'à la distance `r + r_g`.
+- **Plusieurs chapeaux touchés au même pas** (possible car les fusions ignorent Chapeau large, voir 4.2) : un seul rebond par pas, sur le chapeau de plus grande pénétration ; égalité → plus petit `id`.
+- **Zone du lance-pierre** : abscisse de plantation = `max(x_crash, X_PLANT_MIN)` avec `X_PLANT_MIN = 6 m` (VDT), pour qu'aucun chapeau ne recouvre le point de départ (annexe P). Effet de bord à connaître : dans le Pré, le premier champignon de départ (9 m, masse 2) absorbe tout crash à partir de 5,9 m, donc les tirs trop courts le font grossir au lieu de planter ; un chapeau de palier 5 élargi au maximum (4,5 m) planté à 6 m s'arrête à 1,5 m devant le point de départ. **À valider.**
 - **Plafond de la Grotte** : fonction continue `plafond(x)` (14 m, passages à 11 m, rampes de 4 m entre les deux). Contact si `y + r_g > plafond(x)` : `y` est ramené dessous, `vy = −0,3 × |vy|`, `vx × 0,9`. Aucune paroi verticale, donc aucun blocage possible.
 
 ### 4.4 `sim` — économie
@@ -419,6 +425,8 @@ export interface GameState {
   flags: { tutorialStep: number; firstLaunchDone: boolean };
 }
 ```
+`stats.playMs` : temps réel cumulé hors pause et onglet caché, au plus 100 ms par image ; il sert au succès « fin en moins de 60 minutes » et n'entre jamais dans la simulation.
+
 `GameState` vit dans `state/gameState.ts`. Les scènes ne le modifient **jamais** directement : elles appellent des actions (`finishLaunch(outcome)`, `buyUpgrade(id)`, `enterBiome(id)`, `setOption(...)`) qui modifient l'état, renvoient ce qui a changé et demandent une sauvegarde.
 
 ### 4.7 Sauvegarde
@@ -482,7 +490,7 @@ export interface PlatformAdapter {
   onPauseRequest(cb: (paused: boolean) => void): void;
 }
 ```
-Choix de l'adaptateur au build : `import.meta.env.VITE_PLATFORM` (`itch` par défaut). Le script du SDK CrazyGames n'est chargé que dans le build `crazygames`. Noms exacts des appels du SDK (début/fin de partie, module de données, publicités) : **AVP**, à lire dans la documentation CrazyGames au moment de l'intégration ; rien dans le jeu ne les appelle hors de `CrazyGamesAdapter.ts`.
+Choix de l'adaptateur au build : `import.meta.env.VITE_PLATFORM` (`itch` par défaut). Le script du SDK CrazyGames n'est chargé que dans le build `crazygames`. Correspondance avec le SDK CrazyGames v3 **[LU]** (docs.crazygames.com/sdk/game) : `window.CrazyGames.SDK.game.loadingStart()` / `loadingStop()`, `gameplayStart()` / `gameplayStop()`, `happytime()`, `reportGameCompletedPercentage(n)` (à brancher sur les portes : 25, 50, 75, 100), `game.settings` + `addSettingsChangeListener` (source probable de `onMuteRequest`). Modules de données et de publicité : **AVP**, à lire au moment de l'intégration. Rien dans le jeu n'appelle le SDK hors de `CrazyGamesAdapter.ts`.
 
 ### 4.9 i18n
 
@@ -636,7 +644,10 @@ Appareil de référence : téléphone Android de milieu de gamme d'il y a 4 ans,
 
 Phaser 4 **n'a pas** de réglage `resolution`. Stratégie retenue :
 
-- Mode `Phaser.Scale.NONE`, taille de jeu fixée à la main : `largeur = largeurCSS × échelle`, `hauteur = hauteurCSS × échelle`, avec `échelle = min(devicePixelRatio, 2)` puis réduction pour respecter le plafond de 1920 px ; le canvas est ramené à la taille CSS par `zoom = 1 / échelle`. Recalcul sur `resize` de la fenêtre et sur `ORIENTATION_CHANGE`. **AVP** (ce montage venait de Phaser 3 ; à confirmer avec `this.scale.resize()` et `setZoom()` en 4.3).
+- Mode `Phaser.Scale.NONE`, taille de jeu fixée à la main : `largeur = largeurCSS × échelle`, `hauteur = hauteurCSS × échelle`, avec `échelle = min(devicePixelRatio, 2)` puis réduction pour respecter le plafond de 1920 px ; le canvas est ramené à la taille CSS par `zoom = 1 / échelle`. Recalcul sur `resize` de la fenêtre et sur `ORIENTATION_CHANGE` : `this.scale.setZoom(1 / échelle)` puis `this.scale.resize(largeur, hauteur)`.
+  - **[MESURÉ]** Chromium headless, Phaser 4.3.0, écran simulé 390×844 à densité 3 : canvas de 780×1688 px affiché en 390×844 px CSS ; après rotation, 1688×780 affiché en 844×390 ; l'événement `RESIZE` est émis ; un toucher en (50 ; 50) CSS arrive en (100 ; 100) dans le jeu (conversion faite par Phaser).
+  - Le parent `#game` doit avoir une taille CSS explicite (`NONE` ne dimensionne pas le parent).
+  - Reste **AVP** : vrais téléphones (Safari iOS, barre d'adresse qui se replie), plein écran d'itch.io.
 - Repli si le montage pose problème : `Phaser.Scale.RESIZE` (taille de jeu = pixels CSS ; plus flou sur écran dense, mais sans réglage).
 - **Qualité dynamique** (`render/quality.ts`) : moyenne du temps d'image sur 2 s. Au-dessus de 20 ms : (1) échelle −0,25 jusqu'à 1 ; (2) particules réduites ; (3) parallaxe à 1 plan ; (4) limite à 30 images/s (`this.game.loop.setFPSLimit(30)`, Phaser ≥ 4.2). Jamais de remontée automatique pendant un vol.
 - Configuration : `type: Phaser.AUTO` (depuis la 4.3, repli Canvas si WebGL échoue ; le rendu Canvas est déclaré obsolète par Phaser, donc non testé au-delà de « ça démarre »), `render: { powerPreference: 'high-performance', antialias: true, roundPixels: false }`, `fps: { smoothStep: true }`, `disableContextMenu: true`.
@@ -729,7 +740,8 @@ Moments d'écriture : fin de lancer, achat, changement d'option (regroupés sur 
 Règles :
 - Le générateur (`sim/daily.ts`) est pur : `generateDaily(dateKey): DailyGarden`, `generateSeeded(code): DailyGarden`. Mêmes entrées, même jardin sur tout appareil (section 3.1).
 - Les 12 jardins fournis sont 12 codes écrits dans `data/seededGardens.ts`, choisis à la main après essai.
-- Essais du jour : `DailyEntry.triesUsed`, 3 au plus (VDT, question ouverte 6 du GDD). Série : nombre de `dateKey` consécutifs.
+- Essais du jour : `DailyEntry.triesUsed`, 3 au plus (VDT, question ouverte 6 du GDD). L'essai est décompté et sauvegardé **au lâcher**, pas à la fin du vol : sinon recharger la page en plein vol offrirait des essais sans limite (annexe S). Série : nombre de `dateKey` consécutifs.
+- La date du jour est figée à l'entrée dans le mode : un vol commencé à 23 h 59 UTC compte pour le jour où il a commencé.
 - Sans serveur, changer l'horloge de l'appareil permet de rejouer ou de jouer en avance. Accepté en v1 (aucun classement). Si l'heure recule, l'historique n'est pas modifié et la série n'est pas rallongée.
 - Option « vol ralenti » active pendant un essai : `slowFlight: true` dans l'entrée et marque dans le texte de partage (GDD 12).
 - Un joueur resté sur un ancien build en cache peut voir un autre jardin que les autres : c'est la raison du marqueur `g<version>`.
@@ -770,7 +782,7 @@ Crochet de test : avec `?test=1`, le jeu expose `window.__CR__ = { phase(), stat
 
 | # | Scénario | Attendu |
 |---|---|---|
-| 1 | Chargement | Un `<canvas>`, aucune erreur ni avertissement en console, aucune requête en échec, phase `aim` en moins de 5 s |
+| 1 | Chargement | Un `<canvas>`, aucune erreur ni avertissement en console (hors messages `GL Driver Message` du rendu logiciel headless, à filtrer [MESURÉ]), aucune requête en échec, phase `aim` en moins de 5 s |
 | 2 | Tirer-lâcher (souris, puis tactile) | Phase `flight`, puis `result` ; le jardin a un champignon ou une masse de plus ; spores > 0 |
 | 3 | Rechargement de la page | Le jardin et les spores sont retrouvés |
 | 4 | Changement de taille 1280×720 → 720×1280 en plein vol | Aucune erreur ; le vol se termine ; `viewport().portrait` est vrai |
@@ -784,6 +796,7 @@ Une capture d'écran par scénario est gardée (contrôle visuel à la main ; pa
 
 - `npm run balance` → `node tools/sim/balance.ts` : Node 22 exécute le TypeScript en retirant les types. Conditions : imports écrits avec l'extension `.ts`, aucune syntaxe non effaçable (`enum`, `namespace`, propriétés de constructeur) — options `allowImportingTsExtensions` et `erasableSyntaxOnly` dans les `tsconfig`. **AVP** ; repli : `tsx` 4.23.16 (MIT).
 - Il importe **le même** `src/sim` et `src/data` que le jeu : aucune règle recopiée.
+- Existant : `tools/sim_equilibrage_v0.py` (Python, pas de 1/60 s, Euler, fusions calculées avec Chapeau large, replacement vertical après rebond, porte franchie en vol). Ses paramètres par défaut **ne sont pas** ceux du GDD (longueurs 300/420/540/660 m, multiplicateurs 1/2/4/7, autres coûts) : les chiffres [SIM] du GDD ne sont donc pas reproductibles tels quels (annexe M et T). Il sert de point de comparaison grossier, puis sort du dépôt.
 - Robots (`bots.ts`) : celui du GDD (vise le chapeau atteignable le plus lointain, bruit sur angle et puissance, battement quand la chute prévue rate un chapeau) à 3 niveaux d'adresse ; un robot « maladroit » (visée au hasard) ; un robot « sans battement ». Stratégies d'achat : la moins chère, ou une priorité fixe.
 - Paramètres en ligne de commande : `--seeds 20 --skill 0.2,0.5,0.8 --set g=20 --set tiers.1.r=1.2 --offFlight 9`.
 - Sorties dans `tools/sim/out/` (CSV + résumé Markdown) : lancers par biome, minutes par biome et au total, spores gagnées et dépensées, niveaux à chaque porte, nombre de champignons à chaque porte, durée moyenne et maximale d'un vol, part des lancers de moins de 6 s, avancée du record par lancer.
@@ -806,7 +819,9 @@ Une capture d'écran par scénario est gardée (contrôle visuel à la main ; pa
 
 1. `npm run check` puis `npm run pack` : zip du **contenu** de `dist/` (`index.html` à la racine du zip), fait avec `/usr/bin/zip` (présent dans le conteneur) [MESURÉ].
 2. Page itch : type « HTML », « jouable dans le navigateur », cadre 1280×720 (VDT), bouton plein écran activé, option « adapté au mobile » cochée, orientation libre.
-3. Limites d'itch.io pour un zip HTML (nombre de fichiers, taille par fichier, taille totale) : **AVP** sur la documentation d'itch au moment du premier dépôt. Le projet reste loin de tout plafond plausible (moins de 200 fichiers, moins de 15 Mo).
+3. Limites d'itch.io pour un zip HTML **[LU]** (itch.io/docs/creators/html5) : 1 000 fichiers au plus, chemin de 240 caractères au plus, 500 Mo extraits, 200 Mo par fichier, noms sensibles à la casse et en UTF-8, chemins relatifs obligatoires (un chemin absolu ou un dossier renvoie une erreur 403). Le projet en est loin (moins de 200 fichiers, moins de 15 Mo). `tools/check-size.mjs` vérifie aussi le nombre de fichiers et la casse des noms référencés.
+   - Sur mobile, itch.io lance toujours le jeu en plein écran après un clic ; sur ordinateur, « Click to play » est actif par défaut : le premier geste du joueur a donc lieu **avant** le jeu, mais dans la page parente, donc le son reste verrouillé jusqu'au premier appui dans le jeu (**AVP**).
+   - itch.io compresse lui-même en gzip les `.html`, `.js`, `.css`, `.svg`, `.json` : ne pas livrer de fichiers pré-compressés.
 4. Contrôles après dépôt, sur la page réelle : sauvegarde retrouvée après rechargement (Chrome, Firefox, Safari iOS), son après le premier geste, plein écran, rotation du téléphone, copie du texte de partage.
 5. Dépôt manuel en v1 (l'outil `butler` d'itch est une option ultérieure).
 
@@ -835,7 +850,7 @@ Build séparé (`VITE_PLATFORM=crazygames npm run build`), même code. Travail a
 | # | Risque | Gravité | Parade |
 |---|---|---|---|
 | 1 | Habitudes Phaser 3 dans le code (exemples en ligne, mémoire des assistants) : `setTintFill`, `setMask`, `preFX`, `Geom.Point`, `Math.PI2`, `children.iterate`, `resolution`, `textures.generate` n'existent plus ou ont changé | Élevée | Lire `node_modules/phaser/skills/<sujet>/SKILL.md` avant chaque sujet nouveau ; `typecheck` strict ; liste d'interdits en section 12 ; fumée Playwright à chaque étape |
-| 2 | Montage « haute densité » sans réglage `resolution` (section 6.4) | Moyenne | Essai dès le premier prototype sur 2 téléphones ; repli `Scale.RESIZE` |
+| 2 | Montage « haute densité » sans réglage `resolution` (section 6.4) : validé en Chromium headless seulement | Moyenne | Essai dès le premier prototype sur 2 téléphones (dont un iPhone) ; repli `Scale.RESIZE` |
 | 3 | Performance sur téléphone modeste | Élevée | Budgets 6.1, qualité dynamique, réserves d'objets ; mesure sur un vrai téléphone à chaque jalon (débogage à distance Chrome), pas seulement en headless |
 | 4 | Vols différents d'un navigateur à l'autre (jardins imposés comparés entre joueurs) | Moyenne | Entrées entières, trigonométrie maison, pas de `Math.sin/pow` dans `sim`, rejeux de référence. Vérification croisée Chromium / Firefox / WebKit des empreintes de rejeu avec Playwright avant d'ouvrir les modes d'après-fin |
 | 5 | `localStorage` effacé ou cloisonné dans l'iframe d'un portail (Safari surtout) | Élevée | Repli mémoire + icône, double emplacement, export par code prêt dans le service ; essai réel sur itch avant toute annonce (question ouverte 9 du GDD) |
@@ -908,3 +923,8 @@ Build séparé (`VITE_PLATFORM=crazygames npm run build`), même code. Travail a
 | M | Encadré [SIM] : pas de 1/60 s ; GDD 4 : pas de 1/120 s | Les mesures [SIM] ne valent pas pour le jeu tel que spécifié | Refaire les mesures avec `tools/sim` avant tout réglage |
 | N | 12 : « tous les menus jouables au clavier » | Phaser n'a pas de gestion du focus : à écrire (`FocusNav.ts`) | Coût à prévoir : environ 1 jour (VDT) |
 | O | 6.2, Aperçu niveau 3 | Une simulation d'essai en continu pendant le vol | Faisable, calcul espacé (risque 13) |
+| P | 4.2 point 7 + 4.3 : plantation « à l'abscisse exacte du crash », y compris à puissance minimale | Calcul (VDT du GDD, niveau 0) : un tir à 30 % retombe entre 1,2 m (70°) et 2,3 m (20°). Un champignon de palier 1 planté là (r = 1,2 m, centre à 1,0 m) englobe déjà le point de départ (0 ; 1,5 m) ; il grossit à chaque tir raté court et recouvre le lance-pierre | Abscisse de plantation minimale de 6 m (VDT), section 4.3. **À valider** (autre voie : avancer le lance-pierre hors d'atteinte) |
+| Q | Conséquence de B | Si les fusions ignorent Chapeau large, deux chapeaux voisins élargis peuvent se chevaucher à l'écran et en collision | Un seul rebond par pas, plus grande pénétration (section 4.3). Si l'image gêne : fusions sur le rayon élargi **mais** uniquement à la plantation, jamais à l'achat |
+| R | 4.2 point 5 : pas de collision quand la graine monte ou est sous le centre du chapeau | Voulu, mais la graine traverse visiblement les gros chapeaux (jusqu'à 3 m de rayon) en montant après un rebond voisin ou un battement | Accepté ; l'affichage passe la graine **derrière** le chapeau dans ce cas (ordre des couches), à juger sur la maquette |
+| S | 8.2 : « 3 essais par jour » | Sans règle, fermer l'onglet en plein vol annule l'essai | Essai décompté au lâcher (section 8) |
+| T | Encadré [SIM] : « le script n'est pas dans le dépôt » | Faux depuis le dernier commit : `tools/sim_equilibrage_v0.py` y est, mais avec d'autres paramètres par défaut que ceux du GDD (longueurs, multiplicateurs, coûts) | Corriger l'encadré du GDD ; ne citer aucun chiffre [SIM] comme acquis avant `tools/sim` |
