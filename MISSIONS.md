@@ -10,6 +10,6 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M04 | Perplexity | Tops actuels des portails web et d'itch.io | 1 | intégrée (14/12/2026), sourcée avec liens |
 | M05 | Gemini (liens YouTube) | Analyse des 5 premières secondes de 8 trailers | 1 | intégrée (14/12/2026) à l'audit, section 8 |
 | M06 | Perplexity (recherche Pro) | Vérification de 10 chiffres clés de l'audit | 1 | intégrée (14/12/2026) : 12 confirmés, 1 corrigé |
-| M07 | ChatGPT (recherche web) | Comité de lecture : classer et critiquer 8 concepts, en proposer 2 | 2 | envoyée (14/12/2026) |
+| M07 | ChatGPT (Réfléchis + recherche web) | Comité de lecture : classer et critiquer 8 concepts, en proposer 2 | 2 | intégrée (14/12/2026) — 4 antériorités vérifiées (Raytrail, POF!, Marble Junction, Debt) ; classement A, E, B, F, H, G, C, D |
 | M08 | Gemini (mode normal) | Comité de lecture, même prompt | 2 | intégrée (14/12/2026) — sans recherche web, fiabilité moyenne ; classement C, H, A, B, D, F, E, G |
 | M09 | DeepSeek (DeepThink + recherche) | Comité de lecture, même prompt | 2 | intégrée (14/12/2026) — 3 antériorités vérifiées (Switch Off the World, Sandcastle, Marble Switchyard) ; classement A, C, E, D, H, G, F, B |

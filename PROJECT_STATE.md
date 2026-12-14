@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 2 (concept) en cours, comité de lecture envoyé.
+Dernière mise à jour : 14/12/2026 — Phase 2 (concept) : synthèse faite, EN ATTENTE DU POINT DE VALIDATION N°1.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -24,4 +24,4 @@ Dernière mise à jour : 14/12/2026 — Phase 2 (concept) en cours, comité de l
 - Aucun.
 
 ## Missions en attente
-- M07 (ChatGPT) (comité de lecture ; M08 Gemini et M09 DeepSeek reçues et intégrées). Ensuite : synthèse des 5 meilleurs, notation pondérée, recommandation → POINT DE VALIDATION N°1.
+- Aucune. Comité de lecture complet (M07, M08, M09 intégrées). Recommandation : Ça Repousse (82/110). En attente de la validation n°1 de l'utilisateur.

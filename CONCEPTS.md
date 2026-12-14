@@ -69,3 +69,80 @@ Les 8 ci-dessous sont retenus pour le comité de lecture externe (M07–M09), d�
 - **B. Nuit Noire** : « Switch Off the World (prototype) », itch.io, même prémisse (éteindre une ville fenêtre par fenêtre pour retrouver les étoiles). Prototype confidentiel (1 note), clicker méditatif sans manche ni chaîne. Source : M09.
 - **G. Grande Marée** : « Sandcastle », Steam, sortie le 15/12/2026, simulation sable et marée avec douves. Source : M09.
 - **H. Bascule** : « Marble Switchyard » (puzzle navigateur d'aiguillages à billes), en plus de « Marble Gates ». Source : M09.
+- **C. Sillage** : « Raytrail: Light Puzzle Game » (Google Play, 17/11/2026), règle identique, paquet nommé `afterline`. Doublon exact. Source : M07.
+- **D. Sol Élastique** : « POF! – Jelly World » (Google Play, 25/11/2026), même geste central. Source : M07.
+- **H. Bascule** : « Marble Junction: Logic Puzzle » (Google Play, 10/11/2026), règle et habillage bois identiques. Doublon exact. Source : M07.
+- **A. Ça Repousse** : aucun doublon trouvé par 3 IA externes, 3 critiques internes et 3 recherches de ma part. Plus proches : lanceurs Flash classiques (sans piste persistante), « Debt Every Failure Stays » (plateforme-puzzle à cadavres-plateformes, autre genre).
+
+---
+
+# SYNTHÈSE DU COMITÉ ET RECOMMANDATION (14/12/2026)
+
+## Classements des trois IA (1 = meilleur)
+| Concept | Gemini (M08) | DeepSeek (M09) | ChatGPT (M07) | Rang moyen |
+|---|---|---|---|---|
+| A. Ça Repousse | 3 | 1 | 1 | **1,7** |
+| C. Sillage | 1 | 2 | 7 | 3,3 |
+| E. Patatras | 7 | 3 | 2 | 4,0 |
+| H. Bascule | 2 | 5 | 5 | 4,0 |
+| B. Nuit Noire | 4 | 8 | 3 | 5,0 |
+| D. Sol Élastique | 5 | 4 | 8 | 5,7 |
+| F. Moi × 12 | 6 | 7 | 4 | 5,7 |
+| G. Grande Marée | 8 | 6 | 6 | 6,7 |
+
+Sortent : G (trois jeux identiques dont un sur Steam le 15/12/2026), D (doublon du geste + physique la plus risquée), F (famille très exploitée, twist invisible sur une vignette).
+Gemini n'avait fait aucune recherche web : son classement de C et H en tête ne tient pas compte des doublons découverts ensuite.
+
+## Les 5 retenus
+
+### 1. Ça Repousse (Bounce Garden)
+- **Pitch** : jeu de lancer à améliorations où chaque atterrissage raté plante pour toujours un champignon-trampoline à l'endroit du crash.
+- **Accroche pub 5 s** : une graine s'écrase, « pouf », un champignon pousse ; lancer suivant, « boing », elle repart deux fois plus loin.
+- **Références et différence** : lanceurs à améliorations (Learn to Fly, Burrito Bison : genre prouvé depuis 15 ans sur le web). Différence : la piste est persistante et c'est le joueur qui la fabrique en échouant ; l'échec est un investissement visible.
+- **30 secondes** : viser, lâcher, un ou deux battements en vol, crash, un champignon pousse, spores gagnées.
+- **5 minutes** : acheter puissance, battements, taille des champignons ; fusionner les champignons proches en trampolines géants ; atteindre le biome suivant.
+- **Semaines** : 4 biomes avec une règle chacun, une vraie fin (la graine atteint la clairière), puis jardins à graine imposée et lancer du jour.
+- **Raisons de revenir** : son jardin est unique et visible ; « encore un lancer » ; lancer du jour ; record de distance.
+- **Correctifs du comité intégrés** : un seul champignon par lancer, fusion des voisins (piste lisible), trajectoire en pointillés, champignons de départ pour que le premier lancer rebondisse déjà.
+
+### 2. Nuit Noire (Starlight)
+- **Pitch** : incrémental inversé, on éteint une ville pour rallumer les étoiles avant l'aube.
+- **Accroche pub 5 s** : un doigt balaie une tour, les fenêtres s'éteignent en cascade, les étoiles s'allument au-dessus.
+- **Références et différence** : « Switch Off the World (prototype) » a la même prémisse (clicker méditatif, 1 note). Différence possible : manches de 45 s, disjoncteurs en chaîne, améliorations. L'argument « jamais vu » est perdu.
+- **Boucles** : nuit de 45 s → étoiles → améliorations → quartiers → Voie lactée complète.
+- **Raisons de revenir** : constellations à compléter, quartier du jour.
+
+### 3. Bascule (Clack)
+- **Pitch** : circuit à billes en bois où chaque bille fait basculer les aiguillages qu'elle traverse.
+- **Références et différence** : « Marble Junction » fait exactement cela, en bois. Aucune différence sans changer la règle.
+- **Boucles** : planche de 30 s → pièce spéciale → planche du jour.
+
+### 4. Patatras (Topple Town)
+- **Pitch** : empiler une tour absurde de 4 à 6 objets, puis l'abattre sur un quartier en carton ; la chute en dominos rapporte.
+- **Accroche pub 5 s** : la tour bascule au ralenti et rase une rue entière.
+- **Références et différence** : jeux de démolition mobiles (Collapse, Demolish) et jeux de tour à grue. Différence : on construit soi-même le projectile.
+- **Boucles** : 20 s d'empilement, 10 s de chute → gravats → objets plus lourds → quartiers.
+- **Raisons de revenir** : nouveaux objets, quartier du jour, record de dégâts.
+
+### 5. Sillage (Afterline)
+- **Pitch** : ricochet où chaque tir devient un mur.
+- **Références et différence** : « Raytrail » fait exactement cela (300 niveaux, puzzle du jour). Aucune différence sans changer la règle.
+- **Boucles** : 5 tirs → quota → amélioration → salle du jour.
+
+## Grille pondérée (notes sur 10 ; total sur 110)
+| Concept | Facilité de dev ×3 | Preuve de marché ×2 | Rétention ×2 | Originalité en 5 s ×2 | Juice ×1 | Assets gratuits ×1 | **Total** |
+|---|---|---|---|---|---|---|---|
+| **Ça Repousse** | 7 | 8 | 7 | 7 | 9 | 8 | **82** |
+| Nuit Noire | 7 | 5 | 6 | 5 | 7 | 8 | 68 |
+| Bascule | 8 | 6 | 7 | 2 | 6 | 8 | 68 |
+| Patatras | 5 | 7 | 6 | 5 | 10 | 6 | 67 |
+| Sillage | 6 | 6 | 7 | 2 | 7 | 9 | 64 |
+
+Notes : jugement de ma part, appuyé sur les notes des 3 IA et des 3 critiques internes ; l'originalité tient compte des doublons vérifiés. Ce ne sont pas des mesures.
+
+## Recommandation : Ça Repousse
+1. Seul concept classé dans les trois premiers par les trois IA, et premier pour les deux qui ont cherché sur le web.
+2. Seul concept sans doublon trouvé après sept passes de recherche indépendantes.
+3. Genre prouvé (lanceur à améliorations) et format identifié par l'audit comme le plus porteur : manche courte, monnaie, amélioration permanente, vraie fin.
+4. Publicité de 5 secondes déjà écrite, sans un mot de texte : crash, champignon, rebond.
+5. Faisable sans moteur physique généraliste : trajectoire balistique calculée, rebonds sur des cercles, sprites simples. Risque principal : l'équilibrage de la piste persistante, à valider par une maquette jouable dès le début de la phase 5.
