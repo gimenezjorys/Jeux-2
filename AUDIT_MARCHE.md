@@ -1,8 +1,8 @@
-# AUDIT DE MARCHÉ — version 1 (14/12/2026)
+# AUDIT DE MARCHÉ — version 1.1 (14/12/2026)
 
 Cible : jeu 2D web (ordinateur + mobile navigateur), gratuit, itch.io puis CrazyGames, 12+, parties de 2 à 10 min.
 
-Sources : **C** = recherche de Claude (5 angles, chaque chiffre relu par un vérificateur, détail dans `_external/P1_recherche_claude.json`) · **G** = Gemini M02 · **K** = Grok M01 · **P** = Perplexity M04. M03 (ChatGPT, publicités) non reçu.
+Sources : **C** = recherche de Claude (5 angles, chaque chiffre relu par un vérificateur, détail dans `_external/P1_recherche_claude.json`) · **G** = Gemini M02 · **K** = Grok M01 · **P** = Perplexity M04. **T** = ChatGPT M03 (publicités).
 Fiabilité : « lu » = page source ouverte par un agent ; « est. » = estimation d'un tiers (AppMagic, Gamalytic) ; « 2de main » = chiffre cité par un article, non confirmé à la source.
 
 ## 1. Jeux de référence
@@ -88,10 +88,18 @@ Hors périmètre malgré leur poids : coop « friendslop » (multijoueur temps r
 - **Thèmes à éviter** : jeu d'argent, horreur, alcool ; clones directs (refusés par CrazyGames).
 - **Revenus réalistes** : faibles par partie (~1,20 € pour 1 000 parties sur CrazyGames, donnée ancienne de 2018, extrait non vérifié). Le web valide le jeu ; l'argent éventuel vient d'un portage.
 
-## 7. Contradictions et points non vérifiés
+## 7. Publicités : ce qui accroche en 3 secondes (M03, mobile uniquement)
+- **Les jeux les plus annoncés sont des puzzles de tri, d'ordre et d'association** : Tile Explorer (13 484 créations publicitaires), Royal Match (11 099), Sort Streak, Magic Sort!, Screw Sort 3D, Car Jam (AppGrowing, 25/11/2026). Confirme la tendance 4 (T, C, G — 3 sources).
+- **Accroches qui reviennent** : désordre qui devient ordre ; avant/après ; chiffre ou personnage qui grossit ; problème spatial visible d'un coup d'œil ; erreur évidente qu'on veut corriger ; défi « en un coup ».
+- **Format dominant** : vidéo (71 à 81 % des pubs), 15 à 30 s, gameplay montré directement dans 28 % des cas (Flixr, 12/2026).
+- **La pub teste la demande** : des mécaniques nées dans de fausses pubs sont devenues de vrais jeux à succès (Pull the Pin, tranche 100 M+ sur Google Play ; Rotate Rings en 09/2026).
+- **Conséquence pour nous** : la première seconde du jeu doit montrer un désordre lisible et le premier geste doit produire un résultat visible. C'est aussi ce qui fera la vignette et la vidéo d'aperçu exigées par CrazyGames.
+- **Réserve** : ChatGPT recommande de faire un tri de couleurs ou un embouteillage. Ce sont les familles les plus clonées de 2026 ; je n'en retiens que le langage visuel, pas le jeu.
+
+## 8. Contradictions et points non vérifiés
 - CrazyGames : 60 M de joueurs (page officielle, P) contre « 110 M de visites » (G). Retenu : 60 M. Part de revenus : non publiée (P) contre « 40–60 % » (G). Retenu : non publiée.
 - Demande web (heures jouées : hypercasual et puzzle) contre offre en hausse (simulation/idle) : un genre peut croître en sorties sans croître en temps de jeu. L'étude CrazyGames ne dit pas où elle classe les incrémentaux.
 - Bills Must Be Paid : absent du rapport Gemini alors que c'est la référence la plus proche de notre cadre.
 - Chiffres de 2de main à confirmer : Stickman Hook 574 M, Monkey Mart 300 M, Level Devil 83 M, Clues by Sam 50 000/jour.
 - Grok (M01) : 13 des 15 jeux cités non vérifiés ; seuls Drunken Goddess Reflux et How to Fish sont confirmés.
-- Aucune donnée sur les publicités de jeux tant que M03 n'est pas revenu.
+- Publicités : données mobiles uniquement ; rien de fiable sur la publicité des jeux web. Liens de M03 non ouverts par Claude.

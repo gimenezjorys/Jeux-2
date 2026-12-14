@@ -4,9 +4,9 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 
 | ID | IA | Objectif | Phase | Statut |
 |---|---|---|---|---|
-| M01 | Grok (mode non précisé) | Jeux dont on parle sur X depuis 3 mois, demandes des joueurs | 1 | reçue (14/12/2026), sans liens → à recouper |
-| M02 | Gemini (Deep Research) | Genres et mécaniques en croissance, chiffrés et sourcés | 1 | reçue (14/12/2026), sources sans URL → à recouper |
-| M03 | ChatGPT (recherche web) | Jeux les plus poussés en pub, accroches récurrentes | 1 | envoyée (14/12/2026) |
-| M04 | Perplexity | Tops actuels des portails web et d'itch.io | 1 | reçue (14/12/2026), sourcée avec liens |
+| M01 | Grok (mode non précisé) | Jeux dont on parle sur X depuis 3 mois, demandes des joueurs | 1 | intégrée (14/12/2026), fiabilité faible, 2 jeux vérifiés |
+| M02 | Gemini (Deep Research) | Genres et mécaniques en croissance, chiffrés et sourcés | 1 | intégrée (14/12/2026), chiffres clés recoupés par Claude |
+| M03 | ChatGPT (recherche web) | Jeux les plus poussés en pub, accroches récurrentes | 1 | intégrée (14/12/2026) à l'audit, section 7 |
+| M04 | Perplexity | Tops actuels des portails web et d'itch.io | 1 | intégrée (14/12/2026), sourcée avec liens |
 | M05 | Gemini (liens YouTube) | Analyse des 5 premières secondes de 8 trailers | 1 | envoyée (14/12/2026) |
 | M06 | Perplexity (recherche Pro) | Vérification de 10 chiffres clés de l'audit | 1 | envoyée (14/12/2026) |

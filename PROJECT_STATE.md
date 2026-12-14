@@ -4,7 +4,7 @@ Dernière mise à jour : 14/12/2026 — Phase 1 (audit de marché) en cours.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
-- Phase 1 : `AUDIT_MARCHE.md` v1 rédigé (recherche de Claude + M01, M02, M04). Reste : M03 (ChatGPT, pubs), M05 (Gemini, trailers), M06 (Perplexity, vérification) → audit v2, puis phase 2 (8 concepts).
+- Phase 1 : `AUDIT_MARCHE.md` v1 rédigé (recherche de Claude + M01, M02, M04). M03 intégré (v1.1). Reste : M05 (Gemini, trailers), M06 (Perplexity, vérification). Phase 2 : génération des concepts lancée en parallèle.
 
 ## Environnement (testé le 14/12/2026)
 - Session Claude Code dans un conteneur cloud (pas le PC de l'utilisateur), éphémère : tout ce qui compte est commité et poussé sur la branche `claude/determined-wright-kdzgie`.
@@ -22,4 +22,4 @@ Dernière mise à jour : 14/12/2026 — Phase 1 (audit de marché) en cours.
 - Aucun.
 
 ## Missions en attente
-- M03, M05, M06 (voir `MISSIONS.md`).
+- M05, M06 (voir `MISSIONS.md`).
