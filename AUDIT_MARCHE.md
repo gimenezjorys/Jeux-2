@@ -1,8 +1,8 @@
-# AUDIT DE MARCHÉ — version 1.2 (14/12/2026)
+# AUDIT DE MARCHÉ — version 2 (14/12/2026)
 
 Cible : jeu 2D web (ordinateur + mobile navigateur), gratuit, itch.io puis CrazyGames, 12+, parties de 2 à 10 min.
 
-Sources : **C** = recherche de Claude (5 angles, chaque chiffre relu par un vérificateur, détail dans `_external/P1_recherche_claude.json`) · **G** = Gemini M02 · **K** = Grok M01 · **P** = Perplexity M04. **T** = ChatGPT M03 (publicités) · **V** = Gemini M05 (trailers).
+Sources : **C** = recherche de Claude (5 angles, chaque chiffre relu par un vérificateur, détail dans `_external/P1_recherche_claude.json`) · **G** = Gemini M02 · **K** = Grok M01 · **P** = Perplexity M04. **T** = ChatGPT M03 (publicités) · **V** = Gemini M05 (trailers) · **P6** = Perplexity M06 (vérification de 10 chiffres clés : 12 verdicts confirmés, 1 corrigé).
 Fiabilité : « lu » = page source ouverte par un agent ; « est. » = estimation d'un tiers (AppMagic, Gamalytic) ; « 2de main » = chiffre cité par un article, non confirmé à la source.
 
 ## 1. Jeux de référence
@@ -21,7 +21,7 @@ Fiabilité : « lu » = page source ouverte par un agent ; « est. » = estimati
 | How to Fish | Pêche physique coop | Steam | 08/2026 | Pic de 373 971 joueurs simultanés (SteamDB via article, 2de main — K, P) | Pêcher, lancer et tirer les poissons en l'air | Chaos physique « clipable » | Coop 3D (hors périmètre) |
 | The King is Watching | Roguelite de gestion 2D | Web (prototype) puis Steam | 2023 → 2025 | 2 M+ de parties web puis 600 000+ ventes (blog GameMaker, lu — C) | Les bâtiments ne produisent que là où le roi regarde | Un seul twist lisible en 5 s | Le puzzle d'origine s'essoufflait sans roguelite |
 | Stickman Hook | Balancier à un bouton | Poki, mobile | 2018+ | 574 M de parties sur Poki (Game Developer, 2de main — C ; top Poki selon P) | Appuyer pour s'accrocher, relâcher pour voler | Un doigt, niveaux de quelques secondes | Formule ancienne et clonée |
-| Level Devil | Plateforme « piège » | Poki | 2023 | 4,4 M de votes Poki (lu) ; 83 M de parties (2de main), solo sans code (C, P) | Atteindre la porte pendant que le niveau vous trahit | La surprise fait rire à chaque mort | Chaque gag ne marche qu'une fois |
+| Level Devil | Plateforme « piège » | Poki | 2023 | 4,4 M de votes Poki (lu) ; ~150 M de parties au 12/2024 selon le développeur (P6), solo sans code | Atteindre la porte pendant que le niveau vous trahit | La surprise fait rire à chaque mort | Chaque gag ne marche qu'une fois |
 | Drive Mad | Conduite physique 2D | Poki | 2022 | 18,1 M de parties aux États-Unis sur 12 mois (page Poki, lu — C, P) | Deux boutons, franchir un niveau court sans se retourner | Échouer est drôle, redémarrage instantané | Beaucoup de niveaux faits main |
 | Monkey Mart | Gestion arcade / idle | Poki | 2022 | 300 M de parties (2de main — C ; top 10 Poki selon P) | Récolter, remplir les rayons, embaucher, agrandir | Croissance visible, pas d'échec, sauvegarde | Tapis roulant de contenu |
 | Space Waves | Arcade à un bouton | CrazyGames | 04/2024 | 6,1 M de votes, n°2 CrazyGames (page lue — C, P) | Maintenir pour monter, relâcher pour descendre | Réessai immédiat, % de progression à chaque mort | Dérivé assumé de Geometry Dash |
@@ -45,7 +45,7 @@ Fiabilité : « lu » = page source ouverte par un agent ; « est. » = estimati
 | 5 | **Roguelites à synergies « qui cassent les maths »** en runs courts ; la variante « manipuler la chance » est la plus chaude | CloverPit, Slotbound, Scritchy Scratchy, Balatro, BALL x PIT | C, G — 2 sources |
 | 6 | **Le web gratuit sert de banc d'essai** avant une version payante | The King is Watching (2 M de parties → 600 000 ventes) ; étude Poki : 62 % des joueurs web ont ensuite téléchargé ou acheté un jeu découvert ainsi | C, G, P — 3 sources |
 | 7 | **Rejet du « slop IA » et clonage en quelques semaines** | Divulgation IA obligatoire sur r/incremental_games ; CrazyGames refuse clones et asset flips ; Slotbound (IA déclarée, 91 % d'avis positifs) montre que l'exécution prime | C, G, K — 3 sources |
-| 8 | **Puzzle quotidien « même grille pour tous »** : ce qui perce le mieux sur le web gratuit hors portails | enclose.horse ~15 000 joueurs/jour ; Clues by Sam 50 000/jour (extrait non vérifié) ; hackathon Reddit de 11/2026 dédié aux jeux quotidiens | C seul — à vérifier |
+| 8 | **Puzzle quotidien « même grille pour tous »** : ce qui perce le mieux sur le web gratuit hors portails | enclose.horse ~15 000 joueurs/jour ; Clues by Sam 50 000+/jour (post du créateur, confirmé P6) ; hackathon Reddit de 11/2026 dédié aux jeux quotidiens | C, P6 — 2 sources |
 
 Hors périmètre malgré leur poids : coop « friendslop » (multijoueur temps réel), compagnons de bureau (pas du web), micro-horreur (refus), jeux .io (serveurs).
 
@@ -82,7 +82,7 @@ Hors périmètre malgré leur poids : coop « friendslop » (multijoueur temps r
 7. **Jeu web léger, portrait + paysage, sans texte d'introduction** : la moitié des joueurs d'un jeu Poki quittaient à l'écran de texte.
 
 ## 6. Contraintes de conception tirées de l'audit
-- **Seuils CrazyGames pour passer en lancement complet** (documentation officielle, lue) : temps de jeu moyen de 10 min et plus, rétention J1 de 10–15 %, taux de clic de la vignette. Des parties de 2–10 min doivent donc s'enchaîner grâce à une méta (améliorations, déblocages, défi du jour, sauvegarde).
+- **Repères CrazyGames pour passer en lancement complet** (documentation officielle, confirmée P6) : temps de jeu moyen de 10 min et plus, rétention J1 de 10–15 %, taux de clic de la vignette dans le top 20 % de la catégorie. Ce sont les niveaux des jeux « réussis », pas des seuils éliminatoires. Des parties de 2–10 min doivent donc s'enchaîner grâce à une méta (améliorations, déblocages, défi du jour, sauvegarde).
 - **Première minute décisive** : Poki considère qu'en dessous de 50 % de joueurs passant la première minute, l'accroche est ratée.
 - **Public** : CrazyGames ~75 % ordinateur (Semrush, est.) ; Poki ~50 % mobile. Souris/tactile seuls, pas de clavier obligatoire.
 - **Thèmes à éviter** : jeu d'argent, horreur, alcool ; clones directs (refusés par CrazyGames).
@@ -106,8 +106,8 @@ Hors périmètre malgré leur poids : coop « friendslop » (multijoueur temps r
 
 ## 9. Contradictions et points non vérifiés
 - CrazyGames : 60 M de joueurs (page officielle, P) contre « 110 M de visites » (G). Retenu : 60 M. Part de revenus : non publiée (P) contre « 40–60 % » (G). Retenu : non publiée.
-- Demande web (heures jouées : hypercasual et puzzle) contre offre en hausse (simulation/idle) : un genre peut croître en sorties sans croître en temps de jeu. L'étude CrazyGames ne dit pas où elle classe les incrémentaux.
+- Demande web (heures jouées : hypercasual et puzzle) contre offre en hausse (simulation/idle) : un genre peut croître en sorties sans croître en temps de jeu. L'étude CrazyGames n'a pas de catégorie idle/incrémental (P6) : ces jeux y sont soit comptés en hypercasual, soit dans les 0,5 % restants. Elle ne prouve donc ni l'intérêt ni le désintérêt du public web pour l'incrémental ; la seule preuve directe reste la démo de Bills Must Be Paid (138 000 parties sur CrazyGames, confirmé P6).
 - Bills Must Be Paid : absent du rapport Gemini alors que c'est la référence la plus proche de notre cadre.
-- Chiffres de 2de main à confirmer : Stickman Hook 574 M, Monkey Mart 300 M, Level Devil 83 M, Clues by Sam 50 000/jour.
+- Confirmés par P6 : Bills Must Be Paid, Orc Problem, The King is Watching, Stickman Hook (574 M, chiffre d'avril 2025), Monkey Mart (300 M+), étude CrazyGames, étude Poki (62 %, 2 000 joueurs interrogés aux États-Unis et au Royaume-Uni), incrementalgames.net (440 contre 161), Pixel Flow!. Corrigé : Level Devil.
 - Grok (M01) : 13 des 15 jeux cités non vérifiés ; seuls Drunken Goddess Reflux et How to Fish sont confirmés.
 - Publicités : données mobiles uniquement ; rien de fiable sur la publicité des jeux web. Liens de M03 non ouverts par Claude.

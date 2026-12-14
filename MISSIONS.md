@@ -9,4 +9,4 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M03 | ChatGPT (recherche web) | Jeux les plus poussés en pub, accroches récurrentes | 1 | intégrée (14/12/2026) à l'audit, section 7 |
 | M04 | Perplexity | Tops actuels des portails web et d'itch.io | 1 | intégrée (14/12/2026), sourcée avec liens |
 | M05 | Gemini (liens YouTube) | Analyse des 5 premières secondes de 8 trailers | 1 | intégrée (14/12/2026) à l'audit, section 8 |
-| M06 | Perplexity (recherche Pro) | Vérification de 10 chiffres clés de l'audit | 1 | envoyée (14/12/2026) |
+| M06 | Perplexity (recherche Pro) | Vérification de 10 chiffres clés de l'audit | 1 | intégrée (14/12/2026) : 12 confirmés, 1 corrigé |
