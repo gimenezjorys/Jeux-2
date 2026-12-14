@@ -1,10 +1,10 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 0 (cadrage), en attente des réponses de l'utilisateur.
+Dernière mise à jour : 14/12/2026 — Phase 1 (audit de marché) en cours.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
-- Prochaine étape : réponses au cadrage + RETOUR M01–M04 → Phase 1 (audit de marché, recherche propre de Claude en parallèle).
+- Phase 1 : recherche propre de Claude lancée ; en attente de RETOUR M01–M04. Livrable : `AUDIT_MARCHE.md`.
 
 ## Environnement (testé le 14/12/2026)
 - Session Claude Code dans un conteneur cloud (pas le PC de l'utilisateur), éphémère : tout ce qui compte est commité et poussé sur la branche `claude/determined-wright-kdzgie`.
@@ -14,7 +14,7 @@ Dernière mise à jour : 14/12/2026 — Phase 0 (cadrage), en attente des répon
 - Échange de fichiers : l'utilisateur dépose dans `_inbox/` via GitHub (branche ci-dessus) ou en pièce jointe dans la conversation.
 
 ## Décisions
-- En attente de validation : plateforme, monétisation, langues, temps disponible, goûts, public (défauts proposés dans le message de cadrage).
+- Cadrage validé par l'utilisateur (14/12/2026) : web (ordinateur + mobile navigateur), itch.io puis CrazyGames ; gratuit à jouer, monétisation possible plus tard → licences commerciales exigées ; FR + EN ; pas d'horreur/gore ni jeu d'argent ; grand public 12+, parties de 2 à 10 min ; utilisateur disponible sans limite (lots de missions enchaînés dès que possible) ; PC avec carte graphique dédiée (≥ 4 Go VRAM) → ACE-Step en local possible pour la musique.
 - Par défaut tant que non tranché : tout asset final doit autoriser l'usage commercial.
 - Outils écartés pour les assets finaux : Suno, Udio, ElevenLabs, Recraft, Microsoft Designer, Tripo, Kimi, Copilot (licences gratuites non commerciales). Gemini images et Bing : maquettes seulement.
 
