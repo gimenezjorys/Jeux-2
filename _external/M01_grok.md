@@ -64,3 +64,7 @@ Grok précise ne pas avoir visionné les vidéos ni fourni de liens de clips vé
 - Biais : liste quasi exclusivement PC/Steam, peu de web/mobile ; plusieurs lignes floues (« BOMBANANA! / similar », « Sandcastle / other »).
 - À vérifier par ma propre recherche avant tout usage : existence et chiffres de Drunken Goddess Reflux (2 M en 5 jours, pic 128 k), Well Dweller (97 %), How to Fish, Dirt Town, Drawquarium.
 - Utilisable dès maintenant comme hypothèses qualitatives (sections 2 à 4), à trianguler avec M02–M04.
+
+### Vérifications faites (Claude, 14/12/2026, extraits de recherche)
+- Drunken Goddess Reflux : confirmé. Annonce du développeur sur Steam le 12/12/2026 (2 M de ventes), sortie le 08/12/2026, prix 4,99 $ ; article IGN concordant. Pic de 128 k non vérifié.
+- How to Fish : existe (sortie 1.0 le 20/08/2026, coop 1–4). Grok le sous-évalue : pic de 373 971 joueurs simultanés le 26/08/2026 selon un article citant SteamDB (source secondaire).
