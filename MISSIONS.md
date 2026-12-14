@@ -4,7 +4,7 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 
 | ID | IA | Objectif | Phase | Statut |
 |---|---|---|---|---|
-| M01 | Grok (DeepSearch) | Jeux dont on parle sur X depuis 3 mois, demandes des joueurs | 1 | envoyée (14/12/2026) |
+| M01 | Grok (mode non précisé) | Jeux dont on parle sur X depuis 3 mois, demandes des joueurs | 1 | reçue (14/12/2026), sans liens → à recouper |
 | M02 | Gemini (Deep Research) | Genres et mécaniques en croissance, chiffrés et sourcés | 1 | envoyée (14/12/2026) |
 | M03 | ChatGPT (recherche web) | Jeux les plus poussés en pub, accroches récurrentes | 1 | envoyée (14/12/2026) |
 | M04 | Perplexity (recherche Pro) | Tops actuels des portails web et d'itch.io | 1 | envoyée (14/12/2026) |
