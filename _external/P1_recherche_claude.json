@@ -1,0 +1,1571 @@
+{
+ "sweep": [
+  {
+   "angle": "steam",
+   "data": {
+    "games": [
+     {
+      "name": "Slotbound",
+      "genre": "Roguelike auto-battler / defense with slot-machine unit summoning",
+      "platform": "Steam (PC)",
+      "release": "13 Nov 2026",
+      "team_size": "Solo first-time dev (Optima Arch), just over 1 year, AI-assisted code and art (disclosed)",
+      "success_signal": "200,000+ copies in 6 days and nearly $1.33M gross in first week (dev post of 20 Nov 2026, reported by GamesRadar 24 Nov 2026); 91% positive reviews. The 32,770 peak-player figure comes from a TweakTown snippet and was not re-checked",
+      "source_url": "https://www.gamesradar.com/games/roguelike/a-solo-developers-first-game-made-usd1-3-million-on-steam-in-a-week-despite-gen-ai-use/",
+      "core_loop": "Pull a slot lever to summon units, they auto-fight waves, buy items that bend the odds, repeat until the run ends",
+      "why_addictive": "Variable reward on every pull plus the feeling of rigging the odds; no dexterity needed",
+      "main_weakness": "Slot-machine theme conflicts with a no-gambling brief; AI-art disclosure is contentious",
+      "confidence": "source read"
+     },
+     {
+      "name": "Bills Must Be Paid",
+      "genre": "Incremental, 'Nodebuster-like' (timed destruction rounds + skill tree)",
+      "platform": "Steam (PC); demo also on itch.io, CrazyGames, Armor Games",
+      "release": "29 Jul 2026",
+      "team_size": "2 devs (Rike Games), 7 months (Jan-Jul 2026), prior mobile/web background",
+      "success_signal": "330,000 units in first 20 days; $163,842 in first 24h; 61k wishlists at launch (HTMAG, 20 Aug 2026). Web demo: 138k plays on CrazyGames, 20k on Armor Games (itch figure not re-checked)",
+      "source_url": "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/",
+      "core_loop": "Short timed round smashing piggy banks with a hammer, spend coins in a skill tree (damage, time, income), repeat; a bill falls due every few days and failing it forces a reset",
+      "why_addictive": "Each round is under a minute and always buys a visible upgrade; the bill deadline adds risk to an otherwise calm genre",
+      "main_weakness": "Pre-demo marketing did almost nothing (528 wishlists in 65 days); devs report low wishlist conversion from CrazyGames players",
+      "confidence": "source read"
+     },
+     {
+      "name": "Sir, We Have an Orc Problem",
+      "genre": "Incremental tower defense",
+      "platform": "Steam (PC)",
+      "release": "Late Jul 2026",
+      "team_size": "2 devs (Mumpitz Games), a bit over 4 months",
+      "success_signal": "200,000 units in first 20 days; $361,657 gross in first 24h; 150,000 wishlists at launch; #41 most-played demo of June 2026 Next Fest (HTMAG, 18 Aug 2026)",
+      "source_url": "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+      "core_loop": "Defend against 10,000-100,000 physics-simulated enemies, earn currency, buy permanent upgrades, run again",
+      "why_addictive": "Spectacle of huge enemy counts that the player visibly gets better at shredding; demo median playtime 1h26",
+      "main_weakness": "Directly derived from Outhold; hook depends on a mass-entity simulation that is demanding to run in a mobile browser",
+      "confidence": "source read"
+     },
+     {
+      "name": "How Many Dudes?",
+      "genre": "Autobattler roguelike ('roguelike dudebuilder'; HTMAG compares it to Balatro, Slay the Spire and Totally Accurate Battle Simulator). Not an incremental",
+      "platform": "Steam (PC)",
+      "release": "30 Jul 2026",
+      "team_size": "7 developers (Butterscotch Shenanigans, 14-year-old studio), 1 year from jam prototype to launch; $14.99",
+      "success_signal": "242,000 Steam units between launch on 30 Jul 2026 and 21 Aug 2026 (HTMAG, 21 Aug 2026); 308K wishlists at launch; 100,000 sales in 50 hours (dev Reddit post and GamesMarkt, snippets only)",
+      "source_url": "https://howtomarketagame.com/2026/08/21/part-3-the-week-of-the-golden-age-how-many-dudes/",
+      "core_loop": "Collect an army of 'dudes', add relics that create synergies, auto-battle absurd opponents (gorilla, toddlers, a god), repeat with a stronger build",
+      "why_addictive": "Build-breaking synergies; demo median playtime 2h02",
+      "main_weakness": "Not a solo-scale reference: 7 experienced devs, $14.99, and a slow start (422 wishlists in the first 14 days) that only turned once the demo hit Steam's front-page widgets",
+      "confidence": "source read"
+     },
+     {
+      "name": "Scritchy Scratchy",
+      "genre": "Clicker / incremental (scratch-card theme)",
+      "platform": "Steam (PC) + mobile",
+      "release": "18 Mar 2026",
+      "team_size": "Funday Games (publisher/dev label; exact team size not found)",
+      "success_signal": "Over 650K copies and over $3M revenue on Steam by 28 Apr 2026 (AppMagic estimate, confirmed on page). Dev statement of 750k units PC+mobile (16 Apr 2026) and 12,200 peak CCU (GameDiscoverCo) are snippet-level and were not re-checked",
+      "source_url": "https://appmagic.rocks/research/idle-steam-games-2026",
+      "core_loop": "Scratch a card, collect payout, buy upgrades that change odds and payouts, unlock a bot to automate, prestige and restart",
+      "why_addictive": "Tactile scratching gesture plus constant small wins; AppMagic credits the pacing rather than any new system",
+      "main_weakness": "Lottery theme is gambling-adjacent (problem for a 12+ no-gambling brief); thin mechanics",
+      "confidence": "source read"
+     },
+     {
+      "name": "CloverPit",
+      "genre": "Roguelite slot-machine score-builder (Balatro-adjacent)",
+      "platform": "Steam (PC)",
+      "release": "Late Sep 2025",
+      "team_size": "Panik Arcade (developer), Future Friends Games (publisher); '2 devs' not re-verified in this pass",
+      "success_signal": "500,000 copies in 8 days and 25,190 peak concurrent players on 5 Oct 2025 (Game Developer, 6 Oct 2025, citing the dev's Bluesky post and SteamDB); over $15.5M revenue per AppMagic estimate (28 Apr 2026). The '300,000 in 4 days' figure was not re-checked",
+      "source_url": "https://www.gamedeveloper.com/business/cloverpit-has-sold-500-000-units-in-eight-days",
+      "core_loop": "Spin a slot machine to meet an escalating debt deadline, buy charms that break the machine's maths, survive or fall",
+      "why_addictive": "Escalating quota + combo-breaking charms gives Balatro-style 'broken build' highs in short runs",
+      "main_weakness": "Horror framing and gambling theme both fall outside the brief; only the quota + multiplier-engine structure transfers",
+      "confidence": "source read"
+     },
+     {
+      "name": "Ball x Pit",
+      "genre": "Brick-breaker x survivors-like roguelite with base-building meta",
+      "platform": "Steam + consoles",
+      "release": "Oct 2025",
+      "success_signal": "#1 by copies sold and #2 by revenue among Idle-tagged Steam games in 2025 (AppMagic, 28 Apr 2026, confirmed on page). '300,000 copies in 5 days' is a GamesRadar snippet, not re-checked",
+      "source_url": "https://appmagic.rocks/research/idle-steam-games-2026",
+      "core_loop": "Fire bouncing balls at descending enemy rows, level up and fuse ball types mid-run, spend resources between runs on a base that keeps producing",
+      "why_addictive": "Breakout physics is instantly readable; ball fusion gives build discovery; resources accrue between runs",
+      "main_weakness": "Publisher-backed (Devolver) with a large content budget; the meta layer is more than a solo dev should copy",
+      "confidence": "source read"
+     },
+     {
+      "name": "A Game About Digging A Hole",
+      "genre": "Tiny incremental dig-and-upgrade game (3D)",
+      "platform": "Steam (PC)",
+      "release": "7 Feb 2025",
+      "team_size": "1 dev ('Ben', DoubleBee, formerly Cyberwave), built in 3-4 weeks, publisher rokaplay",
+      "success_signal": "Over 1 million copies at EUR 4.99 by 13 Jun 2025; 220,000 on Steam in first 5 days; 140,000 wishlists in the 8 weeks before release (GamesMarket, 13 Jun 2025)",
+      "source_url": "https://www.gamesmarket.global/viral-hit-a-game-about-digging-a-hole-tops-one-million-sales-82fed80996941736a1a54c31381ab20b/",
+      "core_loop": "Dig, sell ore, upgrade shovel/battery/bag, dig deeper",
+      "why_addictive": "Title is the whole pitch; single clear goal with a finite, completable upgrade ladder",
+      "main_weakness": "Very short; 3D first-person, so only the loop (not the presentation) maps to a 2D web game",
+      "confidence": "source read"
+     },
+     {
+      "name": "The Farmer Was Replaced",
+      "genre": "Automation / programming idle",
+      "platform": "Steam (PC)",
+      "release": "1.0 in Oct 2025 (after Early Access)",
+      "team_size": "Timon Herzog / Metaroot (small; exact size not found)",
+      "success_signal": "Over 960K copies and over $6.8M revenue lifetime (AppMagic estimate, 28 Apr 2026); D30 retention above 10%",
+      "source_url": "https://appmagic.rocks/research/idle-steam-games-2026",
+      "core_loop": "Write Python-like scripts to plant and harvest, unlock new language features and crops, optimise",
+      "why_addictive": "Progress comes from the player's own system getting smarter, not from waiting",
+      "main_weakness": "Needs a keyboard and long sessions; poor fit for mobile browser and 2-10 minute play",
+      "confidence": "source read"
+     },
+     {
+      "name": "Rusty's Retirement",
+      "genre": "Desktop idle farming (runs in a strip at the bottom of the screen)",
+      "platform": "Steam (PC)",
+      "release": "Apr 2024",
+      "team_size": "Mister Morris Games (solo dev per the original researcher's memory, not verified)",
+      "success_signal": "Over 880K copies and over $4.5M revenue; still top 15 by copies among idle games in 2025 (AppMagic estimate, 28 Apr 2026)",
+      "source_url": "https://appmagic.rocks/research/idle-steam-games-2026",
+      "core_loop": "Plant crops, robots automate harvesting, check in occasionally to expand",
+      "why_addictive": "Lives alongside other work; zero-pressure accumulation",
+      "main_weakness": "The always-on-desktop hook does not exist in a browser tab",
+      "confidence": "source read"
+     },
+     {
+      "name": "Cast n Chill",
+      "genre": "Cozy idle fishing",
+      "platform": "Steam (PC)",
+      "release": "Jun 2025",
+      "team_size": "Wombat Brawler (small studio; size not found)",
+      "success_signal": "Over 550K copies and close to $6.8M revenue (AppMagic estimate, 28 Apr 2026)",
+      "source_url": "https://appmagic.rocks/research/idle-steam-games-2026",
+      "core_loop": "Cast, catch, sell fish, upgrade rod/boat, unlock new lakes; can idle",
+      "why_addictive": "Collection log + calm atmosphere; works active or passive",
+      "main_weakness": "Success leans heavily on premium pixel-art atmosphere, costly for a solo dev to match",
+      "confidence": "source read"
+     },
+     {
+      "name": "Tower Wizard",
+      "genre": "Traditional incremental",
+      "platform": "Steam (PC)",
+      "release": "2025",
+      "success_signal": "Around 555K copies sold (AppMagic idle chart, published 28 Apr 2026)",
+      "source_url": "https://appmagic.rocks/research/idle-steam-games-2026",
+      "core_loop": "Generate magic, build tower floors that unlock new resource systems, prestige",
+      "why_addictive": "Each new floor reveals a new mechanic, so the game keeps unfolding",
+      "main_weakness": "Details beyond the sales figure not verified by me",
+      "confidence": "source read"
+     },
+     {
+      "name": "Megabonk",
+      "genre": "Survivors-like / bullet heaven (3D)",
+      "platform": "Steam (PC)",
+      "release": "Sep 2025",
+      "team_size": "Solo dev (vedinad), per search snippets",
+      "success_signal": "Over 1 million copies in 2 weeks (early Oct 2025; PC Gamer headline, corroborated by a Game Developer newsbrief snippet)",
+      "source_url": "https://www.pcgamer.com/games/roguelike/vampire-survivors-like-megabonk-makes-megabucks-selling-a-million-copies-in-2-weeks-and-currently-has-more-daily-players-than-borderlands-4-on-steam-ill-be-eating-spaghetti-with-extra-sauce-tonight/",
+      "core_loop": "Move, auto-attack hordes, pick one of three upgrades on level-up, survive the timer",
+      "why_addictive": "Pick-1-of-3 level-ups and stacking builds in 10-20 minute runs",
+      "main_weakness": "3D movement is its differentiator; a 2D version competes with hundreds of Vampire Survivors clones",
+      "confidence": "search snippet"
+     },
+     {
+      "name": "Unharvest",
+      "genre": "Reverse-farming incremental (first-person 3D; Steam tags: Incremental, Idler, Casual, First-Person, 3D)",
+      "platform": "Steam (PC)",
+      "release": "7 Dec 2026 at $6.99",
+      "team_size": "SkorpionDev (writes in the first person singular; apparently solo)",
+      "success_signal": "25,000 wishlists in under 10 days (dev Steam post, 19 Oct 2026); 100,000 wishlists by 9 Nov 2026 (dev Steam post title). No sales figure published one week after launch; SteamDB snippet shows a 4,948 all-time peak on launch day. Top-50 Oct 2026 Next Fest demo per search snippets",
+      "source_url": "https://store.steampowered.com/news/app/5138990/view/714541292743296351",
+      "core_loop": "Infect and wither crops and plants, spend the yield on plague upgrades, spread further until nothing living remains (from the store description; not played)",
+      "why_addictive": "Inverts a familiar farming loop; a visible, finite goal (wither the whole world)",
+      "main_weakness": "Success so far is wishlists and demo play, not sales: a 4,948 launch peak is modest next to 100k wishlists, and the game is first-person 3D with a dark theme",
+      "confidence": "source read"
+     },
+     {
+      "name": "10 Million Pixels",
+      "genre": "Incremental physics destruction",
+      "platform": "Steam (PC)",
+      "release": "10 Dec 2026 per Steam's most-played-demos page snippet (an earlier listing said 13 Nov 2026)",
+      "team_size": "BATTLE LAB (size not found)",
+      "success_signal": "Listed among the 50 most-played demos of Oct 2026 Next Fest (Steam's own most-played page and Steam Deck HQ, snippets, late Oct 2026); no sales figure found",
+      "source_url": "https://store.steampowered.com/sale/nextfestmostplayed",
+      "core_loop": "Launch bouncing balls that mine a field of 10 million pixels, upgrade ball types, hunt one hidden golden pixel",
+      "why_addictive": "Single absurd goal stated in the title; watching thousands of balls chew through the field",
+      "main_weakness": "Steam reviewers say about 4 hours of content, 'very empty', no prestige or extra maps",
+      "confidence": "search snippet"
+     }
+    ],
+    "trends": [
+     {
+      "trend": "Incremental / idle is the best-performing small-scope genre on Steam; the number of hits is growing but the hit rate slipped",
+      "evidence": "HTMAG counts 27 idle games of 965 released in 2025 reaching 1,000+ reviews: 2.79%, down from 3.05% in 2024 (the hit count rose, the rate fell as more games were released). Puzzle (0.34%) and 2D platformer (0.18%) comparisons are from the original research and were not re-checked. Two quick-dev incrementals sold 200k and 330k units in their first 20 days in Jul-Aug 2026. The '7 of the top 50 Oct 2026 demos were incrementals' count was not re-checked.",
+      "source_urls": [
+       "https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/",
+       "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+       "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/"
+      ]
+     },
+     {
+      "trend": "Short dev cycles (4-7 months, 1-2 people, $5-7 price) are producing best-sellers, but the quality bar is rising",
+      "evidence": "Orc Problem: 2 devs, about 4 months, 200k units in 20 days. Bills Must Be Paid: 2 devs, 7 months, 330k units in 20 days. The third game in HTMAG's series, How Many Dudes?, is a different scale (7 devs, 1 year, $14.99, 242k units in about 3 weeks). HTMAG quote on the rising bar and AppMagic's $3-15 price range are carried over from the original research, not re-checked.",
+      "source_urls": [
+       "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+       "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/",
+       "https://howtomarketagame.com/2026/08/21/part-3-the-week-of-the-golden-age-how-many-dudes/",
+       "https://appmagic.rocks/research/idle-steam-games-2026"
+      ]
+     },
+     {
+      "trend": "Luck-manipulation roguelikes (slot, scratch card, odds-bending items) are the hottest Balatro descendant",
+      "evidence": "CloverPit 500k in 8 days (Oct 2025); Scritchy Scratchy 650K+ copies within about 6 weeks (Mar-Apr 2026, AppMagic estimate); Slotbound 200k in 6 days (Nov 2026). AppMagic calls the space 'underrepresented on Steam, especially in terms of style and setting'. All three use gambling imagery, which the brief excludes, so only the structure (random draw + items that rig it + escalating quota) is usable.",
+      "source_urls": [
+       "https://www.gamedeveloper.com/business/cloverpit-has-sold-500-000-units-in-eight-days",
+       "https://appmagic.rocks/research/idle-steam-games-2026",
+       "https://www.gamesradar.com/games/roguelike/a-solo-developers-first-game-made-usd1-3-million-on-steam-in-a-week-despite-gen-ai-use/"
+      ]
+     },
+     {
+      "trend": "Desktop-companion idlers keep charting, but the hook is PC-desktop-specific",
+      "evidence": "Rusty's Retirement 880K+ copies; Tiny Pasture about 600K; Bongo Cat (free) over $670K (all AppMagic estimates, confirmed on page). Character House at #15 in Oct 2026 Next Fest and the AppMagic platform quote are carried over, not re-checked.",
+      "source_urls": [
+       "https://appmagic.rocks/research/idle-steam-games-2026",
+       "https://www.polygon.com/steam-next-fest-october-2026-most-played-games/"
+      ]
+     },
+     {
+      "trend": "Demo flood and fast cloning: Next Fest doubled in size and viral concepts are cloned within weeks",
+      "evidence": "Not re-checked in this pass (carried over from the original research): about 4,400 demos in June 2026 vs 8,000+ in Oct 2026; 551 of 4,397 June demos AI-disclosed, only 1 of the June top 10 and 4 of the October top 50; 'Needle In A Haystack Simulator' clone in the Oct top 20; co-op 'friendslop' 15 of the Oct top 50.",
+      "source_urls": [
+       "https://www.pcgamer.com/gaming-industry/steam-next-fests-top-played-games-include-only-1-of-over-500-demos-with-an-ai-disclosure/",
+       "https://www.polygon.com/steam-next-fest-october-2026-most-played-games/",
+       "https://steamdeckhq.com/news/the-top-50-demos-from-steam-next-fest-october-2026/"
+      ]
+     },
+     {
+      "trend": "Web portals are being used as a free demo channel for Steam incrementals",
+      "evidence": "Bills Must Be Paid put its demo on CrazyGames (138k plays) and Armor Games (20k plays), confirmed on page. The devs judged wishlist conversion 'pretty low, especially on CrazyGames players are more younger'. This is one game and a play count, not revenue: it shows the loop attracts web players, not what a free web version would earn.",
+      "source_urls": [
+       "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/"
+      ]
+     }
+    ],
+    "timeless_mechanics": [
+     "Play a short round, bank currency, buy a permanent upgrade, replay stronger. This is the spine of Bills Must Be Paid, Orc Problem, Digging A Hole and Scritchy Scratchy, and rounds are naturally 30-90 seconds (https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/)",
+     "Skill tree as the upgrade UI instead of a shop list: Bills Must Be Paid devs chose it after seeing 'a bunch of small games with a skill tree finding success' (same URL; quote not re-checked)",
+     "Prestige / reset for a multiplier, and its harsher cousin the deadline quota (bill due, debt due) that forces a reset if missed: Bills Must Be Paid, CloverPit, Scritchy Scratchy (https://appmagic.rocks/research/idle-steam-games-2026)",
+     "Pick-1-of-3 upgrades and synergy stacking in runs under 20 minutes: Megabonk 1M copies in 2 weeks, Ball x Pit #1 idle-tagged seller of 2025 (https://appmagic.rocks/research/idle-steam-games-2026)",
+     "Take a proven game and multiply one variable by 1,000-10,000 rather than mixing genres: HTMAG's reading of Orc Problem, Vampire Survivors, They Are Billions (https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/)",
+     "A hook that needs no explanation, often stated in the title (A Game About Digging A Hole, 10 Million Pixels, How Many Dudes?). AppMagic quote 'If players have to think about it, you're already losing them' not re-checked (https://appmagic.rocks/research/idle-steam-games-2026)",
+     "Unlockable automation of the core gesture (Scratch Bot, harvesting robots, scripts) so late game shifts from doing to optimising (https://appmagic.rocks/research/idle-steam-games-2026)",
+     "Roguelike deckbuilders remain a reliable niche: 11 of 212 released in 2025 reached 1,000 reviews (5.1%, down from 6.71%); figure not re-checked (https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/)"
+    ],
+    "weak_signals": [
+     "'Find one thing among millions' incrementals: Needle In A Haystack Simulator went viral in autumn 2026, a clone hit the Next Fest top 20, 10 Million Pixels hides one golden pixel. Already heavily cloned, so the window may be closing (https://www.polygon.com/steam-next-fest-october-2026-most-played-games/; not re-checked)",
+     "Incremental + tower defense as a sub-genre: Outhold, then Orc Problem outsold it in under a month (HTMAG: 'more copies in less than a month than Outhold has in 9 months') (https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/)",
+     "Mass-sorting / tidying games ('Unpacking with 10,000 items'): Sort Them Ducks, Librarian: Tidy Up the Arcane Library, Supermarket Chaos are named by HTMAG as already a hit category; no sales figures given or verified (same URL)",
+     "Solo AI-assisted first-time developers can reach the top of the charts: Slotbound, nearly $1.33M gross in a week, with open AI disclosure and 91% positive reviews (https://www.gamesradar.com/games/roguelike/a-solo-developers-first-game-made-usd1-3-million-on-steam-in-a-week-despite-gen-ai-use/)",
+     "Reverse-farming incremental Unharvest went from 25k to 100k wishlists in three weeks around Oct 2026 Next Fest, but its launch-day peak was 4,948 players (SteamDB snippet): wishlist heat did not obviously translate into a large launch (https://store.steampowered.com/news/app/5138990/view/714541292743296351)",
+     "Niche shopkeeper / craft sims topped Oct 2026 Next Fest (Probably Stolen 39,696 peak demo players; Abyssal Lapidary gem-cutting at #11); not re-checked (https://outputlag.com/next-fest/ , https://www.polygon.com/steam-next-fest-october-2026-most-played-games/)",
+     "Calibration for a non-viral outcome: incremental My Fire Is Bigger Than Yours sold 24,000 copies in its first three weeks; not re-checked (https://newsletter.gamediscover.co/p/beamngdrive-the-biggest-driving-game)"
+    ],
+    "market_gaps": [
+     "A family-safe luck-manipulation roguelike. The three biggest 2025-2026 examples all use slot or lottery imagery; AppMagic says the space is 'underrepresented... in terms of style and setting'. Same structure with a non-gambling skin (gacha-free capsule toys, fishing, dice-less weather, card packs of creatures) is open and fits CrazyGames content rules better (https://appmagic.rocks/research/idle-steam-games-2026)",
+     "Nodebuster-style incrementals built web-first and mobile-touch-first. Current hits are Steam-first with web as an afterthought demo, yet one such demo drew 138k CrazyGames plays (https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/)",
+     "Incrementals with a real ending and enough content. Recurrent complaint on 10 Million Pixels is about 4 hours and 'very empty'; a free web game sidesteps the price objection but still needs prestige or extra maps (https://store.steampowered.com/app/4738100/10_Million_Pixels/; review claims not re-checked)",
+     "Genres to avoid on evidence: pure puzzle (14 hits of 4,022 released in 2025) and 2D platformers (3 of 1,658); figures not re-checked (https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/)",
+     "Active-or-idle hybrids (Ball x Pit, Cast n Chill) let one game serve both a 2-minute and a 10-minute session; few small web games do both (https://appmagic.rocks/research/idle-steam-games-2026)"
+    ],
+    "notes": "ORIGINAL RESEARCH NOTES (untouched):\nMethod: about 15 Firecrawl searches and 7 page reads, stopped when new searches repeated the same titles. Pages opened in full: GamesRadar (Slotbound), HTMAG 2025 review and both Aug 2026 'Golden Age' posts, AppMagic idle report (28 Apr 2026), Polygon Oct 2026 top 20, PC Gamer June 2026 top 10. Everything marked 'search snippet' comes from result excerpts only.\n\nCaveats:\n- AppMagic and Gamalytic numbers are third-party estimates, not developer figures. Estimates for the same game disagree widely (Scritchy Scratchy: 399K on Raijin vs 1.6M on Gamalytic vs 650K on AppMagic), so treat them as order-of-magnitude.\n- Steam sales are for paid PC games. They show which loops players pay for, not that the same game will earn on a free web portal. The only direct web datapoint I found is the Bills Must Be Paid demo (138k CrazyGames plays).\n- Several of the strongest hits (CloverPit, Scritchy Scratchy, Slotbound) are gambling-themed and CloverPit is horror-framed; both are excluded by the brief. I kept them because the underlying structure is the clearest 2025-2026 signal, and flagged the conflict on each.\n- A Game About Digging A Hole and Megabonk are 3D; included for loop evidence only.\n- How Many Dudes? and Unharvest: I have a success figure but did not verify what the games play like, so core_loop is left as not verified rather than guessed.\n- Not covered: I could not open SteamDB or Reddit (scraper unsupported), and found no solid 2026 figure for a small 2D survivors-like or a small new deckbuilder beyond Yet Another Zombie Survivors (88,000 copies in two weeks after 1.0 on 20 Aug 2026, snippet) and the large-team outliers Slay the Spire 2 (est. 7.9M) and Mewgenics (1M+).\n- Items from memory only: Megabonk and Rusty's Retirement being solo-dev projects.\n- User memory: no notes existed for this repository, so nothing in this report comes from memory and nothing new about the user was learned.\n\nFACT-CHECK PASS (14 Dec 2026). Pages opened: HTMAG Golden Age parts 1, 2 and 3, GamesRadar (Slotbound), AppMagic idle report, Game Developer (CloverPit), GamesMarket (Digging A Hole), Unharvest Steam news post. No game was dropped: every one exists and has at least one confirmed success signal.\n\nCorrected:\n- How Many Dudes?: the '173k in first week' figure could not be confirmed and was removed; replaced with 242,000 units from 30 Jul to 21 Aug 2026 (HTMAG part 3). Team is 7 developers, 1 year, $14.99, autobattler roguelike, so it is not a small quick incremental; genre, team, core loop and source URL rewritten, confidence raised to source read.\n- Trend 1: the idle hit rate fell from 3.05% (2024) to 2.79% (2025) while the hit count rose; 'still growing' reworded. 'Three quick-dev games sold 170k-330k' changed to the two confirmed incrementals (200k and 330k).\n- Trend 2: How Many Dudes? flagged as a different scale from the two 2-person games.\n- Trend 5: one source URL (tech.yahoo.com) now redirects to an unrelated video page; replaced with the Steam Deck HQ top-50 article. The trend's figures were not re-checked and are marked as such.\n- Unharvest: release date fixed to 7 Dec 2026 (was 'after Oct Next Fest'); added 100k wishlists by 9 Nov 2026 and core loop from the store text; noted there is no sales figure and the launch-day peak was 4,948 players (SteamDB snippet). Confidence raised to source read for the wishlist figures only.\n- 10 Million Pixels: source URL changed from the dead Yahoo link to Steam's most-played-demos page; release set to 10 Dec 2026 per that page's snippet (another listing said 13 Nov). Top-50 placement confirmed by snippets only; still no sales figure.\n- CloverPit: 500k in 8 days confirmed on the Game Developer page (plus 25,190 peak players); confidence raised to source read. '300,000 in 4 days' and '2 devs' were not re-checked and are marked. AppMagic names Future Friends Games (the publisher).\n- A Game About Digging A Hole: all figures confirmed on the GamesMarket page; confidence raised to source read.\n- Megabonk: 1M in 2 weeks corroborated by a second outlet's snippet (Game Developer); solo dev is now snippet-backed rather than memory. Confidence stays search snippet because no page was opened.\n\nConfirmed unchanged (5 most decision-relevant figures): Bills Must Be Paid 330,000 units in 20 days and 138k CrazyGames plays; Orc Problem 200,000 units in 20 days and $361,657 in 24h; Slotbound 200,000+ copies in 6 days and nearly $1.33M gross; Scritchy Scratchy 650K+ copies and $3M+ (AppMagic estimate); idle genre 27 of 965 = 2.79% (search snippet of the HTMAG table).\n\nNot re-checked (left as originally reported, marked in place): Slotbound 32,770 peak; Scritchy Scratchy 750k and 12,200 CCU; Ball x Pit 300k in 5 days; puzzle/platformer/deckbuilder hit rates; Next Fest demo counts and AI-disclosure counts; Probably Stolen and My Fire Is Bigger Than Yours figures; 10 Million Pixels review complaints.\n\nMemory: no notes exist for this repository; nothing here comes from memory."
+   },
+   "verified": true
+  },
+  {
+   "angle": "webportals",
+   "data": {
+    "games": [
+     {
+      "name": "Space Waves",
+      "genre": "One-button 2D arcade / obstacle dodger (Geometry Dash 'wave' mode) with level select, endless and race modes",
+      "platform": "CrazyGames (browser desktop+mobile), later iOS/Android/MSN",
+      "release": "April 2024 (last updated 11 Dec 2026)",
+      "team_size": "Studio do.games (size not stated)",
+      "success_signal": "6,102,039 player votes, rating 8.6 (5.2M likes / 878K dislikes); leaderboard shows '10K players ranked' - re-read live 14 Dec 2026",
+      "source_url": "https://www.crazygames.com/game/space-waves",
+      "core_loop": "Hold to rise, release to fall; thread an arrow through spikes to the end of a short level; die, see % progress, instant retry; pick any level by difficulty face; skins as cosmetics; rewarded ad to resume from crash point",
+      "why_addictive": "One input, sub-second retry, visible % progress on each death, player-chosen difficulty, leaderboard and ghost-style race mode",
+      "main_weakness": "Openly a Geometry Dash derivative (the page's own FAQ says so); CrazyGames now rejects clones, so the formula cannot be copied as-is",
+      "confidence": "source read"
+     },
+     {
+      "name": "Level Devil",
+      "genre": "2D troll platformer (short levels with trap surprises)",
+      "platform": "Poki (web), also iOS/Android apps",
+      "release": "November 2023 (Poki page); latest update December 2026",
+      "team_size": "Developer 'Unept'; Poki page says it was created by Adam Corey (one named creator; team size not stated)",
+      "success_signal": "Poki page, read 14 Dec 2026: rating 4.4 from 4,398,817 votes and 'over 3 million player upvotes'. Second-hand and older: 83M plays, quoted in a Game Developer article of 15 Apr 2025 from a Poki presentation (not confirmed on Poki itself)",
+      "source_url": "https://poki.com/en/g/level-devil",
+      "core_loop": "Reach the door; the level betrays you (moving spikes, collapsing floor, flipped controls); die, laugh, retry with the new knowledge; very short levels (5 stages per door, 200+ levels in 3 worlds)",
+      "why_addictive": "Surprise + comedy on every death, tiny levels, instant restart, highly shareable/streamable, minimalist art that a tiny team can produce",
+      "main_weakness": "Finite hand-made content; each trap only surprises once, so replay value is low without new level packs",
+      "confidence": "source read"
+     },
+     {
+      "name": "Stickman Hook",
+      "genre": "One-button 2D physics swinger",
+      "platform": "Poki (web, HTML5 port) + mobile",
+      "release": "",
+      "team_size": "Co-created at Madbox studio; HTML5 port done by another Madbox team (per the Blumgi Medium article, 5 Sep 2023)",
+      "success_signal": "574M plays, as quoted in a Game Developer article dated 15 Apr 2025 from a Poki presentation to the Defold community (second-hand; not confirmed on Poki itself)",
+      "source_url": "https://www.gamedeveloper.com/business/the-huge-hidden-web-game-market-no-one-talks-about-and-how-to-get-in-",
+      "core_loop": "Tap/hold to grapple and swing, release to fly, reach the finish line; short levels chained without menus",
+      "why_addictive": "Physics momentum feels good with one input; levels last seconds; works identically with mouse and touch",
+      "main_weakness": "Shallow progression; an old, heavily cloned formula",
+      "confidence": "source read"
+     },
+     {
+      "name": "Monkey Mart",
+      "genre": "Idle / arcade management (top-down shop tycoon)",
+      "platform": "Poki (web)",
+      "release": "",
+      "team_size": "",
+      "success_signal": "300M plays, as quoted in a Game Developer article dated 15 Apr 2025 from a Poki presentation to the Defold community (second-hand; not confirmed on Poki itself)",
+      "source_url": "https://www.gamedeveloper.com/business/the-huge-hidden-web-game-market-no-one-talks-about-and-how-to-get-in-",
+      "core_loop": "Walk to harvest, stock shelves, collect cash, buy upgrades/helpers, unlock new aisles and shops",
+      "why_addictive": "Constant visible growth, no fail state, always a next purchase a few seconds away, saves progress so players return",
+      "main_weakness": "Content treadmill: needs lots of unlockables and balancing to hold long sessions",
+      "confidence": "source read"
+     },
+     {
+      "name": "Drive Mad",
+      "genre": "Physics driving puzzle-levels (side view)",
+      "platform": "Poki (exclusive web game since 2022), mobile app since 2019 (Fancade)",
+      "release": "2019 mobile / July 2022 web",
+      "team_size": "Fancade (part of the Martin Magni game collection; size not stated)",
+      "success_signal": "18.1M plays in the US over a 12-month period on Poki (period not dated on the page); 300M+ plays as a mobile app since 2019 'according to Fancade'; 4,083,689 Poki votes - Poki game page read 14 Dec 2026",
+      "source_url": "https://poki.com/en/g/drive-mad",
+      "core_loop": "Accelerate/brake to get a wobbly car across a short obstacle level without flipping; next level adds a new gimmick",
+      "why_addictive": "Two buttons, a slapstick failure every few seconds, one fresh idea per level",
+      "main_weakness": "Needs many hand-designed levels and a well-tuned physics engine",
+      "confidence": "source read"
+     },
+     {
+      "name": "Blumgi catalogue (six small physics/arcade games)",
+      "genre": "Small polished physics/arcade games, mostly 2D",
+      "platform": "Poki (web)",
+      "release": "Catalogue started about two years before the article, i.e. around 2021",
+      "team_size": "Solo developer",
+      "success_signal": "100M+ gameplays across six games in almost two years, 'income that allows me to live comfortably' - developer's own Medium article dated 5 Sep 2023 (figure is over three years old)",
+      "source_url": "https://medium.com/poki/blumgi-my-journey-on-the-web-how-i-reached-100m-players-in-2-years-as-an-indie-game-developer-6071481a3461",
+      "core_loop": "Each game is one simple toy-like mechanic stretched over short levels; produced quickly and released as a growing catalogue",
+      "why_addictive": "Juicy feel, cute consistent art, immediate play; the catalogue cross-promotes itself",
+      "main_weakness": "Relies on a curated Poki partnership (50/50 revenue share) rather than open upload; exact earnings not disclosed",
+      "confidence": "source read"
+     },
+     {
+      "name": "Rainbow Obby (Emolingo Games)",
+      "genre": "3D obstacle-course platformer (Roblox-style 'obby'), multiplayer presence",
+      "platform": "Poki (exclusive)",
+      "release": "",
+      "team_size": "3 per game (1 developer, 1 3D artist, 1 designer); studio grew from 2 to 5; about 3 months per game",
+      "success_signal": "100M gameplays; all eight studio games above 10M plays, two above 75M; about 800,000 gameplays per day across the catalogue (Poki for Developers article, 17 Jul 2025)",
+      "source_url": "https://medium.com/@pokifordevelopers/how-emolingo-games-built-a-business-on-fun-html5-web-games-with-poki-com-1e8331be5db4",
+      "core_loop": "Run and jump through checkpointed obstacle stages; cosmetics and power-ups feed rewarded ads; seasonal and trend updates",
+      "why_addictive": "Checkpoints give constant small wins, familiar Roblox vocabulary for teens, seeing other players, frequent themed updates",
+      "main_weakness": "3D, multiplayer servers and a reusable template are out of scope for a solo 2D TypeScript project; the obby niche is now saturated on every portal",
+      "confidence": "source read"
+     },
+     {
+      "name": "Vortelli's Pizza Delivery",
+      "genre": "3D open-world driving / delivery jobs",
+      "platform": "Poki (PlayCanvas)",
+      "release": "20 September 2023",
+      "team_size": "1 developer plus a part-time UX/3D partner",
+      "success_signal": "6M plays in the first 30 days, 8M+ by 8 Nov 2023, about 1.2M hours played; predecessor Vortelli's Pizza 40M+ plays",
+      "source_url": "https://poki.com/blog/6-million-plays-in-30-days-vortellis-pizza-delivery",
+      "core_loop": "Pick a delivery job from a list, drive, earn coins for jumps/drifts/boosts, unlock cars and map regions",
+      "why_addictive": "Player-chosen jobs (timed pays more, untimed is relaxed), coins for stylish play, steady unlocks, tutorial by doing",
+      "main_weakness": "3D, so not a model for the genre; the useful lesson is technical: initial download of 2.14 MB against a self-imposed 5 MB cap",
+      "confidence": "source read"
+     },
+     {
+      "name": "Timber Clicker RNG",
+      "genre": "Incremental clicker with loot-rarity ('RNG') collection",
+      "platform": "CrazyGames (HTML5, landscape and portrait, desktop+mobile, CrazyGames app)",
+      "release": "December 2026",
+      "team_size": "ROC Studio (size not stated)",
+      "success_signal": "752 votes, rating 8.6 (650 likes / 102 dislikes), re-read live 14 Dec 2026 (up from 703 earlier the same day); reported on the CrazyGames 'Hot Games' page on 14 Dec 2026 (hot page not re-opened in this check)",
+      "source_url": "https://www.crazygames.com/game/timber-clicker-rng",
+      "core_loop": "Tap the tree; each felled tree drops an axe with published odds; three identical axes forge a stronger one; unlock ten forests; prestige ('replant') for permanent upgrades; daily quests, streak, offline earnings",
+      "why_addictive": "Rare-drop anticipation with real odds, collection index, combo tapping, timed events every few minutes, daily return hooks",
+      "main_weakness": "Small vote count so far (early signal only); very crowded category - CrazyGames lists 434 clicker, 559 incremental and 611 idle games; the '1 in 1,000,000' drop framing sits near loot-box psychology, which may be uncomfortable for a no-gambling brief",
+      "confidence": "source read"
+     },
+     {
+      "name": "Minato",
+      "genre": "Puzzle roguelike ('Minesweeper but it's a roguelike')",
+      "platform": "itch.io (play in browser)",
+      "release": "Within 30 days before 14 Dec 2026 (per the list filter)",
+      "team_size": "noshuio (appears to be a single creator account)",
+      "success_signal": "442 ratings, 4.6/5, on itch.io's top-rated web games of the last 30 days (re-read 14 Dec 2026)",
+      "source_url": "https://itch.io/games/top-rated/last-30-days/platform-web",
+      "core_loop": "Clear minesweeper boards while building a run with modifiers between boards",
+      "why_addictive": "Rules everyone already knows plus run-based variety; short boards",
+      "main_weakness": "itch ratings measure enthusiast approval, not portal-scale retention; no play count available",
+      "confidence": "source read"
+     },
+     {
+      "name": "Every Last Grain (demo)",
+      "genre": "Satisfying clean-up simulation ('Clear the desert. One spoonful at a time.')",
+      "platform": "itch.io (play in browser); labelled an official demo",
+      "release": "Within 30 days before 14 Dec 2026 (per the list filter)",
+      "team_size": "Workify Games",
+      "success_signal": "827 ratings, 4.8/5, near the top of itch.io's top-rated web games of the last 30 days (re-read 14 Dec 2026)",
+      "source_url": "https://itch.io/games/top-rated/last-30-days/platform-web",
+      "core_loop": "Remove material bit by bit and upgrade your tool to remove it faster",
+      "why_addictive": "Visible completion progress and incremental tool upgrades; no fail state",
+      "main_weakness": "Only the tagline and ratings were read; mechanics beyond the tagline are inferred",
+      "confidence": "source read"
+     },
+     {
+      "name": "Orbrix",
+      "genre": "Brick breaker with incremental upgrades",
+      "platform": "itch.io (play in browser; the listing URL is 'orbrix-demo')",
+      "release": "Within 30 days before 14 Dec 2026 (per the list filter)",
+      "team_size": "Gummy Grenade Games",
+      "success_signal": "182 ratings, 4.5/5, on itch.io's top-rated web games of the last 30 days (re-read 14 Dec 2026)",
+      "source_url": "https://itch.io/games/top-rated/last-30-days/platform-web",
+      "core_loop": "Break bricks, earn currency, buy lots of upgrades, repeat",
+      "why_addictive": "A classic arcade verb wrapped in a short upgrade loop",
+      "main_weakness": "Small sample; no play count available",
+      "confidence": "source read"
+     },
+     {
+      "name": "Bubble Trouble (HTML5 re-release)",
+      "genre": "Classic 2D arcade shooter (split the bouncing bubbles), 1-2 players",
+      "platform": "Poki (HTML5/Phaser port of a Flash hit)",
+      "release": "Original 2002 (Newgrounds release 28 Jan 2003); HTML5 ports on Poki completed by 2022",
+      "team_size": "Solo creator (Kreso), with one or two freelancers at times",
+      "success_signal": "'Over 5 million plays just in the last year' for the series on Poki - Poki for Developers interview dated 28 Sep 2022 (so the figure covers roughly 2021-22 and is four years old)",
+      "source_url": "https://medium.com/poki/kreso-and-bubble-trouble-a-20-year-tale-6d8932d8de67",
+      "core_loop": "Move left/right and fire a vertical harpoon to split bubbles until none remain; timer and lives",
+      "why_addictive": "A rule readable in one second, escalating chaos, local two-player",
+      "main_weakness": "Nostalgia-driven; a small figure next to modern hits",
+      "confidence": "source read"
+     }
+    ],
+    "trends": [
+     {
+      "trend": "Portals are growing and now publish hard audience numbers; the audience is engaged and broader than kids",
+      "evidence": "Poki: 100M+ monthly active players in 2026, up from 10M in 2020 (confirmed in Poki's 2026 report); 1B plays/month reached June 2025 and 600+ studios (third-party article, not re-checked). CrazyGames: 50M+ monthly players per its developer FAQ (its homepage snippet says 60M), strongest in US/UK/Tier-1; 320M play sessions a month in Oct 2026 (third-party snippet, not re-checked). Poki's 2026 survey (confirmed): 37% of web gamers play multiple times a day, 86% at least a few times a week, 90% multitask while playing, 54% often play with a friend or family member. The '11-20 minutes across 2-3 games' session figure was not re-checked.",
+      "source_urls": [
+       "https://poki.com/blog/state-of-web-gaming-report-2026",
+       "https://docs.crazygames.com/faq/",
+       "https://techfundingnews.com/browser-gaming-website-poki-won-big-at-the-dutch-game-awards-celebrating-hitting-1-billion-monthly-plays/",
+       "https://contra.com/community/2BRsL3Yo-estimating-crazy-games-revenue-with-a-web-first"
+      ]
+     },
+     {
+      "trend": "CrazyGames Full Launch is a data gate: four benchmarked metrics during a 7-21 day Basic Launch",
+      "evidence": "Confirmed on the CrazyGames Basic Launch page: Basic Launch ends after at least 7 days and 500 plays (auto-ends at 21 days), no SDK needed and ads stay off. What CrazyGames calls success: average play time 10+ minutes ('successful titles often see'); Day-1 retention 10-15%; conversion (visits leading to a play of at least 1 minute) 80%+, with load under 10 s and build under 20 MB; and, for games that start or restart Basic Launch on or after 23 Nov 2026, thumbnail click-through rate among the top 20% of games in Basic Launch in their category. Strong KPIs can move a game to Full Launch (SDK and monetisation). Not re-checked in this pass (from other CrazyGames docs pages): resubmission rule, single restart in the first 7 days, QA rejection reasons, 50 MB initial download cap and 20 MB mobile-homepage cap.",
+      "source_urls": [
+       "https://docs.crazygames.com/resources/basic-launch-metrics/",
+       "https://docs.crazygames.com/",
+       "https://docs.crazygames.com/faq/",
+       "https://docs.crazygames.com/requirements/technical/"
+      ]
+     },
+     {
+      "trend": "Incremental / idle / clicker / tycoon / digging loops dominate what is hot on CrazyGames and what is top-rated on itch.io",
+      "evidence": "CrazyGames Hot Games on 14 Dec 2026 included Timber Clicker RNG, Mister Mine, Meerkat Miner, Gold Digger FRVR, Motherload, Bear's Fish Farm, Airport Tycoon, Wild West City Building Sim and House Renovate. The 'play next' rail for a clicker was all Nov-Dec 2026 incremental titles (Coin Drop Factory, Dig to China, Fleece Factory, Hay Factory Tycoon, Fidget Spinner Idle, Shred the Evidence). On itch.io, 'Incremental' is the third most-used tag among top-rated web games of the last 30 days, after Pixel Art and 2D; the list includes Every Last Grain, Orbrix and Toss Office (these three confirmed on the list; hot page and tag ranking not re-checked).",
+      "source_urls": [
+       "https://www.crazygames.com/hot",
+       "https://www.crazygames.com/game/timber-clicker-rng",
+       "https://itch.io/games/top-rated/last-30-days/platform-web"
+      ]
+     },
+     {
+      "trend": "Meme and Roblox-derived themes (brainrot, obby, 'steal/escape', keyboard obby) are a fast-moving trend layer",
+      "evidence": "CrazyGames Hot Games on 14 Dec 2026: Escape Tsunami for Brainrots, Sniper for Brainrot, Kick Brainrot Balls Online, 1 Speed Keyboard Obby, Keyboard Obby 1 Speed, 1 Jump Obby Escape Keyboard, Rob a Garden; CrazyGames has a 'Meme & bloxy' tag. Playgama lists Obby as its first category. Poki's survey (confirmed): 51% of players have played a web game referencing internet trends or memes. Rainbow Obby reached 100M plays.",
+      "source_urls": [
+       "https://www.crazygames.com/hot",
+       "https://poki.com/blog/state-of-web-gaming-report-2026",
+       "https://playgama.com/",
+       "https://medium.com/@pokifordevelopers/how-emolingo-games-built-a-business-on-fun-html5-web-games-with-poki-com-1e8331be5db4"
+      ]
+     },
+     {
+      "trend": "YouTube Playables is turning into a monetised channel, but access is still gated",
+      "evidence": "A publisher in the monetisation pilot (Mediacube, article dated 23 Jul 2026, updated 11 Nov 2026) reports: its whole portfolio monetised since April 2026; portfolio revenue up about 10x from May to June 2026; average CPM 'already higher than most comparable web gaming platforms'; new analytics by age, country and gender; live markets are the USA, Canada, UK, Australia, India and Malaysia, with an EU rollout reported by third parties in July 2026 but not officially confirmed; multiplayer is being tested where the platform was single-player only. Direct approval takes 3-6 months without a publisher. The source is a publisher selling its service, so treat the figures as promotional. Not re-checked in this pass.",
+      "source_urls": [
+       "https://mediacube.io/en/blog/youtube-playables-updates"
+      ]
+     },
+     {
+      "trend": "Supply is exploding with AI-assisted development; revenue is very unequal and low per play for average games",
+      "evidence": "CrazyGames: 'Thousands of games are submitted every week, and we review every one by hand'. Playgama: 15,000+ new web games hosted in the first nine months of 2026 and about $1M paid to developers in that period; its top-100 earners released 14 games each on average (snippets). Revenue shares: Poki 50% (100% on traffic you bring), CrazyGames 60% of ads and 70% of purchases per its 2026 GameMaker jam terms, with a 100 euro payout minimum. One developer's eight older WebGL games made 451,327 CrazyGames plays for 556.92 euros, about 1.2 euros per 1,000 plays. At the top, Poki says leading studios went from $50k a year to as much as $1M a year over five years. None of these were re-checked in this pass.",
+      "source_urls": [
+       "https://docs.crazygames.com/faq/",
+       "https://app.cinevva.com/guides/web-game-monetization",
+       "https://wnhub.io/news/other/item-52819",
+       "https://techfundingnews.com/browser-gaming-website-poki-won-big-at-the-dutch-game-awards-celebrating-hitting-1-billion-monthly-plays/"
+      ]
+     }
+    ],
+    "timeless_mechanics": [
+     "One-input skill games with instant retry and visible progress: Stickman Hook 574M plays (second-hand figure, https://www.gamedeveloper.com/business/the-huge-hidden-web-game-market-no-one-talks-about-and-how-to-get-in-) and Space Waves 6.1M votes (https://www.crazygames.com/game/space-waves). The same control works with mouse, keyboard and touch.",
+     "Very short hand-made levels with one new idea each: Level Devil 4.4M Poki votes and a second-hand 83M plays (https://poki.com/en/g/level-devil) and Drive Mad 18.1M US plays in 12 months (https://poki.com/en/g/drive-mad, confirmed on the page).",
+     "Physics slapstick, where failing is funny: Drive Mad, Stickman Hook and the Blumgi catalogue at 100M plays as of Sep 2023 (https://medium.com/poki/blumgi-my-journey-on-the-web-how-i-reached-100m-players-in-2-years-as-an-indie-game-developer-6071481a3461, confirmed).",
+     "Numbers-go-up loops with saved progress, unlocks and daily hooks: Monkey Mart 300M plays (second-hand figure). CrazyGames itself recommends progression, daily quests/login bonuses and saved progress to raise Day-1 retention (https://docs.crazygames.com/resources/basic-launch-metrics/, confirmed).",
+     "Classic arcade rules readable in one second: Bubble Trouble was getting 5M+ plays a year on Poki about 20 years after its 2002 release, as of Sep 2022 (https://medium.com/poki/kreso-and-bubble-trouble-a-20-year-tale-6d8932d8de67, confirmed; no newer figure); the CrazyGames homepage still features Agar.io, Moto X3M and Hangman among its best games (https://www.crazygames.com/, snippet).",
+     "Tiny download and tutorial-by-doing: Vortelli's Pizza Delivery shipped a 2.14 MB initial download and guided the first three jobs in play (https://poki.com/blog/6-million-plays-in-30-days-vortellis-pizza-delivery). CrazyGames says top titles convert 80%+ of visits, load in under 10 s and are under 20 MB (confirmed).",
+     "Leaderboards and seeing other players: Space Waves shows '10K players ranked' and has a race mode; CrazyGames has a Leaderboards section (https://www.crazygames.com/leaderboards, snippet); Poki's survey says 54% often play web games with friends or family (https://poki.com/blog/state-of-web-gaming-report-2026, confirmed)."
+    ],
+    "weak_signals": [
+     "'RNG' rarity-collection grafted onto clickers: Timber Clicker RNG, released Dec 2026, 752 votes at 8.6 within days (https://www.crazygames.com/game/timber-clicker-rng).",
+     "Roguelike twists on classic games rate well on itch.io web: Minato (minesweeper roguelike, 442 ratings), Cult of PiN (roguelike pinball deckbuilder, 370 ratings, $14.99), Vanguard Monsters (roguelite autobattler, 261 ratings) - all confirmed (https://itch.io/games/top-rated/last-30-days/platform-web).",
+     "'Satisfying clean-up / destruction' sims: Every Last Grain (827 ratings) and Toss Office (250 ratings) on itch.io (confirmed); ASMR Relaxing Mini Games, Clean Slate, House Renovate and Shred the Evidence on CrazyGames (https://www.crazygames.com/hot, not re-checked).",
+     "CrazyGames added thumbnail click-through rate as a fourth gate from 23 Nov 2026, so cover art, title and the 15-20 s preview video now count toward Full Launch (confirmed, https://docs.crazygames.com/resources/basic-launch-metrics/).",
+     "A 'vibe-coded' game reportedly hit 52,000 plays in 12 days (unnamed game and platform, Facebook group snippet: https://www.facebook.com/groups/132728896890594/posts/3599713213525461/). Opposite signal: a YouTube video titled 'No One Wants to Play My AI Games. CrazyGames Proved It' (title only, seen in https://www.youtube.com/watch?v=yRUj88b41vU related list). Both unverified anecdotes.",
+     "CrazyGames traffic is still about 75.6% desktop / 24.4% mobile (Semrush, Oct 2026, third-party estimate of website visits, snippet: https://www.semrush.com/website/crazygames.com/overview/), while CrazyGames pushes its iOS/Android app and a mobile homepage that requires builds of 20 MB or less.",
+     "Poki's survey: 62% of players have downloaded or bought a game after discovering it on the web, and 53% of surveyed developers plan to port a mobile game to browser within 12 months, so more professional ports will compete on portals (confirmed, https://poki.com/blog/state-of-web-gaming-report-2026).",
+     "Telegram mini-games look like a spent, crypto-tied wave: the only 2026 sources found were crypto outlets and a video saying they 'exploded in 2024, then most collapsed in 2025' (title snippet: https://www.youtube.com/watch?v=iQyygFxszMM). No usable data, and a poor fit for a no-gambling brief.",
+     "Newgrounds no longer pays creators through ads (legacy ad-revenue system inactive, per https://app.cinevva.com/guides/web-game-monetization) but keeps a 2D community culture: the Flash Forward jam is in its sixth year (https://www.newgrounds.com/collection/flash-forward-2026, snippet)."
+    ],
+    "market_gaps": [
+     "(Inference) A classic arcade verb plus a short incremental or roguelite meta, made in polished 2D for portals. On itch.io this pairing rates well (Orbrix, Minato, Cult of PiN), while CrazyGames' incremental shelf is mostly pure clickers and tycoons (https://www.crazygames.com/game/timber-clicker-rng 'play next' rail). The meta also supplies the 10+ minute playtime and Day-1 retention CrazyGames asks for, which a pure 2-minute arcade game would miss.",
+     "(Inference from tag counts confirmed on https://www.crazygames.com/game/space-waves) Small shelves on CrazyGames: 'One Button' 86 games, '5-minute fun' 24, 'Be the best' 24, 'Leaderboards' 71, against 'Mobile' 3,120, '2D' 1,324 and 'Casual' 1,095. 'Cozy' has 31 games (snippet from https://www.crazygames.com/game/grow-a-garden---growden-io). Crowded shelves: Idle 611, Incremental 559, Clicker 434 (not re-checked). Tag size is not demand, but the one-button shelf holds a 6.1M-vote hit.",
+     "(Inference) Original theme and identity. CrazyGames rejects clones and asset flips and its hot list is full of near-identical brainrot/obby titles; an original, readable 2D concept faces less direct competition for the thumbnail CTR metric than a trend copy.",
+     "(Inference) Truly lightweight TypeScript/HTML5 builds. Playgama's engine ranking puts Unity at 55% of web games (https://wiki.playgama.com/playgama/articles/introducing-the-web-games-industry-market-map-2026, snippet); a build of a few MB that loads in 1-2 s and supports portrait and landscape has a structural edge on the conversion metric and qualifies for the mobile homepage.",
+     "(Inference) Non-violent, non-horror 12+ games with daily return hooks (daily challenge, streak, leaderboard). CrazyGames explicitly excludes 'content aimed at kids' and its audience runs from Gen Z to older players, with puzzle preferred by older players and competitive .io by teens (https://docs.crazygames.com/faq/)."
+    ],
+    "notes": "Thirteen games and six trends are sourced, but the Discord Activities, Telegram and Newgrounds parts of the angle produced almost no usable data.\n\nTension with the brief: CrazyGames says successful titles often see 10+ minutes of average play time and 10-15% Day-1 retention. A game built for 2-10 minute sessions needs a meta layer (upgrades, unlocks, daily challenge, saved progress) so several short runs chain into one 10+ minute play, or it is likely to fail Basic Launch. The 12+, no-horror, no-gambling brief fits CrazyGames' rules (PEGI-12 alignment; content aimed at kids is rejected).\n\nConfidence caveats:\n- \"Source read\" means I opened the page. For Level Devil, Stickman Hook and Monkey Mart the page read is a Game Developer article by Playgama's founder (15 Apr 2025) quoting a Poki presentation, not Poki itself. That article's platform totals are unreliable (it says \"700 billion gameplays/month\" for Poki); I used only the per-game figures.\n- Votes on CrazyGames and ratings on itch.io are popularity proxies, not play counts. CrazyGames does not publish plays per game.\n- Timber Clicker RNG, Minato, Every Last Grain and Orbrix are early or niche signals, with hundreds of votes rather than millions.\n- Team sizes are filled only where a source stated them.\n- Several items are 3D (Rainbow Obby, Vortelli's Pizza Delivery; Drive Mad is 3D-rendered) and are included for portal dynamics, not as 2D templates.\n\nNot found or not usable:\n- No official CrazyGames genre-performance or device-share report. The 75.6% desktop figure is a Semrush estimate of website visits and excludes the CrazyGames app.\n- No per-game or session-length data for YouTube Playables; the only source is a publisher's promotional article.\n- Discord Activities: only monetisation terms (15% platform fee up to $1M, then 30%, plus 6% processing on desktop/web), no performance figures.\n- Reddit and LinkedIn pages could not be opened, so the failed Basic Launch post-mortem, the \"Chaos Arena\" full-launch post and CrazyGames' 2025 review post went unread.\n- The memory folder for this repository was empty; nothing here comes from memory.\n\nExtra economics for planning: CrazyGames keeps ads off during Basic Launch and reportedly allows at most one midgame ad every 3 minutes (third-party snippet). The best official revenue-share datapoint is 60% of ads and 70% of purchases, with monthly payout above 100 euros. itch.io HTML5 games can only take donations unless set as downloadable.\n\nWorth remembering for the main session (learned from CrazyGames docs read today): the CTR gate applies to any Basic Launch started on or after 23 Nov 2026; the mobile homepage needs an initial download of 20 MB or less; only one Basic Launch restart is allowed, within the first 7 days.\n\nFACT-CHECK PASS (14 Dec 2026). Pages opened: Poki pages for Drive Mad and Level Devil, the Blumgi and Bubble Trouble Medium articles, the Game Developer article, CrazyGames pages for Space Waves and Timber Clicker RNG, the CrazyGames Basic Launch doc, the itch.io top-rated web list, Poki's 2026 report. No game was dropped and no figure was refuted; all main_weakness texts are unchanged.\nCorrections and changes:\n- Drive Mad: 18.1M US plays in 12 months and 300M+ app plays (per Fancade) confirmed on the Poki page; confidence raised from search snippet to source read; web release set to July 2022; 4,083,689 votes added. The 12-month window is undated.\n- Blumgi: 100M+ plays across six games confirmed; confidence raised to source read; article is dated 5 Sep 2023, so the figure is over three years old. The article says only 'we share the revenue'; the 50/50 share in main_weakness is not stated there (it comes from the Poki terms cited in the trends).\n- Bubble Trouble: '5 million plays in the last year' confirmed; confidence raised to source read; article is dated 28 Sep 2022, so the claim covers about 2021-22, not today. Timeless-mechanics wording changed from 'still gets' to 'as of Sep 2022'. Original release corrected to 2002 (Newgrounds Jan 2003).\n- Level Devil: source switched to the Poki page; release corrected from '2023' to November 2023; 4,398,817 votes at 4.4 added; 'over 3 million upvotes' confirmed. The 83M plays figure is confirmed only as written in the Game Developer article. The '#1 in top free games' claim was not found on the page and was removed. 'Web exclusive' removed from platform (page does not say it). 'Solo dev' replaced by what the page says: created by Adam Corey (Unept).\n- Stickman Hook (574M) and Monkey Mart (300M): confirmed only as quoted in the Game Developer article (author is Playgama's founder, citing a Poki talk to the Defold community); success_signal now says second-hand. No independent Poki confirmation was sought. Stickman Hook team note added from the Blumgi article (co-created at Madbox).\n- Space Waves: votes updated 6,101,514 to 6,102,039; leaderboard read '10K players ranked' on the live page, not 6.3K (may differ by leaderboard or period); last update 11 Dec 2026. Tag counts confirmed.\n- Timber Clicker RNG: votes updated 703 to 752 (650 likes / 102 dislikes), rating 8.6 unchanged. Hot-page presence not re-opened.\n- itch.io: Minato 442, Every Last Grain 827, Orbrix 182, Cult of PiN 370 ($14.99), Vanguard Monsters 261, Toss Office 250 all confirmed. 'Second on the list' for Every Last Grain softened to 'near the top' (exact rank not verified). Orbrix listing URL is a demo.\n- CrazyGames Basic Launch benchmarks (10+ min, 10-15% D1, 80%+ conversion, under 10 s, under 20 MB, CTR top 20% from 23 Nov 2026) confirmed word for word. Precision: CTR is ranked against other games in Basic Launch in the same category, and applies to games that start or restart on or after 23 Nov 2026. The one-restart rule and the 50 MB / 20 MB caps are on other docs pages that were not re-opened.\n- Poki report: 100M+ monthly players (10M in 2020), 37%, 90%, 54%, 51%, 62%, 53% confirmed. The '11-20 minutes across 2-3 games' figure, '1B plays/month' and '600+ studios' were not re-checked.\nNot re-checked: Rainbow Obby, Vortelli's Pizza Delivery, the YouTube Playables and revenue trends, and all items already labelled as snippets in weak signals."
+   },
+   "verified": true
+  },
+  {
+   "angle": "mobile",
+   "data": {
+    "games": [
+     {
+      "name": "Block Blast! (Hungry Studio)",
+      "genre": "Block puzzle (endless 8x8 placement, Tetris-like pieces)",
+      "platform": "iOS / Android",
+      "release": "2022-2023 (exact date not checked)",
+      "team_size": "unknown (not checked)",
+      "success_signal": "#3 worldwide by downloads with 17.9M installs in October 2026 (AppMagic via GameDev Reports, 2 Nov 2026) - confirmed on the page. Not re-verified by the fact-check: Sensor Tower naming it most downloaded mobile game worldwide in Oct and Nov 2025 (search snippet), and the 'pure ads, no IAP' statement (AppMagic, 8 Jul 2026).",
+      "source_url": "https://gamedevreports.substack.com/p/appmagic-top-mobile-games-by-revenue-c29",
+      "core_loop": "Drag 3 offered block shapes onto an 8x8 grid, clear full rows/columns, chain combos, survive as long as possible, beat high score.",
+      "why_addictive": "Instant comprehension (Tetris familiarity), no timer, combo streak feedback, 'one more run' high-score chase; sessions are naturally 2-10 min.",
+      "main_weakness": "Zero mechanical moat: 2,000+ block puzzle games were released in H1 2026 alone (+89% YoY), and the format is already everywhere on web portals.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Pixel Flow! (Loom Games, acquired by Scopely)",
+      "genre": "Sort puzzle / conveyor ('flow') puzzle",
+      "platform": "iOS / Android",
+      "release": "August 2025",
+      "team_size": "small studio at launch (exact size not found); studio bought for >$1B (acquisition price not re-verified)",
+      "success_signal": "#1 hybridcasual puzzle by IAP revenue in Q3 2026 with $31.3M (AppMagic, 12 Nov 2026) - confirmed. October 2026 alone: $8.4M, by then overtaken by Colony Flow! (AppMagic, 8 Dec 2026) - confirmed. '>$125M lifetime IAP in under a year' (AppMagic H1 2026 report, 23 Jul 2026) was not visible in the part of the page I could load, so that one figure stays unverified.",
+      "source_url": "https://appmagic.rocks/research/Hybridcasual-Puzzles-Q32026",
+      "core_loop": "Pick coloured shooters ('pigs') from a queue and send them onto a conveyor looping around a pixel-art image; each one auto-clears pixels of its colour; a small waiting tray (5 slots) fills up if you choose badly.",
+      "why_addictive": "Player makes only one kind of decision (which unit next) while the board auto-resolves, so it is watchable and satisfying; the image revealing/clearing gives visible progress; tight tray creates near-fail tension.",
+      "main_weakness": "Massively cloned (137 new releases with 'pixel' and 194 with 'flow' in H1 2026); mobile versions lean on hard levels and fail offers, which does not transfer to a free web game.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Colony Flow!",
+      "genre": "Sort / flow puzzle (conveyor replaced by ant colonies)",
+      "platform": "iOS / Android",
+      "release": "2026 (exact date not found)",
+      "success_signal": "Jumped 434 spots to #7 hybridcasual puzzle by IAP revenue in Q3 2026 and became the highest-grossing hybridcasual puzzle in October 2026, overtaking Pixel Flow! (AppMagic, 12 Nov 2026) - confirmed; the 8 Dec 2026 AppMagic bus article also places it ahead of Bus Traffic Fever in October. No revenue figure published.",
+      "source_url": "https://appmagic.rocks/research/Hybridcasual-Puzzles-Q32026",
+      "core_loop": "Same 'choose which coloured unit goes next' flow loop as Pixel Flow, re-themed so streams of ants carry away matching pieces.",
+      "why_addictive": "Proves the flow loop survives a re-theme: a living, moving board plus one simple decision.",
+      "main_weakness": "Revenue figure not published in the free summary; a variation on a crowded trend (AppMagic tracked 10+ similar games in 2026).",
+      "confidence": "source read"
+     },
+     {
+      "name": "Sand Loop and Marble Sort! (Voodoo)",
+      "genre": "Conveyor collection / sort puzzle",
+      "platform": "iOS / Android",
+      "release": "late 2025 - early 2026 (exact dates not checked)",
+      "success_signal": "Each crossed $17M total IAP revenue by H1 2026 (AppMagic Casual Games Report H1 2026, 23 Jul 2026) - confirmed on the page.",
+      "source_url": "https://appmagic.rocks/research/casual-report-H12026",
+      "core_loop": "Send coloured collectors/marbles around a loop to gather matching sand or marbles and reveal or clear a picture; manage a limited holding tray.",
+      "why_addictive": "ASMR-like sand/marble physics plus picture reveal; the same flow decision loop with a tactile theme.",
+      "main_weakness": "Physics-heavy presentation is part of the appeal and costs more to do well; trend follower.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Color Block Jam (Rollic / Gybe Games)",
+      "genre": "Block puzzle x Parking Jam (slide coloured blocks to matching exits)",
+      "platform": "iOS / Android",
+      "release": "June 2024 (not re-verified)",
+      "team_size": "small Istanbul studio (Gybe Games) published by Rollic; exact size not found (studio detail not re-verified)",
+      "success_signal": "#1 hybridcasual game in Q3 2025 with $33M IAP revenue and 18.6M downloads (AppMagic Q3 2025 top 10, 23 Oct 2025) - confirmed by opening the page. Note: figure is over a year old; no Q3 2026 figure found.",
+      "source_url": "https://appmagic.rocks/blog/q3hybrid2025/?hl=en",
+      "core_loop": "Slide coloured blocks on a cramped grid so each reaches the gate of its colour before a timer ends; hand-designed static levels with obstacles.",
+      "why_addictive": "Each level is a designed sliding puzzle with a clear goal; 'the level is the puzzle' gives clean wins and near-misses.",
+      "main_weakness": "Needs hundreds of hand-made or well-generated levels; timer plus fail-offer difficulty spikes are the monetisation engine.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Screwdom (iKame Games)",
+      "genre": "Screw / nut-and-bolt puzzle",
+      "platform": "iOS / Android",
+      "release": "early 2025 (exact date not checked)",
+      "success_signal": "#2 hybridcasual game in Q3 2025 with $29M IAP revenue and 8.6M downloads (AppMagic Q3 2025 top 10, 23 Oct 2025) - confirmed by opening the page. Still cited by AppMagic as a niche leader on 8 Dec 2026, without a figure.",
+      "source_url": "https://appmagic.rocks/blog/q3hybrid2025/?hl=en",
+      "core_loop": "Unscrew coloured screws from layered objects, park spares in a limited dock, fill colour-matched boxes in sequence; most of the level is hidden until you dig.",
+      "why_addictive": "Discovery through play (80%+ of the level hidden up front), limited-dock tension, tactile unscrewing.",
+      "main_weakness": "AppMagic says the subgenre has only two meaningfully successful titles and is stagnating into reskins; the hit version is 3D.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Arrows - Puzzle Escape (Lessmore; attributed to Miniclip by AppMagic)",
+      "genre": "Arrow puzzle (tap-away ordering puzzle)",
+      "platform": "iOS / Android",
+      "release": "August 2025",
+      "team_size": "unknown",
+      "success_signal": "#1 most downloaded mobile game worldwide in June 2026 (AppMagic, 14 Jul 2026) - confirmed. June installs of 25.3M per Emhance, corroborated by a second newsletter snippet (Business of Games), which also shows it falling to #11 with 11.4M in July 2026 (snippet only).",
+      "source_url": "https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre",
+      "core_loop": "A grid of tangled arrows; tap an arrow and it flies off in its direction if the path is clear; find the right order to empty the board.",
+      "why_addictive": "Zero rules to learn (the direction is printed on the piece), no timer, minimalist, each move visibly unblocks the next; short levels.",
+      "main_weakness": "Almost purely ad-monetised; 871 puzzle games with 'arrow' in the title in 2026 versus 86 in 2025, so the theme is saturated and may be past peak downloads.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Amaze GO! (Learnings / Oakever)",
+      "genre": "Arrow puzzle",
+      "platform": "iOS / Android",
+      "release": "February 2026",
+      "success_signal": "#2 worldwide in June 2026 with 21.8M installs per AppMagic's own article (14 Jul 2026, confirmed); two other sources quoting AppMagic charts give 23.2M for the same month (Emhance, Business of Games; snippets), so read it as roughly 22-23M. 68M lifetime downloads about 5 months after launch (confirmed). A snippet suggests it dropped to #9 in July 2026.",
+      "source_url": "https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre",
+      "core_loop": "Remove arrows in the correct order so each has a clear path off the board; daily streak from level 4.",
+      "why_addictive": "Same frictionless ordering loop, positioned as calming 'mental clarity' play.",
+      "main_weakness": "Heavy ads: a comparison site counted 60 of its latest 100 App Store reviews mentioning ads (arrowjamgo.com, competitor source, search snippet).",
+      "confidence": "source read"
+     },
+     {
+      "name": "Meowdoku: Brain Puzzle Games (Learnings)",
+      "genre": "Logic puzzle (Sudoku x Minesweeper, cat theme)",
+      "platform": "iOS / Android",
+      "release": "late April 2026",
+      "success_signal": "#4 worldwide with 17.2M downloads in October 2026, +50% month on month (AppMagic via GameDev Reports, 2 Nov 2026) - confirmed. For scale: almost 9.4M in June 2026 (AppMagic, 14 Jul 2026).",
+      "source_url": "https://gamedevreports.substack.com/p/appmagic-top-mobile-games-by-revenue-c29",
+      "core_loop": "Find the hidden cats on a coloured grid: no two cats may share a row, a column or a colour region (queens-style deduction).",
+      "why_addictive": "Pure deduction with a cute theme; rules fit in one sentence, difficulty scales with grid size; perfect for a daily puzzle.",
+      "main_weakness": "Needs a generator that guarantees unique, logically solvable grids; low spectacle, so retention depends on daily habit.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Vita Mahjong (Learnings / Vita Studio)",
+      "genre": "Mahjong solitaire (tile matching)",
+      "platform": "iOS / Android",
+      "release": "2024",
+      "success_signal": "More than 237M lifetime installs; still 9.3M downloads in June 2026 (AppMagic, 14 Jul 2026) - confirmed.",
+      "source_url": "https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre",
+      "core_loop": "Classic mahjong solitaire: tap pairs of free identical tiles to clear the layout; large tiles, no time limit.",
+      "why_addictive": "Nothing new mechanically: the win is accessibility (bigger tiles, cleaner visuals, slower pace) aimed at older players.",
+      "main_weakness": "Commodity mechanic with many free web versions; differentiation is only UX and audience targeting.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Bus Traffic Fever! (GOODROID)",
+      "genre": "Parking-jam x passenger sort x flow loop",
+      "platform": "iOS / Android",
+      "release": "March 2026",
+      "success_signal": "#3 hybridcasual puzzle by IAP revenue in October 2026 with $7M, +30% month on month (AppMagic, 8 Dec 2026) - confirmed; Pixel Flow! had $8.4M the same month.",
+      "source_url": "https://appmagic.rocks/blog/bus-puzzle-trend-2026",
+      "core_loop": "Tap buses out of a jammed lot in the right order; coloured stickmen run around a loop and board the bus of their colour; do not let the loop or bus slots fill up.",
+      "why_addictive": "Stacks three proven loops (unblock order, colour matching, limited slots); a new event unlocks roughly every 5 levels.",
+      "main_weakness": "Revenue increasingly comes from a $5.99 fail offer (5.3% to 14.3% of IAP between June and October), meaning difficulty is tuned to make players fail.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Bus Fever Party! (Lumi)",
+      "genre": "Parking-jam x passenger sort x flow loop (ad-led version)",
+      "platform": "iOS / Android",
+      "release": "July 2026",
+      "success_signal": "#1 hybridcasual puzzle by installs in October 2026 with over 15M downloads, but only #26 by IAP revenue (AppMagic, 8 Dec 2026) - confirmed. The Sensor Tower 'worldwide top five by downloads in September 2026' claim is a search snippet I did not re-verify.",
+      "source_url": "https://appmagic.rocks/blog/bus-puzzle-trend-2026",
+      "core_loop": "Same bus/passenger/loop core as Bus Traffic Fever, tuned for reach and ads rather than IAP depth.",
+      "why_addictive": "Readable theme everyone understands (buses, queues) and fast levels.",
+      "main_weakness": "Follower title; trades IAP depth for reach, so depends on ad volume.",
+      "confidence": "source read"
+     },
+     {
+      "name": "My Sticker Room (SayGames)",
+      "genre": "Cozy sticker / room-decorating puzzle",
+      "platform": "iOS / Android",
+      "release": "March 2025",
+      "success_signal": "48.6M downloads since launch (AppMagic, 1 Oct 2026). Not re-opened by the fact-check (confidence is the original researcher's).",
+      "source_url": "https://appmagic.rocks/blog/tiktok-trends-mobile-games",
+      "core_loop": "Peel stickers and place them in the right spot to complete a cozy scene, one room after another.",
+      "why_addictive": "Watching a picture come together piece by piece; zero fail state; collection of finished rooms.",
+      "main_weakness": "Content-hungry (every level needs art); low challenge means weak long-term retention without a lot of scenes.",
+      "confidence": "source read"
+     },
+     {
+      "name": "House Makeover: ASMR Cleaning (Mad1 Games)",
+      "genre": "Satisfying / ASMR cleaning simulator (hypercasual)",
+      "platform": "iOS / Android",
+      "release": "August 2025",
+      "success_signal": "40.7M downloads since launch (AppMagic, 1 Oct 2026); sibling Perfect Makeover: Cleaning ASMR passed 34M installs since November 2025. Not re-opened by the fact-check (confidence is the original researcher's).",
+      "source_url": "https://appmagic.rocks/blog/tiktok-trends-mobile-games",
+      "core_loop": "Wash, scrub and tidy dirty furniture and rooms by swiping until the before/after reveal.",
+      "why_addictive": "Before/after payoff copied from carpet-cleaning ASMR videos; no way to lose.",
+      "main_weakness": "Very shallow; relies on audio/visual polish and a stream of new objects; pure ad model.",
+      "confidence": "source read"
+     }
+    ],
+    "trends": [
+     {
+      "trend": "Hybridcasual puzzles (sort, block, screw) are where growth and new players are going, while match-3 is closed to newcomers",
+      "evidence": "Sort, screw and block puzzles made nearly $600M IAP in H1 2026 and sort more than tripled year on year; match-3, merge and blast fell from over 75% of puzzle installs a decade ago to under 25%. In match-3, 0 of 120 new H1 2026 releases reached $100K/month. Many of these games earn about half their revenue from ads, so IAP charts understate them. Fact-check: confirmed on the H1 2026 report page only that match-3 was $2.5B (-0.4% YoY) and merge $1.3B (+74% YoY); the $600M, 75%/25% and 0-of-120 figures were not in the part of the pages I loaded and remain as the original researcher reported them.",
+      "source_urls": [
+       "https://appmagic.rocks/research/casual-report-H12026",
+       "https://appmagic.rocks/blog/new-puzzle-order-sort-block-screw"
+      ]
+     },
+     {
+      "trend": "'Flow' / conveyor puzzles are the dominant 2026 mechanic and are now being hybridised with older cores",
+      "evidence": "6 of the top 10 hybridcasual puzzles by IAP in Q3 2026 are flow or conveyor games; Pixel Flow! leads with $31.3M; Colony Flow! swapped conveyors for ants and took #1 in October 2026; bus games added a passenger loop and reached #3 ($7M in October vs Pixel Flow!'s $8.4M). All confirmed on the two AppMagic pages.",
+      "source_urls": [
+       "https://appmagic.rocks/research/Hybridcasual-Puzzles-Q32026",
+       "https://appmagic.rocks/blog/bus-puzzle-trend-2026"
+      ]
+     },
+     {
+      "trend": "Arrow / tap-away ordering puzzles exploded in downloads in 2026 (ad-monetised, minimalist, no timer)",
+      "evidence": "Puzzle games with 'arrow' in the title went from 9 (2024) to 86 (2025) to 871 (2026) (confirmed). Arrows - Puzzle Escape was #1 worldwide by downloads in June 2026 (25.3M per Emhance) and Amaze GO! #2 with 21.8M per AppMagic's article (23.2M per two other sources). Lion Studios' Point Out earned roughly $8M IAP in 2026 to date as of the H1 report, ranking #11 hybridcasual puzzle (confirmed). Caution: a search snippet shows both leaders falling out of the top 5 in July 2026 (Arrows 25.3M to 11.4M), so downloads may already be past peak.",
+      "source_urls": [
+       "https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre",
+       "https://appmagic.rocks/research/casual-report-H12026",
+       "https://www.emhance.ai/blog/arrow-puzzle-genre-breakdown-report",
+       "https://businessofgames.icartic.com/p/what-dominated-global-charts-in-july26"
+      ]
+     },
+     {
+      "trend": "Old 'unblock' cores (Parking Jam) are recycled with new layers instead of new mechanics being invented",
+      "evidence": "Parking Jam 3D has 216M lifetime downloads (but only about $2.7M lifetime IAP); its tap-to-exit core returned in 2026 as bus/passenger puzzles: 84 new 'bus' puzzles in 2026, 21 in October and 18 in November alone, mixed with loops, arrows and sand sorting. Confirmed on the page.",
+      "source_urls": [
+       "https://appmagic.rocks/blog/bus-puzzle-trend-2026"
+      ]
+     },
+     {
+      "trend": "Monetisation is built on failure: tight trays, hidden information and fail offers",
+      "evidence": "Bus Traffic Fever's $5.99 fail offer grew from 5.3% to 14.3% of IAP between June and October 2026 (confirmed). AppMagic's fail-offers piece says one Color Block Jam offer drives over 20% of IAP (search snippet, not re-verified). Screwdom hides 80%+ of each level so players invest before failing (not re-verified). Relevant as a design warning for a free web game: copy the tension, not the paywall.",
+      "source_urls": [
+       "https://appmagic.rocks/blog/bus-puzzle-trend-2026",
+       "https://appmagic.rocks/blog/fail-offers",
+       "https://appmagic.rocks/blog/new-puzzle-order-sort-block-screw"
+      ]
+     },
+     {
+      "trend": "Recurring ad hooks: playable ads, AI-generated hooks imitating real-life clips, and 'misleading' mini-game creatives",
+      "evidence": "Block Out! got 28.9M downloads in Q3 2026 using playables and AI hooks that imitate real-life clips (confirmed; the page itself prints 'Q3 2023', an apparent typo). Learnings' Mystery Town leans on misleading ads in varied themes (confirmed, AppMagic 14 Jul 2026). Not re-verified: Tasty Travels creative details, Foodstars' 7,254 creatives including 578 playables in October 2026, and Merge Cooking's invented plate-sorting ad. Playables are themselves small HTML5 games, which supports these loops working in a browser.",
+      "source_urls": [
+       "https://appmagic.rocks/research/Hybridcasual-Puzzles-Q32026",
+       "https://appmagic.rocks/research/casual-report-H12026",
+       "https://lancaric.me/playable-ads-trends-in-mobile-games-apps-october-2026/",
+       "https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre"
+      ]
+     }
+    ],
+    "timeless_mechanics": [
+     "Block placement on a grid with line clears and no timer (Tetris lineage): Block Blast! was still #3 worldwide with 17.9M downloads in October 2026 (confirmed) - https://gamedevreports.substack.com/p/appmagic-top-mobile-games-by-revenue-c29 and https://appmagic.rocks/blog/new-puzzle-order-sort-block-screw",
+     "Unblock / exit-order puzzles (Unblock Me 2009, Parking Jam 3D with 216M lifetime downloads - confirmed; AppMagic dates its chart rise to 2021 - arrows and buses in 2026): 'which piece can leave first' keeps coming back under new themes - https://appmagic.rocks/blog/bus-puzzle-trend-2026",
+     "Colour sorting into limited containers with a small overflow dock (water sort, Block Jam 3D, Hexa Sort, Pixel Flow): AppMagic notes each new sort mechanic opens its own audience instead of cannibalising (not re-verified) - https://appmagic.rocks/blog/new-puzzle-order-sort-block-screw",
+     "Tile pairing / mahjong solitaire with accessibility-first UX: Vita Mahjong has 237M+ lifetime installs by only making tiles bigger and pace slower (confirmed) - https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre",
+     "Merge-2 on a flat grid: merge genre $1.3B in H1 2026, +74% YoY (confirmed on the H1 2026 report); AppMagic's 'window closed for small teams' judgement not re-verified, so it is timeless as a mechanic, not as an opportunity - https://appmagic.rocks/research/casual-report-H12026 and https://appmagic.rocks/blog/puzzles-in-2026",
+     "Grid deduction puzzles (Sudoku, Minesweeper families): Meowdoku re-themed a queens-style constraint puzzle and reached 17.2M downloads in October 2026 alone (confirmed) - https://gamedevreports.substack.com/p/appmagic-top-mobile-games-by-revenue-c29"
+    ],
+    "weak_signals": [
+     "Rotate Rings (Nebula Studio) jumped 191 places to #8 worldwide with 12.6M downloads in October 2026 (confirmed); mechanic not verified, worth a look - https://gamedevreports.substack.com/p/appmagic-top-mobile-games-by-revenue-c29",
+     "Flow mechanic moving to living themes: Colony Flow! (ants) overtook Pixel Flow! in October 2026 (confirmed), suggesting the loop is theme-agnostic and still open to fresh skins - https://appmagic.rocks/research/Hybridcasual-Puzzles-Q32026",
+     "'Smash' mechanics (Splash Kingdom) and eat-and-grow hole games (Hole Stars) are the next cores Moon Active is chasing (confirmed) - https://appmagic.rocks/research/Hybridcasual-Puzzles-Q32026",
+     "TikTok-to-game pipeline: Mystery Dumpling: Unbox ASMR got 9M downloads in its launch month (August 2026); Bracelet Maker passed 5M since July 2026. Unboxing, crafting and cleaning rituals convert into simple loops (not re-verified) - https://appmagic.rocks/blog/tiktok-trends-mobile-games",
+     "Jigsaw x solitaire and solitaire x word association: Jigsolitaire about 49.65M lifetime downloads, Solitaire Associations Journey about $17M IAP and 66.7M downloads, per a NextBigGames video description dated 27 May 2026 (secondary source, not re-verified; treat as approximate) - https://www.youtube.com/watch?v=oeoUhweSRqs",
+     "BBQ / grill sorting (Foodie Sizzle about 22.9M downloads, Grill Sort about 22M) and coin sort (Coin Sort about $13M IAP): same secondary source, same caveat. Partial cross-check: AppMagic gives Coin Sort $5.4M IAP in Q3 2025 alone, so about $13M lifetime is plausible - https://www.youtube.com/watch?v=oeoUhweSRqs",
+     "Parking/bus puzzles are being crossed with arrows and ASMR sand sorting in the latest monthly charts (confirmed) - https://appmagic.rocks/blog/bus-puzzle-trend-2026",
+     "Paper.io 2 (Voodoo, an old .io arcade title that also exists on the web) was back at #7 worldwide with 12.8M installs in October 2026, +44% month on month (found during the fact-check) - https://gamedevreports.substack.com/p/appmagic-top-mobile-games-by-revenue-c29"
+    ],
+    "market_gaps": [
+     "Flow/conveyor puzzle without the paywall: the mobile leaders tune tray size and difficulty to sell fail offers (Bus Traffic Fever fail offer 14.3% of IAP, confirmed). A fair, free browser version with generous tray and optional hard mode is a clear differentiation - https://appmagic.rocks/blog/bus-puzzle-trend-2026",
+     "Low-ad arrow/ordering puzzle: the genre is nearly all interstitial-driven and reviews complain (60 of 100 recent Amaze GO! reviews mention ads per a competitor comparison site, search snippet, not verified). An instant-play web version with no forced ads matches itch.io and CrazyGames norms - https://arrowjamgo.com/blog/best-arrow-puzzle-games-2026",
+     "Core and meta designed as one loop: Emhance (citing a 2023 Naavik analysis) notes most hybridcasual titles bolt an unrelated meta onto the puzzle; puzzle wins that directly build something visible is the exception (not re-verified) - https://www.emhance.ai/blog/arrow-puzzle-genre-breakdown-report",
+     "Screw puzzle in 2D with real dynamism: AppMagic says the subgenre has design space nobody is exploring and only two real hits; the original Screw Jam blueprint is 2D layered plates, feasible in canvas (not re-verified; the Q3 2025 top 10 does show exactly two screw titles, Screwdom $29M and Screw Sort Puzzle $4.9M) - https://appmagic.rocks/blog/new-puzzle-order-sort-block-screw",
+     "Daily deduction puzzle with a charming theme: Meowdoku shows demand (9.4M downloads in June, 17.2M in October 2026, confirmed); a browser daily with shareable result is cheap to build if the generator is solid - https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre",
+     "Accessibility as the feature (large pieces, no timer, calm pace): it is the stated differentiator of a 237M-install game (confirmed); the claim that puzzle players over 50 are among the heaviest daily users (adjoe data quoted by Emhance) was not re-verified - https://appmagic.rocks/blog/learnings-hypercasual-hits-and-megre"
+    ],
+    "notes": "Scope and honesty notes.\n- All revenue/download figures are AppMagic or Sensor Tower estimates (IAP only, net of store fees for AppMagic; ad revenue not included), not company-reported numbers. 'Source read' means I opened the cited page; 'search snippet' means the figure came from a search excerpt of that URL.\n- Color Block Jam and Screwdom figures are Q3 2025 and come from a search snippet of the AppMagic Q3 2025 top 10; I did not open that page.\n- The free summary of AppMagic's Q3 2026 hybridcasual puzzle report only names a few titles; the full top 10 is in a gated download I did not access. It also contains a visible typo ('Q3 2023' for Block Out!'s 28.9M downloads; context implies Q3 2026).\n- Publisher of Arrows - Puzzle Escape is inconsistent across sources (AppMagic says Miniclip, App Store listing says Lessmore GmbH); I left both.\n- Team sizes: not found for any title, so mostly omitted rather than guessed. These are studio/publisher products with large UA budgets; their download numbers are bought with ads and do not predict organic web traffic.\n- Gap in my angle: I found no solid 2026 figures for tower-defence hybrids or idle games. Two searches returned nothing usable beyond video chapter titles, so I list no TD/idle game. Merge is covered only at genre level ($1.3B H1 2026, closed to small teams). Another angle should cover TD/idle/roguelite.\n- Browser fit, my assessment (not sourced): best fits for a solo 2D TypeScript build with 2-10 minute sessions are arrow/tap-away ordering puzzles, flow/conveyor sort with a 2D pixel image, block placement, and grid deduction dailies. All are turn-based, touch and mouse friendly, and need no physics or 3D. The main cost is level generation with guaranteed solvability. Least suitable: merge-2 with meta (content and live-ops heavy) and 3D screw puzzles.\n- Memory: no stored notes existed for this project, and nothing from memory was used.\n\nFACT-CHECK PASS (14 Dec 2026). Pages opened: AppMagic Q3 2025 hybridcasual top 10, AppMagic Q3 2026 hybridcasual puzzles summary, GameDev Reports October 2026 charts, AppMagic Learnings article (14 Jul 2026), AppMagic bus puzzle article (8 Dec 2026), AppMagic Casual Games Report H1 2026 (partial load). One search for the Arrows June figure. The second bullet of the original notes above is now superseded: I did open the Q3 2025 page.\n- Dropped: no game. Every listed title exists and has a success figure on an opened page, except the two noted below as not re-opened.\n- Upgraded, Color Block Jam: $33M / 18.6M downloads / #1 in Q3 2025 confirmed on the page; confidence search snippet -> source read.\n- Upgraded, Screwdom: $29M / 8.6M downloads / #2 in Q3 2025 confirmed on the page; confidence search snippet -> source read.\n- Corrected, Amaze GO!: June 2026 installs are 21.8M in AppMagic's own article but 23.2M in two other sources quoting AppMagic charts; now given as roughly 22-23M. Rank #2 and 68M lifetime confirmed.\n- Corrected, Point Out (arrow trend): AppMagic says roughly $8M 'earned this year' as of the H1 report and #11 hybridcasual puzzle; wording tightened, figure unchanged.\n- Corrected, Meowdoku in timeless_mechanics: '17.2M in one month' now reads 'in October 2026 alone' (it was 9.4M in June).\n- Corrected, merge-2 line in timeless_mechanics: the $1.3B (+74%) figure is for the merge genre and is confirmed on the H1 2026 report page, which I added as the source; the 'closed to small teams' judgement stays unverified.\n- Confirmed unchanged (5 decision-relevant figures): Pixel Flow! $31.3M Q3 2026 and 6 of top 10 being flow games; Block Blast! 17.9M / #3 October 2026; Meowdoku 17.2M / #4 / +50% October 2026; Arrows - Puzzle Escape #1 worldwide June 2026 (25.3M corroborated by two snippets); Bus Traffic Fever! $7M / #3 / +30% and fail offer 5.3% -> 14.3%. Also confirmed: Colony Flow! +434 to #7 and #1 in October; Bus Fever Party! 15M+; Vita Mahjong 237M / 9.3M; Sand Loop and Marble Sort $17M each; arrow title counts 9/86/871; Parking Jam 3D 216M; bus release counts 84/21/18; Rotate Rings 12.6M.\n- Added context found while checking: Pixel Flow! made $8.4M in October 2026; Bus Fever Party! is only #26 by IAP revenue; Parking Jam 3D has only about $2.7M lifetime IAP; a snippet shows Arrows - Puzzle Escape falling from 25.3M (June) to 11.4M (July 2026), which supports the 'past peak' weakness; Paper.io 2 back at #7 worldwide in October 2026 (added to weak signals).\n- Not verified (left as the original researcher reported, flagged inline): Pixel Flow! '>$125M lifetime' and the Scopely '>$1B' price; Block Blast! Sensor Tower Oct/Nov 2025 claim and 'no IAP' claim; the $600M sort/screw/block figure, 75%->25% install share and 0-of-120 match-3 figure (the H1 2026 report page loaded only partly); My Sticker Room 48.6M and House Makeover 40.7M (TikTok article not re-opened, confidence label is the original researcher's); all NextBigGames video figures; arrowjamgo review count; Foodstars creative counts.\n- Caveat on recency: the two biggest IAP figures for static-level puzzles (Color Block Jam, Screwdom) are from Q3 2025; I found no Q3 2026 revenue for either."
+   },
+   "verified": true
+  },
+  {
+   "angle": "postmortems",
+   "data": {
+    "games": [
+     {
+      "name": "Vortella's Dress Up (Devortel)",
+      "genre": "3D dress-up sandbox, later multiplayer competition",
+      "platform": "Web (Poki), desktop + mobile browser",
+      "release": "December 2024",
+      "team_size": "1 developer at launch, 2 from early 2025",
+      "success_signal": "5M plays in first month (Dec 2024) at 6m28s average session; 16M plays/month, 460k DAU, 12m40s average session as of May 2025",
+      "source_url": "https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up",
+      "core_loop": "Run a character around a small room of 'stations', click fashion items freely, no fail state; later: themed timed outfit contest with player voting.",
+      "why_addictive": "Self-expression with zero friction. Found by measurement: 78 playtest builds, tracking % playing >4 min and item clicks per build. Swapping menu UI for a player-controlled character in a little world more than doubled median engagement (about 2 min to 4-5 min). Each simplification (sandbox instead of scenarios) lengthened sessions.",
+      "main_weakness": "Traffic tapered within weeks of launch because no new content; needed heavy updates (multiplayer) to recover. 3D and netcode are beyond a first solo 2D project.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Drive Mad (Fancade)",
+      "genre": "2D physics driving, level-based",
+      "platform": "Web (Poki), mobile",
+      "release": "July 2022 on Poki",
+      "team_size": "Small studio (size not stated in source)",
+      "success_signal": "18.1M US plays and over US$1M global revenue in the 12 months 2025-2026; 23.2% of US car-game plays on Poki, Poki Score 10.0 (reported 30 Sept 2026)",
+      "source_url": "https://gamespace.com/all-articles/news/why-failing-is-part-of-the-fun-in-drive-mad/",
+      "core_loop": "Two buttons (accelerate/brake, which also tilt the car), reach the flag without flipping; fail, instant restart, next short level with a new twist.",
+      "why_addictive": "Developer's own words: instantly understood, physics make each level unpredictable, failing is funny, restart is instant. Every failure is clearly the player's fault (only two inputs). Levels keep changing the rule (jet with no brakes, drive the level instead of the car). A trophy for crashing 100 times; ad-skip after 3 fails prevents hard stops.",
+      "main_weakness": "Needs many hand-made levels with fresh gags; physics tuning is the whole game.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Stickman Hook / Blumgi Slime (Loic Roger, Blumgi Games)",
+      "genre": "One-button 2D physics platformers",
+      "platform": "Web (Poki), mobile",
+      "release": "Stickman Hook 2018-era mobile hit; Blumgi catalogue 2021 onward (12 games on Poki by 2026)",
+      "team_size": "Solo (Blumgi); Stickman Hook made with one programmer at Madbox",
+      "success_signal": "Stickman Hook 574M plays on Poki (figure quoted April 2025 in a Game Developer contributor article); Blumgi's 6 games passed 100M plays in about 2 years (Poki blog 2023, as summarised Nov 2026; not re-verified)",
+      "source_url": "https://poki.com/blog/developer-spotlight-blumgi-games-part-2",
+      "core_loop": "One character, two gameplay elements, one button: touch to hook/jump, release to fly, reach the platform.",
+      "why_addictive": "'Low effort, high reward': surprises and rewards instead of difficulty, because challenge filters players out. Lets players express themselves and feel smart; a level-skip exploit in Stickman Hook was left in on purpose because discovering it made players proud. Logo-like art (few colours, high contrast) readable in a small window. Hook idea = one mechanic lifted from a childhood favourite (Worms' ninja rope).",
+      "main_weakness": "He says his recent 'deeper' game failed: it was only more complex, and complexity gets zero engagement on web. Also warns his stack-of-games income came when the platform was less crowded.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Level Devil (Adam 'Unept' Corey)",
+      "genre": "2D troll platformer",
+      "platform": "Web (Poki) 2023, then mobile and Steam (March 2025)",
+      "release": "2023",
+      "team_size": "Solo, built in Stencyl (no-code)",
+      "success_signal": "83M plays on Poki (quoted April 2025 in a Game Developer contributor article); over 1M likes on Poki and 3.6M trailer views plus 50M+ creator video views (Feb 2025, not re-verified)",
+      "source_url": "https://www.confreaksandgeeks.com/level-devils-ascent/",
+      "core_loop": "Walk to the door in a minimalist single-screen level; the level betrays you (floors vanish, door moves); die, laugh, retry with knowledge.",
+      "why_addictive": "Surprise as the reward; levels are easy once you have died a few times, so progress is guaranteed and fast; extremely watchable and shareable (streamer reactions drove discovery). Minimal art means the gags carry everything.",
+      "main_weakness": "Content is consumed once: each gag only works the first time, so replay value is low and volume of ideas is the cost.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Rainbow Obby and catalogue (Emolingo Games)",
+      "genre": "3D obstacle-course and casual multiplayer",
+      "platform": "Web (Poki)",
+      "release": "2023-2025",
+      "team_size": "2 founders growing to 5; about 3 people and 3 months per game",
+      "success_signal": "8 games each over 10M plays, Rainbow Obby 100M plays, about 800,000 plays/day (July 2025)",
+      "source_url": "https://poki.com/blog/how-emolingo-games-built-business-html5-web-games-poki",
+      "core_loop": "Run and jump through short obstacle stages with checkpoints, collect cosmetics, play alongside others.",
+      "why_addictive": "Familiar Roblox-style format moved to instant-play web. Process lesson: reuse a character-controller template, then spend a full extra month after 'done' on tutorial and UX friction found in playtest recordings.",
+      "main_weakness": "3D multiplayer production line, not a solo 2D scope; the lesson is the pipeline, not the genre.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Bills Must Be Paid (Rike Games)",
+      "genre": "Short run-based incremental ('Nodebuster-like')",
+      "platform": "Steam (PC)",
+      "release": "29 July 2026",
+      "team_size": "2, 7 months",
+      "success_signal": "$163,842 gross in first 24 hours; 330,000 units in first 20 days (Aug 2026)",
+      "source_url": "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/",
+      "core_loop": "Smash piggy banks with a hammer inside a time limit, spend coins on a skill tree (damage, time, income), repeat; a bill falls due every few days and ends the run if unpaid.",
+      "why_addictive": "Timed destruction rounds plus visible skill tree. The bill is a forced prestige that adds risk/reward (spend on upgrades or save for the bill) to a normally passive genre. Developers: 'the idea matters more than anything else... the fantasy and the why am I doing this'. Strong game feel was the differentiator.",
+      "main_weakness": "Analyst notes the minimum bar in incrementals is rising: better art and a novel twist are now needed. Same team's previous game with identical marketing flopped (1,100 wishlists).",
+      "confidence": "source read"
+     },
+     {
+      "name": "Sir, We Have an Orc Problem (Mumpitz Games)",
+      "genre": "Incremental tower defense",
+      "platform": "Steam (PC)",
+      "release": "Late July 2026",
+      "team_size": "2, a bit over 4 months",
+      "success_signal": "$361,657 gross in first 24 hours; 200,000 units in first 20 days; demo median playtime 1h26 (Aug 2026)",
+      "source_url": "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+      "core_loop": "Defend against waves, earn currency, buy permanent upgrades, face absurdly larger hordes (10,000-100,000 enemies with physics).",
+      "why_addictive": "Hook found by taking a proven game (Outhold) and multiplying one variable by 10,000: instantly readable spectacle in a 10-second clip. Developer: 'if there's some magic to it, you will know immediately'; clips went viral before a store page existed.",
+      "main_weakness": "Their previous game took 1.5 years and got about 200 reviews; the lesson they drew was to ship small and test for 'magic' early. Mass-entity simulation is a performance risk in a browser.",
+      "confidence": "source read"
+     },
+     {
+      "name": "How Many Dudes? (Butterscotch Shenanigans)",
+      "genre": "Roguelike auto-battler",
+      "platform": "Steam (PC), $14.99",
+      "release": "30 July 2026",
+      "team_size": "7; 1 year from jam prototype (30 July 2025) to launch, which the studio describes as 10 months of development",
+      "success_signal": "242,000 units sold on Steam since 30 July 2026 launch (reported 21 Aug 2026); 308K wishlists at launch; demo median playtime 2h02; studio calls it the most successful game of its 14-year career",
+      "source_url": "https://howtomarketagame.com/2026/08/21/part-3-the-week-of-the-golden-age-how-many-dudes/",
+      "core_loop": "Draft an army, watch the auto-battle, pick upgrades between fights.",
+      "why_addictive": "Design reasons not covered by the source (it defers to the studio's own postmortem). Source describes it as collecting an army of 'dudes', creating synergies with relics and breaking the game. The cited lesson is that early wishlists (422 in two weeks) meant nothing until a playable demo existed; the demo launch during the Steam Winter Sale brought about 37,000 wishlists.",
+      "confidence": "source read"
+     },
+     {
+      "name": "A Game About Digging A Hole (DoubleBee / rokaplay)",
+      "genre": "Short dig-and-upgrade incremental",
+      "platform": "Steam (PC), about 5 EUR",
+      "release": "7 February 2025",
+      "team_size": "1 developer ('Ben' of DoubleBee, formerly Cyberwave), built in three to four weeks, plus publisher rokaplay",
+      "success_signal": "220,000 copies in five days and over 1 million copies at 4.99 EUR (GamesMarket, 13 June 2025); over 250,000 in the first week (publisher press release, 14 Feb 2025, seen as search snippet)",
+      "source_url": "https://www.gamesmarket.global/viral-hit-a-game-about-digging-a-hole-tops-one-million-sales-82fed80996941736a1a54c31381ab20b/",
+      "core_loop": "Dig, sell ore, upgrade tool/battery/bag, dig deeper.",
+      "why_addictive": "The title is the pitch; one verb, visible progress, finishable in an evening. Community discussion credits polish over novelty.",
+      "main_weakness": "Very short; 3D.",
+      "confidence": "source read"
+     },
+     {
+      "name": "The Roottrees are Dead (Jeremy Johnston, later with Robin Ward)",
+      "genre": "Deduction puzzle",
+      "platform": "Free browser game on itch.io, then $19.99 Steam remake",
+      "release": "itch.io November 2023; Steam January 2025",
+      "team_size": "Solo for the itch version (11 months part-time after a 48h jam)",
+      "success_signal": "$3,000 in itch.io tips in the first month (late 2023); Steam remake earned over $1M (reported 28 April 2025)",
+      "source_url": "https://howtomarketagame.com/2025/04/28/how-an-itch-io-game-became-a-million-dollar-hit-the-roottrees-are-dead/",
+      "core_loop": "Search in-game documents, deduce and fill in 50 names on a family tree; batches of correct answers get confirmed.",
+      "why_addictive": "'Aha' deduction with confirmation in batches. Process lesson: jam prototype, a month of polish, recruit playtesters from the fan community of the game that inspired it, watch recordings, iterate, release free on the web and let word of mouth validate before investing more.",
+      "main_weakness": "About 8 hours long, not a 2-10 minute session game; original used AI art, which is why it was free and had to be redrawn.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Balatro (LocalThunk)",
+      "genre": "Roguelike deckbuilder (poker-hand scoring, no real gambling)",
+      "platform": "PC and consoles, later mobile",
+      "release": "20 February 2024",
+      "team_size": "Solo developer plus publisher",
+      "success_signal": "1 million sales in under a month (March 2024); demo had 100k downloads in its first three months",
+      "source_url": "https://newsletter.gamediscover.co/p/how-balatro-hit-1-million-sales-in",
+      "core_loop": "Play poker hands to beat a score target, buy jokers that multiply scoring, escalate until the build breaks the game or dies.",
+      "why_addictive": "Wide variety of joker strategies per run; players are allowed to 'break' the game. Developer's method: treat design like pathfinding, focus on the weakest mechanic, cut or change it, retest; used 1-hour retention of the demo as the measure of the hook, and it improved with each demo iteration. Marketing was built on letting people play (unlimited-rounds demo).",
+      "main_weakness": "Card/poker framing is sensitive for a 12+ no-gambling brief even though the game has no wagering; runs are longer than 10 minutes.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Vampire Survivors (Luca Galante / poncle)",
+      "genre": "Auto-attack survival roguelite",
+      "platform": "Started as an HTML5 game built in Phaser; PC, consoles, mobile",
+      "release": "Early access December 2021",
+      "team_size": "Solo at start",
+      "success_signal": "BAFTA-winning (per The Conversation headline); sales 'exploding' on 7 January 2022 after one YouTuber review. No official sales number verified; third-party Gamalytic estimate about 11.8M Steam copies / $38.2M gross (seen 14 Dec 2026).",
+      "source_url": "https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream",
+      "core_loop": "Move only; weapons fire automatically; collect XP gems, pick 1 of 3 upgrades, survive a fixed timer; spend gold on permanent upgrades.",
+      "why_addictive": "One input, constant level-ups, over-the-top treasure-chest reward animation (the only part he attributes to his slot-machine programming background). Built with a free engine and a cheap sprite pack; inspired directly by mobile game Magic Survival. Characters designed from player behaviour (a stand-still character after seeing no-movement challenges).",
+      "main_weakness": "30-minute runs; genre now saturated with clones.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Wordle (Josh Wardle)",
+      "genre": "Daily word puzzle",
+      "platform": "Own website (browser)",
+      "release": "October 2021",
+      "team_size": "Solo",
+      "success_signal": "90 players on 1 Nov 2021, 300,000 nearly two months later; sold to The New York Times for an undisclosed price in the low seven figures (31 Jan 2022)",
+      "source_url": "https://manalens.dev/blog/web-game-success-stories",
+      "core_loop": "One puzzle per day, six guesses, coloured feedback, share the result grid.",
+      "why_addictive": "Scarcity (one a day), spoiler-free shareable result, 2-3 minute session.",
+      "main_weakness": "Figures read via a secondary summary citing the NYT press release; daily format gives few ad impressions per visit.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Digseum (Rat Monthly)",
+      "genre": "Short incremental (artifact excavation), 2D pixel art",
+      "platform": "Steam (PC), $2.99",
+      "release": "9 December 2024",
+      "success_signal": "Third-party Gamalytic estimate, not a developer figure: $722.8K gross (range $525.4K-$920.3K) and about 274.8K copies (range 199.7K-349.8K); 8.3K Steam reviews at 98% positive (seen 14 Dec 2026)",
+      "source_url": "https://gamalytic.com/game/3361470",
+      "core_loop": "Dig up artifacts in short rounds, fill a museum, buy upgrades.",
+      "confidence": "source read"
+     }
+    ],
+    "trends": [
+     {
+      "trend": "Short, run-based incrementals with a skill tree ('Nodebuster-likes') are the fastest small-team route to a hit, but the quality bar is rising",
+      "evidence": "July 2026 Steam best-sellers included Bills Must Be Paid (2 devs, 7 months, 330k units in 20 days) and Sir, We Have an Orc Problem (2 devs, 4 months, 200k units in 20 days). HTMAG: incremental is still a great starter genre but 'the minimum bar to basic success is rising' (better art, a novel twist such as the forced-prestige bill). A Reddit survey of 607 incrementals (title/snippet only, not opened) says they are getting shorter, more are paid, and 67% of the 2025-26 ones are on itch.io.",
+      "source_urls": [
+       "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/",
+       "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+       "https://www.reddit.com/r/gamedev/comments/1y1vl90/i_counted_607_incremental_games_they_are_getting/"
+      ]
+     },
+     {
+      "trend": "Hook by exaggeration: take a proven loop and multiply one variable by 1,000-10,000 instead of mixing genres",
+      "evidence": "Orc Problem = Outhold with 10,000+ enemies, and outsold its inspiration in under a month. HTMAG lists the same pattern in Vampire Survivors (twin-stick shooter with 1,000 enemies), They Are Billions, and 'sort thousands of items' games, and argues genre-mixing doubles the work and splits the audience.",
+      "source_urls": [
+       "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/"
+      ]
+     },
+     {
+      "trend": "Web portal audience is now 'TikTok-like' and half mobile: the first minute decides everything",
+      "evidence": "Blumgi (2026): Poki went from 80/20 desktop/mobile to 50/50; assume the player has never played a game; some young players struggle with a mouse; must support portrait and landscape. Poki 500-player tests: if fewer than 50% pass the first minute, onboarding or fun is not good enough. Vortella: half of players quit at a full-screen text box, even one giving a gift. Third-party Poki guide: weak retention in the first three minutes is the top rejection reason.",
+      "source_urls": [
+       "https://poki.com/blog/developer-spotlight-blumgi-games-part-1",
+       "https://poki.com/blog/developer-spotlight-blumgi-games-part-2",
+       "https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up",
+       "https://app.cinevva.com/guides/publish-game-poki"
+      ]
+     },
+     {
+      "trend": "Simplicity correlates with revenue on web; 'deeper' usually ships as 'more complex' and fails",
+      "evidence": "Blumgi after 12 games: 'It is always my simplest games, often the ones I made the fastest, that make the most money'; his recent deeper game failed. Vortella: every A/B test, the simpler, freer version had longer sessions. Drive Mad dominates its category with two buttons.",
+      "source_urls": [
+       "https://poki.com/blog/developer-spotlight-blumgi-games-part-1",
+       "https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up",
+       "https://gamespace.com/all-articles/news/why-failing-is-part-of-the-fun-in-drive-mad/"
+      ]
+     },
+     {
+      "trend": "Per-build measurement and fast kill decisions replace intuition",
+      "evidence": "Balatro's developer used 1-hour demo retention as his rubric for the hook. Vortella tracked % playing >4 minutes, item clicks and funnel per build across 78 builds. Blumgi: one week on a prototype, get data, continue or stop. Mumpitz and Rike Games both had a prior flop with the same marketing; the game itself made the difference, and a playable demo was the first reliable signal.",
+      "source_urls": [
+       "https://newsletter.gamediscover.co/p/how-balatro-hit-1-million-sales-in",
+       "https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up",
+       "https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/"
+      ]
+     },
+     {
+      "trend": "Free web release as validation, then updates or a paid version",
+      "evidence": "Roottrees: free itch.io browser game earned $3,000 in tips in month one by word of mouth, then a Steam remake earned over $1M. Level Devil went Poki 2023 to Steam 2025. Vortella's post-launch updates lifted average session from about 6 min to over 12 min and pushed it to the largest homepage tile three months after launch.",
+      "source_urls": [
+       "https://howtomarketagame.com/2025/04/28/how-an-itch-io-game-became-a-million-dollar-hit-the-roottrees-are-dead/",
+       "https://www.confreaksandgeeks.com/level-devils-ascent/",
+       "https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up"
+      ]
+     }
+    ],
+    "timeless_mechanics": [
+     "Instant restart after a funny, self-inflicted failure. Classic: arcade one-more-try games and 2000s Flash physics games (from memory). Recent: Drive Mad, 18.1M US plays in 12 months, developer says 'failing is part of the fun, and quick restarts make it easy to try again' (https://gamespace.com/all-articles/news/why-failing-is-part-of-the-fun-in-drive-mad/).",
+     "One-button physics traversal (swing, jump, tilt). Classic: Worms' ninja rope, which Blumgi names as the direct source. Recent: Stickman Hook, 574M Poki plays (https://poki.com/blog/developer-spotlight-blumgi-games-part-1).",
+     "Collect currency, buy a visible upgrade, come back stronger (upgrade loop / skill tree). Classic: Flash-era upgrade games and Cookie Clicker 2013 (from memory). Recent: Bills Must Be Paid, 330k units in 20 days (https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/).",
+     "Pick 1 of 3 upgrades during a run, with build variety large enough to 'break' the game. Classic: roguelike item synergies as in The Binding of Isaac 2011 (comparison made by GameDiscoverCo). Recent: Balatro, 1M sales in under a month (https://newsletter.gamediscover.co/p/how-balatro-hit-1-million-sales-in).",
+     "Survive an escalating horde with minimal input. Classic: arena shooters such as Robotron/Crimsonland (from memory). Recent: Vampire Survivors, built in the HTML5 engine Phaser from a sprite pack (https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream).",
+     "Juice / game feel on every input: easing, squash and stretch, particles, screen shake, 20-80 ms hit-pause, sound. Canonical talks: 'Juice it or lose it' (2012, https://www.youtube.com/watch?v=Fy0aCDmgnxg) and Vlambeer's 'The art of screenshake' (2013, https://www.youtube.com/watch?v=AJdEqssNZ-U); seen via search results, not rewatched. Recent proof: HTMAG credits Bills Must Be Paid's success largely to 'great game feel' on a standard incremental.",
+     "Troll / surprise level design where the reward is the gag. Classic: Pitfall-style minimal platformers and 2000s 'unfair platformer' Flash games (from memory). Recent: Level Devil, 83M Poki plays, solo, no-code (https://www.confreaksandgeeks.com/level-devils-ascent/).",
+     "One daily puzzle with a shareable result. Classic: newspaper crossword habit (from memory). Recent: Wordle, 90 to 300,000 players in nearly two months (https://manalens.dev/blog/web-game-success-stories).",
+     "Meta-progression that unlocks options rather than raw stats. Design consensus in secondary articles: 'prefer options over raw power', make failure productive (https://heroiclabs.com/blog/what-is-meta-progression-in-games/, search excerpt only). Roguelite players on Reddit split on stat-based meta (https://www.reddit.com/r/roguelites/comments/1vydmcp/do_you_guys_actually_like_metaprogression/, title/snippet only)."
+    ],
+    "weak_signals": [
+     "'Players just want to run around in a little world' (then: 'with other people'): Devortel's studio motto after two games doubled engagement by replacing menu/management UI with a controllable character; they point to Monkey Mart and My Perfect Hotel as the same pattern (https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up).",
+     "Forced-prestige / deadline pressure inside incrementals (the 'bill' in Bills Must Be Paid) adds tension to a passive genre; HTMAG singles it out as the innovation (https://howtomarketagame.com/2026/08/20/part-2-the-week-of-the-golden-age/).",
+     "Roblox formats ported to instant-play web (obby, dress-up contest with voting) are being actively requested by Poki's own team (https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up, https://poki.com/blog/how-emolingo-games-built-business-html5-web-games-poki).",
+     "AI-assisted solo development is showing up in hits and in portal submissions: a solo first game reportedly grossed about $1.33M in a week on Steam 'despite gen AI use' (https://www.gamesradar.com/games/roguelike/a-solo-developers-first-game-made-usd1-3-million-on-steam-in-a-week-despite-gen-ai-use/, snippet only; title suggests a slot theme, so not a model for this brief), and a 'vibe coded' web game claims 52,000 plays in 12 days (https://www.facebook.com/groups/132728896890594/posts/3599713213525461/, snippet only).",
+     "CrazyGames 'Basic Launch' runs with ads off as a test phase, and a solo dev reports a breakout there after months of tuning (https://www.reddit.com/r/IndieDev/comments/1tcyyc5/my_first_glance_at_real_success_as_a_solo/ and https://contra.com/community/2BRsL3Yo-estimating-crazy-games-revenue-with-a-web-first, snippets only).",
+     "Short-form video of raw gameplay (10-15 minutes of effort per day) is the main discovery channel for small games; Orc Problem went viral before it had a store page (https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/)."
+    ],
+    "market_gaps": [
+     "The 2025-2026 short-incremental boom is documented on Steam and itch.io, but the portal hits documented here are physics, obby, dress-up and management games. A 5-10 minute run-based 'smash things, buy skill-tree nodes' incremental built mobile-first for web portals looks under-served. Inference from the sources above, not a measured gap; Poki requires a save system and progression, which fits (https://www.gamedeveloper.com/business/the-huge-hidden-web-game-market-no-one-talks-about-and-how-to-get-in-).",
+     "'Multiply by 10,000' spectacle in 2D on the web: mass-entity hooks are proven on Steam (Orc Problem) and Vampire Survivors itself began in Phaser, so the tech is feasible in TypeScript with careful batching (https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/).",
+     "Portrait + landscape, one-thumb games: Blumgi calls supporting both 'a nightmare' but necessary at 50/50 mobile; many desktop-first itch games skip it, so doing it well is a differentiator (https://poki.com/blog/developer-spotlight-blumgi-games-part-2).",
+     "Text-free onboarding: half of Vortella's players left at a text modal even with 8 languages; a game that teaches purely by doing has an edge with a global 12+ audience (https://poki.com/blog/i-quit-my-job-to-make-a-dress-up-web-game-and-it-blew-up).",
+     "Realistic money expectation, to size the project: one developer reported about 1.20 EUR per 1,000 CrazyGames plays across eight older games (2018-era data; https://donislawdev.com/earnings-and-statistics-from-my-8-games-android-ios-webgl/, snippet), and a Game Developer contributor says web game traffic is 'a spike and then a slow death' unless distributed widely. Small scope and several games beat one big game."
+    ],
+    "notes": "Method: 9 search rounds and 13 pages opened via Firecrawl; Reddit pages could not be scraped, so Reddit items are title/snippet only and marked as such. 'source read' means I opened the page cited in source_url. No user memory was available or used.\n\nCaveats on figures:\n- Poki blog numbers are the platform's own success stories, not averages. Blumgi explicitly says his result is not a guarantee and that stricter quality gates now apply.\n- Stickman Hook (574M) and Level Devil (83M) play counts come from a Game Developer contributor article (April 2025) quoting a Poki presentation. That same article contains an obvious error ('700 billion gameplays/month'), so treat its platform-size numbers with care.\n- Blumgi '100M plays in about 2 years' and the Wordle figures were read in a secondary summary (manalens.dev, Nov 2026) that cites the Poki blog and the NYT press release; I did not open those originals.\n- Digseum revenue is a third-party estimate. Vampire Survivors has no verified sales number in this pass. Nodebuster is referenced as the sub-genre's namesake but I found no sourced sales figure, so it is not listed as a game.\n- Classic examples in timeless_mechanics marked 'from memory' are not sourced.\n- I found no GDC talk from 2025-2026 specifically on retention or meta-progression through these searches; the meta-progression points rest on secondary articles.\n\nFit with the brief (2D, TypeScript, 2-10 minute sessions, 12+, no gambling): the most transferable subjects are Drive Mad, Stickman Hook/Blumgi Slime, Level Devil (2D, one or two inputs, level-based) and the Nodebuster-like incremental structure (short timed rounds plus skill tree). Balatro's poker framing and any slot-style reward theming should be avoided; Vampire Survivors' chest animation shows the reward feel can be kept without gambling imagery.\n\nProcess lessons that recur across almost every post-mortem: (1) the idea/hook matters more than marketing, and you know quickly if it has it; (2) ship a playable build early and measure first-minute pass rate and share playing over 4 minutes; (3) cut text and full-screen modals; (4) fix the weakest mechanic rather than adding features; (5) keep scope to 1-4 months so a miss is cheap.\n\nFACT-CHECK PASS (14 Dec 2026). The text above is the original researcher's and is untouched; 'I' there is the original researcher. 7 pages opened and 3 searches run in this pass. No game dropped: nothing was refuted. All main_weakness fields are unchanged.\nCorrected:\n- How Many Dudes?: 242,000 units confirmed on the HTMAG page (opened); confidence raised from 'search snippet' to 'source read'. Wishlist figure corrected from '<500' to the page's 422 in 14 days. Team/time clarified: HTMAG says 7 devs and '1 year to the day' from the jam prototype, while the studio's own quote says 10 months. Added 308K launch wishlists and 2h02 demo median from the same page; price $14.99.\n- A Game About Digging A Hole: 1M copies at 4.99 EUR confirmed on the GamesMarket page (opened, published 13 June 2025); confidence raised to 'source read'. Team size corrected from 'tiny team (not verified)' to one developer in three to four weeks, per that page. The 250,000-in-first-week figure is not on that page (it says 220,000 in five days); it is confirmed only by search snippets of the publisher press release and a 14 Feb 2025 news item, and is labelled so.\n- Digseum: Gamalytic page opened; estimate is now $722.8K (range $525.4K-$920.3K), not $720.5K ($523.7K-$917.2K), the estimate drifts daily. Added developer (Rat Monthly), release date (9 Dec 2024), price ($2.99), estimated copies and review count. Confidence raised to 'source read', but it remains a third-party model estimate, not a reported sales figure.\n- Wordle: '90 players on 1 Nov, 300,000' confirmed by an NPR snippet quoting the NYT release; wording corrected from 'about two months later' to 'nearly two months later' and price to 'undisclosed, in the low seven figures'. The source_url is still a secondary summary.\n- Vampire Survivors: still no official sales number; added Gamalytic's third-party estimate (about 11.8M Steam copies, $38.2M gross) seen on the Digseum page, to replace 'no number'.\nConfirmed unchanged by opening the source (the 5 most decision-relevant figures):\n- Bills Must Be Paid: $163,842 first 24 hours, 330,000 units in 20 days, 2 devs, 7 months, launch 29 July 2026, $6.99.\n- Sir, We Have an Orc Problem: $361,657 first 24 hours, 200,000 units in 20 days, 2 devs, a bit more than 4 months, demo median 1h26.\n- Drive Mad: 18.1M plays, over US$1M global revenue, 23.2% share, Poki Score 10.0, live since July 2022. Note the article is a news write-up of Poki's own report, and the 18.1M is US plays only.\n- Vortella's Dress Up: 5M plays in month one at 6m28s; 16M plays/month, 460k DAU, 12m40s as of May 2025; 78 playtest builds; about 51% staying over 4 minutes at launch.\n- Stickman Hook 574M / Level Devil 83M: confirmed only as a search snippet of the Game Developer article, which is the real source of both numbers. The source_url fields for these two entries point to other pages that I did not reopen, so their 'source read' label rests on the original researcher's reading; the play counts themselves are single-sourced.\nNot re-checked in this pass: Emolingo, Roottrees, Balatro figures, the Blumgi '100M plays' figure, and the Level Devil likes/views figures (all carried over as the original researcher reported them).\nNew fact for the Nodebuster caveat above: Gamalytic's third-party estimate for Nodebuster (released 13 Aug 2024, $2.99) is about 432.7K copies and $1.1M gross, seen on the Digseum page 14 Dec 2026. Comparable short incrementals on the same page: Tower Wizard about 455K copies / $1.2M, A Game About Feeding A Black Hole about 284K / $1.4M, Astro Prospector about 169K / $653K (all estimates).\nNo user memory was available or used in this pass."
+   },
+   "verified": true
+  },
+  {
+   "angle": "demand",
+   "data": {
+    "games": [
+     {
+      "name": "The King is Watching",
+      "genre": "Roguelite stratégie / gestion (2D)",
+      "platform": "Navigateur (GX.games, prototype jam Ludum Dare 54) puis Steam",
+      "release": "Jam 2023, Steam 2025",
+      "team_size": "Petit studio (Hypnohead) + éditeur tinyBuild",
+      "success_signal": "2 millions+ de parties sur la version navigateur GX.games, puis 600 000+ ventes Steam (blog GameMaker, 9 juillet 2026)",
+      "source_url": "https://gamemaker.io/blog/the-king-is-watching-tinybuild",
+      "core_loop": "Les bâtiments ne produisent que dans la zone que le roi regarde : on déplace un regard limité sur une grille, on produit, on survit aux vagues, on recommence.",
+      "why_addictive": "Un seul twist lisible en 5 secondes qui structure tout le design ; effet 'encore une partie' présent dès le prototype (critère n.1 cité par l'éditeur).",
+      "main_weakness": "Le design puzzle d'origine s'essoufflait après quelques heures ; il a fallu pivoter en roguelite pour la rejouabilité.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Sir, We Have an Orc Problem",
+      "genre": "Tower defense incrémental à physique de masse (2D)",
+      "platform": "Steam (prototype montré en shorts/TikTok, playtest ouvert)",
+      "release": "Juillet 2026",
+      "team_size": "2 développeurs, 4 mois",
+      "success_signal": "361 657 $ brut en 24 h (confirmé par HowToMarketAGame, 18 août 2026, qui ajoute 200 000 unités en 20 jours et 150 000 wishlists au lancement) ; pic de 7 684 joueurs simultanés selon le post du dev (fin juillet 2026)",
+      "source_url": "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+      "core_loop": "Placer des tourelles, regarder 10 000+ ennemis se faire broyer par la physique, acheter des améliorations permanentes, relancer.",
+      "why_addictive": "Spectacle de masse immédiatement 'clipable' (vidéos courtes à 100k+ vues avant même la page Steam) + progression incrémentale éprouvée (inspiré d'Outhold).",
+      "main_weakness": "Zéro histoire/musique, tout repose sur le gameplay ; demande une vraie optimisation de performance (devs avec 10 ans d'expérience).",
+      "confidence": "source read"
+     },
+     {
+      "name": "Project P.I.T.T.",
+      "genre": "Bac à sable physique + automatisation légère + progression incrémentale (3D)",
+      "platform": "itch.io (alpha téléchargeable) puis Steam",
+      "release": "19 août 2026",
+      "team_size": "Développeur solo (Froke), premier jeu, environ 1 an ; édité par Pretty Soon",
+      "success_signal": "50 000+ copies et 400 000 $+ brut en cinq jours ; 22 000 copies en 24 h ; environ 120 000 wishlists au lancement (chiffres du dev, repris par dlcompare le 24 août 2026)",
+      "source_url": "https://www.dlcompare.com/gaming-news/the-strange-success-story-behind-project-pitt",
+      "core_loop": "Porter des canards en caoutchouc dans un trou, puis automatiser le transport avec des machines physiques, débloquer des améliorations.",
+      "why_addictive": "Objectif compris sans texte (un gros trou au milieu), physique imprévisible, système de combo qui récompense les lots.",
+      "main_weakness": "Avis tombés de 92 % à 78 % : bugs bloquants, événement punitif qui détruisait les constructions, playtest trop étroit. 3D, donc hors périmètre direct.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Bills Must Be Paid",
+      "genre": "Incrémental actif court",
+      "platform": "Steam (page et démo sur itch.io) ; version mobile payante annoncée pour le 1er novembre 2026",
+      "release": "29 juillet 2026",
+      "team_size": "Petite équipe (nom du studio non revérifié)",
+      "success_signal": "600 000+ copies sur Steam entre le 29 juillet et le 26 octobre 2026, dont 100 000 en 72 h (communiqué de presse de l'éditeur, 26 oct. 2026) ; 13 865 avis Steam (incrementalgames.net, 14 déc. 2026)",
+      "source_url": "https://www.gamespress.com/600000-selling-Steam-hit-Bills-Must-Be-Paid-comes-to-mobile-on-Novembe",
+      "core_loop": "Casser des tirelires pour payer ses factures, faire faillite, repartir avec des améliorations permanentes ; fini en 5-7 h.",
+      "why_addictive": "Explosions de pièces très satisfaisantes, 'on débranche le cerveau', chaque échec rend la partie suivante plus facile, 100 % atteignable.",
+      "main_weakness": "Jugé court pour son prix par certains ; cloné (assets compris) deux mois avant sa sortie selon Polygon.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Slotbound",
+      "genre": "Défense roguelite à machine à sous + auto-battler",
+      "platform": "Steam (Windows, Mac) ; moteur LÖVE",
+      "release": "Mi-novembre 2026 (date exacte du 13 non écrite dans l'article)",
+      "team_size": "Solo, premier jeu, code presque entièrement écrit par IA (divulgué), environ 13 mois (début le 17 oct. 2025)",
+      "success_signal": "200 000+ copies et 1 332 409 $ brut en une semaine ; 100 000+ wishlists avant la sortie ; pic de 447 joueurs le premier jour de la démo (Inven Global, 23 nov. 2026, chiffres fournis par le dev)",
+      "source_url": "https://www.invenglobal.com/articles/29038/slotbound-sold-200000-copies-made-solo-by-first-time-developer",
+      "core_loop": "Faire tourner une machine à sous 3x3 pour invoquer des unités (trois lances alignées = un lancier), absorber ou améliorer les unités faibles, tenir face aux vagues ; 6 champs de bataille puis mode sans fin.",
+      "why_addictive": "Le dev dit avoir écarté toute idée qui diluait l'unique 'frisson' central (faire tourner pour bâtir une armée) ; rareté des gros lots préservée malgré les plaintes.",
+      "main_weakness": "Esthétique de jeu d'argent : incompatible avec la contrainte 'pas de gambling' ; à retenir pour la méthode (un seul coeur de fun, démo virale), pas pour le thème.",
+      "confidence": "source read"
+     },
+     {
+      "name": "enclose.horse",
+      "genre": "Puzzle quotidien d'optimisation sur grille",
+      "platform": "Navigateur (desktop + mobile), gratuit, sans compte",
+      "release": "29 décembre 2025",
+      "team_size": "2 développeurs",
+      "success_signal": "Environ 15 000 joueurs actifs quotidiens (blog des devs, mars 2026)",
+      "source_url": "https://enclose.horse/blog/how-we-design-daily-puzzles",
+      "core_loop": "Une grille par jour, identique pour tous : poser un nombre limité de murs pour enclore la plus grande surface autour du cheval ; une seule soumission, puis histogramme des scores.",
+      "why_addictive": "Rendez-vous quotidien, essai unique qui crée un enjeu, comparaison sociale, moment 'aha' ; niveaux communautaires entre deux puzzles.",
+      "main_weakness": "Exige de produire/valider un puzzle par jour ; rétention dépendante de la variété plus que de la difficulté.",
+      "confidence": "source read"
+     },
+     {
+      "name": "dialed.gg",
+      "genre": "Mini-jeu de mémoire des couleurs avec défi entre amis",
+      "platform": "Navigateur",
+      "release": "Février 2026",
+      "team_size": "Solo (apparemment)",
+      "success_signal": "Post le plus voté de l'année sur r/WebGames : 325 votes, 167 commentaires (fév. 2026) ; 'millions de parties' affirmé par un site tiers non fiable, non retenu",
+      "source_url": "https://www.reddit.com/r/WebGames/comments/1r8pc7t/a_dumb_game_i_made_that_shows_its_not_easy_to/",
+      "core_loop": "On montre 5 couleurs, on les recrée de mémoire avec des curseurs teinte/saturation/luminosité, on obtient un score à partager.",
+      "why_addictive": "Règle comprise en 3 secondes, 'c'est plus dur que tu crois', score partageable qui lance un défi.",
+      "main_weakness": "Très peu de profondeur ; difficile à monétiser et à faire durer.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Count Your Clones",
+      "genre": "Puzzle-plateforme 2D à boucle temporelle (coop avec soi-même)",
+      "platform": "Navigateur / itch.io (GMTK Game Jam 2026)",
+      "release": "Juillet 2026",
+      "team_size": "4 personnes, 4 jours",
+      "success_signal": "Classé 1er des 'Mark's Favourites' sur 10 508 jeux ; créativité 4,579/5 (résultats du 31 juillet 2026)",
+      "source_url": "https://itch.io/jam/gmtk-jam-2026/results",
+      "core_loop": "On explore 6 secondes, on meurt, on recommence pendant que ses anciens soi rejouent leurs actions (tenir une plaque, ouvrir une porte) ; plus tard on peut tirer sur ses clones pour annuler leurs actions.",
+      "why_addictive": "Chaque boucle courte est une petite planification ; le joueur fabrique ses propres outils.",
+      "main_weakness": "Devient illisible quand des dizaines de clones encombrent l'écran (dixit Mark Brown).",
+      "confidence": "source read"
+     },
+     {
+      "name": "Veggie Brawl",
+      "genre": "Auto-battler avec enchères",
+      "platform": "itch.io (GMTK Game Jam 2026)",
+      "release": "Juillet 2026",
+      "team_size": "Équipe de jam",
+      "success_signal": "Sélectionné dans les 20 favoris de Mark Brown parmi 10 508 jeux (8 août 2026) ; aucun chiffre de parties publié",
+      "source_url": "https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+      "core_loop": "10 combattants mis aux enchères ; le prix descend avec un compte à rebours, on arrête l'horloge pour acheter avant l'adversaire avec 1 000 de budget, puis on regarde le combat automatique.",
+      "why_addictive": "Tension d'enchère descendante (payer moins contre se faire doubler) : décision courte et lisible avant une résolution passive.",
+      "main_weakness": "Demande une IA adverse ou du multijoueur crédible ; équilibrage des valeurs délicat.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Major Moo's Moonbound Milky Way Mission",
+      "genre": "Construction sous chrono + lancement + améliorations (type 'launch game')",
+      "platform": "itch.io (GMTK Game Jam 2026)",
+      "release": "Juillet 2026",
+      "team_size": "Équipe de jam",
+      "success_signal": "Dans les 20 favoris de Mark Brown et dans les 'ranked 1st' des résultats, sur 10 508 jeux (août 2026)",
+      "source_url": "https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+      "core_loop": "Assembler une fusée en quelques secondes avant le décollage, voler le plus haut possible, gagner de l'argent, acheter chrono plus long / carburant / solidité, recommencer.",
+      "why_addictive": "Mark Brown : 'j'y ai passé beaucoup de temps, terriblement addictif de s'approcher un peu plus de la lune' ; sessions de moins d'une minute.",
+      "main_weakness": "Prototype de jam, contenu limité ; formule proche des vieux jeux Flash de lancement.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Ants Took the Kitchen",
+      "genre": "Incrémental relaxant",
+      "platform": "Démo navigateur itch.io puis démo Steam",
+      "release": "Démo 2026, jeu complet à venir",
+      "team_size": "Solo",
+      "success_signal": "11 000+ parties de la démo navigateur itch.io (post du dev, août 2026)",
+      "source_url": "https://www.reddit.com/r/incremental_games/comments/1vgnrkf/over_11000_itchio_players_helped_me_improve_my/",
+      "core_loop": "Faire grandir une colonie de fourmis dans une cuisine, étape par étape, via des améliorations.",
+      "why_addictive": "Thème mignon et lisible ; le dev a utilisé les données de jeu anonymes pour corriger progression, clarté et grind final.",
+      "main_weakness": "Commentaires : 'très générique, incrémental standard sans rien de distinctif' ; les étapes séparées déplaisent à certains.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Lyca",
+      "genre": "Petit incrémental relaxant",
+      "platform": "Steam",
+      "release": "Avril 2025",
+      "team_size": "Solo, 4 mois",
+      "success_signal": "40 000+ copies et 150 000 $ brut en 6 mois sur Steam (postmortem du dev, 16 oct. 2025)",
+      "source_url": "https://www.reddit.com/r/gamedev/comments/1o8bi65/postmortem_for_lyca_a_tiny_incremental_game_i/",
+      "core_loop": "Incrémental court et calme : la louve Lyca court sur une terre aride qu'on transforme en prairie (description de l'éditeur vue en extrait de recherche ; boucle détaillée non lue).",
+      "why_addictive": "Non vérifié au-delà du positionnement 'petit, relaxant, finissable' ; un commentaire salue le prix bas adapté à un jeu simple.",
+      "main_weakness": "Non vérifié.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Node Farm / Node Math",
+      "genre": "Usine/incrémental à base de noeuds (2D vectoriel)",
+      "platform": "Prototype de jam sur itch.io puis Steam",
+      "release": "Nov. 2024 et oct. 2025",
+      "team_size": "Solo, après le travail (2-5 h/jour)",
+      "success_signal": "Node Farm : 16 504 unités, 102 222 $ net ; Node Math : 12 661 unités, 60 535 $ net (postmortem 2026)",
+      "source_url": "https://www.reddit.com/r/gamedev/comments/1vzydwc/3_years_3_finished_games_150k_net_revenue/",
+      "core_loop": "Relier des noeuds de production, transformer et vendre au marché, racheter des noeuds pour optimiser la chaîne.",
+      "why_addictive": "Optimisation logistique en version cosy et accessible ; une mécanique expérimentale nouvelle par jeu.",
+      "main_weakness": "Le troisième jeu (Node Crown) n'a que 676 wishlists : la formule seule ne garantit rien.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Scritchy Scratchy",
+      "genre": "Incrémental de cartes à gratter",
+      "platform": "Navigateur (itch.io) + Steam",
+      "release": "2026",
+      "team_size": "Funday Games (petit studio)",
+      "success_signal": "17 758 avis Steam, 3e incrémental le plus commenté du catalogue (déc. 2026) ; 929 notes à 4,7/5 sur itch.io",
+      "source_url": "https://incrementalgames.net/state-of-incremental-games",
+      "core_loop": "Gratter des cartes, gagner, améliorer ses cartes et son grattage, automatiser.",
+      "why_addictive": "Geste tactile très satisfaisant (gratter) + révélation de récompense.",
+      "main_weakness": "Thème de jeu d'argent : hors contraintes ; à retenir pour le geste tactile, pas pour le thème.",
+      "confidence": "source read"
+     },
+     {
+      "name": "Every Last Grain (démo)",
+      "genre": "Incrémental de 'nettoyage' / destruction",
+      "platform": "Navigateur (itch.io)",
+      "release": "2026 (démo officielle)",
+      "team_size": "Workify Games (petite équipe)",
+      "success_signal": "827 notes à 4,8/5, 3e des jeux web 'Incremental' les mieux notés sur itch.io (page lue le 14 déc. 2026)",
+      "source_url": "https://itch.io/games/top-rated/platform-web/tag-incremental",
+      "core_loop": "Vider un désert cuillère par cuillère, puis améliorer ses outils (description de la page ; jeu non testé).",
+      "why_addictive": "Fantasme de tout nettoyer avec un progrès visible à l'écran, même veine que les jeux de creusage.",
+      "main_weakness": "Non vérifié.",
+      "confidence": "source read"
+     }
+    ],
+    "trends": [
+     {
+      "trend": "L'incrémental court, actif et finissable (moule Nodebuster) est devenu le format dominant, mais il est saturé",
+      "evidence": "Catalogue incrementalgames.net (relu le 14 déc. 2026, chiffres confirmés) : 440 sorties en 2026 contre 161 en 2025 et 46 en 2024 ; 24 % des sorties 2026 sont 'courtes/finissables' contre 8 % en 2018-2021 (mais 33 % en 2025 : la part baisse) ; 44 % payantes contre 9 % pour 2020 et avant ; 57 % jouables en navigateur ; 53 % des jeux 2025-2026 sur itch.io. Le site précise que son catalogue penche vers les sorties récentes et bien reçues. Côté joueurs : 'Everyone is making incrementals' (712 votes, r/indiegames, nov.-déc. 2026) ; commentaire le plus voté du fil des '607 jeux' : il y en a trop et la plupart sont mauvais.",
+      "source_urls": [
+       "https://incrementalgames.net/state-of-incremental-games",
+       "https://www.reddit.com/r/gamedev/comments/1y1vl90/i_counted_607_incremental_games_they_are_getting/",
+       "https://incrementalatlas.com/guides/new-incremental-games-2026/"
+      ]
+     },
+     {
+      "trend": "Rejet massif de l''AI slop' dans les communautés de joueurs : divulgation obligatoire et suppression des posts",
+      "evidence": "r/incremental_games impose la divulgation IA (code/graphismes/texte/sons) : 1 142 votes, 671 commentaires (2026) ; fil 'instant ban' à 698 votes ; r/WebGames adopte une règle anti-slop (150 votes, nov. 2026) ; r/roguelites réclame un flair IA (144 votes, déc. 2026). Steam : 1 656 sorties en une semaine fin octobre 2026 (record précédent 757), surtout attribué aux outils de code IA. Contre-exemple vérifié : Slotbound, code presque entièrement écrit par IA et divulgué sur la page Steam, a vendu 200 000 copies en une semaine. Conséquence directe pour un dev assisté par IA : divulguer honnêtement et soigner la finition, sinon pas de canal Reddit.",
+      "source_urls": [
+       "https://www.reddit.com/r/incremental_games/comments/1tublm5/generative_ai_disclosure_is_now_required_for_all/",
+       "https://www.reddit.com/r/WebGames/comments/1y1cbks/on_ai_slop_enough_is_enough/",
+       "https://www.geeky-gadgets.com/steam-ai-release-surge/",
+       "https://www.invenglobal.com/articles/29038/slotbound-sold-200000-copies-made-solo-by-first-time-developer"
+      ]
+     },
+     {
+      "trend": "Le puzzle quotidien 'une grille pour tous, un seul essai' reste ce qui perce le mieux sur le web gratuit",
+      "evidence": "enclose.horse : environ 15 000 joueurs quotidiens trois mois après son lancement (confirmé). Dans le top annuel de r/WebGames (lu le 14 déc. 2026) : Gerrymandle, Lawndle, Magellan, Housle, Urinal Game, Beat The Couch, dialed.gg en tête (325 votes). Presque tous : sans compte, règle en une phrase, score comparable ou partageable.",
+      "source_urls": [
+       "https://enclose.horse/blog/how-we-design-daily-puzzles",
+       "https://www.reddit.com/r/WebGames/comments/1r8pc7t/a_dumb_game_i_made_that_shows_its_not_easy_to/"
+      ]
+     },
+     {
+      "trend": "Le prototype web gratuit sert de test de marché avant toute version commerciale",
+      "evidence": "The King is Watching : 2 M de parties navigateur puis 600k ventes (confirmé ; l'éditeur l'a repéré parce qu'il était en tendance sur GX.games). Project P.I.T.T. : un post r/incremental_games fait passer l'alpha itch de 50-100 à 4 000 téléchargements/jour et les wishlists de 1k à 10k en une semaine. Ants Took the Kitchen : 11 000 parties de démo web. HowToMarketAGame (mai 2025) : 'je n'ai vu aucun jeu mal reçu sur itch réussir ensuite sur Steam' ; conseil : faire plusieurs prototypes d'un à deux mois.",
+      "source_urls": [
+       "https://gamemaker.io/blog/the-king-is-watching-tinybuild",
+       "https://www.reddit.com/r/gamedev/comments/1vwq48t/my_first_game_sold_50k_copies_and_yet_i_still/",
+       "https://howtomarketagame.com/2025/05/22/more-games-that-made-the-itch-io-to-steam-transition/"
+      ]
+     },
+     {
+      "trend": "Hybrides 'incrémental + autre genre' avec spectacle physique clipable en vidéo courte",
+      "evidence": "Sir, We Have an Orc Problem (tower defense incrémental, 10 000+ ennemis) : vidéos courtes à 100k vues avant la page Steam, 361 657 $ en 24 h, 200 000 unités en 20 jours (confirmé). Nuance : l'auteur de HowToMarketAGame déconseille le mélange de genres et recommande plutôt de prendre un succès et de multiplier un élément par 10 000. Jams 2026 : Plink Plonk ('Balatro pachinko', mention GMTK), Technicolor Tilt (flipper roguelike avec mode idle, js13k 2026), PlinkIdle sur Steam (avis mitigés : progression tardive lente). Un deckbuilder incrémental annonce 16 675 $ en 24 h (extrait de recherche).",
+      "source_urls": [
+       "https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/",
+       "https://www.reddit.com/r/gamedev/comments/1v9z4vi/we_made_361657_gross_revenue_in_the_first_24/",
+       "https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+       "https://wavedash.com/games/technicolor-tilt-js13k-version"
+      ]
+     },
+     {
+      "trend": "Les jams battent des records et l'écosystème web se structure autour de nouvelles plateformes",
+      "evidence": "GMTK 2026 : 37 000 inscrits, 10 508 jeux, 223 337 notes, plus grande jam devant la Global Game Jam ; Godot dépasse Unity. js13kGames 2026 : record de 317 jeux. Gamedev.js Jam 2026 : record de 495 jeux, sponsors YouTube Playables, Wavedash, Poki. Ludum Dare s'arrêtera en octobre 2028 (extrait de recherche).",
+      "source_urls": [
+       "https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+       "https://itch.io/jam/gmtk-jam-2026/results",
+       "https://gamedevjs.com/competitions/gamedev-js-jam-2026-winners-announced/",
+       "https://gamedevjs.com/competitions/js13kgames-2026-winners-closer-look/"
+      ]
+     }
+    ],
+    "timeless_mechanics": [
+     "Boucle 'run court -> monnaie -> amélioration permanente -> run un peu meilleur' : présente dans Major Moo, Drill Dracula, My Hand is a Gun (GMTK 2026) ; Mark Brown lui-même : 'voilà pourquoi tant de jeux font monter les chiffres, je me suis fait avoir'. https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+     "Un état de fin : 'l'état final donne un sens à chaque amélioration au-delà d'un plus gros chiffre' (commentaires du fil des 607 jeux, nov. 2026). https://www.reddit.com/r/gamedev/comments/1y1vl90/i_counted_607_incremental_games_they_are_getting/",
+     "Un seul twist lisible qui structure tout le jeu (regard du roi ; trou + canards ; murs + cheval) : critère n.1 de l'éditeur tinyBuild avec l'envie de rejouer le lendemain. https://gamemaker.io/blog/the-king-is-watching-tinybuild",
+     "Compréhension sans tutoriel ni Discord : 'devoir aller sur le Discord pour comprendre le jeu ne devrait pas exister' (958 votes, r/incremental_games, mars 2026). https://www.reddit.com/r/incremental_games/comments/1rjt5vs/needing_a_games_discord_to_actually_understand/",
+     "Gestes tactiles satisfaisants (casser, gratter, creuser, vider) avec retour visuel massif : Bills Must Be Paid, Scritchy Scratchy, Every Last Grain, Idle Breakout (976 notes) dans les mieux notés web. https://itch.io/games/top-rated/platform-web/tag-incremental",
+     "Score comparable et partageable sur un défi identique pour tous (histogramme, classement) : enclose.horse, dialed.gg. https://enclose.horse/blog/how-we-design-daily-puzzles",
+     "Thème cosy et lisible : 'plant daddy' reste le jeu web incrémental le mieux noté d'itch (1 775 notes, 4,7/5) ; le tag Cozy passe de 8 % à 18 % des sorties. https://incrementalgames.net/state-of-incremental-games"
+    ],
+    "weak_signals": [
+     "Enchère descendante comme phase de draft d'un auto-battler (Veggie Brawl) : 'twist brillant sur le genre' selon Mark Brown ; aucun jeu commercial connu ne l'exploite. https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+     "Coopérer avec ses propres boucles passées en cycles de 6 secondes (Count Your Clones, 1er favori GMTK 2026) : format naturellement adapté aux sessions de 2-10 min. https://itch.io/jam/gmtk-jam-2026/results",
+     "Incrémental 'inversé' ou de destruction : Unharvest (fermage inversé, 7 déc. 2026), Deforest a Planet (15 déc. 2026), Every Last Grain, parodie solo de r/place où l'on joue le Vide. https://incrementalatlas.com/guides/new-incremental-games-2026/",
+     "Flipper/pachinko + roguelike + mode idle : Technicolor Tilt (js13k 2026, tactile, 13 Ko), Plink Plonk (GMTK), PlinkIdle (Steam, avis mitigés, donc place pour une meilleure exécution). https://wavedash.com/games/technicolor-tilt-js13k-version",
+     "Roguelike de dominos (aligner, pousser le premier, renverser une armée) : post dev à 73 votes sur r/roguelites, déc. 2026 ; physique 2D simple et très clipable. https://www.reddit.com/r/roguelites/",
+     "Programmation à instructions limitées (Some Reassembly Required : 10 instructions, 2 bras, favori n.1 réel de Mark Brown) ; 'Videogame Automation Engineer' à 722 votes sur r/indiegames ; The Farmer Was Replaced à 9 949 avis. https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+     "Micro-jeux à attention divisée sous chrono (Dexfusal, 11:59, By the Numbers) : format court, drôle, mobile-friendly. https://gmtk.substack.com/p/my-favourite-games-from-gmtk-game-50b",
+     "Clonage en quelques semaines dès qu'un clip devient viral (8 copies de Needle in a Haystack Simulator avant la sortie de l'original ; Bills Must Be Paid cloné avant lancement ; Slotbound copié deux fois en Chine avant sa sortie) : publier vite la version jouable plutôt que teaser longtemps. https://www.geeky-gadgets.com/steam-ai-release-surge/",
+     "Wavedash et YouTube Playables deviennent des débouchés web à côté de CrazyGames/Poki (catégorie dédiée à js13k 2026, sponsors platine de Gamedev.js Jam). https://gamedevjs.com/competitions/gamedev-js-jam-2026-winners-announced/",
+     "'Prendre un succès et multiplier un élément par 10 000' plutôt que mélanger deux genres : méthode d'Orc Problem (Outhold + 10 000 ennemis), recommandée par HowToMarketAGame (août 2026). https://howtomarketagame.com/2026/08/18/the-week-of-the-golden-age/"
+    ],
+    "market_gaps": [
+     "Incrémental court (2-5 h) avec classement de temps de complétion ou départs aléatoires : demandé explicitement ('j'adorerais optimiser mon chemin et voir qu'un fou l'a fini en 42 minutes'), personne ne le fait bien. https://www.reddit.com/r/gamedev/comments/1y1vl90/i_counted_607_incremental_games_they_are_getting/",
+     "Incrémentaux navigateur réellement gratuits, sans harcèlement pub ni achats : 'tous les gratuits que j'ai joués sont des jeux-service avec pubs et packs premium, lesquels sont vraiment gratuits ?'. À concilier avec une monétisation pub CrazyGames discrète (pub récompensée facultative). Même fil.",
+     "Jeu web gratuit, artisanal et honnête sur l'usage de l'IA : les subreddits purgent le slop, donc un jeu poli, original et correctement étiqueté a moins de concurrence visible qu'il n'y paraît. https://www.reddit.com/r/WebGames/comments/1y1cbks/on_ai_slop_enough_is_enough/",
+     "Contrôles souris/tactile seuls pour les incrémentaux web : 'WASD = non merci' (12 votes) et recherche par filtre 'Play in browser' + tag Incremental ; public partagé entre ceux qui veulent du court et ceux qui filtrent les jeux de 1-2 h, d'où l'intérêt d'un mode sans fin après la fin (ajouté après coup par Pibcremental et Unharvest). https://www.reddit.com/r/incremental_games/comments/1xh1qap/i_have_mastered_the_ancient_art_of_finding/",
+     "Incrémental avec une vraie identité mécanique : la critique type d'un jeu correct est 'très générique, standard, rien de distinctif' ; les succès ont tous un verbe physique propre (casser des tirelires, jeter des canards, noyer des orcs). https://www.reddit.com/r/incremental_games/comments/1vgnrkf/over_11000_itchio_players_helped_me_improve_my/",
+     "Format quotidien hors jeux de mots/géographie : peu de puzzles quotidiens à base d'action courte ou de mini-run roguelite à graine commune avec histogramme ; le modèle enclose.horse (essai unique + distribution des scores) est transposable. https://enclose.horse/blog/how-we-design-daily-puzzles",
+     "Roguelites simples mais profonds à runs courts : Dicevaders cité comme 'du crack, simple avec beaucoup de profondeur', seul regret 'trop vite complété' (fil des favoris 2026 de r/roguelites). https://www.reddit.com/r/roguelites/comments/1y8hpi9/as_2026_starts_to_wrap_upyour_favorite_roguelite/"
+    ],
+    "notes": "Méthode : recherche web Firecrawl + lecture des pages ; Reddit n'étant pas lisible directement, les fils ont été lus via le fournisseur de données Reddit (posts + commentaires principaux), donc 'source read' signifie texte du post réellement lu. Rien ne vient de la mémoire utilisateur (aucune note trouvée) ; aucune donnée personnelle envoyée.\n\nLimites honnêtes :\n- Les jeux de jam 2026 (Count Your Clones, Veggie Brawl, Major Moo) n'ont pas de chiffres de parties publiés : le signal est leur classement/sélection parmi 10 508 jeux, pas une preuve de demande commerciale.\n- Aucun jeu de jam 2026 n'a encore de conversion commerciale documentée (trop tôt) ; le meilleur cas complet jam -> navigateur -> succès reste The King is Watching.\n- Vainqueurs js13k 2026 (Spectral Horn, Panzercorn, HueCorn) et Ludum Dare 59 (Boba's Love Story, Signal Garden, ce dernier tagué horreur) identifiés mais non joués ni décrits : exclus de la liste faute de boucle vérifiée.\n- Lyca et Slotbound : chiffres vus seulement en extrait de recherche. Le chiffre '100k copies en 72 h' de Bills Must Be Paid vient d'un titre de vidéo du dev (extrait).\n- Les deux plus gros succès récents (Slotbound, Scritchy Scratchy) reposent sur une esthétique de jeu d'argent, exclue par le cahier des charges.\n- Les chiffres de vente sont presque tous Steam/payant ; pour le web gratuit, les seuls chiffres solides sont 2 M de parties (GX.games), 15 000 joueurs/jour (enclose.horse) et 11 000 parties (démo itch). Les revenus pub web n'ont pas été couverts par cet angle.\n- Le fil 'Everyone is making incrementals' (712 votes) n'a pas pu être ouvert ; seul son titre et son score sont attestés.\n- incrementalgames.net affiche 991 jeux et 24 % de 'courts' alors que le post Reddit de son auteur (nov. 2026) disait 607 jeux et 35 % : le catalogue a grossi, j'ai retenu les chiffres de la page lue le 14 déc. 2026.\n\nLecture pour le choix du concept : la demande la plus nette et la moins bien servie, compatible web 2D / 2-10 min / solo, est un jeu à verbe physique très satisfaisant, compris sans texte, avec une fin atteignable et un défi comparable (quotidien ou temps de complétion), publié tôt en prototype web gratuit et étiqueté honnêtement sur l'usage de l'IA.\n\n--- Contre-vérification du 14 déc. 2026 (ce bloc remplace la ligne ci-dessus sur Lyca, Slotbound et Bills Must Be Paid) ---\nAucun jeu retiré : rien n'a été réfuté. Pages rouvertes : 9.\n- Slotbound : confirmé par lecture de l'article Inven Global (200 000+ copies, 1 332 409 $ brut en une semaine, chiffres fournis par le dev). Confiance passée à 'source read'. Corrigé : durée de développement d'environ 13 mois et non 11 (début le 17 oct. 2025 ; 11 mois est le moment des 100 000 wishlists) ; boucle de jeu désormais décrite d'après l'article ; la date exacte du 13 novembre n'est pas dans l'article.\n- Lyca : confirmé par lecture du post du dev (40 000+ copies en 6 mois). Corrigé : le brut est de 150 000 $ ; le chiffre '30 000 unités / 120 000 $ en sept. 2025' n'a pas été retrouvé et est supprimé. Confiance passée à 'source read'.\n- Bills Must Be Paid : chiffre fortement sous-estimé. Corrigé en 600 000+ copies sur Steam (communiqué de presse du 26 oct. 2026, extrait public lu ; le texte complet est derrière une connexion) ; les 100 000 en 72 h sont confirmés par ce communiqué et par le titre d'une annonce Steam officielle. Date de sortie précisée : 29 juillet 2026. Le nom de studio 'Rike Games' n'a pas été revérifié.\n- Sir, We Have an Orc Problem : 361 657 $ en 24 h confirmé par une seconde source (HowToMarketAGame, 18 août 2026), qui ajoute 200 000 unités en 20 jours ; URL source remplacée par cette page lisible. Le pic de 7 684 joueurs n'apparaît que dans le post du dev (vu en extrait de recherche).\n- Project P.I.T.T. : 50 000 copies, 400 000 $+, 22 000 en 24 h et 120 000 wishlists confirmés par dlcompare (24 août 2026), qui reprend les déclarations du dev. Corrigé : 'en cinq jours' plutôt que 'moins d'une semaine' ; le jeu a un éditeur (Pretty Soon), il n'est donc pas auto-édité.\n- The King is Watching : 2 millions+ de parties GX.games et 600 000+ ventes Steam confirmés mot pour mot sur le blog GameMaker.\n- enclose.horse : 'environ 15 000 joueurs actifs quotidiens' confirmé sur le blog des devs (mars 2026) ; chiffre auto-déclaré, sans source tierce.\n- incrementalgames.net : 991 jeux, 440/161/46 sorties, 24 %, 44 %, 57 %, 53 % et les comptes d'avis Steam (13 865 et 17 758) confirmés. Nuance ajoutée : la part des jeux 'courts' était de 33 % en 2025, elle recule donc en 2026.\n- Non revérifiés dans cette passe (déjà marqués 'source read' par la recherche initiale) : dialed.gg, les trois jeux GMTK, Ants Took the Kitchen, Node Farm / Node Math, les notes itch.io de Scritchy Scratchy et Every Last Grain, et tous les scores de votes Reddit.\n- Tous les chiffres de vente restent des déclarations de développeurs ou d'éditeurs ; aucun n'est audité de façon indépendante."
+   },
+   "verified": true
+  }
+ ],
+ "critic": {
+  "missing": {
+   "games": [
+    {
+     "name": "Honk (Reddit / Devvit game, by u/thejohnnyr)",
+     "genre": "Flappy-style one-tap arcade with user-generated levels, played inside the Reddit feed",
+     "platform": "Web (Reddit Developer Platform 'Devvit', mobile-first)",
+     "release": "2025 (built in a weekend just after an April 2025 Reddit hackathon)",
+     "team_size": "1 (solo developer)",
+     "success_signal": "300,000+ subreddit subscribers, per Reddit's developer blog dated 10 Oct 2025; a Reddit post snippet (2026, unverified) says it later became a Steam game",
+     "source_url": "https://developers.reddit.com/docs/blog/honk",
+     "core_loop": "Tap to fly a goose through a short obstacle course -> die/retry in seconds -> live leaderboard -> play or build community-made levels that appear as new posts in the feed",
+     "why_addictive": "Instant restart, a leaderboard per level, and an endless supply of fresh player-made levels pushed by Reddit's feed algorithm. The developer says growth 'really took off' only after adding the level builder (a new level every minute).",
+     "main_weakness": "Tied to one platform's feed and funding programme; monetisation is cosmetics only. A Reddit thread snippet on the Developer Funds changes suggests payouts need tens of thousands of weekly players (not read in full).",
+     "confidence": "source read"
+    },
+    {
+     "name": "Clues by Sam",
+     "genre": "Daily logic deduction puzzle (grid of suspects, natural-language clues)",
+     "platform": "Web (own site, mobile and desktop browser)",
+     "release": "May 2025 (Show HN / r/playmygame launch posts)",
+     "team_size": "1 (solo developer, Johannes Ahvenniemi)",
+     "success_signal": "Over 50,000 daily active players, per the developer's own LinkedIn post (search snippet; post date not verified, likely early 2026). Monetised by paid puzzle packs instead of ads (indielaunches.com snippet).",
+     "source_url": "https://www.linkedin.com/posts/johannes-ahvenniemi-0b71ab19_i-recently-hit-a-significant-milestone-i-activity-7424151445387509760-QsaA",
+     "core_loop": "One grid per day -> read a clue -> mark one character innocent or criminal (only provable deductions are accepted) -> each correct mark reveals a new clue -> finish and share a spoiler-free result",
+     "why_addictive": "One puzzle per day for everyone, a shareable result grid, weekly stats newsletter (players compare themselves to the 'top 1%'), and no guessing allowed so every step feels earned.",
+     "main_weakness": "Needs a steady supply of hand-checked puzzles; text-heavy, so it depends on language and is weak on video/first-5-seconds appeal. No portal distribution.",
+     "confidence": "search snippet"
+    },
+    {
+     "name": "Bloxd.io / Smash Karts (.io multiplayer on portals)",
+     "genre": "Browser real-time multiplayer (.io): voxel mini-games and kart battle arena",
+     "platform": "Web (CrazyGames, Poki, own domains), desktop and mobile browser",
+     "release": "Bloxd.io 2021; Smash Karts 2020 (from memory) - evergreen, still top of portals in 2026",
+     "team_size": "Small studios (not verified)",
+     "success_signal": "Bloxd.io: 461 million+ plays on CrazyGames (Medium article snippet, undated). Smash Karts: 'over 1 million player upvotes' on Poki (Poki game page snippet, read Dec 2026).",
+     "source_url": "https://medium.com/@GamingArchivist/bloxd-io-the-minecraft-inspired-io-game-with-over-461-million-plays-a7c32315a87c",
+     "core_loop": "Click play, no login -> dropped into a live match in seconds -> 3-minute round with pickups and kills -> scoreboard -> next round, with private rooms/party codes for friends",
+     "why_addictive": "Playing against real people with zero friction, short rounds, and private rooms that make it a classroom/friend-group ritual.",
+     "main_weakness": "Out of reach for this brief: real-time netcode, servers and moderation, mostly 3D. Useful as a reminder that the biggest portal games are multiplayer, so a solo 2D game competes for the remaining single-player slots.",
+     "confidence": "search snippet"
+    },
+    {
+     "name": "Is This Seat Taken?",
+     "genre": "Cozy logic puzzle (seat characters according to their preferences), 2D",
+     "platform": "Steam, Switch, mobile (premium)",
+     "release": "8 Aug 2025",
+     "team_size": "Small studio (Poti Poti Studio; exact size not verified)",
+     "success_signal": "About 471K copies and $3.7M gross on Steam, 10.1K reviews at 97% positive (Gamalytic estimate, read 14 Dec 2026)",
+     "source_url": "https://gamalytic.com/game/3035120",
+     "core_loop": "See a scene (bus, cinema, wedding) -> read each character's likes and pet peeves -> drag everyone to a seat so all constraints are satisfied -> next scene with a new rule",
+     "why_addictive": "Constraints are relatable and funny (smelly, chatty, wants the window), there is no timer or fail state, and each level is a 2-5 minute self-contained puzzle.",
+     "main_weakness": "Hand-authored levels and lots of character art; finite content (4.6h average playtime), so it is a premium product rather than a replayable web game.",
+     "confidence": "source read"
+    },
+    {
+     "name": "Basketball Stars / local 2-player games on portals",
+     "genre": "Sports arcade and same-keyboard 2-player games (1v1 and co-op)",
+     "platform": "Web (Poki, CrazyGames)",
+     "release": "Evergreen category",
+     "team_size": "Varies",
+     "success_signal": "Poki lists 130+ two-player games as a top-level category shown under 'Popular this week'; Poki's basketball page names Basketball Stars as its most played basketball game (Poki pages, snippets read Dec 2026). No hard play counts found.",
+     "source_url": "https://poki.com/en/two-player",
+     "core_loop": "Two people share one keyboard (WASD vs arrows) -> 1-2 minute match -> instant rematch",
+     "why_addictive": "The opponent is the person sitting next to you: rematches and trash talk replace content. Matches are short and rules are known in advance (sports).",
+     "main_weakness": "Evidence here is weak (category prominence, no figures). Needs two people at one device, which works on school Chromebooks but not on phones, where half the portal audience is.",
+     "confidence": "search snippet"
+    },
+    {
+     "name": "R.E.P.O. / PEAK ('friendslop' co-op)",
+     "genre": "Cheap, clumsy physics co-op for 2-4 friends with proximity voice chat (3D)",
+     "platform": "Steam (PC), premium $5-8",
+     "release": "R.E.P.O. Feb 2025; PEAK June 2025",
+     "team_size": "Small teams (PEAK was made in a few months by Aggro Crab + Landfall, per GamesRadar snippet)",
+     "success_signal": "2025 Steam copies sold: R.E.P.O. 18.5M, PEAK 15.4M, Schedule I 9.1M, RV There Yet? 5.7M - four of the top 10 premium games (AppMagic article, published early 2026; search snippet)",
+     "source_url": "https://appmagic.rocks/blog/friendslop-steam-games-2025",
+     "core_loop": "Group of friends enters a run -> physics and voice chat create accidents -> someone dies in a funny way -> clip it, retry",
+     "why_addictive": "The fun comes from friends, not content; one buyer pulls in three more; every session produces shareable clips.",
+     "main_weakness": "Not buildable as a solo 2D web game (online multiplayer, voice, 3D). The transferable lesson is only the clip-friendly physical comedy and low price.",
+     "confidence": "search snippet"
+    }
+   ],
+   "trends": [
+    {
+     "trend": "Reddit has become a real distribution channel for tiny web games, with funding and hackathons aimed at daily games",
+     "evidence": "Reddit's docs advertise up to $167,000 per app through the Reddit Developer Funds; the last 2026 hackathon (11 Nov - 8 Dec 2026, $35,000 in prizes) asked specifically for 'a daily game for Reddit'; Honk, a weekend solo project, reached 300K+ subscribers by Oct 2025. Games can be built with ordinary web engines (Devvit Web, Phaser hackathon).",
+     "source_urls": [
+      "https://developers.reddit.com/docs/",
+      "https://developers.reddit.com/docs/blog/honk",
+      "https://x.com/RedditforDevs",
+      "https://redditgameswithahook.devpost.com/"
+     ]
+    },
+    {
+     "trend": "Daily puzzles are now a mass habit run by big platforms, and solo developers still break in with a new deduction rule",
+     "evidence": "NYT Games puzzles were played 11.1 billion times in 2024 (Wordle 5.3B, Connections 3.3B, Strands 1.3B) with 10M+ daily players; NYT added Pips (dominoes logic) in 2025. A LinkedIn article claims 11.2B plays in 2025 and 2M+ daily players for LinkedIn Games (secondary source, unverified). Solo-made Clues by Sam reports 50,000+ daily players.",
+     "source_urls": [
+      "https://en.wikipedia.org/wiki/The_New_York_Times_Games",
+      "https://www.nytimes.com/games/pips",
+      "https://www.linkedin.com/pulse/39-billion-market-nobody-building-why-simple-puzzle-gaming-s-h-safar-gq0yc",
+      "https://www.linkedin.com/posts/johannes-ahvenniemi-0b71ab19_i-recently-hit-a-significant-milestone-i-activity-7424151445387509760-QsaA"
+     ]
+    },
+    {
+     "trend": "User-generated levels as the content engine for a one-mechanic game",
+     "evidence": "Honk's developer says traction was 'decent' with classic mode only and 'really took off' after the level builder, with players creating a new level every minute; Reddit's hackathon lists UGC games as its first category.",
+     "source_urls": [
+      "https://developers.reddit.com/docs/blog/honk",
+      "https://redditfunandgames.devpost.com/"
+     ]
+    },
+    {
+     "trend": "'Friendslop': cheap social co-op dominated Steam in 2025 (not addressable by a solo 2D web game)",
+     "evidence": "Four co-op titles in Steam's 2025 top 10 premium games by copies: R.E.P.O. 18.5M, PEAK 15.4M, Schedule I 9.1M, RV There Yet? 5.7M (AppMagic). Game Developer reports the top three new Steam games by copies were all social co-op.",
+     "source_urls": [
+      "https://appmagic.rocks/blog/friendslop-steam-games-2025",
+      "https://www.gamedeveloper.com/design/what-developers-can-learn-from-the-indie-social-co-op-games-topping-the-steam-charts"
+     ]
+    },
+    {
+     "trend": "Multiplayer (.io and same-keyboard 2-player) holds the top evergreen slots on portals",
+     "evidence": "Bloxd.io is credited with 461M+ plays on CrazyGames; Smash Karts has 1M+ upvotes on Poki; Poki keeps a 130+ game '2 Player' category and CrazyGames lists 2-player among its popular tags on the home page.",
+     "source_urls": [
+      "https://medium.com/@GamingArchivist/bloxd-io-the-minecraft-inspired-io-game-with-over-461-million-plays-a7c32315a87c",
+      "https://poki.com/en/g/smash-karts",
+      "https://poki.com/en/two-player",
+      "https://www.crazygames.com/"
+     ]
+    },
+    {
+     "trend": "Cozy constraint-logic puzzles with a relatable everyday theme sell well as small premium games",
+     "evidence": "Is This Seat Taken? (Aug 2025, $9.99): ~471K copies, $3.7M gross, 97% positive on 10.1K reviews. Neighbouring titles on the same Gamalytic page: A Little to the Left 2M copies, Lost But Found 300K, Ship, Inc. 247K.",
+     "source_urls": [
+      "https://gamalytic.com/game/3035120"
+     ]
+    }
+   ],
+   "timeless_mechanics": [
+    "One rule, one puzzle per day, same for everyone, with a spoiler-free shareable result (Wordle, Connections, Clues by Sam)",
+    "Instant retry plus a per-level leaderboard (Honk, Level Devil style)",
+    "Player-made levels as free endless content for a one-mechanic game",
+    "Short matches against a human, online or on the same keyboard, with instant rematch",
+    "Constraint satisfaction with no timer and no fail state (seat everyone, satisfy every rule)"
+   ],
+   "market_gaps": [
+    "A daily deduction or optimisation puzzle with a strong visual, non-text presentation: the current solo hits (Clues by Sam, enclose.horse) are text or grid-plain, so they have little video or thumbnail appeal and do not sit on portals",
+    "A one-mechanic arcade game with a simple level editor and shared levels, outside Reddit: the UGC lever is proven on Reddit but rare among 2D single-player portal games",
+    "A relatable-theme constraint puzzle (seating, packing, sorting people) as a free web game with procedurally generated or daily levels: the genre sells on Steam but its hits are hand-authored premium products",
+    "Same-keyboard 2-player mode added to a simple single-player arcade game: cheap to build, no servers, and it fits the school-Chromebook audience (evidence for demand is weak, category prominence only)"
+   ],
+   "weak_signals": [
+    "Reddit's own hackathons now ask for 'daily games' and partner with Phaser, so a web game built for itch.io/CrazyGames could be ported to Reddit as a second channel",
+    "Honk reportedly moved from Reddit to Steam (one Reddit comment snippet, unverified): web-first, then paid version, same pattern as the Steam incrementals",
+    "Clues by Sam monetises with paid puzzle packs rather than ads (indielaunches.com snippet): a possible model for a daily puzzle without ad SDKs",
+    "A Reddit thread on Developer Funds changes suggests thresholds like 35,000 players over 7 days for a $4,000 tier (snippet only, not read in full)"
+   ],
+   "notes": "Method: Firecrawl web search on 14 Dec 2026; two pages read in full (Reddit developer blog on Honk, Gamalytic page for Is This Seat Taken?), everything else is from search-result excerpts and labelled 'search snippet'. Not checked: the date of the Clues by Sam 50K DAU post, the Bloxd.io 461M figure against CrazyGames itself, and the LinkedIn Games 2M DAU claim (secondary source). The Poki Smash Karts page snippet also says 'played 2.6 million times over a 12 month period', which looks inconsistent with 1M+ upvotes, so I did not use it. No hard figures were found for sports or 2-player portal games; a search for Retro Bowl numbers returned nothing usable. Three of the six items (.io multiplayer, friendslop, cozy premium puzzle) are included for completeness of the market picture and are poor fits for a free solo 2D web game; the two that fit the brief best are the Reddit/UGC arcade pattern and the solo daily deduction puzzle. YouTube: all 8 URLs were copied from search results, none constructed; I did not open the videos, so playback, length and the uploader of the Level Devil trailer are unverified. Searches for Nodebuster, Digseum and Space Waves trailers returned no usable result. Memory: no stored notes existed for this repository, so nothing in this report comes from memory notes; release years for Bloxd.io and Smash Karts are from my own recall."
+  },
+  "youtube": [
+   {
+    "game": "Bills Must Be Paid",
+    "url": "https://www.youtube.com/watch?v=xkN9Wy0jwk8",
+    "why": "Official trailer of the reference short active incremental ('Nodebuster-like'), cited by three of the five research angles; the hook is a plain everyday premise (smash piggy banks to pay bills)."
+   },
+   {
+    "game": "Sir, We Have an Orc Problem",
+    "url": "https://www.youtube.com/watch?v=f2rrwDF0qW4",
+    "why": "Demo trailer with 155K views (far more than the release trailer's ~21K), 2D incremental tower defense whose hook is sheer on-screen mass; best example of 'hook by exaggeration'."
+   },
+   {
+    "game": "Slotbound",
+    "url": "https://www.youtube.com/watch?v=NDVt38wOdiM",
+    "why": "Official demo trailer; 2D slot-machine summoning auto-battler, representative of the luck-manipulation roguelike trend."
+   },
+   {
+    "game": "CloverPit",
+    "url": "https://www.youtube.com/watch?v=6f_6xETRrOI",
+    "why": "Launch trailer of the biggest slot-machine Balatro descendant; useful to see how a gambling-themed score-builder is sold in the first seconds."
+   },
+   {
+    "game": "Ball x Pit",
+    "url": "https://www.youtube.com/watch?v=18pHUtXzF2w",
+    "why": "Devolver's launch video; brick-breaker crossed with survivors-like, a 2D-readable loop close to web hits such as Orbrix."
+   },
+   {
+    "game": "A Game About Digging A Hole",
+    "url": "https://www.youtube.com/watch?v=iTJ0RWHaMhA",
+    "why": "Official launch trailer; the title itself is the hook and the dig-sell-upgrade loop is one of the most copied on portals."
+   },
+   {
+    "game": "Scritchy Scratchy",
+    "url": "https://www.youtube.com/watch?v=WavIjKM-bgM",
+    "why": "Official launch trailer from the developer; scratch-card incremental with a tactile, satisfying core action that would translate directly to 2D web."
+   },
+   {
+    "game": "Level Devil",
+    "url": "https://www.youtube.com/watch?v=eurQlgo6jtI",
+    "why": "Titled 'Level Devil Game Trailer' in search results (uploader not verified as official); the only pure web-portal hit in the set, a 2D troll platformer whose surprise traps are the hook."
+   }
+  ]
+ }
+}
