@@ -38,21 +38,26 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   let vt = s.vx * cs - s.vy * sn;
   let vn2 = Math.max(T.restN * Math.abs(vn), v.vMin[hit]);
   const perfect = s.perfectArmed;
+  let k = 0;
   if (perfect) {
-    vn2 *= T.perfectGain;
+    s.streak++;
+    k = Math.min(s.streak - 1, T.perfectStreakCap);
+    vn2 *= T.perfectGain + T.perfectStreakStep * k;
     s.perfectArmed = false;
     s.perfects++;
     if (s.flapsLeft < s.flapCap) s.flapsLeft++;
-  }
+  } else s.streak = 0;
   if (vn2 > T.vOutCap) vn2 = T.vOutCap;
   vt *= T.restT;
   s.vx = Math.min(T.vxMax, Math.max(T.vxMin, vt * cs + vn2 * sn));
   s.vy = -vt * sn + vn2 * cs;
+  // un parfait avance aussi : au centre du chapeau, il ne fait plus que monter
+  if (perfect) s.vx = Math.min(T.vxMax, Math.max(s.vx, T.perfectVxMin + T.perfectVxPerStreak * k));
   const d = Math.sqrt(hd) || 1;
   const R = r + rg;
   s.x = v.x[hit] + (dx / d) * R;
   s.y = v.h[hit] + (dy / d) * R;
   s.bounces++;
   s.flapUsedSinceBounce = false;
-  out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect });
+  out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect, streak: s.streak });
 }

@@ -75,8 +75,6 @@ export class Juice {
 
   private freezeLeft = 0;
   private flashLeft = 0;
-  /** parfaits d'affilée dans le vol (le tintement monte) */
-  private perfectChain = 0;
   /** vibration du téléphone, branchée par la scène */
   haptic: ((ms: number) => void) | null = null;
   private shakeLeft = 0;
@@ -252,7 +250,6 @@ export class Juice {
         if (!this.reduced) this.freezeLeft = FREEZE_MS;
         this.audio.play(front ? 'boingFront' : 'boing', { bounce: s.bounces - 1 });
         if (e.perfect) {
-          this.perfectChain++;
           this.ring(s.x, s.y - 0.3, 14, 70, 420, PAL.gold, 7);
           this.ring(s.x, s.y - 0.3, 8, 110, 520, PAL.dot, 4);
           this.star(s.x, s.y + 0.9);
@@ -263,8 +260,8 @@ export class Juice {
             this.shakeLeft = SHAKE_MS * 0.7;
             this.haptic?.(HAPTIC_MS);
           }
-          this.audio.play('perfect', { bounce: s.bounces - 1, streak: this.perfectChain });
-        } else this.perfectChain = 0;
+          this.audio.play('perfect', { bounce: s.bounces - 1, streak: e.streak });
+        }
         if (s.bounces >= 2) {
           this.streak.n = s.bounces;
           this.streak.t0 = now;
@@ -385,7 +382,6 @@ export class Juice {
     this.freezeLeft = 0;
     this.shakeLeft = 0;
     this.flashLeft = 0;
-    this.perfectChain = 0;
   }
 
   draw(g: G, pxm: number): void {

@@ -148,6 +148,7 @@ Tous **vérifié par simulation (15/12/2026)**, sauf mention.
 | Battement | — | `vy = max(vy, 0) + 6,5` ; `vx` inchangé |
 | Rebond parfait : fenêtre | W | 0,10 s, +0,02 par niveau de Tempo (0,26 s au niveau 8) |
 | Rebond parfait : gain | — | vitesse normale de sortie × 1,15 ; +1 battement |
+| Série de parfaits (v1.3, 15/12/2026) | — | gain × (1,15 + 0,05 × min(série − 1 ; 4)) ; vitesse horizontale de sortie au moins 6,5 + 0,25 × min(série − 1 ; 4) m/s (plafond 9) ; série remise à 0 par un rebond non parfait. Affiché « ×N » près de la graine dès 2, tintement + 1 demi-ton par cran |
 
 ### 4.2 Déroulé et règles exactes
 
@@ -167,7 +168,7 @@ Tous **vérifié par simulation (15/12/2026)**, sauf mention.
 5. **Rebond sur un chapeau.** Un chapeau est un cercle de centre `(x_c, h)` et de rayon `r`. Contact si la graine descend (`vy < 0`), si son centre est au niveau de `h` ou au-dessus, et si `(x − x_c)² + (y − h)² < (r + r_g)²`. Sous le centre, pas de collision. **Si deux chapeaux sont touchés au même pas, celui dont le centre est le plus proche compte.**
    - Décalage : `s = clamp((x − x_c) / r, −1, 1)`. Inclinaison : `φ = s × 30°`. Normale `n = (sin φ, cos φ)`, tangente `t = (cos φ, −sin φ)`.
    - Entrée : `v_n = v·n`, `v_t = v·t`.
-   - Sortie : `v_n' = max(0,85 × |v_n|, V_min)` ; si rebond parfait, `v_n' × 1,15` et stock +1 (si stock < maximum + 1) ; puis `v_n' = min(v_n', 30)`. `v_t' = 0,97 × v_t`.
+   - Sortie : `v_n' = max(0,85 × |v_n|, V_min)` ; si rebond parfait, `v_n' × (1,15 + 0,05 × k)` avec `k = min(série − 1, 4)` et stock +1 (si stock < maximum + 1) ; puis `v_n' = min(v_n', 30)`. `v_t' = 0,97 × v_t`. Après le calcul de `v_x`, un rebond parfait garantit `v_x ≥ min(9 ; 6,5 + 0,25 × k)` (au centre d'un chapeau, il avance aussi).
    - `V_min` = vitesse garantie du palier (5.2) + 1 m/s par niveau de Ressort (−3 pour un nénuphar).
    - `vx = min(9, max(5, v_t'·cos φ + v_n'·sin φ))` ; `vy = −v_t'·sin φ + v_n'·cos φ`. La graine est replacée à la surface du cercle.
    - Lecture pour le joueur : la moitié **avant** du chapeau pousse vers l'avant, la moitié arrière renvoie plus haut. Avec `vx` plafonné, la hauteur fait la longueur du saut : plus haut = plus longtemps en l'air = plus loin.

@@ -18,6 +18,12 @@ export const TUNING = {
   perfectWindow: 0.1,
   perfectWindowPerTempo: 0.02,
   perfectGain: 1.15,
+  /** série de parfaits : + gain normal par cran au-delà du 1er parfait, crans comptés au plus */
+  perfectStreakStep: 0.05,
+  perfectStreakCap: 4,
+  /** un parfait pousse aussi vers l'avant : vx de sortie au moins perfectVxMin + perfectVxPerStreak × cran (borné par vxMax) */
+  perfectVxMin: 6.5,
+  perfectVxPerStreak: 0.25,
   springPerLevel: 1,
   wideCapPerLevel: 0.03,
   mergeReach: 2.0,

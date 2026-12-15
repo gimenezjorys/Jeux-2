@@ -48,6 +48,8 @@ P = dict(
     BATT0=0,                         # battements en stock sans amélioration
     FJ=6.5, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
     PARF_W=0.10, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
+    PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
+    PARF_VX=6.5, PARF_DVX=0.25,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
     H=[1.0, 1.4, 1.8, 2.2],
@@ -298,14 +300,15 @@ def view(P, g, lv):
 # Vol. État S = [0 x, 1 y, 2 vx, 3 vy, 4 tick, 5 battements, 6 (libre), 7 rebonds, 8 masque des bulles,
 #                 9 indice du dernier chapeau, 10 décalage s, 11 tick à partir duquel un battement est permis (0 après un contact, BIG après un battement), 12 contacts plafond,
 #                 13 rebond parfait armé, 14 rebonds parfaits, 15 x du dernier contact, 16 plafond du stock (max + 1),
-#                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact]
+#                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact,
+#                 19 série de rebonds parfaits consécutifs]
 # ----------------------------------------------------------------------------
 def new_state(P, lv, x0, ang, pw):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
     f0 = P['BATT0'] + lv['battements']
     return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
-            0, 0, x0, f0 + 1, 0, 0]
+            0, 0, x0, f0 + 1, 0, 0, 0]
 
 
 def advance(P, S, V, B, stop):
@@ -441,14 +444,20 @@ def advance(P, S, V, B, stop):
                     sn = math.sin(ph); cs = math.cos(ph)
                     vn = vx * sn + vy * cs; vt = vx * cs - vy * sn
                     vn2 = max(P['E'] * abs(vn), vm[i])
-                    if S[13]:                         # D1 : rebond parfait
-                        vn2 *= P['PARF_K']; S[13] = 0; S[14] += 1
+                    parf = S[13]
+                    if parf:                          # D1 : rebond parfait, plus fort en série
+                        S[19] += 1; ks = min(S[19] - 1, P['PARF_NMAX'])
+                        vn2 *= P['PARF_K'] + P['PARF_DK'] * ks; S[13] = 0; S[14] += 1
                         if flaps < S[16]:
                             flaps += 1
+                    else:
+                        S[19] = 0
                     if vn2 > P['VPLAF']:
                         vn2 = P['VPLAF']
                     vt *= P['KT']
                     vx = min(VXMAX, max(P['VXMIN'], vt * cs + vn2 * sn)); vy = -vt * sn + vn2 * cs
+                    if parf:                          # poussée vers l'avant : un parfait au centre avance aussi
+                        vx = min(VXMAX, max(vx, P['PARF_VX'] + P['PARF_DVX'] * ks))
                     d = sqrt(hd) or 1.0; R = r + RG
                     x = xs[i] + dx / d * R; y = hs[i] + dy / d * R
                     nb += 1; S[9] = i; S[10] = s; S[11] = 0

@@ -217,6 +217,8 @@ export class GameScene extends Phaser.Scene {
     perfectY: 0,
     perfectWing: false,
     perfectWords: true,
+    /** gain du dernier parfait (grandit avec la série) */
+    perfectK: 1,
   };
   private ring: RingState = { visible: false, gold: false, k: 0 };
   private coachSlow = 1;
@@ -247,6 +249,9 @@ export class GameScene extends Phaser.Scene {
   private seedView = new SeedView();
   private juice!: Juice;
   private streakText!: Phaser.GameObjects.Text;
+  /** « ×N » des rebonds parfaits d'affilée (à partir de 2), à côté de la graine */
+  private chainText!: Phaser.GameObjects.Text;
+  private chain = { n: 0, at: -1e9 };
   private tipText!: Phaser.GameObjects.Text;
   private perfectText!: Phaser.GameObjects.Text;
   private gainText!: Phaser.GameObjects.Text;
@@ -352,6 +357,8 @@ export class GameScene extends Phaser.Scene {
     this.arrow = txt(24).setOrigin(1, 0.5);
     this.gauge = txt(24).setOrigin(0.5, 1);
     this.streakText = txt(26).setOrigin(0.5).setStroke('#ffffff', 6);
+    // sous les indices et « Parfait ! », qui passent devant quand la graine les traverse
+    this.chainText = txt(30).setOrigin(0, 0.5).setStroke('#2b1b3a', 7).setColor('#ffd23f').setVisible(false);
     this.tipText = txt(24).setOrigin(0.5, 1).setStroke('#ffffff', 7);
     this.perfectText = txt(40).setOrigin(0.5).setStroke('#2b1b3a', 8).setColor('#ffd23f');
     this.gainText = txt(26).setOrigin(0, 0.5).setStroke('#ffffff', 6);
@@ -362,6 +369,7 @@ export class GameScene extends Phaser.Scene {
       this.arrow,
       this.gauge,
       this.streakText,
+      this.chainText,
       this.tipText,
       this.perfectText,
       this.gainText,
@@ -950,6 +958,7 @@ export class GameScene extends Phaser.Scene {
     c.missAt = -1e9;
     c.lastBounceTick = -1;
     c.perfectAt = -1e9;
+    this.chain.n = 0;
     this.predictLanding();
   }
 
@@ -1173,7 +1182,7 @@ export class GameScene extends Phaser.Scene {
         this.juice.onSim(e, { x: f.x, y: f.y, vx: f.vx, vy: f.vy, bounces: f.bounces }, time);
         if (e.t === 'bounce') {
           replan = true;
-          this.onBounce(e.perfect, time);
+          this.onBounce(e.perfect, e.streak, time);
         } else if (e.t === 'flap') {
           replan = true;
           flapped = true;
@@ -1204,7 +1213,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private onBounce(perfect: boolean, time: number): void {
+  private onBounce(perfect: boolean, streak: number, time: number): void {
     const c = this.coach;
     c.lastBounceTick = this.flight.tick;
     // chaque rebond rapporte 2 × M spores : on le montre là où il a lieu (pas au lancer du jour, sans spores)
@@ -1216,6 +1225,8 @@ export class GameScene extends Phaser.Scene {
       // une octave au plus (5 notes de la gamme), comme le décompte de fin de lancer
       audio.play('sporeTick', { index: 2 * Math.min(this.flight.bounces - 1, 5) });
     }
+    this.chain.n = streak;
+    this.chain.at = time;
     if (!perfect) return;
     this.session.perfects++;
     this.tips.perfectOk++;
@@ -1223,6 +1234,7 @@ export class GameScene extends Phaser.Scene {
     c.perfectX = this.flight.x;
     c.perfectY = this.flight.y;
     c.perfectWing = this.flight.flapsLeft > this.prev.flapsLeft;
+    c.perfectK = TUNING.perfectGain + TUNING.perfectStreakStep * Math.min(streak - 1, TUNING.perfectStreakCap);
     // premier lancer : aucun mot (GDD 2), seuls les gains chiffrés s'affichent
     c.perfectWords = this.run.launches > 0;
   }
@@ -1509,6 +1521,7 @@ export class GameScene extends Phaser.Scene {
     if (pouch) this.meadow.drawSlingFront(g, sx, px, pouch);
     this.drawOverlay();
     this.drawStreak(time, pose.x, pose.y + pose.r);
+    this.drawChain(time, pose.x, pose.y, pose.r);
     this.drawCoach(time, pose.x, pose.y, pose.r);
   }
 
@@ -1612,7 +1625,9 @@ export class GameScene extends Phaser.Scene {
       const cx = Math.min(Math.max(p.x, half), W - half);
       const ty = Math.max(p.y - 90 * d - rise, (this.ui.hudBottoms().track + 18) * d);
       this.perfectText.setPosition(cx, ty);
-      const k = TUNING.perfectGain.toLocaleString(i18n.lang === 'fr' ? 'fr-FR' : 'en-US');
+      const k = this.coach.perfectK.toLocaleString(i18n.lang === 'fr' ? 'fr-FR' : 'en-US', {
+        maximumFractionDigits: 2,
+      });
       const gain = `${t('tip.perfectBoost', { k })}${this.coach.perfectWing ? '   +1' : ''}`;
       this.gainText.setVisible(true).setText(gain).setAlpha(alpha);
       const gw = this.gainText.width * this.gainText.scaleX + (this.coach.perfectWing ? 22 * d : 0);
@@ -1728,6 +1743,27 @@ export class GameScene extends Phaser.Scene {
     const sxp = this.scale.width / 2 + (wx - this.cam.x) * this.cam.ppm * d;
     const syp = this.scale.height / 2 + (this.yc - wy) * this.cam.ppm * d - 26 * d;
     this.streakText.setColor(st.n >= 5 ? '#ff5fa2' : '#2b1b3a').setPosition(sxp, syp);
+  }
+
+  /** « ×N » des parfaits d'affilée : à droite de la graine (les « +N » partent au-dessus, les ailes restent dessous), grossit avec la série (chiffres seulement, GDD 2). */
+  private drawChain(time: number, wx: number, wy: number, wr: number): void {
+    const n = this.chain.n;
+    if (this.phase !== 'flight' || n < 2) {
+      this.chainText.setVisible(false);
+      return;
+    }
+    const d = this.vp.dpr;
+    const age = time - this.chain.at;
+    const pop = !this.juice.reduced && age < 220 ? 1 + 0.7 * (1 - age / 220) : 1;
+    const grow = 1 + Math.min(n - 2, 6) * 0.14;
+    const ppm = this.cam.ppm * d;
+    const sxp = this.scale.width / 2 + (wx - this.cam.x) * ppm;
+    const syp = this.scale.height / 2 + (this.yc - wy) * ppm;
+    this.chainText
+      .setVisible(true)
+      .setText(`×${n}`)
+      .setScale(d * pop * grow)
+      .setPosition(Math.min(sxp + wr * ppm + 6 * d, this.scale.width - this.chainText.width * d * grow - 8 * d), syp);
   }
 
   /** Jauges de tirage et de visée (nombres seulement). */

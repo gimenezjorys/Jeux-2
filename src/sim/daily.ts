@@ -7,7 +7,7 @@ import type { Levels } from './loadout';
 import { baseR, type Mushroom } from './mushroom';
 
 /** Augmente quand le générateur ou SIM_VERSION change ; écrit dans le texte de partage (ARCH 8). */
-export const GEN_VERSION = 1;
+export const GEN_VERSION = 2;
 export const DAILY_LAUNCHES = 5;
 export const DAILY_HISTORY = 30;
 
