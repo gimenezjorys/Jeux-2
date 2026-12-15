@@ -121,8 +121,8 @@ Unités : mètres et secondes.
 | Chapeau de palier 1 | 96 px | **≥ 40 px CSS** au zoom de repos (45 px sur un téléphone de 360 px CSS de large à 19 m) |
 
 - La graine est dessinée plus grosse que son cercle de collision (0,35 m de rayon) : le dessin déborde, la règle ne change pas.
-- **La caméra cadre toujours la graine et le point de chute prévu** (calculé sans toucher à venir), avec 10 % de marge de chaque côté. Elle dézoome en douceur jusqu'à 36 m visibles, dans les deux orientations. Au-delà de 36 m (**[SIM]** 0,4 % des sauts du biome 3 pour le robot moyen, 1,0 % pour le bon, 0 à 0,1 % ailleurs), une flèche au bord de l'écran porte le marqueur de chute.
-- En portrait, le saut médian (14,5 à 18,5 m) demande déjà un léger dézoom ; au dézoom maximal, un chapeau de palier 1 ne fait plus que 24 px CSS environ, le temps du saut (question ouverte 5).
+- **La caméra cadre toujours la graine et le point de chute prévu** (calculé sans toucher à venir), avec 5 % de marge de chaque côté. Elle dézoome en douceur, **jamais au point qu'un chapeau de palier 1 passe sous 40 px CSS** (D12) : en paysage, jusqu'à 36 m visibles ; en portrait, jusqu'à environ 21 m sur un écran de 360 px (largeur visible maximale = 2,4 m × largeur d'écran en px / 40).
+- Si le point de chute sort quand même du cadre, la priorité va à la graine et le point de chute devient une **flèche au bord de l'écran**, avec sa distance.
 - Le **marqueur de chute** au sol est affiché dès le premier lancer, sans achat.
 
 Simulation : pas fixe de **1/120 s**, indépendante de la fréquence d'affichage (accumulateur, interpolation au rendu). Tout est déterministe : mêmes entrées, même vol.

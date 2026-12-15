@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Ça Repousse — simulateur d'équilibrage, version du 15/12/2026 (GDD v1.2, décisions D1 à D12).
+Boingarden — simulateur d'équilibrage, version du 15/12/2026 (GDD v1.2, décisions D1 à D12).
 
 Rejoue la boucle de lancer de GDD.md (sections 4 à 7 et 9) avec des robots joueurs :
 vol à pas fixe 1/120 s (intégration exacte), battements, rebond parfait, rebonds sur les
@@ -68,11 +68,11 @@ P = dict(
     START_RELAIS=[(9, 2), (19, 2), (30, 1)],     # sauvages qui poussent après le relais, x compté depuis le relais
     # améliorations : effet par niveau
     CHAPEAU=0.03, RESSORT=1.0,
-    COUTS=dict(puissance=[120, 330, 500],
-               battements=[60, 1000, 1200, 1500, 1800, 2200, 2700, 3000],
-               ressort=[90, 180, 410, 690, 790],
-               chapeau=[150, 590, 960, 1100, 1300, 1400, 1600, 1700, 1900, 2300, 2500, 2800, 2900, 3100, 3300, 3400],
-               tempo=[220, 900, 1100, 1300, 1500, 1700, 2100, 2400]),
+    COUTS=dict(puissance=[],      # v1.2b : Puissance retirée (valeur mesurée nulle une fois la vitesse horizontale plafonnée)
+               battements=[60, 300, 600, 900, 1300, 1800, 2600, 3600],
+               ressort=[90, 200, 400, 700, 1100],
+               chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900, 2200, 2600, 3000, 3500, 4000, 4600],
+               tempo=[200, 450, 750, 1050, 1400, 1900, 2700, 3700]),
     INTERDIT=None,                   # amélioration rendue inachetable (mesure de sa valeur)
     OBJ_R=dict(dist=20, reb=20, nb=20, parf=20, pal=40, bul=30, nen=30, vent=30, voute=30),
     OBJ_BLOQUE=10,                   # D5 : un objectif non rempli après 10 lancers est remplacé
@@ -1104,7 +1104,7 @@ def criteres(P, A, R, val):
     if 'bon' in R and 'dernier_moment' in R:
         nd = len(R['dernier_moment'])
         tb, _ = temps_moyen(R['bon'][:nd]); td, nf = temps_moyen(R['dernier_moment'])
-        add('D1', 'bon plus rapide que dernier_moment (mêmes graines)', '>= 25 %',
+        add('D1', 'bon plus rapide que dernier_moment', '>= 25 %',
             '%.1f %% (%.1f contre %.1f min%s)' % (100 * (1 - tb / td), tb, td, ', %d non finies' % nf if nf else ''), tb <= 0.75 * td)
     for b in ('moyen', 'bon'):
         if b in A:
@@ -1123,13 +1123,13 @@ def criteres(P, A, R, val):
                     b4['minutes'][0] < b3['minutes'][0])
             add('D3', 'temps sans record ni achat, p90, %s' % b, '<= 3 min', '%.2f min (médiane %.2f, max %.1f)' % (A[b]['sans_rp'][1], A[b]['sans_rp'][0], A[b]['sans_rp'][2]),
                 A[b]['sans_rp'][1] <= 3.0)
-            add('D4', 'temps entre deux achats, p90, %s' % b, '<= 2 min', '%.2f min (médiane %.2f, max %.1f)' % (A[b]['sans_achat'][1], A[b]['sans_achat'][0], A[b]['sans_achat'][2]),
-                A[b]['sans_achat'][1] <= 2.0)
+            add('D4', 'plus long temps sans achat d\'une partie (fin comprise), p90, %s' % b, '<= 2 min', '%.2f min (médiane %.2f ; intervalles regroupés p90 %.2f)' % (A[b]['sans_achat'][4], A[b]['sans_achat'][3], A[b]['sans_achat'][1]),
+                A[b]['sans_achat'][4] <= 2.0)
     if val:
         base, items = val
         for k, (tm, nf) in items.items():
             v = tm / base - 1
-            add('D4', 'valeur de %s (moyen, mêmes graines)' % k, '>= 8 % du temps', '+%.1f %% (%.1f contre %.1f min%s)' % (100 * v, tm, base, ', %d non finies' % nf if nf else ''), v >= 0.08)
+            add('D4', 'valeur de %s (moyen)' % k, '>= 8 % du temps', '+%.1f %% (%.1f contre %.1f min%s)' % (100 * v, tm, base, ', %d non finies' % nf if nf else ''), v >= 0.08)
     for b in ('moyen', 'bon'):
         if b in A:
             worst = min(A[b]['obj'].items(), key=lambda kv: kv[1][1])

@@ -14,7 +14,7 @@ Version 1.2 — 15/12/2026. Associé à `GDD.md` v1.2 (fait foi) et `ARCHITECTUR
 | Tailles | Taille relative S / M / L par jalon (VDT) ; liste de coupes ordonnée | 1, 7 |
 | J0 | Réduit à vol + rebond + rebond parfait + plantation + fusion + entrées + écran + sauvegarde simple ; rejeux figés, sauvegarde A/B et vérification entre moteurs déplacés après la validation n°3 (J2-0) | J0, J2 |
 | J0-7 | Coupé en deux : vol identique pas à pas sur entrées fixes (J0-7), robot plus tard (J1-18) | J0, J1 |
-| Après-fin | Version 1 : **lancer du jour seulement** | 1, J6 |
+| Lancer du jour | Débloqué à la **première porte** (GDD D9), seul mode en plus de l'aventure en version 1 | 1, J6 |
 | Chiffres | Ceux du GDD v1.2 (5 améliorations, 4 paliers, longueurs 235 / 290 / 300 / 245 m, 139 images, 35 sons, 7 musiques) ; Upscayl retiré | partout |
 
 **Conventions**
@@ -38,12 +38,12 @@ Version 1.2 — 15/12/2026. Associé à `GDD.md` v1.2 (fait foi) et `ARCHITECTUR
 | J3 | 5 | Biome 3, Crêtes (vent en altitude) | S | Build jouable |
 | J4 | 5 | Biome 4, Grotte (voûte) ; économie complète ; fin de la contre-vérification Python | S | Build jouable |
 | J5 | 5 | Fin (Clairière, panorama, bilan), jouée une fois | S | Partie finissable de bout en bout |
-| J6 | 5 | Après-fin : lancer du jour | M | Build complet en contenu |
+| J6 | 5 | Lancer du jour (débloqué à la 1re porte) | M | Build complet en contenu |
 | J7 | 6 Rétention | 20 succès, records, juice complet, réglage sur données humaines | M | Build réglé |
 | J8 | 7 Qualité | Accessibilité, performance réelle, navigateurs, assets finaux et licences | L | Candidat à la livraison |
 | J9 | 8 Livraison | Page itch.io, zip, contrôles sur la page réelle, marques | S | Jeu publié |
 
-**Décision : l'après-fin de la version 1 = le lancer du jour, et rien d'autre** (GDD 8.1, 8.2, D10). Les 4 biomes restent ouverts par la carte, sans être présentés comme un mode. Jardins imposés, codes de jardin et classement en ligne sont dans `IDEES_PLUS_TARD.md`.
+**Décision : en plus de l'aventure, la version 1 n'a que le lancer du jour, débloqué à la première porte (GDD D9)** (GDD 8.1, 8.2, D10). Les 4 biomes restent ouverts par la carte, sans être présentés comme un mode. Jardins imposés, codes de jardin et classement en ligne sont dans `IDEES_PLUS_TARD.md`.
 
 Dépendances : J2, J3, J4 sont indépendants côté code (une règle = un cas de `BiomeRule`), mais se font dans l'ordre pour suivre la courbe d'améliorations et la contre-vérification Python. J6 exige la vérification entre moteurs (J2-0).
 
@@ -250,9 +250,9 @@ Taille M. **Validation n°2 obtenue le 15/12/2026** : style B (contours épais),
 
 ---
 
-### J6 — Après-fin : lancer du jour
+### J6 — Lancer du jour (débloqué à la première porte)
 
-**Taille M.** **But.** Une raison de revenir demain, sans serveur. C'est la seule après-fin de la version 1.
+**Taille M.** **But.** Une raison de revenir demain, sans serveur. C'est le seul mode en plus de l'aventure en version 1 ; tant que J6 n'est pas fait, l'icône reste cadenassée dans les builds.
 
 | # | Tâche | Test |
 |---|---|---|
@@ -412,7 +412,7 @@ Si le projet déborde, on coupe dans cet ordre, de haut en bas, une ligne à la 
 | 5 | Parallaxe : 3 plans → 2 par biome | 4 décors + 1 plan de Clairière | J2 à J5 |
 | 6 | Panorama de fin → 4 vues fixes des jardins + bilan | ~½ S | J5 |
 | 7 | Historique et série du lancer du jour → meilleur score du jour seulement | ~½ S | J6 |
-| 8 | Lancer du jour entier (J6) : plus d'après-fin en version 1 | M | J6 — **décision de l'utilisateur** |
+| 8 | (retiré : le lancer du jour est la principale raison de revenir, GDD D9 ; il ne se coupe pas) | — | — |
 | 9 | Un biome (dernier recours) : la durée cible D3 ne tient plus | S + re-simulation | J3 ou J4 — **décision de direction** |
 
 **Jamais coupé** : première minute (GDD 2), rebond parfait, essai consommé au lâcher, tailles minimales en portrait, accessibilité du GDD 12 (effets réduits, visée par touchers, clavier), FR et EN, sauvegarde robuste, licences.
