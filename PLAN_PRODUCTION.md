@@ -144,8 +144,8 @@ Taille M. **Validation n°2 obtenue le 15/12/2026** : style B (contours épais),
 
 | # | Tâche | Test |
 |---|---|---|
-| J1-1 | `economy.ts` + `upgrades.ts` : gain, 5 améliorations, 40 niveaux, prix du GDD 6.2 ; Puissance gardée à 3 niveaux en attendant la décision sur la question 1 | Prix et total (58 790) = GDD 6.2 |
-| J1-2 | `loadout.ts` : Battements (stock), Tempo (fenêtre), Ressort, Chapeau large borné, Puissance (+ lancer aidé suivant) | Un test par effet |
+| J1-1 | `economy.ts` + `upgrades.ts` : gain, 4 améliorations, 37 niveaux, prix du GDD 6.2 v1.2b (Puissance retirée) | Prix et total (58 790) = GDD 6.2 |
+| J1-2 | `loadout.ts` : Battements (stock), Tempo (fenêtre), Ressort, Chapeau large borné | Un test par effet |
 | J1-3 | Règle du Pré : 8 bulles de la disposition de référence, stock plafonné à max + 1 | Bulle = +1 battement, une fois par vol |
 | J1-4 | Relais à 117,5 m : allumage, lance-pierre déplacé, 3 sauvages, zone sans pousse | Tests `garden` ; capture |
 | J1-5 | Porte à 235 m : fin de lancer, +200 spores une fois, rien planté | Test + capture |
@@ -380,7 +380,7 @@ Total relayé : **36 images de décor** (+ 1 illustration facultative), 4 ambian
 
 | Question | Jalon |
 |---|---|
-| 1 Puissance ne vaut rien [SIM] | Décision de direction avant J1-1 ; sinon gardée à 3 niveaux et mesurée en J1 |
+| 1 Rythme d'achat en fin de partie [SIM] | J4 (robot) puis J7 (joueurs) |
 | 2 Viser ne rapporte rien [SIM] | J1 (testeurs), J7 |
 | 3 Vitesse horizontale 9 m/s | J0 (ressenti), J1 |
 | 4 Fenêtre du rebond parfait 0,10 s au doigt | J0 (téléphone), J1 |

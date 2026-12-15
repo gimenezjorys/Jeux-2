@@ -268,7 +268,7 @@ export interface LaunchInput { angleDeciDeg: number; powerPermille: number; }   
 export interface Loadout { levels: Readonly<Record<UpgradeId, number>>; }       // aventure : niveaux du joueur ; jour : imposé
 
 export interface DerivedLoadout {          // loadout.ts, calculé une fois par lancer
-  vMax: number;                            // 18 + 2 × Puissance
+  vMax: number;                            // 18 m/s fixe (Puissance retirée, GDD 6.2 v1.2b)
   flapsMax: number;                        // niveau de Battements (0..8) ; stock plafonné à flapsMax + 1
   perfectWindowTicks: number;              // round((0,10 + 0,02 × Tempo) × 120) : 12..31
   springBonus: number;                     // +1 m/s par niveau de Ressort
@@ -350,7 +350,7 @@ export interface Economy {
   gainFor(outcome: FlightOutcome, biome: BiomeConfig, firstDoor: boolean): Omit<LaunchGain, 'objectives' | 'total'>;
   costOf(id: UpgradeId, currentLevel: number): number | null;       // null = niveau max
   canBuy(state: GameState, id: UpgradeId): boolean;
-  buy(state: GameState, id: UpgradeId): boolean;                    // Puissance → aimAssistNext = true (GDD 6.2)
+  buy(state: GameState, id: UpgradeId): boolean;                    // (Puissance retirée en v1.2b : aucun effet de bord)
   cheapestAffordable(state: GameState): UpgradeId | null;           // pastille de la boutique
 }
 ```
@@ -424,7 +424,7 @@ export interface GameState {
   unlockedBiome: BiomeId; currentBiome: BiomeId;
   finished: boolean;                                   // fin jouée (une seule fois, GDD 8.1)
   totalLaunches: number;                               // aide à la visée (3 premiers), garantie de fusion (lancer 3)
-  firstFusionDone: boolean; aimAssistNext: boolean;    // aimAssistNext : posé par un achat de Puissance
+  firstFusionDone: boolean; aimAssistNext: boolean;    // aimAssistNext : posé aux 3 premiers lancers seulement (v1.2b)
   objectives: { active: (ActiveObjective | null)[]; ptr: number; excluded: ObjectiveType[] };
   achievements: string[];
   records: { bestBounces: number; bestPerfects: number; longestFlightTicks: number;
@@ -556,7 +556,7 @@ export function aimFromDrag(dxPx: number, dyPx: number, shortSidePx: number, tun
 - Souris et tactile : événements de pointeur de Phaser. Un seul pointeur actif (`input.activePointers: 1`). Clic droit = annuler (`disableContextMenu: true`).
 - **Clavier** (GDD 3) : ←/→ ou A/D puissance, ↑/↓ ou W/S angle, **Entrée lance**, **Espace = toucher en vol**, Échap annule ou met en pause, B boutique, P pause. Une touche Espace encore enfoncée au retour au lance-pierre ne lance jamais (Espace n'est jamais une touche de lancer). `addKey` capture les touches (pas de défilement de page).
 - Priorité d'un appui : (1) bouton d'interface sous le pointeur ; (2) sinon selon la phase. En vol, seul le bouton pause reste actif (GDD 11).
-- **Aide à la visée** (`sim/aimAssist.ts`, GDD 2) : aux 3 premiers lancers de la partie et au lancer qui suit un achat de Puissance, la puissance est cherchée parmi 13 valeurs à ±15 % (pas de 2,5 %) ; on garde celle dont le premier contact prévu (`predictPath`) est un chapeau, le plus près de son centre (puis le plus petit décalage). Le `LaunchInput` enregistré est la valeur corrigée.
+- **Aide à la visée** (`sim/aimAssist.ts`, GDD 2) : aux 3 premiers lancers de la partie, la puissance est cherchée parmi 13 valeurs à ±15 % (pas de 2,5 %) ; on garde celle dont le premier contact prévu (`predictPath`) est un chapeau, le plus près de son centre (puis le plus petit décalage). Le `LaunchInput` enregistré est la valeur corrigée.
 - **Visée par touchers** (`tapAim.ts`, GDD 12) : boutons − / + pour l'angle et la puissance, bouton Lancer ; aucun rythme, aucune oscillation, aucun chronomètre.
 - Navigation des menus au clavier : `FocusNav.ts` (Phaser n'a pas de gestion du focus).
 
@@ -629,7 +629,7 @@ Tailles calculées sur le pire cas. Deux sources : la borne géométrique (deux 
 |---|---|---|
 | Vues de champignon (pied + chapeau + collerette + 4 pois) | **24** | Fenêtre de rendu = dézoom maximal (36 m) + 10 m de chaque côté = 56 m ; borne dure ⌊56/2,4⌋ + 1 = 24 ; [SIM] 13 au pire. Ne déborde jamais. Recherche par dichotomie dans la liste triée |
 | Points de mini-piste | **51** | Fenêtre glissante de 120 m en paysage (60 m en portrait) : ⌊120/2,4⌋ + 1 = 51 ; [SIM] 22 au pire. + drapeau, relais, porte, 2 rappels de bord |
-| Pointillés de visée | **40** | Premier vol le plus long : Puissance 3 (24 m/s) à 70°, 2,87 s ; un point tous les 10 pas (0,083 s) → 35 points |
+| Pointillés de visée | **40** | Premier vol le plus long : 18 m/s à 70°, environ 2,1 s ; un point tous les 10 pas (0,083 s) → 26 points (réserve de 40 gardée) |
 | Lance-pierres | 2 | Départ + relais |
 | Bulles, mares, zones de vent, passages bas | 8, 8, 6, 3 | Nombre d'éléments des dispositions (GDD 7) |
 | Icônes du stock de battements | 9 | Maximum + 1 (Battements niveau 8) |
@@ -783,7 +783,7 @@ Au chargement, après l'étape 7.3 :
 | `gardenView` | Chapeau large borné : **0 chevauchement au niveau 16** sur 1 000 jardins aléatoires et sur les jardins de fin de partie exportés par `tools/sim` |
 | `economy` | Prix = GDD 6.2 ligne par ligne, totaux (58 790) ; gain ; bonus de porte une fois par biome ; achat refusé si spores insuffisantes ou niveau max |
 | `objectives` | 9 types, seuils du GDD 9.1, ordre de tirage, exclusions, remplacement après 10 lancers, rien sur le lancer de porte, changement de biome |
-| `aimAssist` | Premier contact sur un chapeau quand c'est possible à ±15 % ; actif aux lancers 1–3 et après un achat de Puissance seulement |
+| `aimAssist` | Premier contact sur un chapeau quand c'est possible à ±15 % ; actif aux lancers 1–3 seulement |
 | `daily` | Même `dateKey` → même jardin (empreintes figées pour 5 dates) ; 10 000 dates : écarts respectés, premier chapeau atteignable |
 | `save`, `pendingFlight` | Aller-retour ; migrations ; 500 chaînes abîmées → jamais d'exception ; alternance A/B ; `tooNew` n'écrit rien ; vol interrompu rejoué = vol complet avec les mêmes touchers ; `launchNo` déjà appliqué → ignoré |
 | `aimMath`, `viewport`, `camera` | Bornes et quantification ; 6 tailles d'écran (dont 320×568 et 2560×1080) : chapeau de palier 1 ≥ 40 px CSS et graine ≥ 24 px CSS au repos, cibles ≥ 48 px, rien dans les marges ; graine et point de chute dans le cadre ou flèche |

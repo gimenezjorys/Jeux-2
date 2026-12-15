@@ -15,7 +15,7 @@ Version 1.2 — 15/12/2026. Document de conception complet, à valider avant la 
 | D4 Améliorations | Récolte retirée. Coque retirée (elle valait 25 à 48 % du temps et écrasait les autres). 5 améliorations, 40 niveaux, prix resserrés | 6.2, 16.3 |
 | D5 Objectifs | Liste explicite de 9 types, seuils relatifs au record, remplacés après 10 lancers, une icône par type | 9, 13.1 |
 | D6 Paliers | 4 paliers ; palier 5 et gerbe retirés. Chapeau large borné par le voisinage : aucun chevauchement | 5.2, 5.4, 6.2 |
-| D7 Première minute | 3 champignons sauvages au premier lancer (pâles, sans pois), les autres poussent ensuite ; aide à la visée ; première fusion garantie au lancer 3 ; section 2 réécrite d'après les mesures | 2, 5.1, 7 |
+| D7 Première minute | 3 champignons sauvages au premier lancer (pâles, sans pois), les autres poussent ensuite ; aide à la visée (3 premiers lancers) ; première fusion garantie au lancer 3 ; section 2 réécrite d'après les mesures | 2, 5.1, 7 |
 | D8 Vent | Seulement au-dessus de 6 m ; 4 zones arrière pour 2 de face ; zones de face de 18 m | 7 |
 | D9 Lancer du jour | Débloqué à la première porte ; 5 lancers avec plantation ; essai consommé au lâcher, y compris en aventure | 8.2, 11 |
 | D10 Coupes | Jardins imposés et code, Aperçu, classement en ligne, « Jardins de l'aventure » : versés dans `IDEES_PLUS_TARD.md`. Visée par touchers successifs sans rythme. Touche de lancer distincte de la touche de battement | 3, 8.2, 12, 14 |
@@ -245,38 +245,39 @@ Une seule monnaie : les **spores**. Pas de monnaie payante, pas d'attente, pas d
 
 ### 6.2 Améliorations permanentes
 
-Cinq améliorations, 40 niveaux, 58 790 spores au total. Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**.
+Quatre améliorations, 37 niveaux, 63 950 spores au total (**v1.2b, 15/12/2026** : Puissance retirée, prix lissés). Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**. La vitesse de lancer est fixe (18 m/s).
 
 | Amélioration (icône) | Effet par niveau | Niveaux | Valeur mesurée [SIM] |
 |---|---|---|---|
-| Battements (aile) | +1 battement par lancer (0 au départ) | 8 | **+18,8 %** |
-| Tempo (métronome) | Fenêtre du rebond parfait +0,02 s (0,10 → 0,26 s) | 8 | **+11,3 %** |
-| Ressort (ressort) | V_min de tous les champignons +1 m/s | 5 | **+9,3 %** |
-| Chapeau large (chapeau + flèches) | Rayon de tous les champignons +3 %, borné par les voisins (5.4) | 16 | **+8,6 %** |
-| Puissance (lance-pierre) | V_max +2 m/s (tir plus haut, pas plus long) | 3 | **−2,1 % : sous le seuil de 8 %** |
+| Battements (aile) | +1 battement par lancer (0 au départ) | 8 | **+19,8 %** |
+| Chapeau large (chapeau + flèches) | Rayon de tous les champignons +3 %, borné par les voisins (5.4) | 16 | **+11,1 %** |
+| Tempo (métronome) | Fenêtre du rebond parfait +0,02 s (0,10 → 0,26 s) | 8 | **+9,7 %** |
+| Ressort (ressort) | V_min de tous les champignons +1 m/s | 5 | **+8,2 %** (juste au seuil ; 60 parties, incertitude d'environ 1 point) |
 
-Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inachetable (robot moyen, 60 parties, mêmes graines, référence 49,0 min). Puissance ne vaut rien pour un robot dans aucune des configurations essayées : question ouverte 1.
+Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inachetable (robot moyen, 60 parties, référence 46,8 min). Puissance a été retirée : elle valait −2,1 % (v1.2), et sa suppression ne change pas la durée de la partie (47,8 contre 48,8 min, 100 parties).
 
 **Prix niveau par niveau**
 
-| Niveau | Battements | Tempo | Ressort | Chapeau large | Puissance |
-|---|---|---|---|---|---|
-| 1 | 60 | 220 | 90 | 150 | 120 |
-| 2 | 1 000 | 900 | 180 | 590 | 330 |
-| 3 | 1 200 | 1 100 | 410 | 960 | 500 |
-| 4 | 1 500 | 1 300 | 690 | 1 100 | — |
-| 5 | 1 800 | 1 500 | 790 | 1 300 | — |
-| 6 | 2 200 | 1 700 | — | 1 400 | — |
-| 7 | 2 700 | 2 100 | — | 1 600 | — |
-| 8 | 3 000 | 2 400 | — | 1 700 | — |
-| 9 à 16 | — | — | — | 1 900, 2 300, 2 500, 2 800, 2 900, 3 100, 3 300, 3 400 | — |
-| **Total** | 13 460 | 11 220 | 2 160 | 31 000 | 950 |
+| Niveau | Battements | Tempo | Ressort | Chapeau large |
+|---|---|---|---|---|
+| 1 | 60 | 200 | 90 | 150 |
+| 2 | 300 | 450 | 200 | 300 |
+| 3 | 600 | 750 | 400 | 500 |
+| 4 | 900 | 1 050 | 700 | 700 |
+| 5 | 1 300 | 1 400 | 1 100 | 900 |
+| 6 | 1 800 | 1 900 | — | 1 100 |
+| 7 | 2 600 | 2 700 | — | 1 300 |
+| 8 | 3 600 | 3 700 | — | 1 500 |
+| 9 à 16 | — | — | — | 1 700, 1 900, 2 200, 2 600, 3 000, 3 500, 4 000, 4 600 |
+| **Total** | 11 160 | 12 150 | 2 490 | 32 950 |
 
-**[SIM]** Robot moyen : 59 381 spores gagnées (5 597 / 14 816 / 18 711 / 20 258 par biome, dont 5 218 d'objectifs), 39,4 niveaux achetés sur 40. Un achat toutes les 1,16 min en médiane, 1,88 min au 9e décile, fin de partie comprise. **Dans 54 % des parties du robot moyen, tout est acheté avant la fin** : le plus long temps sans achat du biome 4 atteint alors 4,8 min. Robot bon : 48 099 spores, 36,2 niveaux, boutique vidée avant la fin dans 1 % des parties. Niveaux à la sortie de chaque biome (Battements / Tempo / Ressort / Chapeau / Puissance, une partie médiane du robot moyen) : 1/2/5/3/3, puis 4/5/5/7/3, puis 7/8/5/11/3, puis 8/8/5/16/3.
+**Rythme d'achat [SIM v1.2b], mesuré partie par partie** (plus long temps sans achat d'une partie, fin comprise) : 9e décile 3,3 min (robot moyen), 2,3 min (robot bon). **Cible de 2 min non atteinte.** Cause : le robot moyen vide la boutique avant la fin du biome 4. À régler sur la maquette avec des joueurs réels (question ouverte 1).
+
+*Ancien bilan v1.2, pour mémoire :* **[SIM]** Robot moyen : 59 381 spores gagnées (5 597 / 14 816 / 18 711 / 20 258 par biome, dont 5 218 d'objectifs), 39,4 niveaux achetés sur 40. Un achat toutes les 1,16 min en médiane, 1,88 min au 9e décile, fin de partie comprise. **Dans 54 % des parties du robot moyen, tout est acheté avant la fin** : le plus long temps sans achat du biome 4 atteint alors 4,8 min. Robot bon : 48 099 spores, 36,2 niveaux, boutique vidée avant la fin dans 1 % des parties. Niveaux à la sortie de chaque biome (Battements / Tempo / Ressort / Chapeau / Puissance, une partie médiane du robot moyen) : 1/2/5/3/3, puis 4/5/5/7/3, puis 7/8/5/11/3, puis 8/8/5/16/3.
 
 Sans aucun achat, le robot moyen finit quand même, en 103 min (358 lancers) : les améliorations divisent le temps par deux, la piste fait le reste. Sans plantation, il ne finit jamais (0 partie sur 60, bloqué au biome 1) : la piste est indispensable.
 
-Règles de la boutique : pas de remboursement, pas de choix irréversible, le prochain achat possible est signalé par une pastille. Après un achat de Puissance, le lancer suivant est aidé (section 2) : la portée des pointillés a changé.
+Règles de la boutique : pas de remboursement, pas de choix irréversible, le prochain achat possible est signalé par une pastille. **Tant que Battements n'est pas acheté, c'est la seule carte proposée** : le premier achat est toujours l'aile (section 2).
 
 ---
 
@@ -592,7 +593,7 @@ Déjà hors périmètre :
 
 | # | Question | Comment trancher |
 |---|---|---|
-| 1 | **Puissance ne vaut rien [SIM]** : −2,1 % (sans elle, le robot finit un peu plus vite). Avec `vx` plafonné, tirer plus fort envoie plus haut et désaccorde la piste déjà plantée. Critère D4 (8 %) non tenu, de 10 points. | Décision de direction : la retirer (4 améliorations), ou la redéfinir (par exemple +1 lancer aidé, ou portée du relais). Gardée à 3 niveaux bon marché en attendant |
+| 1 | **Rythme d'achat en fin de partie** [SIM v1.2b] : le plus long temps sans achat d'une partie dépasse 2 min (9e décile 3,3 min, robot moyen), car la boutique se vide avant la fin du biome 4. (Puissance, ancienne question 1, a été retirée.) | Maquette : mesurer avec des joueurs ; si confirmé, prix du haut de gamme relevés ou niveaux ajoutés |
 | 2 | **Viser ne rapporte rien [SIM]** : le robot à tir fixe (40°, 100 %) finit en 47,7 min, le robot moyen en 48,8. L'adresse est dans le vol (battement placé, rebond parfait : 30 % d'écart), pas dans la visée. | Maquette ; leviers : sauvages plus espacés au départ, cible à viser dans chaque biome |
 | 3 | **Vitesse horizontale 9 m/s au lieu de 16** : seule valeur qui tient « saut médian ≤ 20 m, p90 ≤ 32 m ». La graine paraît-elle lente ? Le saut médian dure au moins 1,6 à 2 s. | Maquette ; si trop lent, relâcher la cible de longueur de saut plutôt que le plafond seul |
 | 4 | **Fenêtre du rebond parfait 0,10 s au lieu de 0,15** : à 0,15, Tempo ne valait que 0,2 à 2 %. 0,10 s (12 pas, 6 images à 60 Hz) est-il jouable au doigt, avec la latence tactile ? | Test sur téléphone ; si trop dur, remonter la base et accepter un Tempo plus faible |
@@ -612,6 +613,31 @@ Déjà hors périmètre :
 ---
 
 ## 16 Résultats de simulation
+
+### 16.0 Mise à jour v1.2b (15/12/2026) — fait foi sur les points qu'elle couvre
+
+Après la vérification indépendante : Puissance retirée, prix lissés (6.2), critère d'achat mesuré partie par partie. Commande : `python3 tools/sim_equilibrage.py --valeur battements,ressort,chapeau,tempo` (223 s sur 4 cœurs).
+
+| Mesure | Cible | Robot moyen | Robot bon | Verdict |
+|---|---|---|---|---|
+| Bon plus rapide que « dernier moment » | ≥ 25 % | — | 26,7 % (32,1 contre 43,9 min) | atteint |
+| Saut médian / p90, biomes 1 à 4 | ≤ 20 / ≤ 32 m | 14,5/23 ; 15/24,5 ; 17/28,5 ; 10/16,5 | 15/25 ; 16/28 ; 18,5/31,5 ; 10/16 | atteint |
+| Fin du jeu, moyenne | 45–60 / 30–45 min | 46,6 min (300/300) | 32,5 min (300/300) | atteint |
+| Biome 4 plus court que biome 3 | oui | 9,7 contre 11,3 min | 6,9 contre 8,2 min | atteint |
+| Temps sans record ni achat, p90 | ≤ 3 min | 1,02 min | 0,76 min | atteint |
+| Plus long temps sans achat d'une partie, p90 | ≤ 2 min | 3,30 min | 2,29 min | **non atteint** |
+| Valeur de chaque amélioration | ≥ 8 % | 8,2 à 19,8 % | — | atteint (Ressort au seuil) |
+| Objectif le moins rempli | ≥ 80 % des parties | Bulles 89 % | 91 % | atteint |
+| Chevauchements de chapeaux | 0 | 0 | 0 | atteint |
+| Premier crash après le lâcher, médiane / p90 | ≤ 6 s | 3,7 / 5,1 s | 4,8 / 4,9 s | atteint |
+| Première fusion | avant le lancer 4 | lancer 3 | lancer 3 | atteint |
+| Écart p10–p90, biome 3 contre biome 2 | biome 3 ≤ biome 2 | 4,0 contre 4,6 min | 2,9 contre 4,0 min | atteint |
+
+**Limites connues du simulateur (relevées par la vérification indépendante, non corrigées)** :
+- Les robots en savent plus qu'un joueur : ils simulent l'effet d'un battement avant de taper et comparent plusieurs tirs complets avant de viser. L'écart « bon contre dernier moment » est donc sans doute optimiste ; les vraies valeurs se mesureront sur la maquette avec des joueurs.
+- Quelques chiffres cités ailleurs dans ce document (section 2, succès de 9.2, densités de l'architecture) viennent de robots annexes qui ne tournent pas avec la commande par défaut : à considérer comme valeurs de départ à tester.
+- Le tableau 16.2 ci-dessous date de la v1.2 (avec Puissance) ; il reste valable pour les mesures que 16.0 ne reprend pas.
+
 
 Outil : `tools/sim_equilibrage.py`, lancé le 15/12/2026. **Les résultats de la version 1.1 (14/12/2026 : fin en 68 / 55 min, 7 améliorations, 5 paliers) sont remplacés par ceux-ci et ne valent plus.**
 
