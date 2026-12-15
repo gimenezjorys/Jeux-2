@@ -1,6 +1,6 @@
 # ÉTUDE DU TITRE — 15/12/2026
 
-Statut : **recommandation « Reboing », en attente du contrôle direct des boutiques et de la décision de l'utilisateur.**
+Statut : **titre choisi par l'utilisateur le 15/12/2026 : « Boingarden »** (2e de l'étude, 29/35 ; en un seul mot, un seul g). Slogan français : « Ça repousse ! ». Contrôle direct des boutiques encore à faire (mission M10). La recommandation « Reboing » ci-dessous est conservée pour mémoire.
 Brut complet (57 candidats, fiches de disponibilité) : `_external/P4_etude_titre_brut.json`.
 
 ---

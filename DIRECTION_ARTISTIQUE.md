@@ -1,6 +1,6 @@
-# DIRECTION ARTISTIQUE — Ça Repousse
+# DIRECTION ARTISTIQUE — Boingarden (titre de travail précédent : Ça Repousse)
 
-Version 0.1 — 15/12/2026. Statut : **style validé par l'utilisateur le 15/12/2026 (validation n°2)** : piste B, avec la lumière de la piste C pour la Grotte. Titre anglais : étude en cours.
+Version 0.1 — 15/12/2026. Statut : **style validé par l'utilisateur le 15/12/2026 (validation n°2)** : piste B, avec la lumière de la piste C pour la Grotte. Titre : **Boingarden** (choisi par l'utilisateur le 15/12/2026, voir ETUDE_TITRE.md).
 
 ## 1. Ce que le style doit réussir
 1. **Lisible tout petit.** Sur un téléphone en portrait, la graine fait environ 24 px et un petit champignon 40 px (GDD, règle de taille minimale). Le style doit rester net à cette taille.
@@ -43,5 +43,8 @@ Fichiers : `maquettes/A_papier_decoupe.png`, `maquettes/B_contours_epais.png`, `
 Paliers de champignon : #ff4d4d, #ff9a2e, #ffd23f, #ff5fa2 (4 paliers).
 
 ## 6. Titre
-- « Ça Repousse » : aucun jeu trouvé sous ce nom (itch.io, recherche web, 15/12/2026).
-- « Bounce Garden » : aucun jeu trouvé sous ce nom exact (itch.io, App Store, recherche web, 15/12/2026), mais des voisins proches : « Glow Bounce Garden » (App Store), « Bee Garden: Bounce & Bloom », « Bloom & Bounce » (itch.io). Steam et Google Play non contrôlés par recherche dédiée. Le titre anglais est donc **à risque de confusion** ; titres de repli à départager : « Crash & Sprout », « Sproutback ».
+- **Boingarden**, même nom partout dans le monde, en un mot, sans accent. Choisi par l'utilisateur le 15/12/2026 après étude (`ETUDE_TITRE.md`).
+- Slogan français : « Ça repousse ! ». Slogan anglais : « Every fail grows your path. »
+- Boutiques mobiles (plus tard) : « Boingarden: Bounce & Grow ».
+- Point de vigilance : hésitation de frappe « Boing Garden » → écrire le nom à l'identique partout (balise title, page, vignette) et citer la variante en deux mots dans la description.
+- Disponibilité : aucun jeu de ce nom dans le web indexé ; itch.io contrôlé en direct (1 résultat sans rapport) ; Google Play, App Store, Steam et marques déposées non contrôlés (mission M10).
