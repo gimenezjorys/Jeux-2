@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { hash01, PAL } from './palette';
+import type { SpritePool } from './SpritePool';
 
 /** Rectangle visible du monde, en mètres (y vers le haut : top > 0 au-dessus du sol, bottom < 0 sous le sol). */
 export interface ViewRect {
@@ -18,7 +19,49 @@ const FLOWER_STEP = 1.7;
 const PARALLAX_PPM = 30;
 
 /** Décor du Pré par code (DIRECTION_ARTISTIQUE §4-5) : ciel, collines, sol, fleurs, souche-porte, lance-pierres. */
+/** Lance-pierre illustré (M20) : hauteur affichée (m) et écart des bouts de fourche (m). */
+const SLING_ART_H = 2.33;
+const SLING_ART_TIP = 0.64;
+const FLOWERS = ['daisy', 'pinkflower', 'yellowflower'] as const;
+
 export class MeadowView {
+  /** accessoires illustrés (M20) au sol, sous les champignons ; nuages dans le ciel */
+  props: SpritePool | null = null;
+  clouds: SpritePool | null = null;
+
+  private art(key: string): boolean {
+    return !!this.props?.has(`prop-${key}`);
+  }
+
+  /** Accessoire posé (origine en bas au centre), hauteur `h` en mètres. */
+  private put(key: string, x: number, y: number, h: number, flip = false): Phaser.GameObjects.Image | null {
+    const sp = this.props;
+    if (!sp) return null;
+    const im = sp.get(`prop-${key}`);
+    const k = h / im.height;
+    return im.setOrigin(0.5, 1).setPosition(x, y).setScale(k).setFlipX(flip);
+  }
+
+  /** Nuages illustrés, en parallaxe très lente, dans le haut du ciel (sous le HUD). */
+  placeClouds(v: ViewRect): void {
+    const sp = this.clouds;
+    if (!sp?.has('prop-cloud')) return;
+    const px = 1 / v.ppm;
+    const step = 380;
+    const off = v.camX * PARALLAX_PPM * 0.05;
+    const wPx = (v.right - v.left) * v.ppm;
+    const n0 = Math.floor(off / step) - 1;
+    for (let n = n0; n * step - off < wPx + step; n++) {
+      const sx = n * step - off + hash01(n * 31 + 3) * step * 0.6;
+      const sy = 175 + hash01(n * 7 + 1) * 60;
+      const w = 64 + hash01(n * 13 + 2) * 36;
+      const im = sp.get('prop-cloud');
+      im.setOrigin(0.5).setPosition(v.left + sx * px, -(v.top - sy * px));
+      im.setScale((w * px) / im.width)
+        .setAlpha(0.95)
+        .setFlipX(n % 2 !== 0);
+    }
+  }
   /** Ciel, soleil et collines (derrière tout). */
   drawBack(g: G, v: ViewRect, codeHills = true): void {
     const w = v.right - v.left;
@@ -117,6 +160,13 @@ export class MeadowView {
     for (let i = i0; i <= i1; i++) {
       const r = hash01(i + 7);
       const x = i * FLOWER_STEP + hash01(i * 3 + 1) * FLOWER_STEP;
+      if (this.art('daisy') && r < 0.6) {
+        if (r < 0.3)
+          this.put(FLOWERS[Math.floor(hash01(i * 11) * 3)], x, 0.08, (24 + 10 * hash01(i * 5)) * px, hash01(i) < 0.5);
+        else if (r < 0.52) this.put('grass', x, 0.06, (18 + 6 * hash01(i * 9)) * px, hash01(i * 2) < 0.5);
+        else this.put('bush', x, 0.1, (30 + 10 * hash01(i * 4)) * px);
+        continue;
+      }
       if (r < 0.32) {
         const hgt = (10 + 8 * hash01(i * 5)) * px;
         g.lineStyle(2.5 * px, PAL.grass).lineBetween(x, 0, x, -hgt);
@@ -141,6 +191,17 @@ export class MeadowView {
     const w = 2.6;
     const h = 4.2;
     const lw = 4 * px;
+    if (this.art('stump')) {
+      if (glow > 0 && this.props?.has('glow')) {
+        const gl = this.props.get('glow');
+        gl.setOrigin(0.5)
+          .setPosition(x + w / 2, -h / 2)
+          .setDisplaySize(h * 2.4, h * 2.4)
+          .setAlpha(0.8 * glow);
+      }
+      this.put('stump', x + w / 2, 0.15, h * 1.05);
+      return;
+    }
     if (glow > 0) g.fillStyle(PAL.accent, 0.35 * glow).fillCircle(x + w / 2, -h / 2, h * 0.9);
     g.fillStyle(PAL.wood).fillRoundedRect(x, -h, w, h, 0.3);
     g.lineStyle(lw, PAL.outline).strokeRoundedRect(x, -h, w, h, 0.3);
@@ -164,11 +225,26 @@ export class MeadowView {
   }
 
   /** Lance-pierre en brindille. `pouch` : position de la graine tenue (élastique tendu), sinon élastique au repos. */
-  drawSling(g: G, x: number, px: number, pouch: { x: number; y: number } | null): void {
+  drawSling(g: G, x: number, px: number, pouch: { x: number; y: number } | null, art = true): void {
     const top = 1.0;
     const tipY = 2.05;
-    const tl = { x: x - 0.55, y: tipY };
-    const tr = { x: x + 0.55, y: tipY };
+    const illus = art && this.art('sling');
+    const dx = illus ? SLING_ART_TIP : 0.55;
+    const tl = { x: x - dx, y: tipY };
+    const tr = { x: x + dx, y: tipY };
+    if (illus) {
+      this.put('sling', x, 0.12, SLING_ART_H);
+      if (pouch) g.lineStyle(5 * px, PAL.elastic).lineBetween(tr.x, -tr.y, pouch.x, -pouch.y);
+      else {
+        g.lineStyle(4 * px, PAL.elastic);
+        g.beginPath();
+        g.moveTo(tl.x, -tl.y);
+        g.lineTo(x, -tipY + 0.18);
+        g.lineTo(tr.x, -tr.y);
+        g.strokePath();
+      }
+      return;
+    }
     // élastique de derrière
     if (pouch) g.lineStyle(5 * px, PAL.elastic).lineBetween(tr.x, -tr.y, pouch.x, -pouch.y);
     const stroke = (x0: number, y0: number, x1: number, y1: number) => {
@@ -198,7 +274,8 @@ export class MeadowView {
 
   /** Élastique de devant (dessiné après la graine). */
   drawSlingFront(g: G, x: number, px: number, pouch: { x: number; y: number }): void {
-    g.lineStyle(5 * px, PAL.elastic).lineBetween(x - 0.55, -2.05, pouch.x, -pouch.y);
+    const dx = this.art('sling') ? SLING_ART_TIP : 0.55;
+    g.lineStyle(5 * px, PAL.elastic).lineBetween(x - dx, -2.05, pouch.x, -pouch.y);
   }
 
   /** Emplacement du relais encore éteint : petite butte. */

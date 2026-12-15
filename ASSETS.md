@@ -9,6 +9,7 @@ Règle : seul un élément dont la licence autorise l'usage commercial entre dan
 | public/assets/mush/*_cap.png, *_stem.png | M18 : 6 champignons, coupés en chapeau + pied par tools/decoupe_champignons.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M18_champignons_chatgpt.png |
 | public/assets/seed/{idle,pull,flap,bounce,crash}.png | M19 : graine en 6 poses (5 utilisées), découpées par tools/decoupe_graine.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M19_graine_poses_chatgpt.png |
 | public/assets/ui/{pause,shop,daily,star,flag,bounces,play,close}.png | M21 : 9 icônes du HUD (8 utilisées), découpées par tools/decoupe_planche.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M21_icones_hud_chatgpt.png |
+| public/assets/props/{sling,stump,cloud,daisy,pinkflower,yellowflower,grass,bush}.png | M20 : accessoires du pré (fond transparent), recadrés par tools/decoupe_transparente.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M20_accessoires_chatgpt.png |
 | Police « Baloo 2 » (graisse 700, latin), intégrée au build | Ek Type, paquet npm @fontsource/baloo-2 5.3.1 | — | SIL Open Font License 1.1 : usage commercial et intégration permis ; ne pas vendre la police seule | 15/12/2026 | node_modules/@fontsource/baloo-2/LICENSE |
 
 ## Maquettes seulement (jamais dans le jeu)

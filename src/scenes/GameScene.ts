@@ -181,6 +181,8 @@ export class GameScene extends Phaser.Scene {
   private hillsFar: Phaser.GameObjects.Image[] = [];
   private hillsNear: Phaser.GameObjects.Image[] = [];
   private mushPool!: SpritePool;
+  private propPool!: SpritePool;
+  private cloudPool!: SpritePool;
   private seedImg!: Phaser.GameObjects.Image;
   private relayG!: Phaser.GameObjects.Graphics;
   private world!: Phaser.GameObjects.Graphics;
@@ -219,6 +221,21 @@ export class GameScene extends Phaser.Scene {
     super('Game');
   }
 
+  /** Halo doré doux (porte allumée) : dégradé radial dessiné une fois dans une texture. */
+  private makeGlow(): void {
+    if (this.textures.exists('glow')) return;
+    const c = this.textures.createCanvas('glow', 128, 128);
+    if (!c) return;
+    const ctx = c.getContext();
+    const gr = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,224,90,0.85)');
+    gr.addColorStop(0.5, 'rgba(255,214,70,0.35)');
+    gr.addColorStop(1, 'rgba(255,210,60,0)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 128, 128);
+    c.refresh();
+  }
+
   /** Icônes illustrées de l'interface, chargées avant les deux scènes (UiScene démarre après). */
   preload(): void {
     for (const k of UI_IMGS) this.load.image(`ui-${k}`, `assets/ui/${k}.png`);
@@ -227,6 +244,8 @@ export class GameScene extends Phaser.Scene {
     for (const k of ['t0', 't1', 't2', 't3', 'wild', 'lily'])
       for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.png`);
     for (const k of ['idle', 'pull', 'flap', 'bounce', 'crash']) this.load.image(`seed-${k}`, `assets/seed/${k}.png`);
+    for (const k of ['sling', 'stump', 'cloud', 'daisy', 'pinkflower', 'yellowflower', 'grass', 'bush'])
+      this.load.image(`prop-${k}`, `assets/props/${k}.png`);
   }
 
   create(): void {
@@ -241,10 +260,17 @@ export class GameScene extends Phaser.Scene {
     this.juice = new Juice(audio, this.mviews);
     this.applyOptions();
     this.back = this.add.graphics();
+    this.makeGlow();
+    const cloudLayer = this.add.layer();
+    this.cloudPool = new SpritePool(this, cloudLayer);
+    this.meadow.clouds = this.cloudPool;
     const layer = (key: string) =>
       this.textures.exists(key) ? Array.from({ length: 5 }, () => this.add.image(0, 0, key)) : [];
     this.hillsFar = layer('bg-far');
     this.hillsNear = layer('bg-near');
+    const propLayer = this.add.layer();
+    this.propPool = new SpritePool(this, propLayer);
+    this.meadow.props = this.propPool;
     const mushLayer = this.add.layer();
     this.mushPool = new SpritePool(this, mushLayer);
     this.mviews.sprites = this.mushPool;
@@ -279,8 +305,10 @@ export class GameScene extends Phaser.Scene {
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     this.uiCam.ignore([
       this.back,
+      cloudLayer,
       ...this.hillsFar,
       ...this.hillsNear,
+      propLayer,
       mushLayer,
       this.relayG,
       this.world,
@@ -1025,6 +1053,10 @@ export class GameScene extends Phaser.Scene {
     this.seedImg.setVisible(false);
     this.relayG.clear();
     g.clear();
+    this.cloudPool.begin();
+    this.propPool.begin();
+    this.meadow.placeClouds(v);
+    this.cloudPool.end();
     const illustrated = this.hillsFar.length > 0 && this.hillsNear.length > 0;
     this.meadow.drawBack(this.back, v, !illustrated);
     if (illustrated) {
@@ -1052,12 +1084,13 @@ export class GameScene extends Phaser.Scene {
     else if (this.run.relayLit) {
       // le second lance-pierre sort de terre (dessiné derrière le sol, qui le cache en partie)
       this.relayG.y = 2.4 * (1 - rise) * (1 - rise);
-      this.meadow.drawSling(this.relayG, b.relayX, px, null);
+      this.meadow.drawSling(this.relayG, b.relayX, px, null, false);
       this.meadow.drawRelaySpot(g, b.relayX, px);
     } else this.meadow.drawRelaySpot(g, b.relayX, px);
     // En vol, la graine passe DERRIÈRE les chapeaux : un chapeau ne renvoie qu'une graine qui descend
     // et dont le centre est au-dessus de sa base (bounce.ts). Une graine qui monte, passe sous le bord
     // ou frôle un chapeau sans rebondir semble ainsi passer derrière, et non le toucher.
+    this.propPool.end();
     const seedBehind = this.phase === 'flight' && pose.r > 0;
     if (seedBehind) this.seedView.draw(g, pose, px, time);
     // champignons : rayon de collision du vol en cours (Chapeau large compris)
