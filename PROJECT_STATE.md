@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 — Phase 5 : J1 (biome 1 complet) codé et testé automatiquement ; lien jouable privé : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. En attente : essais de l'utilisateur sur ordinateur et téléphone (validation n°3 du MVP).
+Dernière mise à jour : 15/12/2026 — Phase 5 : J1 + corrections du 1er essai joueur (musique, sons, apprentissage rebond parfait / coups d'ailes, boutique) codés et testés automatiquement ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. En attente : nouvel essai de l'utilisateur (son à l'oreille).
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -68,3 +68,8 @@ Testé : `npm run check` vert (99 tests unitaires, 22/22 Playwright en paysage e
 Corrigé après revue : graine dessinée derrière les chapeaux en vol + anneau de la vraie zone de contact quand elle est grossie ; champignons pas encore dessinés mais déjà en collision (pousse forcée dès la visée) ; pois 1 à 4 par palier + petit pois à la masse 4 (chaque fusion se voit) ; flèche de bord aussi en visée ; nombres ≥ 24 px.
 
 Ouvert : info-bulle de la boutique en texte dans la première minute (GDD 2 contre GDD 11, à trancher) ; Chapeau large (+3 %) presque invisible → aperçu avant/après à faire ; sauvages « après le lancer k » comptés sur le total des lancers (à corriger avant le biome 2) ; police Baloo 2/Fredoka non embarquée (MA09) ; iPhone/Safari non essayés.
+
+## Retours du 1er essai joueur (15/12/2026)
+
+Traités, testés automatiquement (109 tests unitaires, 32/32 e2e) : musique générative d'aventure à la place de l'ambiance, son de visée doux, passe anti-agression ; anneau de timing du rebond parfait (doré = toucher maintenant marche, décalé du retard d'entrée), ralenti + main + indices, aides qui restent tant que le joueur n'a pas réussi ; coups d'ailes enseignés après l'achat ; boutique avec effets chiffrés, aperçu, cartes verrouillées visibles ; son de vol coupé en pause.
+Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouvert : fuite éventuelle de nœuds audio sur longue session (non mesurée) ; musique composée si la générative ne convainc pas.
