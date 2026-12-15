@@ -5,7 +5,7 @@
 
 Rejoue la boucle de lancer de GDD.md (sections 4 à 7 et 9) avec des robots joueurs :
 vol à pas fixe 1/120 s (intégration exacte), battements, rebond parfait, rebonds sur les
-chapeaux (cercles), ricochets, crash, plantation, fusions, relais de mi-biome, gains,
+chapeaux (cercles), crash, plantation, fusions, relais de mi-biome, gains,
 achats, les 4 règles de biome et la liste d'objectifs du GDD 9 (la même, type par type).
 
 Usage :
@@ -33,22 +33,21 @@ DT = 1.0 / 120.0
 RG = 0.35                      # rayon de collision de la graine
 Y0 = 1.5                       # hauteur de départ
 BIG = 10 ** 9
-TICK, BOUNCE, RICO, CRASH, DOOR = range(5)
-UPS = ('puissance', 'battements', 'ressort', 'chapeau', 'tempo', 'coque')
+TICK, BOUNCE, CRASH, DOOR = range(4)
+UPS = ('puissance', 'battements', 'ressort', 'chapeau', 'tempo')      # D4 : Récolte, Coque et Aperçu retirées
 
 # ----------------------------------------------------------------------------
 # Paramètres (GDD v1.2). Le GDD fait foi ; toute valeur changée ici doit l'être là-bas.
 # ----------------------------------------------------------------------------
 P = dict(
     G=16.0,
-    V0=18.0, DV=1.0,                 # vitesse de lancer max, + par niveau de Puissance
+    V0=18.0, DV=2.0,                 # vitesse de lancer max, + par niveau de Puissance
     PMIN=0.30, AMIN=20.0, AMAX=70.0,
-    VPLAF=30.0, VXMIN=5.0, VXMAX=10.0, VXVENT=13.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
+    VPLAF=30.0, VXMIN=5.0, VXMAX=9.0, VXVENT=10.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
-    BATT0=1,                         # battements en stock sans amélioration
-    FJ=8.0, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
-    PARF_W=0.15, PARF_DW=1.0 / 60, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
-    RIC_E=0.6, RIC_VMIN=8.0, RIC_F=1.0,       # D4 : ricochet de Coque retravaillé
+    BATT0=0,                         # battements en stock sans amélioration
+    FJ=6.5, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
+    PARF_W=0.10, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
     H=[1.0, 1.4, 1.8, 2.2],
@@ -57,7 +56,7 @@ P = dict(
     X_PLANT_MIN=6.0,                 # D11 : abscisse de plantation minimale, comptée depuis le lance-pierre
     NEN_R=1.4, NEN_V=-3.0,           # nénuphar
     CAPN=60,                         # plafond de champignons par biome
-    LEN=[320.0, 400.0, 440.0, 400.0],
+    LEN=[235.0, 285.0, 315.0, 245.0],
     RELAIS=0.5,                      # D3 : relais à cette fraction de la longueur
     MB=[1, 2, 3, 4],
     PORTE=200,
@@ -68,13 +67,12 @@ P = dict(
            [(10, 2, 0), (22, 2, 0), (50, 2, 0), (80, 2, 0), (110, 2, 0)]],
     START_RELAIS=[(9, 2), (19, 2), (30, 1)],     # sauvages qui poussent après le relais, x compté depuis le relais
     # améliorations : effet par niveau
-    CHAPEAU=0.08, RESSORT=0.5,
-    COUTS=dict(puissance=[30, 60, 120, 240, 480, 960, 1900, 3800],
-               battements=[50, 150, 450, 1350, 4000],
-               ressort=[40, 80, 160, 320, 640, 1280, 2500, 5000],
-               chapeau=[45, 110, 280, 700, 1750],
-               tempo=[60, 150, 380, 950, 2400],
-               coque=[100, 500, 2500]),
+    CHAPEAU=0.03, RESSORT=1.0,
+    COUTS=dict(puissance=[120, 330, 500],
+               battements=[60, 1000, 1200, 1500, 1800, 2200, 2700, 3000],
+               ressort=[90, 180, 410, 690, 790],
+               chapeau=[150, 590, 960, 1100, 1300, 1400, 1600, 1700, 1900, 2300, 2500, 2800, 2900, 3100, 3300, 3400],
+               tempo=[220, 900, 1100, 1300, 1500, 1700, 2100, 2400]),
     INTERDIT=None,                   # amélioration rendue inachetable (mesure de sa valeur)
     OBJ_R=dict(dist=20, reb=20, nb=20, parf=20, pal=40, bul=30, nen=30, vent=30, voute=30),
     OBJ_BLOQUE=10,                   # D5 : un objectif non rempli après 10 lancers est remplacé
@@ -83,7 +81,7 @@ P = dict(
     AIDE_LANCERS=3, AIDE_MARGE=0.15, # D7 : aide à la visée
     # règles de biome
     BUL_R=1.0,
-    VENT_A=4.0, VENT_Y=6.0, VENT_VXMIN=2.0,      # D8 : vent seulement au-dessus de VENT_Y
+    VENT_A=3.0, VENT_Y=6.0, VENT_VXMIN=5.0,      # D8 : vent seulement au-dessus de VENT_Y
     PLAF=11.0, PLAF_BAS=8.0, PLAF_RAMPE=4.0, PLAF_E=0.3,
 )
 
@@ -119,8 +117,8 @@ def tier(P, mass):
 # Disposition de référence des biomes : identique pour tous les joueurs, écrite en dur
 # (reprise dans GDD.md section 7), donnée au-delà des longueurs et coupée à la porte.
 # ----------------------------------------------------------------------------
-BULLES = [(33.5, 7.0), (60.0, 6.5), (86.0, 6.5), (127.5, 8.0), (157.0, 7.5), (202.5, 6.0), (234.0, 8.0), (283.5, 7.5),
-          (320.5, 6.5), (353.0, 6.5), (392.5, 8.5)]                      # (x, y) du centre
+BULLES = [(33.5, 5.5), (60.0, 6.0), (86.0, 5.0), (112.0, 6.5), (140.0, 5.5), (165.0, 6.0), (190.0, 5.0), (215.0, 6.5),
+          (240.0, 5.5), (265.0, 6.0), (290.0, 5.0)]                      # (x, y) du centre
 MARES = [(27.0, 35.0), (47.0, 65.0), (90.0, 105.0), (122.5, 141.0), (165.5, 185.0), (217.5, 231.0),
          (247.0, 255.0), (265.5, 278.5), (301.0, 310.0), (325.0, 342.0), (371.5, 391.0)]   # (début, fin)
 # D8 : plus de zones de vent arrière que de face, aucune zone de face de plus de 30 m
@@ -135,6 +133,7 @@ class Layout:
         L = self.L = P['LEN'][kind]
         self.bub = [b for b in BULLES if b[0] < L - 10] if kind == 0 else []
         self.bx = [b[0] for b in self.bub]
+        self.blow = (min(b[1] for b in self.bub) - P['BUL_R'] - RG - 0.05) if self.bub else 1e9
         self.ponds = [(a, min(b, L - 5)) for a, b in MARES if a < L - 10] if kind == 1 else []
         self.pstart = [p[0] for p in self.ponds]
         self.wb = []; self.wa = []; self.wz = []
@@ -282,7 +281,7 @@ def view(P, g, lv):
 
 
 # ----------------------------------------------------------------------------
-# Vol. État S = [0 x, 1 y, 2 vx, 3 vy, 4 tick, 5 battements, 6 ricochets, 7 rebonds, 8 masque des bulles,
+# Vol. État S = [0 x, 1 y, 2 vx, 3 vy, 4 tick, 5 battements, 6 (libre), 7 rebonds, 8 masque des bulles,
 #                 9 indice du dernier chapeau, 10 décalage s, 11 tick à partir duquel un battement est permis (0 après un contact, BIG après un battement), 12 contacts plafond,
 #                 13 rebond parfait armé, 14 rebonds parfaits, 15 x du dernier contact, 16 plafond du stock (max + 1),
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact]
@@ -291,7 +290,7 @@ def new_state(P, lv, x0, ang, pw):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
     f0 = P['BATT0'] + lv['battements']
-    return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, lv['coque'], 0, 0, -1, 0.0, 0, 0,
+    return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
             0, 0, x0, f0 + 1, 0, 0]
 
 
@@ -300,7 +299,7 @@ def advance(P, S, V, B, stop):
     accélération du vent d'après la position de début de pas -> intégration exacte -> bornes de vx
     -> bulles -> plafond -> chapeaux -> porte -> sol.
     Les sauts de plusieurs pas donnent exactement le même état que les pas un à un."""
-    x, y, vx, vy, tick, flaps, ric, nb, mask = S[0], S[1], S[2], S[3], S[4], S[5], S[6], S[7], S[8]
+    x, y, vx, vy, tick, flaps, nb, mask = S[0], S[1], S[2], S[3], S[4], S[5], S[7], S[8]
     xs, hs, Rs, rs, vm, tops, maxR = V
     G = P['G']; GDT = G * DT; kind = B.kind; Lx = B.L
     VXMAX = P['VXMAX']
@@ -344,7 +343,7 @@ def advance(P, S, V, B, stop):
                 n = stop - tick
             if kind == 0:
                 top = y + (vy * vy / (2 * G) if vy > 0 else 0.0)
-                if top > 4.6 and B.bx:
+                if top > B.blow and B.bx:
                     i = bisect.bisect_left(B.bx, x - 1.4)
                     if i < len(B.bx):
                         d = B.bx[i] - 1.4 - x
@@ -389,7 +388,7 @@ def advance(P, S, V, B, stop):
             elif vx < VXW:
                 vx = VXW
         elif kind == 0:
-            if y > 4.6 and B.bx:
+            if y > B.blow and B.bx:
                 i = bisect.bisect_left(B.bx, x - 1.4)
                 if i < len(B.bx) and not (mask >> i) & 1:
                     bx_, by_ = B.bub[i]
@@ -446,13 +445,9 @@ def advance(P, S, V, B, stop):
         if x >= Lx:
             ev = DOOR; break
         if y <= RG:
-            if ric > 0:
-                vy = max(P['RIC_E'] * abs(vy), P['RIC_VMIN']); vx *= P['RIC_F']; ric -= 1; y = RG; S[11] = 0
-                ev = RICO                             # D11 : un ricochet ne compte pas comme rebond
-            else:
-                ev = CRASH
+            ev = CRASH
             break
-    S[0] = x; S[1] = y; S[2] = vx; S[3] = vy; S[4] = tick; S[5] = flaps; S[6] = ric; S[7] = nb; S[8] = mask
+    S[0] = x; S[1] = y; S[2] = vx; S[3] = vy; S[4] = tick; S[5] = flaps; S[7] = nb; S[8] = mask
     return ev
 
 
@@ -540,7 +535,7 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None):
         if J is not None:
             J.append((S[0] - S[15], S[18], S[15] == x0))
         S[15] = S[0]; S[18] = 0
-        if ev == BOUNCE or ev == RICO:
+        if ev == BOUNCE:
             continue
         return (S[0], S[4] * DT, S[7], ev == DOOR, S[12], S[14], bin(S[8]).count('1'), bin(S[17]).count('1'))
 
@@ -584,7 +579,7 @@ def aim_candidates(P, V, B, lv, x0, nmax):
     raw.sort(reverse=True)
     out = []
     for sc, ang, pw in raw[:nmax * 4]:
-        S = new_state(P, lv, x0, ang, pw); S[5] = 0; S[6] = 0
+        S = new_state(P, lv, x0, ang, pw); S[5] = 0
         ev = advance(P, S, V, B, BIG)
         if ev == DOOR or (ev == BOUNCE and abs(S[10]) < 0.8):
             out.append((S[0] + S[2] * 2 * S[3] / G, ang, pw))
@@ -628,7 +623,7 @@ def aide_visee(P, V, B, lv, x0, ang, pw):
     for k in range(-6, 7):
         d = k * P['AIDE_MARGE'] / 6.0
         p = max(P['PMIN'], min(1.0, pw * (1 + d)))
-        S = new_state(P, lv, x0, ang, p); S[5] = 0; S[6] = 0
+        S = new_state(P, lv, x0, ang, p); S[5] = 0
         if advance(P, S, V, B, BIG) == BOUNCE:
             sc = (abs(S[10]), abs(d))
             if best is None or sc < best[0]:
@@ -966,6 +961,10 @@ def analyse(P, res):
                       statistics.mean(sum(r['obj_bloq'].values()) for r in fin) if fin else 0,
                       max(sum(r['obj_bloq'].values()) for r in fin) if fin else 0)
     # première minute
+    a1 = [r['achats'][0][0] for r in res if r['achats']]
+    out['achat1'] = (pct(a1, 0.5), pct(a1, 0.9), max(a1)) if a1 else (0, 0, 0)
+    l1 = [next((i + 1 for i, l in enumerate(r['log']) if l[1] + l[2] <= r['achats'][0][0] < l[1] + l[2] + 60), 0) for r in res if r['achats']]
+    out['achat1_lancer'] = (pct(l1, 0.5), pct(l1, 0.9)) if l1 else (0, 0)
     c1 = [r['t_crash1'] for r in res]
     out['crash1'] = (pct(c1, 0.5), pct(c1, 0.9), max(c1))
     ff = [r['first_fus'] if r['first_fus'] is not None else 999 for r in res]
@@ -1037,6 +1036,7 @@ def rapport(P, botname, res, detail=True):
           'première fusion : lancer %.1f en moyenne, au plus tard %d, au lancer 1 ou 2 dans %.0f %% des parties, forcée hors de portée normale dans %.0f %% des parties (écart médian %.0f m, max %.0f m) ; '
           'premier champignon neuf du joueur : lancer médian %d, p90 %d'
           % (a['crash1'] + (a['fusion1'][0], a['fusion1'][1], 100 * a['fusion1'][2], 100 * a['fusion1'][3], a['d_forcee'][0], a['d_forcee'][1], a['nouveau1'][0], a['nouveau1'][1])))
+    print('  premier achat : médiane %.0f s, p90 %.0f s, max %.0f s après le début de la partie' % a['achat1'])
     print('  chevauchements de chapeaux au niveau max de Chapeau large (avec la borne) : %d ; parties avec un palier 3 : %.0f %%, un palier 4 : %.0f %%'
           % (a['ov'], 100 * a['tiers'][0], 100 * a['tiers'][1]))
     print('  lancers sans progrès : %.1f %% (série max %d) ; champignons max dans 20 m : %d, dans 32 m : %d ; vol le plus long %.0f s ; vols > 90 s : %d'
@@ -1142,7 +1142,7 @@ def main():
     ap.add_argument('--n', type=int, default=300, help='parties pour moyen et bon')
     ap.add_argument('--n2', type=int, default=60, help='parties pour les autres robots et pour la valeur des améliorations')
     ap.add_argument('--bots', default='moyen,bon,dernier_moment,tir_fixe,sans_plantation')
-    ap.add_argument('--set', action='append', default=[], help='PARAM=valeur JSON, ex. G=18 ou "LEN=[240,300,360,300]" ou COUTS.coque=[100,500]')
+    ap.add_argument('--set', action='append', default=[], help='PARAM=valeur JSON, ex. G=18 ou "LEN=[240,300,360,300]" ou COUTS.tempo=[100,500]')
     ap.add_argument('--procs', type=int, default=4)
     ap.add_argument('--bref', action='store_true')
     ap.add_argument('--ligne', action='store_true', help='une ligne par robot (réglage)')
