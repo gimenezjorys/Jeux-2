@@ -30,3 +30,6 @@ Dernière mise à jour : 14/12/2026 — Phase 3 (conception) : révision v1.2 en
 
 ## Règle de travail ajoutée par l'utilisateur (15/12/2026)
 Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer et garder le plus de joueurs : sources, alternatives, critique adverse, mesure quand c'est possible, puis le meilleur choix. S'applique à : titre, vignette, description, tags, première minute, récompenses, équilibrage, sons, textes. Dans le respect des contraintes du projet (gratuit, licences, pas de mécanique de jeu d'argent, 12+).
+
+## Règle de travail ajoutée par l'utilisateur (15/12/2026, 2)
+Travail efficace : dimensionner chaque tâche à sa vraie difficulté, ne pas tourner en rond, ne pas consommer la limite d'usage pour rien. Les études lourdes (plusieurs agents) sont réservées aux décisions qui changent le jeu ; le reste se fait directement. Une tâche anormalement longue est arrêtée et redécoupée.
