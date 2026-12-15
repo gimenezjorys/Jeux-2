@@ -60,7 +60,8 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   s.vx = Math.min(T.vxMax, Math.max(T.vxMin, vt * cs + vn2 * sn));
   s.vy = -vt * sn + vn2 * cs;
   // un parfait avance aussi : au centre du chapeau, il ne fait plus que monter
-  if (perfect && sOff >= T.perfectVxFrom) s.vx = Math.min(T.vxMax, Math.max(s.vx, T.perfectVxMin + T.perfectVxPerStreak * k));
+  if (perfect && sOff >= T.perfectVxFrom)
+    s.vx = Math.min(T.vxMax, Math.max(s.vx, T.perfectVxMin + T.perfectVxPerStreak * k));
   const d = Math.sqrt(hd) || 1;
   const R = r + rg;
   s.x = v.x[hit] + (dx / d) * R;
