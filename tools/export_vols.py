@@ -1,4 +1,4 @@
-"""J0-7 : vols de référence pas à pas, calculés par tools/sim_equilibrage.py.
+"""J0-7 : vols de référence (32 vols tirés au hasard, puis 8 vols en série de parfaits) pas à pas, calculés par tools/sim_equilibrage.py.
 Sortie : tests/fixtures/vols-python.json. Le test TypeScript rejoue chaque vol et compare
 les événements (même tick) et les positions (1e-6 m).
 Règle de toucher (GDD 4.2 point 4, celle du jeu) : regard en avant de W pas ; rebond -> rebond
@@ -37,7 +37,7 @@ def run(g, lv, deci, permille, touches):
                 ev.append([st[4], 'tapIgnored'])
             continue
         if e == S.BOUNCE:
-            ev.append([st[4], 'bounce', st[0], st[1], st[2], st[3]])
+            ev.append([st[4], 'bounce', st[0], st[1], st[2], st[3], st[19]])
             continue
         ev.append([st[4], 'door' if e == S.DOOR else 'crash', st[0], st[1]])
         return ev
@@ -67,6 +67,26 @@ def main():
         ev = run(g, lv, deci, permille, sorted(touches))
         out.append(dict(garden=[[m[0], m[1], bool(m[3])] for m in g], levels=lv, angleDeciDeg=deci,
                         powerPermille=permille, touches=sorted(touches), events=ev))
+    # séries de rebonds parfaits : un toucher juste avant chaque rebond, l'un après l'autre
+    rnd = random.Random(20261216)
+    for n in range(8):
+        g = [[float(x), m, 0, 1] for x, m, k in P['START'][0] if k == 0]
+        for k in range(40):              # jardin régulier et dense : les séries tiennent plus longtemps
+            S.plant(P, g, 6.0 + k * rnd.uniform(3.0, 5.0), 0, False, 6.0)
+        lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
+                  chapeau=rnd.randint(8, 16), tempo=rnd.randint(0, 8))
+        deci = rnd.randint(300, 600)
+        permille = rnd.randint(600, 1000)
+        touches = []
+        for _ in range(8):
+            last = touches[-1] if touches else 0
+            nxt = [e[0] for e in run(g, lv, deci, permille, touches) if e[1] == 'bounce' and e[0] > last + 1]
+            if not nxt:
+                break
+            touches.append(max(last + 1, nxt[0] - rnd.randint(1, 10)))
+        ev = run(g, lv, deci, permille, touches)
+        out.append(dict(garden=[[m[0], m[1], bool(m[3])] for m in g], levels=lv, angleDeciDeg=deci,
+                        powerPermille=permille, touches=touches, events=ev))
     path = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'vols-python.json')
     with open(path, 'w') as f:
         json.dump(out, f)

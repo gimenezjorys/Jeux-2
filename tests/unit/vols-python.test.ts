@@ -42,7 +42,7 @@ describe('J0-7 : vols identiques au simulateur Python, pas à pas', () => {
         stepFlight(s, ctx, touches.has(tick), ev);
         for (const e of ev) {
           if (e.t === 'flap' || e.t === 'perfectArmed' || e.t === 'tapIgnored') got.push([tick, e.t]);
-          else if (e.t === 'bounce') got.push([s.tick, 'bounce', s.x, s.y, s.vx, s.vy]);
+          else if (e.t === 'bounce') got.push([s.tick, 'bounce', s.x, s.y, s.vx, s.vy, e.streak]);
           else if (e.t === 'crash' || e.t === 'door') got.push([s.tick, e.t, s.x, s.y]);
         }
         ev.length = 0;

@@ -28,7 +28,7 @@ export type SimEvent =
   | { t: 'flap' }
   | { t: 'perfectArmed' }
   | { t: 'tapIgnored' }
-  | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean }
+  | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean; streak: number }
   | { t: 'bubble'; index: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }
@@ -47,6 +47,8 @@ export class FlightState {
   perfectArmed = false;
   bounces = 0;
   perfects = 0;
+  /** rebonds parfaits consécutifs dans ce lancer (0 après un rebond non parfait) */
+  streak = 0;
   flapsUsed = 0;
   bubblesMask = 0;
   /** zones de vent arrière traversées en altitude (bit = indice de zone) */
@@ -66,6 +68,7 @@ export class FlightState {
     this.perfectArmed = o.perfectArmed;
     this.bounces = o.bounces;
     this.perfects = o.perfects;
+    this.streak = o.streak;
     this.flapsUsed = o.flapsUsed;
     this.bubblesMask = o.bubblesMask;
     this.windMask = o.windMask;
@@ -100,6 +103,7 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.perfectArmed = false;
   s.bounces = 0;
   s.perfects = 0;
+  s.streak = 0;
   s.flapsUsed = 0;
   s.bubblesMask = 0;
   s.windMask = 0;
