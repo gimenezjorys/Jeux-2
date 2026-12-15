@@ -42,7 +42,8 @@ test('fumée 1 : démarrage sans erreur, 3 sauvages, tailles minimales', async (
 test('fumée 2 : tirer-lâcher au pointeur lance un vol, toucher en vol', async ({ page }) => {
   const errors: string[] = [];
   await boot(page, errors);
-  const box = (await page.locator('canvas').boundingBox())!;
+  const box = await page.locator('canvas').boundingBox();
+  if (!box) throw new Error('canevas absent');
   const x = box.x + box.width * 0.6;
   const y = box.y + box.height * 0.4;
   await page.mouse.move(x, y);

@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 — Phase 3 terminée (GDD, ARCHITECTURE, PLAN v1.2b alignés, titre Boingarden, style validé). Prochaine étape : phase 5, jalon J0 (prototype gris jouable).
+Dernière mise à jour : 15/12/2026 — Phase 5 en cours : prototype gris J0 codé et testé (lien jouable privé : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B). Reste de J0 : essais à la main (10 lancers, rebond parfait sur ordinateur et téléphone).
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -33,3 +33,18 @@ Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer e
 
 ## Règle de travail ajoutée par l'utilisateur (15/12/2026, 2)
 Travail efficace : dimensionner chaque tâche à sa vraie difficulté, ne pas tourner en rond, ne pas consommer la limite d'usage pour rien. Les études lourdes (plusieurs agents) sont réservées aux décisions qui changent le jeu ; le reste se fait directement. Une tâche anormalement longue est arrêtée et redécoupée.
+
+
+## J0 — prototype gris (15/12/2026)
+
+| Élément | État |
+|---|---|
+| J0-1 squelette (Vite 8.4.3, TypeScript 7.0.2, Phaser 4.3.0, vitest, Biome, Playwright) | testé |
+| J0-2 à J0-6 simulation pure (vol, rebond, rebond parfait, jardin, fusion, palier 4 plein, plafond 60, aide à la visée) | testé (vitest) |
+| J0-7 32 vols du simulateur Python rejoués pas à pas en TypeScript | testé : mêmes événements aux mêmes ticks, positions à 1e-6 m |
+| J0-8 scène grise, J0-9 entrées (tirer-lâcher, clavier, toucher daté), J0-10 montage haute densité et caméra | testé (fumées 1, 2, 6 sur paysage 1280×720 et portrait Pixel 7) |
+| J0-11 sauvegarde simple `boingarden:A` | testé (fumée 3 : 10 lancers, relue après rechargement) |
+| J0-12 crochet `?test=1` | testé ; panneau de réglage des valeurs : **prévu**, reporté (non nécessaire aux essais) |
+| 10 lancers à la main, rebond parfait au doigt sur téléphone | **à faire par l'utilisateur** |
+
+Correction du simulateur Python : la bulle n'était vérifiée que sur une partie de son rayon de capture (1,4 m au lieu de 1,85 m) ; corrigé, effet négligeable sur l'équilibrage.

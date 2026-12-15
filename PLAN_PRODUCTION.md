@@ -115,7 +115,7 @@ Taille M. **Validation n°2 obtenue le 15/12/2026** : style B (contours épais),
 | # | Tâche (petite, testable) | Test |
 |---|---|---|
 | J0-0 | Aligner `ARCHITECTURE.md` sur le GDD | **Fait (15/12/2026)** : ARCH v1.2, liste close en section 2 |
-| J0-1 | Squelette : Vite + TypeScript + Phaser 4.3.0 + vitest + Biome + Playwright, scripts d'ARCH 1.2 ; retrait de `tools/sim_equilibrage_v0.py` (obsolète) | `npm run check` sur un projet vide |
+| J0-1 | **Fait (15/12/2026)** Squelette : Vite + TypeScript + Phaser 4.3.0 + vitest + Biome + Playwright, scripts d'ARCH 1.2 ; retrait de `tools/sim_equilibrage_v0.py` (obsolète) | `npm run check` sur un projet vide |
 | J0-2 | `core` : `mulberry32`, `fnv1a32`, `sinDeg`/`cosDeg` | Valeurs figées, écart < 1e-9 |
 | J0-3 | `data` : `tuning.ts` (GDD 4.1), `tiers.ts` (4 paliers), biome 1 (235 m, relais, sauvages 3 + 5 + 3, 8 bulles) | Tableaux = GDD ligne par ligne |
 | J0-4 | `sim/flight.ts` : pas exact dans l'ordre du GDD 4.2, `vx` plafonné à 9, toucher → battement (un seul entre deux rebonds) ou rebond parfait (regard en avant), `MAX_TICKS`, `predictPath` | Parabole à 1e-9 ; cas du rebond parfait (ARCH 9.1) ; `predictPath` = vol réel |

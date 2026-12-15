@@ -657,7 +657,7 @@ Phaser 4 **n'a pas** de réglage `resolution`. Stratégie :
 export interface Viewport {
   widthPx: number; heightPx: number; cssPerPx: number; portrait: boolean;
   pxPerMeterRest: number;    // zoom de repos (règle ci-dessous)
-  pxPerMeterMin: number;     // largeur / 36 : dézoom maximal, dans les deux orientations
+  pxPerMeterMin: number;     // dézoom maximal : largeur visible = min(36 m, 2,4 m × largeur CSS / 40) (GDD 4)
   seedMinPx: number;         // 24 px CSS en pixels de rendu
   groundScreenY: number;     // paysage : 82 % de la hauteur ; portrait : 70 %
   safe: { top: number; right: number; bottom: number; left: number };   // encoches + 8 % de marge
@@ -671,10 +671,10 @@ export function computeViewport(cssW: number, cssH: number, renderScale: number,
 - Portrait : 20 m visibles si le chapeau de palier 1 (2,4 m) y fait au moins 40 px CSS, sinon 18 m (`largeur / 20`, ou `largeur / 18`). La règle tient dès 300 px CSS de large ; à 360 px CSS et 19 m, le chapeau fait 45 px CSS.
 - Graine : dessinée `max(1,2 m × pxPerMeter, 24 px CSS)` de large, à tout zoom ; toujours plus grande que son cercle de collision (0,7 m de diamètre). La règle de jeu ne change pas.
 - Points de mini-piste : 6 / 8 / 10 / 12 px CSS selon le palier, quel que soit le zoom. Contrôle : à 60 m dans 360 px CSS, deux centres à 2,4 m sont à 14 px CSS : les points ne se recouvrent pas.
-- Au dézoom maximal (36 m), un chapeau de palier 1 tombe à 24 px CSS environ en portrait, le temps du saut (GDD 15, question 5).
+- Au dézoom maximal, un chapeau de palier 1 ne descend jamais sous 40 px CSS (D12) : 36 m en paysage, environ 21,6 m en portrait à 360 px CSS.
 
 **Caméra** (`render/camera.ts`, PUR, testé) :
-- Elle cadre **la graine et le point de chute prévu**, avec 10 % de marge de chaque côté, entre `pxPerMeterRest` et `pxPerMeterMin`, en douceur. Position et zoom sont calculés à partir de l'état interpolé, pas par le suivi automatique de Phaser.
+- Elle cadre **la graine et le point de chute prévu**, avec 5 % de marge de chaque côté (GDD 4), entre `pxPerMeterRest` et `pxPerMeterMin`, en douceur. Position et zoom sont calculés à partir de l'état interpolé, pas par le suivi automatique de Phaser.
 - Le point de chute est `predictPath(ctx, état courant, 1 contact, …).landX` : premier contact à venir (chapeau ou sol), sans toucher. Comme la simulation est déterministe (vent, bulles et plafond compris), il reste exact jusqu'au prochain événement qui change la trajectoire : il est recalculé au lâcher, après chaque rebond, chaque battement et chaque contact de plafond seulement. Coût : 450 pas au plus (vol de 3,75 s à 30 m/s de sortie).
 - Hauteur : si graine et point de chute ne tiennent pas dans le cadre à 36 m de large, la graine reste dans le cadre et le marqueur passe en flèche au bord de l'écran, avec sa distance. [SIM] sauts de plus de 36 m : 0,4 % au biome 3 (robot moyen), 0 à 0,1 % ailleurs ; dépassements en hauteur non simulés.
 - Le **marqueur de chute** au sol est affiché dès le premier lancer (gratuit, GDD 5.5).
