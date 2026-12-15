@@ -47,4 +47,4 @@ Paliers de champignon : #ff4d4d, #ff9a2e, #ffd23f, #ff5fa2 (4 paliers).
 - Slogan français : « Ça repousse ! ». Slogan anglais : « Every fail grows your path. »
 - Boutiques mobiles (plus tard) : « Boingarden: Bounce & Grow ».
 - Point de vigilance : hésitation de frappe « Boing Garden » → écrire le nom à l'identique partout (balise title, page, vignette) et citer la variante en deux mots dans la description.
-- Disponibilité : aucun jeu de ce nom dans le web indexé ; itch.io contrôlé en direct (1 résultat sans rapport) ; Google Play, App Store, Steam et marques déposées non contrôlés (mission M10).
+- Disponibilité : aucun jeu de ce nom dans le web indexé ; itch.io contrôlé en direct (1 résultat sans rapport) ; contrôle manuel des boutiques par l'utilisateur le 15/12/2026 : rien signalé (M10). Marques déposées : non contrôlées.

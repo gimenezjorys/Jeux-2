@@ -13,4 +13,4 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M07 | ChatGPT (Réfléchis + recherche web) | Comité de lecture : classer et critiquer 8 concepts, en proposer 2 | 2 | intégrée (14/12/2026) — 4 antériorités vérifiées (Raytrail, POF!, Marble Junction, Debt) ; classement A, E, B, F, H, G, C, D |
 | M08 | Gemini (mode normal) | Comité de lecture, même prompt | 2 | intégrée (14/12/2026) — sans recherche web, fiabilité moyenne ; classement C, H, A, B, D, F, E, G |
 | M09 | DeepSeek (DeepThink + recherche) | Comité de lecture, même prompt | 2 | intégrée (14/12/2026) — 3 antériorités vérifiées (Switch Off the World, Sandcastle, Marble Switchyard) ; classement A, C, E, D, H, G, F, B |
-| M10 | Aucune IA (l'utilisateur, à la main) | Contrôle direct du nom « Boingarden » sur Google Play, App Store, Steam, itch.io | 3 | envoyée (15/12/2026) |
+| M10 | Aucune IA (l'utilisateur, à la main) | Contrôle direct du nom « Boingarden » sur Google Play, App Store, Steam, itch.io | 3 | intégrée (15/12/2026) — l'utilisateur rapporte « tout bon » : aucun homonyme signalé (détail par site non fourni) |

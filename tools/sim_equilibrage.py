@@ -16,7 +16,7 @@ Usage :
   python3 tools/sim_equilibrage.py --bots moyen --n 60 --sans-valeur
 
 Robots (dictionnaire BOTS), tous à graine :
-  moyen           visée bruitée, 30 % de battements non visés, tente le rebond parfait 1 fois sur 2, achète au hasard
+  moyen           visée bruitée, 30 % de battements non visés, tente le rebond parfait 6 fois sur 10, achète au hasard
   bon             bruit divisé par deux, essaie quelques tirs « de tête », tente presque tous les rebonds parfaits
   dernier_moment  = bon, mais battements jamais visés (toujours au dernier moment) et aucun rebond parfait (critère D1)
   tir_fixe        = moyen, mais toujours le même tir (40°, 100 %)
@@ -56,7 +56,7 @@ P = dict(
     X_PLANT_MIN=6.0,                 # D11 : abscisse de plantation minimale, comptée depuis le lance-pierre
     NEN_R=1.4, NEN_V=-3.0,           # nénuphar
     CAPN=60,                         # plafond de champignons par biome
-    LEN=[235.0, 285.0, 315.0, 245.0],
+    LEN=[235.0, 290.0, 300.0, 245.0],
     RELAIS=0.5,                      # D3 : relais à cette fraction de la longueur
     MB=[1, 2, 3, 4],
     PORTE=200,
@@ -80,8 +80,8 @@ P = dict(
     FUSION_GARANTIE=3,               # D7 : lancer auquel la première fusion est forcée si elle n'a pas eu lieu
     AIDE_LANCERS=3, AIDE_MARGE=0.15, # D7 : aide à la visée
     # règles de biome
-    BUL_R=1.0,
-    VENT_A=3.0, VENT_Y=6.0, VENT_VXMIN=5.0,      # D8 : vent seulement au-dessus de VENT_Y
+    BUL_R=1.5,
+    VENT_A=2.0, VENT_Y=6.0, VENT_VXMIN=5.0,      # D8 : vent seulement au-dessus de VENT_Y
     PLAF=11.0, PLAF_BAS=8.0, PLAF_RAMPE=4.0, PLAF_E=0.3,
 )
 
@@ -1126,7 +1126,7 @@ def criteres(P, A, R, val):
     for b in ('moyen', 'bon'):
         if b in A:
             c = A[b]['crash1']; f = A[b]['fusion1']
-            add('D7', 'premier crash après le lâcher, médiane / p90, %s' % b, 'environ 6 s', '%.1f / %.1f s' % (c[0], c[1]), c[1] <= 6.5)
+            add('D7', 'premier crash après le lâcher, médiane / p90, %s' % b, '<= 6 s', '%.1f / %.1f s' % (c[0], c[1]), c[1] <= 6.0)
             add('D7', 'première fusion au plus tard, %s' % b, 'avant le lancer 4', 'lancer %d' % f[1], f[1] <= 3)
             b2, b3 = A[b]['biomes'][1], A[b]['biomes'][2]
             if b2 and b3:
