@@ -355,7 +355,7 @@ export interface Economy {
 }
 ```
 - `base = floor((x + 2 × rebonds) × M_biome)`, `x` compté depuis le début du biome ; `door = 200 × M_biome` la première fois seulement (`BiomeProgress.doorPaid`).
-- Prix : **tableaux** recopiés du GDD 6.2 (5 améliorations, 40 niveaux, 58 790 spores au total), testés ligne par ligne.
+- Prix : **tableaux** recopiés du GDD 6.2 (4 améliorations, 37 niveaux, 55 750 spores au total, v1.2b), testés ligne par ligne.
 
 ### 4.5 Biomes : configuration en données (GDD 7)
 
@@ -781,7 +781,7 @@ Au chargement, après l'étape 7.3 :
 | `biomeRules` | Bulle : +1 battement, une fois par vol, plafond max + 1 ; mare → nénuphar ; vent seulement au-dessus de 6 m, d'après la position de début de pas, bornes 5–10 ; plafond continu, `vy = −0,3·|vy|`, jamais de blocage |
 | `garden` | Plancher de 6 m (départ et relais), zone sans pousse autour du relais ; fusion à `baseR + 2,0` ; sauvage adopté ; palier 4 plein → planté à côté ; garantie de fusion ; chaîne ; plafond de 60 ; liste triée, écart ≥ 2,4 m |
 | `gardenView` | Chapeau large borné : **0 chevauchement au niveau 16** sur 1 000 jardins aléatoires et sur les jardins de fin de partie exportés par `tools/sim` |
-| `economy` | Prix = GDD 6.2 ligne par ligne, totaux (58 790) ; gain ; bonus de porte une fois par biome ; achat refusé si spores insuffisantes ou niveau max |
+| `economy` | Prix = GDD 6.2 ligne par ligne, totaux (55 750) ; gain ; bonus de porte une fois par biome ; achat refusé si spores insuffisantes ou niveau max |
 | `objectives` | 9 types, seuils du GDD 9.1, ordre de tirage, exclusions, remplacement après 10 lancers, rien sur le lancer de porte, changement de biome |
 | `aimAssist` | Premier contact sur un chapeau quand c'est possible à ±15 % ; actif aux lancers 1–3 seulement |
 | `daily` | Même `dateKey` → même jardin (empreintes figées pour 5 dates) ; 10 000 dates : écarts respectés, premier chapeau atteignable |

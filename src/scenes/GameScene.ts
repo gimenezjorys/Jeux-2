@@ -67,6 +67,8 @@ export class GameScene extends Phaser.Scene {
   private pathPts = 0;
   private pathHit = false;
   private landX = 20;
+  private landY = 0;
+  private landCapId: number | null = null;
   private cam = { x: 10, ppm: 40, lift: 0 };
   private world!: Phaser.GameObjects.Graphics;
   private ui!: Phaser.GameObjects.Graphics;
@@ -76,6 +78,7 @@ export class GameScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private flash!: Phaser.GameObjects.Text;
   private arrow!: Phaser.GameObjects.Text;
+  private gauge!: Phaser.GameObjects.Text;
   private flashUntil = 0;
   private resultAt = 0;
   private last: LaunchResult | null = null;
@@ -103,7 +106,8 @@ export class GameScene extends Phaser.Scene {
     this.hint = txt(20).setOrigin(0.5);
     this.flash = txt(30).setOrigin(0.5);
     this.arrow = txt(18).setOrigin(1, 0.5);
-    const uiObjs = [this.ui, this.hud, this.banner, this.hint, this.flash, this.arrow];
+    this.gauge = txt(15).setOrigin(0.5, 1);
+    const uiObjs = [this.ui, this.hud, this.banner, this.hint, this.flash, this.arrow, this.gauge];
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     this.uiCam.ignore(this.world);
     this.cameras.main.ignore(uiObjs);
@@ -123,7 +127,7 @@ export class GameScene extends Phaser.Scene {
     this.vp = computeViewport(this.scale.width / d, this.scale.height / d, d);
     this.uiCam.setSize(this.scale.width, this.scale.height);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
-    for (const t of [this.hud, this.banner, this.hint, this.flash, this.arrow]) t.setScale(d);
+    for (const t of [this.hud, this.banner, this.hint, this.flash, this.arrow, this.gauge]) t.setScale(d);
     this.hud.setPosition(12 * d, 10 * d);
     this.banner.setPosition(this.scale.width / 2, this.scale.height * 0.22);
     this.hint.setPosition(this.scale.width / 2, this.scale.height * (this.vp.portrait ? 0.85 : 0.92));
@@ -223,6 +227,7 @@ export class GameScene extends Phaser.Scene {
       this.pathPts = 0;
       this.shownAim = null;
       this.landX = slingX(this.run) + 20;
+      this.landCapId = null;
       return;
     }
     this.shownAim = this.effectiveAim(this.aim);
@@ -231,6 +236,8 @@ export class GameScene extends Phaser.Scene {
     this.pathPts = r.points;
     this.pathHit = r.hitMushroomId !== null;
     this.landX = r.landX;
+    this.landY = r.landY;
+    this.landCapId = r.hitMushroomId;
   }
 
   private launch(a: LaunchInput): void {
@@ -249,7 +256,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private predictLanding(): void {
-    this.landX = predictPath(this.ctx, this.flight, 1, 1000, this.path).landX;
+    const r = predictPath(this.ctx, this.flight, 1, 1000, this.path);
+    this.landX = r.landX;
+    this.landY = r.landY;
+    this.landCapId = r.hitMushroomId;
   }
 
   private endFlight(): void {
@@ -399,7 +409,9 @@ export class GameScene extends Phaser.Scene {
       g.arc(m.x, -h, r, Math.PI, Math.PI * 2, false);
       g.closePath();
       g.fillPath();
-      g.lineStyle(px(4), COL.outline);
+      const targeted =
+        this.phase !== 'result' && this.landCapId === m.id && (this.phase === 'flight' || this.pathPts > 0);
+      g.lineStyle(px(targeted ? 7 : 4), targeted ? COL.aimHit : COL.outline);
       g.strokePath();
       if (!m.wild) {
         const dots = tierIndex(m.mass) + 1;
@@ -417,15 +429,20 @@ export class GameScene extends Phaser.Scene {
         g.fillStyle(c).fillCircle(this.path[i * 2], -this.path[i * 2 + 1], px(3.5));
       }
     }
-    // marqueur de chute
+    // marqueur de chute : sur le chapeau visé (cercle à la place exacte de la graine au contact) ou croix au sol
     if (this.phase !== 'result' && (this.phase === 'flight' || this.pathPts)) {
-      g.fillStyle(COL.outline, 0.35).fillEllipse(this.landX, -px(2), px(26), px(8));
-      g.lineStyle(px(3), COL.outline).lineBetween(this.landX - px(7), -px(14), this.landX + px(7), -px(2));
-      g.lineBetween(this.landX + px(7), -px(14), this.landX - px(7), -px(2));
+      if (this.landCapId !== null) {
+        g.lineStyle(px(4), COL.outline).strokeCircle(this.landX, -this.landY, TUNING.seedR);
+        g.lineStyle(px(2.5), COL.aimHit).strokeCircle(this.landX, -this.landY, TUNING.seedR);
+      } else {
+        g.fillStyle(COL.outline, 0.35).fillEllipse(this.landX, -px(2), px(26), px(8));
+        g.lineStyle(px(3), COL.outline).lineBetween(this.landX - px(7), -px(14), this.landX + px(7), -px(2));
+        g.lineBetween(this.landX + px(7), -px(14), this.landX - px(7), -px(2));
+      }
     }
     // graine
     const s = this.seedPos();
-    const sr = Math.max(0.6, px(this.vp.seedMinPx / 2));
+    const sr = Math.max(TUNING.seedR, px(this.vp.seedMinPx / 2));
     g.fillStyle(COL.seed).fillCircle(s.x, -s.y, sr);
     g.lineStyle(px(3), COL.outline).strokeCircle(s.x, -s.y, sr);
     g.fillStyle(0xffffff).fillCircle(s.x + sr * 0.35, -s.y - sr * 0.25, sr * 0.32);
@@ -461,9 +478,36 @@ export class GameScene extends Phaser.Scene {
     // jauge de tirage
     if (this.phase === 'aim' && this.drag && this.aim) {
       const p = this.input.activePointer;
-      u.lineStyle(3 * d, 0x2b1b3a, 0.6).lineBetween(this.drag.x * d, this.drag.y * d, p.x, p.y);
-      u.fillStyle(0xffffff).fillCircle(this.drag.x * d, this.drag.y * d, 6 * d);
+      const sx = this.drag.x * d;
+      const sy = this.drag.y * d;
+      const len = Math.hypot(p.x - sx, p.y - sy);
+      const max = this.vp.maxDrag * d;
+      const k = len > max ? max / len : 1;
+      const ex = sx + (p.x - sx) * k;
+      const ey = sy + (p.y - sy) * k;
+      const full = this.aim.powerPermille >= 1000;
+      u.lineStyle(5 * d, full ? 0xff4d4d : 0x2b1b3a, 0.75).lineBetween(sx, sy, ex, ey);
+      u.fillStyle(0xffffff).fillCircle(sx, sy, 6 * d);
+      u.fillStyle(full ? 0xff4d4d : 0x2b1b3a).fillCircle(ex, ey, 7 * d);
     }
+    // jauge de visée (souris, doigt ou clavier)
+    const shown = this.phase === 'aim' ? (this.shownAim ?? null) : null;
+    if (shown) {
+      const w = 160 * d;
+      const h = 12 * d;
+      const x0 = this.scale.width / 2 - w / 2;
+      const y0 = this.scale.height * (this.vp.portrait ? 0.78 : 0.86);
+      const f = (shown.powerPermille - 300) / 700;
+      u.fillStyle(0x2b1b3a, 0.25).fillRect(x0, y0, w, h);
+      u.fillStyle(f >= 1 ? 0xff4d4d : 0xffd23f).fillRect(x0, y0, w * f, h);
+      u.lineStyle(2 * d, 0x2b1b3a).strokeRect(x0, y0, w, h);
+      this.gauge.setText(
+        `${Math.round(shown.powerPermille / 10)} %  ${Math.round(shown.angleDeciDeg / 10)}°` +
+          (f >= 1 ? '  (max)' : '') +
+          (aimAssistActive(this.run) ? '  · aide à la visée' : ''),
+      );
+      this.gauge.setPosition(this.scale.width / 2, y0 - 4 * d);
+    } else this.gauge.setText('');
   }
 
   // ---------- crochet de test (?test=1) ----------

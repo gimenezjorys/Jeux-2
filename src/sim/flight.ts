@@ -230,6 +230,8 @@ export interface PathResult {
   points: number;
   hitMushroomId: number | null;
   landX: number;
+  /** hauteur du centre de la graine au contact (chapeau) ou au sol */
+  landY: number;
   landTick: number;
   hitBubble: boolean;
 }
@@ -264,5 +266,5 @@ export function predictPath(
     }
     if (w.bounces - b0 >= stopAfterContacts) break;
   }
-  return { points: pts, hitMushroomId: hit, landX: w.x, landTick: w.tick, hitBubble };
+  return { points: pts, hitMushroomId: hit, landX: w.x, landY: w.y, landTick: w.tick, hitBubble };
 }

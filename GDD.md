@@ -245,7 +245,7 @@ Une seule monnaie : les **spores**. Pas de monnaie payante, pas d'attente, pas d
 
 ### 6.2 Améliorations permanentes
 
-Quatre améliorations, 37 niveaux, 63 950 spores au total (**v1.2b, 15/12/2026** : Puissance retirée, prix lissés). Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**. La vitesse de lancer est fixe (18 m/s).
+Quatre améliorations, 37 niveaux, 55 750 spores au total (**v1.2b, 15/12/2026** : Puissance retirée, prix lissés). Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**. La vitesse de lancer est fixe (18 m/s).
 
 | Amélioration (icône) | Effet par niveau | Niveaux | Valeur mesurée [SIM] |
 |---|---|---|---|
@@ -269,7 +269,7 @@ Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inach
 | 7 | 2 600 | 2 700 | — | 1 300 |
 | 8 | 3 600 | 3 700 | — | 1 500 |
 | 9 à 16 | — | — | — | 1 700, 1 900, 2 200, 2 600, 3 000, 3 500, 4 000, 4 600 |
-| **Total** | 11 160 | 12 150 | 2 490 | 32 950 |
+| **Total** | 11 160 | 12 150 | 2 490 | 29 950 |
 
 **Rythme d'achat [SIM v1.2b], mesuré partie par partie** (plus long temps sans achat d'une partie, fin comprise) : 9e décile 3,3 min (robot moyen), 2,3 min (robot bon). **Cible de 2 min non atteinte.** Cause : le robot moyen vide la boutique avant la fin du biome 4. À régler sur la maquette avec des joueurs réels (question ouverte 1).
 

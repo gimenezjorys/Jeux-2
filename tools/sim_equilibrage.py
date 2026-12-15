@@ -26,11 +26,11 @@ Ce que le script NE mesure PAS : l'adresse d'un humain, le plaisir, la lisibilit
 Le temps hors vol (visée, résultat, boutique) est une hypothèse (hors_vol, boutique dans BOTS).
 Bibliothèque standard seulement. Déterministe : même graine, même partie.
 """
-import argparse, bisect, json, math, random, statistics, sys, time
+import argparse, bisect, json, math, os, random, statistics, sys, time
 from multiprocessing import Pool
 
 DT = 1.0 / 120.0
-RG = 0.35                      # rayon de collision de la graine
+RG = float(os.environ.get('SIM_RG', '0.35'))   # rayon de collision de la graine (SIM_RG pour un essai)
 Y0 = 1.5                       # hauteur de départ
 BIG = 10 ** 9
 TICK, BOUNCE, CRASH, DOOR = range(4)

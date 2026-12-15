@@ -144,7 +144,7 @@ Taille M. **Validation n°2 obtenue le 15/12/2026** : style B (contours épais),
 
 | # | Tâche | Test |
 |---|---|---|
-| J1-1 | `economy.ts` + `upgrades.ts` : gain, 4 améliorations, 37 niveaux, prix du GDD 6.2 v1.2b (Puissance retirée) | Prix et total (63 950) = GDD 6.2 |
+| J1-1 | `economy.ts` + `upgrades.ts` : gain, 4 améliorations, 37 niveaux, prix du GDD 6.2 v1.2b (Puissance retirée) | Prix et total (55 750) = GDD 6.2 |
 | J1-2 | `loadout.ts` : Battements (stock), Tempo (fenêtre), Ressort, Chapeau large borné | Un test par effet |
 | J1-3 | Règle du Pré : 8 bulles de la disposition de référence, stock plafonné à max + 1 | Bulle = +1 battement, une fois par vol |
 | J1-4 | Relais à 117,5 m : allumage, lance-pierre déplacé, 3 sauvages, zone sans pousse | Tests `garden` ; capture |
