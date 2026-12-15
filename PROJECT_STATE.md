@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 3 (conception) : révision v1.2 en cours après relecture critique ; validation n°2 obtenue le 15/12/2026 (style B + Grotte en C) ; étude du titre faite (ETUDE_TITRE.md) : titre choisi par l'utilisateur le 15/12/2026 : « Boingarden » (slogan FR « Ça repousse ! ») ; contrôle manuel des boutiques fait par l'utilisateur (M10, rien signalé) ; marques déposées non contrôlées. GDD, ARCHITECTURE et PLAN parlent encore de « Ça Repousse / Bounce Garden » : à aligner à la fin de la révision v1.2. Validation n°1 obtenue le 14/12/2026 : concept « Ça Repousse ».
+Dernière mise à jour : 15/12/2026 — Phase 3 terminée (GDD, ARCHITECTURE, PLAN v1.2b alignés, titre Boingarden, style validé). Prochaine étape : phase 5, jalon J0 (prototype gris jouable).
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
