@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 — Phase 5 en cours : prototype gris J0 codé et testé (lien jouable privé : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B). Reste de J0 : essais à la main (10 lancers, rebond parfait sur ordinateur et téléphone).
+Dernière mise à jour : 15/12/2026 — Phase 5 : J1 (biome 1 complet) codé et testé automatiquement ; lien jouable privé : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. En attente : essais de l'utilisateur sur ordinateur et téléphone (validation n°3 du MVP).
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -48,3 +48,23 @@ Travail efficace : dimensionner chaque tâche à sa vraie difficulté, ne pas to
 | 10 lancers à la main, rebond parfait au doigt sur téléphone | **à faire par l'utilisateur** |
 
 Correction du simulateur Python : la bulle n'était vérifiée que sur une partie de son rayon de capture (1,4 m au lieu de 1,85 m) ; corrigé, effet négligeable sur l'équilibrage.
+
+## J1 — biome 1 complet (15/12/2026)
+
+Testé : `npm run check` vert (99 tests unitaires, 22/22 Playwright en paysage et portrait : fumées 1 à 8, boutique, pause, relais, porte, captures). Partie complète jouée par robot de gestes jusqu'à la porte (lancer 70, relais au lancer 26). Build 447 Ko gzip (budget 520).
+
+| Tâche | Statut |
+|---|---|
+| J1-1 à J1-6 économie, équipement, bulles, relais, porte, sauvegarde v2 + essai consommé au lâcher | testé |
+| J1-7, J1-8 interface, mini-piste, boutique (4 cartes, Puissance retirée en v1.2b) | testé ; aperçu avant/après des cartes : **prévu** |
+| J1-9 première minute sans texte | testé par captures ; à juger par l'utilisateur |
+| J1-10, J1-11 vues style B, juice | testé (captures, test daltonien simulé) |
+| J1-12 sons de synthèse | codé, sans erreur ; **non écouté** |
+| J1-13 objectifs, J1-14 clavier/pause, J1-15 FR/EN | testé |
+| J1-16 page itch.io privée | **prévu** |
+| J1-17 mesures | exposées en `?test=1` ; export **prévu** |
+| J1-18 robot TypeScript | **prévu** |
+
+Corrigé après revue : graine dessinée derrière les chapeaux en vol + anneau de la vraie zone de contact quand elle est grossie ; champignons pas encore dessinés mais déjà en collision (pousse forcée dès la visée) ; pois 1 à 4 par palier + petit pois à la masse 4 (chaque fusion se voit) ; flèche de bord aussi en visée ; nombres ≥ 24 px.
+
+Ouvert : info-bulle de la boutique en texte dans la première minute (GDD 2 contre GDD 11, à trancher) ; Chapeau large (+3 %) presque invisible → aperçu avant/après à faire ; sauvages « après le lancer k » comptés sur le total des lancers (à corriger avant le biome 2) ; police Baloo 2/Fredoka non embarquée (MA09) ; iPhone/Safari non essayés.
