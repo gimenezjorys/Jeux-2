@@ -669,7 +669,7 @@ export function computeViewport(cssW: number, cssH: number, renderScale: number,
 **Règle de taille minimale** (D12, GDD 4 ; testée à 6 tailles d'écran) :
 - Paysage : `pxPerMeterRest = min(largeur / 32, hauteur / 14)` (32 m visibles, au moins 14 m de haut).
 - Portrait : 20 m visibles si le chapeau de palier 1 (2,4 m) y fait au moins 40 px CSS, sinon 18 m (`largeur / 20`, ou `largeur / 18`). La règle tient dès 300 px CSS de large ; à 360 px CSS et 19 m, le chapeau fait 45 px CSS.
-- Graine : dessinée `max(1,2 m × pxPerMeter, 24 px CSS)` de large, à tout zoom ; toujours plus grande que son cercle de collision (0,7 m de diamètre). La règle de jeu ne change pas.
+- Graine : dessinée `max(0,7 m × pxPerMeter, 24 px CSS)` de large, à tout zoom : la taille dessinée est la taille de collision dès que l'écran le permet (GDD 4).
 - Points de mini-piste : 6 / 8 / 10 / 12 px CSS selon le palier, quel que soit le zoom. Contrôle : à 60 m dans 360 px CSS, deux centres à 2,4 m sont à 14 px CSS : les points ne se recouvrent pas.
 - Au dézoom maximal, un chapeau de palier 1 ne descend jamais sous 40 px CSS (D12) : 36 m en paysage, environ 21,6 m en portrait à 360 px CSS.
 

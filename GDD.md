@@ -117,10 +117,11 @@ Unités : mètres et secondes.
 | | Paysage (référence 1280×720) | Portrait (référence 720×1280) |
 |---|---|---|
 | Largeur visible au repos | 32 m (1 m = 40 px) | **18 à 20 m** : 20 m si le chapeau de palier 1 (2,4 m de large) fait encore 40 px CSS, sinon 18 m |
-| Graine | Dessinée 1,2 m de large | Dessinée **≥ 24 px CSS** de large, quel que soit le zoom |
+| Graine | Dessinée à sa taille de collision : 0,7 m (28 px) | 0,7 m, et **au moins 24 px CSS** quel que soit le zoom |
 | Chapeau de palier 1 | 96 px | **≥ 40 px CSS** au zoom de repos (45 px sur un téléphone de 360 px CSS de large à 19 m) |
 
-- La graine est dessinée plus grosse que son cercle de collision (0,35 m de rayon) : le dessin déborde, la règle ne change pas.
+- **La graine est dessinée à la taille de son cercle de collision** (0,7 m de diamètre) : ce que le joueur voit toucher un chapeau le touche (retour du premier essai, 15/12/2026). Seul le minimum de 24 px CSS la grossit sur petit écran (portrait : environ 1,3 m, soit 0,3 m de débord par côté). Essai écarté : agrandir le cercle de collision à 0,6 m de rayon rend le jeu trop facile [SIM, 300 parties] : D1 tombe à 18,8 % (cible 25 %), fin du robot moyen à 43,5 min (cible 45 à 60), Chapeau large ne vaut plus que 4,9 %.
+- **Le marqueur de chute montre le contact réel** : anneau à la place exacte de la graine sur le chapeau visé, qui s'allume ; croix au sol sinon. Il est recalculé après chaque rebond et chaque battement.
 - **La caméra cadre toujours la graine et le point de chute prévu** (calculé sans toucher à venir), avec 5 % de marge de chaque côté. Elle dézoome en douceur, **jamais au point qu'un chapeau de palier 1 passe sous 40 px CSS** (D12) : en paysage, jusqu'à 36 m visibles ; en portrait, jusqu'à environ 21 m sur un écran de 360 px (largeur visible maximale = 2,4 m × largeur d'écran en px / 40).
 - Si le point de chute sort quand même du cadre, la priorité va à la graine et le point de chute devient une **flèche au bord de l'écran**, avec sa distance.
 - Le **marqueur de chute** au sol est affiché dès le premier lancer, sans achat.
