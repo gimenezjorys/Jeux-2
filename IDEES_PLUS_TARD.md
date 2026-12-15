@@ -24,3 +24,8 @@ Retirés par conséquence des décisions D2, D4 et D6 (même date) :
 - **Dispositions de biome tirées au hasard** dans le simulateur (essai de sensibilité de la v1.1).
 - **Fantôme du meilleur lancer** (trajectoire translucide à battre), suggéré par la critique M27.
 - **3 petites missions par jour** (suggestion M27) : à juger après mesure de la rétention, le lancer du jour couvre déjà le retour quotidien.
+
+## Refusés ou repoussés après les études M30–M34 (15/12/2026)
+Bourdon porteur, vesse-de-loup canon, rond de fées (portail), grenouille (contrôle retiré ou 2e timing) ; ronces et flaques punitives ;
+consommables avant lancer (engrais, cire, trèfle, luciole…) ; coffres aléatoires ; 2e monnaie ; prestige « replanter » ;
+mutateur hebdomadaire ; prairie sans fin ; décor de jardin achetable ; terre fertile (à revoir après la vague 4).

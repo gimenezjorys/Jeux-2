@@ -754,3 +754,38 @@ Le saut de distance au milieu de chaque ligne est le relais.
 - **Nom** : l'amélioration « Battements » s'appelle **Ailes** pour le joueur ; l'action est un « coup d'ailes ».
 - **Boutique** : effet chiffré actuel → suivant affiché en permanence, aperçu animé avant/après, toucher une carte la sélectionne, achat par le bouton prix ; cartes verrouillées visibles (« Achète d'abord les Ailes »).
 - **Musique (13.3)** : l'ambiance du pré est remplacée par une musique d'aventure générative synthétisée (fa majeur, 88 bpm, sans fichier ni licence). Une musique composée reste possible plus tard si l'écoute ne convainc pas.
+
+## 17. Plan « jeu complet » (15/12/2026) — synthèse critique des études M30 à M35
+
+Sources : `_external/M30_M34_resume.md`, `M31_gemini_etude.md`, `M32_grok_economie.md`, `M33_claude_elements.md`, kit M35.
+Règle de tri : on garde ce que plusieurs études proposent **et** qui répond à une plainte du joueur (frustration, « haut mais pas loin »,
+ciel vide, interface basique, progrès invisibles). On refuse ce qui joue à la place du joueur, punit, ajoute un écran avant le lancer
+ou un deuxième timing que « toucher au contact ».
+
+### 17.1 Ce qui est décidé
+1. **Série de parfaits** (vague 1, en cours) : chaque parfait de suite rend le suivant plus fort et **pousse en avant**.
+   Contacts à 3 issues : **+1** (parfait), **garde** (« bon » : juste hors fenêtre, la série reste sans monter), **casse** (raté).
+   Son : gamme pentatonique qui monte d'une note par parfait ; arrêt sur image ~45 ms au parfait seulement.
+2. **Interface au style du jeu** (vague 2) : kit M35 (bois, champignons, crème), nouvelle spore, pause avec curseurs et interrupteurs.
+3. **Ciel habité** (vague 3) :
+   - **Arcs de spores** : 6–10 bouffées dorées sur une bonne trajectoire, qui montrent sans mot où viser ; ≤ 15 % du gain d'un lancer.
+   - **Spore dorée** : +25 × M_biome, toujours dans un endroit risqué (haut, près du plafond) ; ≤ 2 par 100 m.
+   - **Goutte de rosée** : gagnée tous les 4 parfaits de suite (jamais achetée, 1 au plus) ; transforme une casse en garde.
+   Placement déterministe (graine du biome) ; le Jour utilise la graine du jour, pareil pour tous.
+4. **Champignons spéciaux** (vague 4) : **marguerite trampoline** (sortie fixe 45°, garde sans toucher, +1 si parfait) et
+   **polypore incliné** (renvoie vers l'avant). Ils sont fournis par le jeu à des places fixes, ne fusionnent pas, rien ne pousse à 1,5 m d'eux.
+   **Pissenlit** : un seul gros jouet, avant la porte du Pré (1,5 s de poussée, puis physique normale).
+5. **Collection et cosmétiques** (vague 5) : **5 pétales arc-en-ciel par biome**, à places fixes, certains seulement atteignables en série ;
+   ils débloquent dans un ordre connu des peaux de graine, traînées et chapeaux. Écran « Herbier » = collection (possédé / manquant / où).
+   Pas de deuxième monnaie : les pétales se collectionnent, ne se dépensent pas. Les cosmétiques ne changent jamais la physique.
+6. **Lisibilité** (vague 6) : fantôme du lancer précédent pendant la visée ; « directeur » à règles fixes qui ne touche qu'au placement
+   des arcs de spores (plus près de la chute moyenne après 3 lancers courts), jamais à la physique, coupé pendant le Jour.
+
+### 17.2 Ce qui est refusé (versé dans `IDEES_PLUS_TARD.md`)
+Bourdon, canon, portail, grenouille (enlèvent le contrôle ou ajoutent un autre timing) ; ronces, flaques punitives ; consommables avant
+lancer ; coffres au hasard ; deuxième monnaie ; prestige « replanter » ; multijoueur, classement mondial ; IA en temps réel.
+
+### 17.3 Garde-fous
+- Toute règle qui change la physique passe aussi dans la simulation Python de référence (`tools/`) et dans le test de concordance.
+- Après les vagues 3 et 4 : relancer l'équilibrage (rythme d'achat, temps de fin ~45–50 min, gain des arcs ≤ 15 %).
+- La première minute reste sans mot ; chaque nouvel élément apparaît d'abord seul, sur la trajectoire la plus courante.
