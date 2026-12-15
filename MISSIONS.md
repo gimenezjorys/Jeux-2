@@ -42,4 +42,5 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M24 Grotte : fond (2 couches) + roche de voûte | ChatGPT (image), conversation de M16 | intégrée |
 | M25 Icônes : carte, soleil du jour, coupe, 5 médaillons de biome | ChatGPT (image), conversation de M16 | intégrée |
 | M26 Planche des 20 icônes de succès | ChatGPT (image), conversation de M16 | intégrée |
-| M27 Critique à froid de 16 captures (`_external/captures_M27/`) | ChatGPT avec images (ou Gemini) | envoyée |
+| M27 Critique à froid de 16 captures (`_external/captures_M27/`) | ChatGPT avec images (ou Gemini) | abandonnée (planches envoyées au lieu des captures ; retours utiles notés dans _external/M27_critiques_planches_recues.md) |
+| M28 Critique à froid, refaite avec les vraies captures (`_external/captures_M28/`) | ChatGPT avec images | envoyée |

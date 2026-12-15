@@ -22,3 +22,5 @@ Retirés par conséquence des décisions D2, D4 et D6 (même date) :
 - **Récolte** (gain de spores +25 % par niveau).
 - **Palier 5 et gerbe de spores** : le palier 4 est le plafond.
 - **Dispositions de biome tirées au hasard** dans le simulateur (essai de sensibilité de la v1.1).
+- **Fantôme du meilleur lancer** (trajectoire translucide à battre), suggéré par la critique M27.
+- **3 petites missions par jour** (suggestion M27) : à juger après mesure de la rétention, le lancer du jour couvre déjà le retour quotidien.

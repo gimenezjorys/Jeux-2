@@ -242,6 +242,10 @@ export class GameScene extends Phaser.Scene {
   private tipText!: Phaser.GameObjects.Text;
   private perfectText!: Phaser.GameObjects.Text;
   private gainText!: Phaser.GameObjects.Text;
+  /** « +N » de spores au point de chaque rebond (2 × multiplicateur, cf. launchGain) */
+  private popTexts: Phaser.GameObjects.Text[] = [];
+  private pops: Array<{ x: number; y: number; at: number; n: number }> = [];
+  private lastTickAt = -1e9;
   private viewRect: ViewRect = { left: 0, right: 1, top: 1, bottom: -1, ppm: 40, camX: 0 };
   private yc = 0;
   private stretching = false;
@@ -343,6 +347,8 @@ export class GameScene extends Phaser.Scene {
     this.tipText = txt(24).setOrigin(0.5, 1).setStroke('#ffffff', 7);
     this.perfectText = txt(40).setOrigin(0.5).setStroke('#2b1b3a', 8).setColor('#ffd23f');
     this.gainText = txt(26).setOrigin(0, 0.5).setStroke('#ffffff', 6);
+    for (let i = 0; i < 4; i++)
+      this.popTexts.push(txt(24).setOrigin(0.5).setStroke('#2b1b3a', 6).setColor('#ffd23f').setVisible(false));
     const uiObjs = [
       this.overlay,
       this.arrow,
@@ -1148,6 +1154,15 @@ export class GameScene extends Phaser.Scene {
   private onBounce(perfect: boolean, time: number): void {
     const c = this.coach;
     c.lastBounceTick = this.flight.tick;
+    // chaque rebond rapporte 2 × M spores : on le montre là où il a lieu (pas au lancer du jour, sans spores)
+    const n = 2 * this.run.biome.multiplier;
+    if (!this.inDaily) this.pops.push({ x: this.flight.x, y: this.flight.y, at: time, n });
+    if (this.pops.length > this.popTexts.length) this.pops.shift();
+    if (!this.inDaily && time - this.lastTickAt > 80) {
+      this.lastTickAt = time;
+      // une octave au plus (5 notes de la gamme), comme le décompte de fin de lancer
+      audio.play('sporeTick', { index: 2 * Math.min(this.flight.bounces - 1, 5) });
+    }
     if (!perfect) return;
     this.session.perfects++;
     this.tips.perfectOk++;
@@ -1555,6 +1570,28 @@ export class GameScene extends Phaser.Scene {
       this.perfectText.setVisible(false);
       this.gainText.setVisible(false);
     }
+    this.drawPops(time);
+  }
+
+  private drawPops(time: number): void {
+    const d = this.dpr();
+    const POP_MS = 750;
+    this.pops = this.pops.filter((p) => time - p.at < POP_MS && this.phase === 'flight');
+    this.popTexts.forEach((o, i) => {
+      const p = this.pops[i];
+      if (!p) {
+        o.setVisible(false);
+        return;
+      }
+      const age = (time - p.at) / POP_MS;
+      const s = this.toScreen(p.x, p.y);
+      const pop = age < 0.2 ? 1 + 0.5 * (1 - age / 0.2) : 1;
+      o.setVisible(true)
+        .setText(`+${p.n}`)
+        .setScale(d * pop)
+        .setAlpha(age > 0.6 ? (1 - age) / 0.4 : 1)
+        .setPosition(s.x + 26 * d, s.y - 30 * d - age * 46 * d);
+    });
   }
 
   /** Pose de la graine : position, expression, inclinaison. Son rayon reste celui de la zone de contact. */

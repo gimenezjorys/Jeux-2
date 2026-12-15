@@ -10,7 +10,7 @@ import { mix, PAL } from '../render/palette';
 import { ACHIEVEMENTS, type AchievementId } from '../sim/achievements';
 import { DT_MS } from '../sim/constants';
 import { DAILY_LAUNCHES, dailyRecords, dailyShareKey } from '../sim/daily';
-import { nextPrice, offeredUpgrades } from '../sim/economy';
+import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
@@ -514,7 +514,14 @@ export class UiScene extends Phaser.Scene {
     const F = this.L.flight;
     const d = this.d;
     const f = this.gs.flight;
-    this.chunky({ x: F.x - 10, y: F.y + 3, w: 200, h: F.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
+    // gain du lancer en direct (distance + rebonds, cf. launchGain) ; aucun au lancer du jour
+    const b = this.gs.run.biome;
+    const gain = this.gs.inDaily ? 0 : launchGain(Math.min(f.x, b.length), f.bounces, b.multiplier);
+    this.chunky({ x: F.x - 10, y: F.y + 3, w: gain > 0 ? 290 : 200, h: F.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
+    if (gain > 0) {
+      this.spore(F.x + 206, F.y + F.h / 2, 24);
+      this.txt(`+${i18n.formatInt(gain)}`, F.x + 222, F.y + F.h / 2, 22, 0, 0.5, '#2f7a2a');
+    }
     this.txt(`${Math.min(f.x, this.gs.run.biome.length).toFixed(1)} m`, F.x, F.y + F.h / 2, 26);
     this.ic('bounces', F.x + 140, F.y + F.h / 2, 30, () =>
       I.bounces(this.g, (F.x + 140) * d, (F.y + F.h / 2) * d, 26 * d),
