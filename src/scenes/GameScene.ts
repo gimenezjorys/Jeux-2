@@ -25,6 +25,7 @@ import { PAL, THEMES } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
 import { computeViewport, type Viewport } from '../render/viewport';
+import { type AchievementLaunch, checkAchievements } from '../sim/achievements';
 import { aimAssist } from '../sim/aimAssist';
 import { DT_MS } from '../sim/constants';
 import {
@@ -619,6 +620,7 @@ export class GameScene extends Phaser.Scene {
       const old = this.capGhost?.r ?? before;
       this.capGhost = { r: old, at: now, shown: false };
     }
+    this.checkAch();
     return o;
   }
 
@@ -859,6 +861,7 @@ export class GameScene extends Phaser.Scene {
     this.touchQueue.length = 0;
     this.touchTicks = [];
     this.lastInputs = { input, touches: this.touchTicks };
+    this.flightFlaps = 0;
     this.phase = 'flight';
     this.launchAt = this.time.now;
     this.tour = null;
@@ -907,6 +910,13 @@ export class GameScene extends Phaser.Scene {
       nowMs: this.playMs,
     });
     if (this.inDaily) this.dailyLanded();
+    this.checkAch({
+      bounces: f.bounces,
+      perfects: f.perfects,
+      ticks: f.tick,
+      flaps: this.flightFlaps,
+      door: f.phase === 'door',
+    });
     this.save();
     this.pending = null;
     if (this.last.record || this.last.completed.length) this.session.lastProgressMs = this.playMs;
@@ -940,6 +950,23 @@ export class GameScene extends Phaser.Scene {
       adv.spores += this.dailyGot;
       this.run.spores = adv.spores;
     }
+  }
+
+  /** Succès (GDD 9.2) : vérifiés sur la partie d'aventure après chaque lancer et chaque achat. */
+  private flightFlaps = 0;
+  private checkAch(l: Partial<AchievementLaunch> = {}): void {
+    const got = checkAchievements(this.adv, {
+      bounces: 0,
+      perfects: 0,
+      ticks: 0,
+      flaps: 1,
+      door: false,
+      daily: this.inDaily,
+      dailyStreak: dailyStreak(this.daily),
+      garden: this.run.garden,
+      ...l,
+    });
+    if (got.length) this.ui.showAchievements(got);
   }
 
   private enterResult(now: number): void {
@@ -1075,6 +1102,7 @@ export class GameScene extends Phaser.Scene {
           replan = true;
           flapped = true;
           this.session.flaps++;
+          this.flightFlaps++;
           this.onFlap(capAhead, sinceBounce, time);
         } else if (e.t === 'perfectArmed') {
           // l'anneau éclate en or sur le point de contact
@@ -1642,6 +1670,7 @@ export class GameScene extends Phaser.Scene {
         doorReached: this.run.doorReached,
         biome: this.run.biome.id,
         unlocked: this.run.unlocked,
+        achievements: Object.keys(this.adv.achievements),
         objectives: this.run.objectives.active.map((a) => (a ? { ...a } : null)),
         mushrooms: this.run.garden.mushrooms.map((m) => ({ ...m })),
         pending: parsePendingFlight(storage()?.getItem(FLIGHT_KEY) ?? null),

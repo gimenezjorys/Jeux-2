@@ -7,7 +7,9 @@ import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
 import { i18n, type StringKey, t } from '../i18n/i18n';
 import { mix, PAL } from '../render/palette';
-import { DAILY_LAUNCHES, dailyShareKey } from '../sim/daily';
+import { ACHIEVEMENTS, type AchievementId } from '../sim/achievements';
+import { DT_MS } from '../sim/constants';
+import { DAILY_LAUNCHES, dailyRecords, dailyShareKey } from '../sim/daily';
 import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
@@ -17,7 +19,7 @@ import * as I from './ui/icons';
 import { type HudLayout, hudLayout, inside, type Rect } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | null;
+export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | null;
 
 interface Zone {
   id: string;
@@ -148,6 +150,13 @@ export class UiScene extends Phaser.Scene {
   showArrival(id: BiomeId, daily = false): void {
     this.arrival = { id, at: this.time.now, daily };
   }
+
+  /** Succès obtenus : bandeaux l'un après l'autre (2,4 s chacun). */
+  private achQueue: Array<{ id: AchievementId; at: number }> = [];
+  showAchievements(ids: AchievementId[]): void {
+    for (const id of ids) this.achQueue.push({ id, at: -1 });
+  }
+  private recSel: AchievementId | null = null;
 
   /** Bilan du lancer du jour (5 essais faits). */
   openDailyEnd(): void {
@@ -339,6 +348,7 @@ export class UiScene extends Phaser.Scene {
     if (ph === 'result' && !this.modal && time - gs.resultAt > 350) this.drawBanner(time);
     if (!this.modal) this.drawGhost(time);
     if (!this.modal) this.drawArrival(time);
+    if (!this.modal && !this.arrival) this.drawAchToast(time);
     if (this.modal) {
       this.zones = [];
       // les textes du HUD passeraient au-dessus du panneau : seuls ceux du panneau restent
@@ -746,6 +756,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'map') this.drawMap(time);
     else if (this.modal === 'end') this.drawEnd(time);
     else if (this.modal === 'dailyEnd') this.drawDailyEnd(time);
+    else if (this.modal === 'records') this.drawRecords(time);
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f)
@@ -1169,6 +1180,16 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     this.txt(t('map.title'), P.x + 24, P.y + 32, 26, 0, 0.5);
     this.closeButton();
+    // Records et succès : coupe à côté de la croix
+    const tr = { x: P.x + P.w - 112, y: P.y + 8, w: 48, h: 48 };
+    this.button(tr, false, 0xfff3a0, 1);
+    I.trophy(g, (tr.x + 24) * d, (tr.y + 24) * d, 38 * d);
+    const nAch = ACHIEVEMENTS.filter((id) => r.achievements[id] !== undefined).length;
+    this.txt(`${nAch}/${ACHIEVEMENTS.length}`, tr.x - 6, tr.y + 24, 16, 1, 0.5, '#5a4a60');
+    this.zone('records', tr, () => {
+      this.recSel = null;
+      this.openModal('records');
+    });
     const ids = [1, 2, 3, 4, 5];
     const top = P.y + 66;
     const rowH = Math.min(68, (P.h - 66 - 16) / (ids.length + 1));
@@ -1280,6 +1301,206 @@ export class UiScene extends Phaser.Scene {
     this.ic('play', cont.x + cont.w / 2, cont.y + cont.h / 2, 34, () =>
       I.play(g, (cont.x + cont.w / 2) * d, (cont.y + cont.h / 2) * d, 32 * d),
     );
+  }
+
+  /** Icône d'un succès (px CSS) ; grisé avec cadenas tant qu'il n'est pas obtenu. */
+  private achIcon(id: AchievementId, x: number, y: number, s: number, got: boolean): void {
+    const g = this.g;
+    const d = this.d;
+    const X = x * d;
+    const Y = y * d;
+    const S = s * d;
+    g.fillStyle(got ? 0xfff3a0 : 0xe8e0d8, 1).fillCircle(X, Y, S * 0.5);
+    g.lineStyle(3 * d, got ? PAL.gold : CREAM_EDGE).strokeCircle(X, Y, S * 0.5);
+    const k = S * 0.62;
+    const badge = (n: string) => this.txt(n, x + s * 0.3, y + s * 0.32, Math.max(12, s * 0.26), 0.5, 0.5, '#ffffff', 4);
+    switch (id) {
+      case 'firstMush':
+        I.mushroom(g, X, Y, k, PAL.tiers[0], 1);
+        break;
+      case 'firstFusion':
+        I.tierUp(g, X, Y, k);
+        break;
+      case 'firstPerfect':
+        I.star(g, X, Y, k);
+        break;
+      case 'tier4':
+        I.mushroom(g, X, Y, k, PAL.tiers[3], 4);
+        break;
+      case 'door1':
+      case 'door2':
+      case 'door3':
+      case 'door4':
+        I.biomeBadge(g, Number(id.slice(4)), X, Y, k * 1.2, false);
+        I.door(g, X + S * 0.24, Y + S * 0.22, k * 0.5, true);
+        break;
+      case 'finish':
+        I.biomeBadge(g, 5, X, Y, k * 1.2, false);
+        break;
+      case 'finishLaunches':
+        I.seed(g, X, Y, k * 0.9);
+        badge('110');
+        break;
+      case 'finishTime':
+        I.clock(g, X, Y, k);
+        badge('35');
+        break;
+      case 'bounces15':
+        I.bounces(g, X, Y, k);
+        badge('15');
+        break;
+      case 'perfects10':
+        I.star(g, X, Y, k, PAL.tiers[3]);
+        badge('10');
+        break;
+      case 'flight25':
+        I.wing(g, X, Y, k);
+        badge('25');
+        break;
+      case 'planted80':
+        I.mushroom(g, X, Y, k, PAL.tiers[1], 2);
+        badge('80');
+        break;
+      case 'tier3x3':
+        for (const dx of [-0.22, 0, 0.22])
+          I.mushroom(g, X + dx * S, Y + (dx === 0 ? -0.06 : 0.06) * S, k * 0.55, PAL.tiers[2], 3);
+        break;
+      case 'noFlapDoor':
+        I.door(g, X, Y, k, true);
+        g.lineStyle(4 * d, 0xe0453a).lineBetween(X - S * 0.32, Y + S * 0.32, X + S * 0.32, Y - S * 0.32);
+        break;
+      case 'allUpgrades':
+        I.shop(g, X, Y, k);
+        break;
+      case 'dailyStreak7':
+        I.daily(g, X, Y + S * 0.08, k, false);
+        badge('7');
+        break;
+      case 'dailyDoor':
+        I.daily(g, X - S * 0.08, Y + S * 0.04, k * 0.9, false);
+        I.door(g, X + S * 0.22, Y + S * 0.16, k * 0.5, true);
+        break;
+    }
+    if (!got) {
+      g.fillStyle(0xf4efe8, 0.62).fillCircle(X, Y, S * 0.5);
+      I.lock(g, X + S * 0.3, Y - S * 0.3, S * 0.34);
+    }
+  }
+
+  /** Bandeau « Succès ! » en haut de l'écran. */
+  private drawAchToast(time: number): void {
+    const a = this.achQueue[0];
+    if (!a) return;
+    if (a.at < 0) {
+      a.at = time;
+      audio.play('goalDone');
+    }
+    const age = time - a.at;
+    if (age > 2400) {
+      this.achQueue.shift();
+      return;
+    }
+    const k = Math.min(1, age / 250) * Math.min(1, (2400 - age) / 400);
+    const L = this.L;
+    const cx = L.cssW / 2;
+    const y = L.track.y + L.track.h + (L.portrait ? 120 : 70) + (1 - k) * -14;
+    const w = Math.min(360, L.cssW - 24);
+    this.chunky(
+      { x: cx - w / 2, y: y - 36, w, h: 76 },
+      0xfff3a0,
+      mix(0xfff3a0, PAL.outline, 0.25),
+      0.85 + 0.15 * k,
+      20,
+      false,
+    );
+    this.achIcon(a.id, cx - w / 2 + 40, y, 52, true);
+    const t1 = this.txt(t('rec.got'), cx - w / 2 + 76, y - 12, 15, 0, 0.5, '#8a5a10');
+    t1?.setAlpha(k);
+    const t2 = this.txt(t(`ach.${a.id}` as StringKey), cx - w / 2 + 76, y + 12, 22);
+    this.fit(t2, w - 92);
+    t2?.setAlpha(k);
+  }
+
+  /** Records (GDD 9.2) : chiffres en haut, grille des 20 succès en bas ; toucher un succès montre son titre. */
+  private drawRecords(_time: number): void {
+    const gs = this.gs;
+    const r = gs.adv;
+    const P = this.panel;
+    const d = this.d;
+    const g = this.g;
+    this.txt(t('rec.title'), P.x + 24, P.y + 32, 26, 0, 0.5);
+    this.closeButton();
+    // chiffres : 4 biomes, rebonds, parfaits, plus long vol, lancer du jour
+    let bounces = 0;
+    let perfects = 0;
+    let ticks = 0;
+    for (const k of [1, 2, 3, 4] as BiomeId[]) {
+      bounces = Math.max(bounces, r.records[k].bounces);
+      perfects = Math.max(perfects, r.records[k].perfects);
+      ticks = Math.max(ticks, r.records[k].flightTicks);
+    }
+    const dr = dailyRecords(gs.dailyState);
+    const bestOf = (id: BiomeId) => (id === r.biome.id ? r.best : (r.others[id]?.best ?? 0));
+    const cells: Array<[(x: number, y: number) => void, string]> = [
+      ...([1, 2, 3, 4] as BiomeId[]).map(
+        (id) =>
+          [
+            (x: number, y: number) => I.biomeBadge(g, id, x * d, y * d, 30 * d, id > r.unlocked),
+            id > r.unlocked ? t('rec.none') : `${Math.round(bestOf(id))} m`,
+          ] as [(x: number, y: number) => void, string],
+      ),
+      [(x, y) => this.ic('bounces', x, y, 30, () => I.bounces(g, x * d, y * d, 26 * d)), String(bounces)],
+      [(x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)), String(perfects)],
+      [(x, y) => I.wing(g, x * d, y * d, 28 * d), t('unit.s', { n: ((ticks * DT_MS) / 1000).toFixed(1) })],
+      [
+        (x, y) => I.daily(g, x * d, (y + 4) * d, 30 * d, false),
+        dr.best ? `${Math.round(dr.best)} m · 🔥${dr.streak}` : t('rec.none'),
+      ],
+    ];
+    const cols = P.w > 560 ? 4 : 3;
+    const colW = (P.w - 28) / cols;
+    const rowH = 38;
+    cells.forEach(([icon, v], i) => {
+      const x = P.x + 14 + (i % cols) * colW + 22;
+      const y = P.y + 80 + Math.floor(i / cols) * rowH;
+      icon(x, y);
+      this.fit(this.txt(v, x + 24, y, 19), colW - 52);
+    });
+    const f = r.finished;
+    let y = P.y + 80 + Math.ceil(cells.length / cols) * rowH;
+    if (f) {
+      I.biomeBadge(g, 5, (P.x + 36) * d, y * d, 30 * d, false);
+      this.fit(
+        this.txt(`${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}`, P.x + 60, y, 19),
+        P.w - 80,
+      );
+      y += rowH;
+    }
+    // succès
+    const n = ACHIEVEMENTS.filter((id) => r.achievements[id] !== undefined).length;
+    this.txt(`${t('rec.ach')} ${n}/${ACHIEVEMENTS.length}`, P.x + 24, y + 6, 20, 0, 0.5);
+    const gcols = Math.max(4, Math.min(10, Math.floor((P.w - 28) / 60)));
+    const rows = Math.ceil(ACHIEVEMENTS.length / gcols);
+    const gy = y + 24;
+    const cell = Math.min(64, (P.w - 28) / gcols, (P.y + P.h - gy - 62) / rows);
+    const gx = P.x + (P.w - gcols * cell) / 2;
+    ACHIEVEMENTS.forEach((id, i) => {
+      const cx = gx + (i % gcols) * cell + cell / 2;
+      const cy = gy + Math.floor(i / gcols) * cell + cell / 2;
+      const got = r.achievements[id] !== undefined;
+      if (this.recSel === id) g.lineStyle(4 * d, PAL.tiers[3]).strokeCircle(cx * d, cy * d, (cell * 0.46 + 3) * d);
+      this.achIcon(id, cx, cy, cell * 0.86, got);
+      this.zone(`ach:${id}`, { x: cx - cell / 2, y: cy - cell / 2, w: cell, h: cell }, () => {
+        this.recSel = id;
+        audio.play('uiTap');
+      });
+    });
+    const sel = this.recSel;
+    const ty = gy + Math.ceil(ACHIEVEMENTS.length / gcols) * cell + 16;
+    if (sel && ty < P.y + P.h - 20) {
+      this.fit(this.txt(t(`ach.${sel}` as StringKey), P.x + P.w / 2, ty, 20, 0.5, 0.5), P.w - 30);
+      this.fit(this.txt(t(`achd.${sel}` as StringKey), P.x + P.w / 2, ty + 24, 15, 0.5, 0.5, '#5a4a60'), P.w - 30);
+    }
   }
 
   /** Ligne « Lancer du jour » de la carte : fermée avant la porte du Pré, sinon essais restants et meilleur. */

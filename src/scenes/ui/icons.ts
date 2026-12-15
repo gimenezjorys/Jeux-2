@@ -523,3 +523,31 @@ export function bigTree(g: G, x: number, y: number, s: number, k: number, time: 
   // herbe au pied
   g.fillStyle(PAL.grass).fillEllipse(x, y, s * 0.7, s * 0.08);
 }
+
+/** Coupe (écran Records). */
+export function trophy(g: G, x: number, y: number, s: number): void {
+  const lw = Math.max(1.5, s * 0.07);
+  const gold = PAL.gold;
+  // anses
+  g.lineStyle(lw * 1.6, O).strokeCircle(x - s * 0.26, y - s * 0.12, s * 0.12);
+  g.lineStyle(lw * 1.6, O).strokeCircle(x + s * 0.26, y - s * 0.12, s * 0.12);
+  g.lineStyle(lw * 0.8, gold).strokeCircle(x - s * 0.26, y - s * 0.12, s * 0.12);
+  g.lineStyle(lw * 0.8, gold).strokeCircle(x + s * 0.26, y - s * 0.12, s * 0.12);
+  // coupe
+  g.fillStyle(gold).beginPath();
+  g.moveTo(x - s * 0.28, y - s * 0.34);
+  g.lineTo(x + s * 0.28, y - s * 0.34);
+  g.lineTo(x + s * 0.2, y + s * 0.02);
+  g.lineTo(x + s * 0.06, y + s * 0.1);
+  g.lineTo(x - s * 0.06, y + s * 0.1);
+  g.lineTo(x - s * 0.2, y + s * 0.02);
+  g.closePath();
+  g.fillPath();
+  g.lineStyle(lw, O).strokePath();
+  // pied
+  g.fillStyle(gold).fillRect(x - s * 0.05, y + s * 0.1, s * 0.1, s * 0.14);
+  g.lineStyle(lw, O).strokeRect(x - s * 0.05, y + s * 0.1, s * 0.1, s * 0.14);
+  g.fillStyle(gold).fillRoundedRect(x - s * 0.2, y + s * 0.24, s * 0.4, s * 0.12, s * 0.03);
+  g.lineStyle(lw, O).strokeRoundedRect(x - s * 0.2, y + s * 0.24, s * 0.4, s * 0.12, s * 0.03);
+  g.fillStyle(0xffffff, 0.6).fillEllipse(x - s * 0.1, y - s * 0.22, s * 0.08, s * 0.16);
+}

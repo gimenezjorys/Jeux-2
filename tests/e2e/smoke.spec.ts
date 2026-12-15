@@ -15,6 +15,7 @@ type State = {
   doorReached: boolean;
   biome: number;
   unlocked: number;
+  achievements: string[];
   mushrooms: Mush[];
   pending: { launchNo: number; input: { angleDeciDeg: number; powerPermille: number }; touchTicks: number[] } | null;
   stateHash: number;
@@ -51,6 +52,7 @@ type Hook = {
     gotReward: number;
   };
   enterDaily(): boolean;
+  openMap(): void;
   setClock(ms: number): void;
 };
 declare global {
@@ -515,5 +517,32 @@ test('Lancer du jour : 5 essais, récompense unique, retour à l’aventure, rie
   expect(await page.evaluate(() => window.__boingarden.enterDaily())).toBe(true);
   await expect.poll(async () => (await st(page)).modal).toBe('dailyEnd');
   expect((await page.evaluate(() => window.__boingarden.daily())).gotReward).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('Succès : première pousse annoncée, écran Records depuis la carte', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.finishAt(20, false));
+  await waitPhase(page, 'result');
+  // selon l'endroit, le premier crash plante (première pousse) ou adopte un sauvage (fusion)
+  await expect.poll(async () => (await page.evaluate(() => window.__boingarden.state())).achievements.length).toBe(1);
+  const first = (await page.evaluate(() => window.__boingarden.state())).achievements[0];
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `test-results/succes-toast-${info.project.name}.png` });
+  await page.evaluate(() => window.__boingarden.openMap());
+  await expect.poll(async () => (await st(page)).modal).toBe('map');
+  const rz = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === 'records');
+  expect(rz).toBeTruthy();
+  await page.mouse.click((rz?.x ?? 0) + 24, (rz?.y ?? 0) + 24);
+  await expect.poll(async () => (await st(page)).modal).toBe('records');
+  const az = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === `ach:${first}`);
+  expect(az).toBeTruthy();
+  await page.mouse.click((az?.x ?? 0) + 20, (az?.y ?? 0) + 20);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/records-${info.project.name}.png` });
+  // rechargement : le succès reste
+  await page.reload();
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  expect((await page.evaluate(() => window.__boingarden.state())).achievements).toContain(first);
   expect(errors).toEqual([]);
 });

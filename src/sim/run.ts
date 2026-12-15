@@ -1,6 +1,7 @@
 import type { BiomeId, UpgradeId } from '../core/types';
 import { type BiomeConfig, biomeOf, inPond, LAST_BIOME, passagesCrossed } from '../data/biomes';
 import { TUNING } from '../data/tuning';
+import type { AchievementState } from './achievements';
 import { type BuyOutcome, doorBonus, launchGain, tryBuy } from './economy';
 import { type FlightContext, type FlightOutcome, makeContext } from './flight';
 import { createGarden, type Garden, growWilds, type PlantResult, plantAt } from './garden';
@@ -85,6 +86,8 @@ export interface RunState {
   records: Record<BiomeId, BiomeRecords>;
   objectives: ObjectivesState;
   metrics: RunMetrics;
+  /** succès obtenus (GDD 9.2) */
+  achievements: AchievementState;
 }
 
 function freshGarden(biome: BiomeConfig): Garden {
@@ -117,6 +120,7 @@ export function newRun(biome: BiomeConfig): RunState {
     records: { 1: emptyRecords(), 2: emptyRecords(), 3: emptyRecords(), 4: emptyRecords() },
     objectives: newObjectivesState(),
     metrics: emptyMetrics(),
+    achievements: {},
   };
   enterBiomeObjectives(r.objectives, objectiveEnv(r));
   return r;

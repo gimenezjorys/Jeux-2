@@ -5,6 +5,7 @@ import { OBJECTIVE_RULES, OBJECTIVE_TYPES, type ObjectiveType } from '../data/ob
 import { MAX_MASS } from '../data/tiers';
 import { TUNING } from '../data/tuning';
 import { maxLevel } from '../data/upgrades';
+import { ACHIEVEMENTS } from '../sim/achievements';
 import { SIM_VERSION } from '../sim/constants';
 import { type LaunchInput, simulateFlight } from '../sim/flight';
 import { chainMerge } from '../sim/garden';
@@ -98,6 +99,8 @@ export interface SaveBodyV2 {
   others?: Partial<Record<BiomeId, SavedSlot>>;
   finished?: Mark | null;
   planted?: number;
+  /** succès : id → numéro du lancer */
+  ach?: Record<string, number>;
 }
 
 interface SavedSlot {
@@ -153,6 +156,7 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
     biomeLaunches: r.biomeLaunches,
     finished: r.finished,
     planted: r.planted,
+    ach: r.achievements,
     others: Object.fromEntries(
       Object.entries(r.others).map(([k, sl]) => [
         k,
@@ -257,6 +261,11 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
   if (isObj(o.finished) && isInt(o.finished.launch, 1, 1e7) && isIn(o.finished.ms, 0, 1e12))
     r.finished = { launch: o.finished.launch, ms: o.finished.ms };
   r.planted = isInt(o.planted, 0, 1e7) ? o.planted : 0;
+  if (o.ach && typeof o.ach === 'object')
+    for (const id of ACHIEVEMENTS) {
+      const v = (o.ach as Record<string, unknown>)[id];
+      if (isInt(v, 0, 1e9)) r.achievements[id] = v;
+    }
 
   // biomes (J2) : champs facultatifs
   r.unlocked = isBiome(o.unlocked) ? (Math.max(o.unlocked, r.biome.id) as BiomeId) : r.biome.id;

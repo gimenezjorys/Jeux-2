@@ -200,3 +200,29 @@ export function parseDaily(text: string | null): DailyState {
 export function dailyShareKey(st: DailyState): string {
   return `#${st.dateKey} · g${GEN_VERSION} — ${Math.round(st.best)} m`;
 }
+
+/** Plus longue série de jours consécutifs joués (historique + aujourd'hui) et meilleure distance du jour. */
+export function dailyRecords(st: DailyState): { streak: number; best: number } {
+  const days = st.history.map((h) => h.dateKey);
+  let best = Math.max(0, ...st.history.map((h) => h.best));
+  if (st.used > 0) {
+    days.push(st.dateKey);
+    best = Math.max(best, st.best);
+  }
+  const set = new Set(days);
+  let streak = 0;
+  for (const k of set) {
+    if (set.has(prevDateKey(k))) continue;
+    let n = 0;
+    let c = k;
+    // avance jour par jour : la clé suivante est celle dont la précédente est c
+    while (set.has(c)) {
+      n++;
+      const next = [...set].find((x) => prevDateKey(x) === c);
+      if (next === undefined) break;
+      c = next;
+    }
+    streak = Math.max(streak, n);
+  }
+  return { streak, best };
+}
