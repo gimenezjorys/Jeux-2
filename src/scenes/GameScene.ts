@@ -1763,7 +1763,7 @@ export class GameScene extends Phaser.Scene {
       .setVisible(true)
       .setText(`×${n}`)
       .setScale(d * pop * grow)
-      .setPosition(Math.min(sxp + wr * ppm + 6 * d, this.scale.width - this.chainText.width * d * grow - 8 * d), syp);
+      .setPosition(Math.min(sxp + wr * ppm + 6 * d, this.scale.width - this.chainText.width * d * grow * pop - 8 * d), syp);
   }
 
   /** Jauges de tirage et de visée (nombres seulement). */

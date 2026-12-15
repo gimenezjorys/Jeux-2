@@ -482,7 +482,7 @@ export function parsePendingFlight(text: string | null): PendingFlight | null {
     if (!isObj(o) || !isObj(o.input) || !Array.isArray(o.touchTicks)) return null;
     const { angleDeciDeg: a, powerPermille: p } = o.input;
     if (!isInt(o.launchNo, 1, 1e7) || !isInt(a, 200, 700) || !isInt(p, 300, 1000)) return null;
-    if (!isInt(o.simVersion, 0, 1e6) || o.touchTicks.length > TUNING.maxTicks) return null;
+    if (o.simVersion !== SIM_VERSION || o.touchTicks.length > TUNING.maxTicks) return null;
     const ticks = o.touchTicks.filter((t): t is number => isInt(t, 0, TUNING.maxTicks)).sort((x, y) => x - y);
     return {
       simVersion: o.simVersion,

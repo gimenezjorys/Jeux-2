@@ -24,6 +24,8 @@ export const TUNING = {
   /** un parfait pousse aussi vers l'avant : vx de sortie au moins perfectVxMin + perfectVxPerStreak × cran (borné par vxMax) */
   perfectVxMin: 6.5,
   perfectVxPerStreak: 0.25,
+  /** la poussée ne vaut qu'au centre et à l'avant du chapeau (décalage ≥ cette valeur) : l'arrière renvoie toujours haut */
+  perfectVxFrom: -0.3,
   springPerLevel: 1,
   wideCapPerLevel: 0.03,
   mergeReach: 2.0,

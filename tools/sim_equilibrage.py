@@ -49,7 +49,7 @@ P = dict(
     FJ=6.5, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
     PARF_W=0.10, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
-    PARF_VX=6.5, PARF_DVX=0.25,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
+    PARF_VX=6.5, PARF_DVX=0.25, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
     H=[1.0, 1.4, 1.8, 2.2],
@@ -456,7 +456,7 @@ def advance(P, S, V, B, stop):
                         vn2 = P['VPLAF']
                     vt *= P['KT']
                     vx = min(VXMAX, max(P['VXMIN'], vt * cs + vn2 * sn)); vy = -vt * sn + vn2 * cs
-                    if parf:                          # poussée vers l'avant : un parfait au centre avance aussi
+                    if parf and s >= P['PARF_VXDE']:  # poussée vers l'avant : un parfait au centre avance aussi
                         vx = min(VXMAX, max(vx, P['PARF_VX'] + P['PARF_DVX'] * ks))
                     d = sqrt(hd) or 1.0; R = r + RG
                     x = xs[i] + dx / d * R; y = hs[i] + dy / d * R
