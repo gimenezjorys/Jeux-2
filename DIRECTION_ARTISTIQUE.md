@@ -1,0 +1,47 @@
+# DIRECTION ARTISTIQUE — Ça Repousse (proposition, en attente de la validation n°2)
+
+Version 0.1 — 15/12/2026. Statut : **proposé, non validé**.
+
+## 1. Ce que le style doit réussir
+1. **Lisible tout petit.** Sur un téléphone en portrait, la graine fait environ 24 px et un petit champignon 40 px (GDD, règle de taille minimale). Le style doit rester net à cette taille.
+2. **Lisible en vignette.** Sur un portail, le jeu est d'abord une image de 200 px de large au milieu de cent autres.
+3. **Faisable par code.** Champignons, graine, particules et interface sont dessinés par code (formes simples) : cohérence garantie, aucun souci de licence, aucun temps d'attente. Les IA d'image ne servent qu'aux décors de fond et à la vignette.
+4. **Quatre biomes reconnaissables** d'un coup d'œil par la couleur.
+
+## 2. Trois pistes (même scène, dessinée par code)
+Fichiers : `maquettes/A_papier_decoupe.png`, `maquettes/B_contours_epais.png`, `maquettes/C_crepuscule_lumineux.png` (générés par `tools/da_maquettes.py`).
+
+| | A — Papier découpé | B — Contours épais | C — Crépuscule lumineux |
+|---|---|---|---|
+| Idée | Couches de papier, ombres douces, tons chauds | Dessin animé saturé, trait sombre épais | Nuit, champignons et graine luminescents |
+| Lisibilité à 24 px | Moyenne (peu de contraste entre couches) | **Forte** (le trait détache tout) | Forte pour ce qui brille, faible pour le reste |
+| Vignette de portail | Élégante mais discrète | **Très visible** | Sombre : se perd parmi les vignettes claires |
+| Originalité | **Bonne** | Faible (style le plus courant) | Moyenne (« glow » fréquent sur mobile) |
+| Coût en production | Faible | **Le plus faible** | Moyen (halos coûteux sur mobile) |
+| Variété des 4 biomes | Bonne | Bonne | Difficile (tout est nuit) |
+
+## 3. Recommandation
+**B comme base, avec la lumière de C réservée au dernier biome (la Grotte).**
+- B est le plus lisible aux petites tailles, ce qui répond au défaut « scène illisible en portrait » relevé par la relecture critique.
+- La progression de couleur raconte le voyage : Pré de jour (bleu et vert) → Marais (turquoise et violet) → Crêtes au couchant (orange et rose) → Grotte luminescente (nuit, champignons qui brillent). Le dernier biome devient une récompense visuelle.
+- Pour compenser le côté courant de B : une identité portée par la graine (gros yeux, 6 expressions) et par la règle « champignons sauvages pâles, champignons du joueur colorés ».
+
+## 4. Règles de style (si B est validé)
+- Trait : couleur unique sombre (#2b1b3a), épaisseur constante à l'écran, coins arrondis.
+- Formes : rondes, aucune pointe ; aucun dégradé sur les objets de jeu, dégradé autorisé pour le ciel.
+- Champignons du joueur : chapeau saturé, pois blancs, une couleur par palier. Champignons sauvages : chapeau pâle, sans pois.
+- Interface : pictogrammes blancs cerclés du même trait ; chiffres en police ronde (candidates : Baloo 2, Fredoka — licence OFL à vérifier au moment du choix).
+- Daltonisme : le palier se lit aussi par la taille et le nombre de pois, jamais par la couleur seule.
+
+## 5. Palettes de départ (valeurs à tester)
+| Biome | Ciel | Plans de fond | Sol | Accent |
+|---|---|---|---|---|
+| Pré | #7fd4f5 → #c9f0ff | #a6e08a / #6fc76a / #3fa35a | #8a5a2e | #ffd23f |
+| Marais | #8fe3d6 → #d8f7ee | #7fc7b0 / #5aa39a / #3d7f86 | #5b4a3a | #b28cff |
+| Crêtes | #ffb36b → #ffd9a8 | #f08a6b / #c9647a / #8f4a7a | #6b3f4a | #fff27a |
+| Grotte | #141a3c → #3b2a66 | #2b2f63 / #232652 / #1a1c40 | #11132c | #45f0d0 |
+Paliers de champignon : #ff4d4d, #ff9a2e, #ffd23f, #ff5fa2 (4 paliers).
+
+## 6. Titre
+- « Ça Repousse » : aucun jeu trouvé sous ce nom (itch.io, recherche web, 15/12/2026).
+- « Bounce Garden » : aucun jeu trouvé sous ce nom exact (itch.io, App Store, recherche web, 15/12/2026), mais des voisins proches : « Glow Bounce Garden » (App Store), « Bee Garden: Bounce & Bloom », « Bloom & Bounce » (itch.io). Steam et Google Play non contrôlés par recherche dédiée. Le titre anglais est donc **à risque de confusion** ; titres de repli à départager : « Crash & Sprout », « Sproutback ».

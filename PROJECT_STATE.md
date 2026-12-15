@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 3 (conception) en cours. Validation n°1 obtenue le 14/12/2026 : concept « Ça Repousse ».
+Dernière mise à jour : 14/12/2026 — Phase 3 (conception) : révision v1.2 en cours après relecture critique ; phase 4 (direction artistique) préparée. Validation n°1 obtenue le 14/12/2026 : concept « Ça Repousse ».
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -19,6 +19,8 @@ Dernière mise à jour : 14/12/2026 — Phase 3 (conception) en cours. Validatio
 - Outils écartés pour les assets finaux : Suno, Udio, ElevenLabs, Recraft, Microsoft Designer, Tripo, Kimi, Copilot (licences gratuites non commerciales). Gemini images et Bing : maquettes seulement.
 
 - Phase 2 : 20 concepts générés et critiqués en interne, 8 retenus dans `CONCEPTS.md`.
+
+- Titre : « Ça Repousse » libre (itch.io + web, 15/12/2026) ; « Bounce Garden » sans homonyme exact mais voisins proches (Glow Bounce Garden, Bee Garden: Bounce & Bloom) → titre anglais à trancher, voir DIRECTION_ARTISTIQUE.md §6.
 
 ## Problèmes ouverts
 - Aucun.
