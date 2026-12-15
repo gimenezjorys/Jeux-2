@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 14/12/2026 — Phase 3 (conception) : révision v1.2 en cours après relecture critique ; phase 4 (direction artistique) préparée. Validation n°1 obtenue le 14/12/2026 : concept « Ça Repousse ».
+Dernière mise à jour : 14/12/2026 — Phase 3 (conception) : révision v1.2 en cours après relecture critique ; validation n°2 obtenue le 15/12/2026 (style B + Grotte en C) ; étude du titre en cours à la demande de l'utilisateur. Validation n°1 obtenue le 14/12/2026 : concept « Ça Repousse ».
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).

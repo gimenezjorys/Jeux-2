@@ -1,6 +1,6 @@
-# DIRECTION ARTISTIQUE — Ça Repousse (proposition, en attente de la validation n°2)
+# DIRECTION ARTISTIQUE — Ça Repousse
 
-Version 0.1 — 15/12/2026. Statut : **proposé, non validé**.
+Version 0.1 — 15/12/2026. Statut : **style validé par l'utilisateur le 15/12/2026 (validation n°2)** : piste B, avec la lumière de la piste C pour la Grotte. Titre anglais : étude en cours.
 
 ## 1. Ce que le style doit réussir
 1. **Lisible tout petit.** Sur un téléphone en portrait, la graine fait environ 24 px et un petit champignon 40 px (GDD, règle de taille minimale). Le style doit rester net à cette taille.
@@ -26,7 +26,7 @@ Fichiers : `maquettes/A_papier_decoupe.png`, `maquettes/B_contours_epais.png`, `
 - La progression de couleur raconte le voyage : Pré de jour (bleu et vert) → Marais (turquoise et violet) → Crêtes au couchant (orange et rose) → Grotte luminescente (nuit, champignons qui brillent). Le dernier biome devient une récompense visuelle.
 - Pour compenser le côté courant de B : une identité portée par la graine (gros yeux, 6 expressions) et par la règle « champignons sauvages pâles, champignons du joueur colorés ».
 
-## 4. Règles de style (si B est validé)
+## 4. Règles de style
 - Trait : couleur unique sombre (#2b1b3a), épaisseur constante à l'écran, coins arrondis.
 - Formes : rondes, aucune pointe ; aucun dégradé sur les objets de jeu, dégradé autorisé pour le ciel.
 - Champignons du joueur : chapeau saturé, pois blancs, une couleur par palier. Champignons sauvages : chapeau pâle, sans pois.
