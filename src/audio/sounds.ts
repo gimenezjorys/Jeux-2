@@ -363,6 +363,25 @@ export const SOUNDS = {
     });
   },
   // Biomes
+  /** zone de vent arrière prise : souffle qui monte */
+  windGust: (s) => {
+    s.noise({ dur: 0.45, gain: 0.05, band: [400, 1400], q: 0.8, attack: 0.12 });
+  },
+  /** voûte touchée : choc mat et petits cailloux */
+  vaultHit: (s) => {
+    s.tone({
+      wave: 'triangle',
+      freqs: [
+        [0, 160],
+        [0.08, 90],
+      ],
+      dur: 0.12,
+      gain: 0.12,
+      attack: 0.005,
+      lowpass: 700,
+    });
+    s.noise({ dur: 0.18, gain: 0.05, band: [900, 2200], q: 1.2, attack: 0.01 });
+  },
   relay: (s) => {
     // Jingle de 1,5 s.
     arpeggio(s, [0, 3, 2, 4, 5], 0.16, 0.09, 'triangle', 0.35);

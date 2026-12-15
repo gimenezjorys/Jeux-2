@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { fnv1a32 } from '../core/hash';
 import type { BiomeId, UpgradeId } from '../core/types';
-import { BIOME_1 } from '../data/biomes';
+import { BIOME_1, ceilingAt, passagesCrossed } from '../data/biomes';
 import { TUNING } from '../data/tuning';
 import { detectLang, i18n, t } from '../i18n/i18n';
 import { aimFromDrag } from '../input/aimMath';
@@ -409,6 +409,7 @@ export class GameScene extends Phaser.Scene {
     audio.play('relay');
     this.save();
     this.enterAim(true);
+    this.ui.showArrival(id);
     return true;
   }
 
@@ -720,9 +721,12 @@ export class GameScene extends Phaser.Scene {
     audio.setMusicIntensity(0);
     const before = new Map(this.run.garden.mushrooms.map((m) => [m.id, m.mass] as const));
     const firstLaunch = this.run.launches === 0;
+    const from = slingX(this.run);
     this.last = endLaunch(this.run, f.x, f.phase === 'door', f.bounces, {
       perfects: f.perfects,
       bubbles: popcount(f.bubblesMask),
+      wind: popcount(f.windMask),
+      vault: passagesCrossed(this.run.biome, from, Math.min(f.x, this.run.biome.length)),
       ticks: f.tick,
       nowMs: this.playMs,
     });
@@ -1079,10 +1083,10 @@ export class GameScene extends Phaser.Scene {
     g.clear();
     this.cloudPool.begin();
     this.propPool.begin();
-    this.meadow.placeClouds(v);
-    this.cloudPool.end();
     const theme = THEMES[b.id];
     this.meadow.theme = theme;
+    this.meadow.placeClouds(v);
+    this.cloudPool.end();
     this.meadow.ponds = b.ponds;
     const illustrated = this.hillsFar.length > 0 && this.hillsNear.length > 0;
     this.meadow.drawBack(this.back, v, !illustrated);
@@ -1093,6 +1097,8 @@ export class GameScene extends Phaser.Scene {
     this.mistG.clear();
     this.meadow.drawMist(this.mistG, v);
     this.meadow.drawGround(g, v, b.length);
+    if (b.wind.length) this.meadow.drawWind(g, b.wind, TUNING.windY, v, time);
+    if (b.vault) this.meadow.drawVault(g, (x) => ceilingAt(b, x), v);
     const doorGlow = (this.phase === 'result' || this.phase === 'door') && this.last?.door ? 1 : 0;
     this.meadow.drawDoor(g, b.length, px, doorGlow);
     // bulles de pollen (rayon de collision exact)

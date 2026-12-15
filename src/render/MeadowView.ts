@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { hash01, PAL, THEMES, type Theme, WATER } from './palette';
+import { CAVE, hash01, PAL, THEMES, type Theme, WATER, WIND } from './palette';
 import type { SpritePool } from './SpritePool';
 
 /** Rectangle visible du monde, en mètres (y vers le haut : top > 0 au-dessus du sol, bottom < 0 sous le sol). */
@@ -54,7 +54,7 @@ export class MeadowView {
   /** Nuages illustrés, en parallaxe très lente, dans le haut du ciel (sous le HUD). */
   placeClouds(v: ViewRect): void {
     const sp = this.clouds;
-    if (!sp?.has('prop-cloud')) return;
+    if (!sp?.has('prop-cloud') || !this.theme.clouds) return;
     const px = 1 / v.ppm;
     const step = 380;
     const off = v.camX * PARALLAX_PPM * 0.05;
@@ -172,6 +172,13 @@ export class MeadowView {
       const r = hash01(i + 7);
       const x = i * FLOWER_STEP + hash01(i * 3 + 1) * FLOWER_STEP;
       if (this.inPond(x, 0.6)) continue;
+      if (T.deco === 'crystals') {
+        const q = hash01(i * 31 + 5);
+        if (q < 0.18) this.crystal(g, x, px, i);
+        else if (r < 0.35 && this.art('grass'))
+          this.put('grass', x, 0.06, (16 + 6 * hash01(i * 9)) * px, hash01(i * 2) < 0.5);
+        continue;
+      }
       if (T.deco === 'reeds') {
         const q = hash01(i * 29 + 11);
         if (q < 0.3) this.reeds(g, x, px, i);
@@ -217,6 +224,98 @@ export class MeadowView {
       if (k !== 1) {
         g.fillStyle(WATER.cattail).fillRoundedRect(xx + lean - 3 * px, -h - 2 * px, 6 * px, 13 * px, 3 * px);
         g.lineStyle(1.5 * px, PAL.outline).strokeRoundedRect(xx + lean - 3 * px, -h - 2 * px, 6 * px, 13 * px, 3 * px);
+      }
+    }
+  }
+
+  /** Grappe de cristaux lumineux (Grotte). */
+  private crystal(g: G, x: number, px: number, i: number): void {
+    const c = hash01(i * 3) < 0.5 ? CAVE.crystal : CAVE.crystal2;
+    for (let k = 0; k < 3; k++) {
+      const h = (14 + 14 * hash01(i * 7 + k)) * px;
+      const w = (6 + 2 * k) * px;
+      const xx = x + (k - 1) * 7 * px;
+      g.fillStyle(c, 0.25).fillCircle(xx, -h * 0.5, h * 0.7);
+      g.fillStyle(c).fillTriangle(xx - w / 2, 0, xx, -h, xx + w / 2, 0);
+      g.lineStyle(1.5 * px, PAL.outline).strokeTriangle(xx - w / 2, 0, xx, -h, xx + w / 2, 0);
+    }
+  }
+
+  /**
+   * Vent des Crêtes : voile léger au-dessus de `y0` et traits animés dans le sens du vent,
+   * en chevrons (arrière →, face ←) : le sens se lit à la forme, jamais à la couleur seule.
+   */
+  drawWind(g: G, zones: ReadonlyArray<readonly [number, number, 1 | -1]>, y0: number, v: ViewRect, time: number): void {
+    const px = 1 / v.ppm;
+    for (const [a, b, dir] of zones) {
+      if (b < v.left || a > v.right) continue;
+      const top = Math.max(v.top, y0 + 1);
+      g.fillStyle(WIND.band, dir > 0 ? 0.2 : 0.12).fillRect(a, -top, b - a, top - y0);
+      g.lineStyle(2 * px, WIND.line, 0.55);
+      for (let x = a; x < b; x += 1.2) g.lineBetween(x, -y0, Math.min(x + 0.6, b), -y0);
+      const span = b - a;
+      const speed = 4; // m/s à l'écran
+      for (let k = 0; k < 12; k++) {
+        const y = y0 + 0.8 + (k % 4) * 1.4 + Math.floor(k / 4) * 0.5 + hash01(k * 7 + a) * 0.5;
+        if (y > top) continue;
+        const ph = ((((time / 1000) * speed * dir + hash01(k * 13 + b) * span) % span) + span) % span;
+        const x = a + ph;
+        const len = (40 + 20 * hash01(k)) * px;
+        const x2 = x - dir * len;
+        if (x2 < a || x2 > b) continue;
+        g.lineStyle(4 * px, WIND.line, 0.9).lineBetween(x2, -y, x, -y);
+        const hk = 9 * px;
+        g.lineBetween(x, -y, x - dir * hk, -y - hk * 0.7).lineBetween(x, -y, x - dir * hk, -y + hk * 0.7);
+      }
+    }
+  }
+
+  /** Voûte de la Grotte : roche du plafond jusqu'en haut de la vue, stalactites et cristaux. */
+  drawVault(g: G, ceil: (x: number) => number, v: ViewRect): void {
+    const px = 1 / v.ppm;
+    const top = v.top + 1;
+    const step = 0.5;
+    const x0 = Math.floor(v.left / step) * step - step;
+    g.fillStyle(CAVE.rock);
+    g.beginPath();
+    g.moveTo(x0, -top);
+    for (let x = x0; x <= v.right + step; x += step) g.lineTo(x, -ceil(x));
+    g.lineTo(v.right + step, -top);
+    g.closePath();
+    g.fillPath();
+    // texture de la roche : galets plus sombres à positions fixes
+    for (let j = Math.floor(v.left / 1.9) - 1; j <= Math.ceil(v.right / 1.9) + 1; j++) {
+      const x = j * 1.9 + hash01(j * 17) * 1.2;
+      const y = ceil(x) + 1 + hash01(j * 23) * Math.max(0, top - ceil(x) - 1);
+      const rr = (8 + 14 * hash01(j * 29)) * px;
+      g.fillStyle(PAL.outline, 0.18).fillEllipse(x, -y, rr * 2.2, rr * 1.4);
+    }
+    // bord du plafond
+    g.lineStyle(4 * px, PAL.outline);
+    g.beginPath();
+    g.moveTo(x0, -ceil(x0));
+    for (let x = x0; x <= v.right + step; x += step) g.lineTo(x, -ceil(x));
+    g.strokePath();
+    g.lineStyle(3 * px, CAVE.rockLight, 0.9);
+    g.beginPath();
+    g.moveTo(x0, -ceil(x0) - 6 * px);
+    for (let x = x0; x <= v.right + step; x += step) g.lineTo(x, -ceil(x) - 6 * px);
+    g.strokePath();
+    // stalactites et cristaux (positions fixes)
+    for (let j = Math.floor(v.left / 2.3) - 1; j <= Math.ceil(v.right / 2.3) + 1; j++) {
+      const x = j * 2.3 + hash01(j * 5) * 1.5;
+      const c = ceil(x);
+      const q = hash01(j * 11 + 3);
+      if (q < 0.55) {
+        const h = (14 + 26 * hash01(j * 3)) * px;
+        const w = (8 + 8 * q) * px;
+        g.fillStyle(CAVE.rockLight).fillTriangle(x - w / 2, -c - 2 * px, x + w / 2, -c - 2 * px, x, -c + h);
+        g.lineStyle(2 * px, PAL.outline).strokeTriangle(x - w / 2, -c - 2 * px, x + w / 2, -c - 2 * px, x, -c + h);
+      } else if (q < 0.75) {
+        const col = q < 0.65 ? CAVE.crystal : CAVE.crystal2;
+        g.fillStyle(col, 0.3).fillCircle(x, -c + 10 * px, 18 * px);
+        g.fillStyle(col).fillTriangle(x - 5 * px, -c, x + 5 * px, -c, x, -c + 20 * px);
+        g.lineStyle(1.5 * px, PAL.outline).strokeTriangle(x - 5 * px, -c, x + 5 * px, -c, x, -c + 20 * px);
       }
     }
   }

@@ -1,6 +1,6 @@
 import { cosDeg, sinDeg } from '../core/detmath';
 import { fnv1a32 } from '../core/hash';
-import type { BiomeConfig } from '../data/biomes';
+import { type BiomeConfig, ceilingAt } from '../data/biomes';
 import type { Tuning } from '../data/tuning';
 import { bounceOnCaps } from './bounce';
 import { DT } from './constants';
@@ -30,6 +30,8 @@ export type SimEvent =
   | { t: 'tapIgnored' }
   | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean }
   | { t: 'bubble'; index: number }
+  | { t: 'wind'; index: number; dir: 1 | -1 }
+  | { t: 'vault' }
   | { t: 'crash'; x: number }
   | { t: 'door' };
 
@@ -47,6 +49,9 @@ export class FlightState {
   perfects = 0;
   flapsUsed = 0;
   bubblesMask = 0;
+  /** zones de vent arrière traversées en altitude (bit = indice de zone) */
+  windMask = 0;
+  vaultHits = 0;
   phase: FlightPhase = 'flying';
 
   copyFrom(o: FlightState): void {
@@ -63,6 +68,8 @@ export class FlightState {
     this.perfects = o.perfects;
     this.flapsUsed = o.flapsUsed;
     this.bubblesMask = o.bubblesMask;
+    this.windMask = o.windMask;
+    this.vaultHits = o.vaultHits;
     this.phase = o.phase;
   }
 }
@@ -95,6 +102,8 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.perfects = 0;
   s.flapsUsed = 0;
   s.bubblesMask = 0;
+  s.windMask = 0;
+  s.vaultHits = 0;
   s.phase = 'flying';
   return s;
 }
@@ -103,11 +112,32 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
 function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
   const T = ctx.tuning;
   const g = T.g;
-  // 3. intégration exacte (pas de vent au biome 1)
-  s.x += s.vx * DT;
+  // 3. vent (Crêtes) : seulement au-dessus de windY ; vx gardé entre vxMin et vxWind
+  const wind = ctx.biome.wind;
+  let ax = 0;
+  if (wind.length && s.y > T.windY) {
+    for (let i = 0; i < wind.length; i++) {
+      const z = wind[i];
+      if (s.x < z[0] || s.x >= z[1]) continue;
+      ax = z[2] * T.windA;
+      if (ax > 0) {
+        if (!((s.windMask >> i) & 1)) out?.push({ t: 'wind', index: i, dir: 1 });
+        s.windMask |= 1 << i;
+        if (s.vx >= T.vxWind) ax = 0;
+      } else if (s.vx <= T.vxMin) ax = 0;
+      break;
+    }
+  }
+  // intégration exacte
+  s.x += s.vx * DT + 0.5 * ax * DT * DT;
   s.y += s.vy * DT - 0.5 * g * DT * DT;
+  s.vx += ax * DT;
   s.vy -= g * DT;
   s.tick++;
+  if (wind.length) {
+    if (s.vx > T.vxWind) s.vx = T.vxWind;
+    else if (s.vx < T.vxMin) s.vx = T.vxMin;
+  }
   // 5. bulles
   const bub = ctx.biome.bubbles;
   if (bub.length) {
@@ -122,6 +152,16 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
         if (s.flapsLeft < s.flapCap) s.flapsLeft++;
         out?.push({ t: 'bubble', index: i });
       }
+    }
+  }
+  // 6. voûte (Grotte) : renvoie vers le bas, vx inchangé, jamais de crash
+  if (ctx.biome.vault && s.y + T.seedR > ctx.biome.vault.low) {
+    const c = ceilingAt(ctx.biome, s.x);
+    if (s.y + T.seedR > c) {
+      s.y = c - T.seedR;
+      s.vy = -T.vaultE * Math.abs(s.vy);
+      s.vaultHits++;
+      out?.push({ t: 'vault' });
     }
   }
   // 7. chapeaux
@@ -191,10 +231,12 @@ export interface FlightOutcome {
   perfects: number;
   flapsUsed: number;
   bubbles: number;
+  /** zones de vent arrière prises en altitude */
+  wind: number;
   stateHash: number;
 }
 
-function popcount(n: number): number {
+export function popcount(n: number): number {
   let c = 0;
   for (let v = n >>> 0; v; v &= v - 1) c++;
   return c;
@@ -222,6 +264,7 @@ export function simulateFlight(ctx: FlightContext, input: LaunchInput, touchTick
     perfects: s.perfects,
     flapsUsed: s.flapsUsed,
     bubbles: popcount(s.bubblesMask),
+    wind: popcount(s.windMask),
     stateHash: fnv1a32(`${s.tick}|${s.x.toFixed(6)}|${s.y.toFixed(6)}|${s.bounces}|${s.phase}`),
   };
 }

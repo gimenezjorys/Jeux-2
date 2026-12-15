@@ -49,6 +49,8 @@ export const en: Record<StringKey, string> = {
   'biome.bonus': 'Spores ×{k}',
   'biome.rule.1': 'Bubbles: one extra wing flap',
   'biome.rule.2': 'Ponds: a wide but soft lily pad',
+  'biome.rule.3': 'Wind up high: it pushes or slows you',
+  'biome.rule.4': 'Low ceiling: aim flatter',
   'map.title': 'Map',
   'map.here': 'You are here',
   'map.go': 'Go',

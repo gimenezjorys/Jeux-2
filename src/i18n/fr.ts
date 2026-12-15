@@ -47,6 +47,8 @@ export const fr = {
   'biome.bonus': 'Spores ×{k}',
   'biome.rule.1': 'Bulles : un coup d’ailes en plus',
   'biome.rule.2': 'Mares : un nénuphar large mais mou',
+  'biome.rule.3': 'Vent en altitude : il pousse ou il freine',
+  'biome.rule.4': 'Voûte basse : vise plus tendu',
   'map.title': 'Carte',
   'map.here': 'Tu es ici',
   'map.go': 'Y aller',

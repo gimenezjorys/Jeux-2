@@ -1,5 +1,5 @@
 import type { BiomeId, UpgradeId } from '../core/types';
-import { type BiomeConfig, biomeOf, inPond, LAST_BIOME } from '../data/biomes';
+import { type BiomeConfig, biomeOf, inPond, LAST_BIOME, passagesCrossed } from '../data/biomes';
 import { TUNING } from '../data/tuning';
 import { type BuyOutcome, doorBonus, launchGain, tryBuy } from './economy';
 import { type FlightContext, type FlightOutcome, makeContext } from './flight';
@@ -177,8 +177,8 @@ export function objectiveEnv(r: RunState): ObjectiveEnv {
     biome: r.biome.id,
     length: r.biome.length,
     bubbleCount: r.biome.bubbles.length,
-    windCount: 0,
-    vaultCount: 0,
+    windCount: r.biome.wind.filter((z) => z[2] > 0).length,
+    vaultCount: r.biome.vault?.passages.length ?? 0,
     records: r.records[r.biome.id],
     ownCount,
     bestTier,
@@ -322,9 +322,12 @@ export function endLaunch(
 
 /** Applique le résultat complet d'un vol simulé. */
 export function endLaunchFromFlight(r: RunState, o: FlightOutcome, nowMs?: number): LaunchResult {
+  const from = slingX(r);
   return endLaunch(r, o.x, o.phase === 'door', o.bounces, {
     perfects: o.perfects,
     bubbles: o.bubbles,
+    wind: o.wind,
+    vault: passagesCrossed(r.biome, from, Math.min(o.x, r.biome.length)),
     ticks: o.ticks,
     nowMs,
   });

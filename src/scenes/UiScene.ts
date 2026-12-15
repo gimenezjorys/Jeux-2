@@ -145,7 +145,7 @@ export class UiScene extends Phaser.Scene {
     this.modal = null;
     this.focus = -1;
     this.blockUntil = this.time.now + 250;
-    if (this.gs.travel(id)) this.showArrival(id);
+    this.gs.travel(id);
   }
 
   closeModal(): void {
@@ -1122,21 +1122,22 @@ export class UiScene extends Phaser.Scene {
     const L = this.L;
     const cx = L.cssW / 2;
     const y = L.track.y + L.track.h + (L.portrait ? 120 : 70);
-    const w = Math.min(320, L.safe.w);
+    const w = Math.min(380, L.cssW - 24);
     this.chunky({ x: cx - w / 2, y: y - 36 + (1 - k) * -14, w, h: 76 }, CREAM, CREAM_EDGE, 0.85 + 0.15 * k, 20, false);
     I.biomeBadge(this.g, a.id, (cx - w / 2 + 40) * this.d, (y + (1 - k) * -14) * this.d, 52 * this.d, false);
     const name = this.txt(t(('biome.' + a.id) as StringKey), cx - w / 2 + 76, y - 10 + (1 - k) * -14, 24);
     this.fit(name, w - 96);
     name?.setAlpha(k);
     const b = this.txt(
-      t('biome.bonus', { k: biomeOf(a.id).multiplier }),
+      `${t(('biome.rule.' + a.id) as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16 + (1 - k) * -14,
-      16,
+      14,
       0,
       0.5,
       '#5a4a60',
     );
+    this.fit(b, w - 92);
     b?.setAlpha(k);
   }
 }

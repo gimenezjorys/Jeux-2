@@ -51,9 +51,11 @@ export interface Theme {
   soilDark: number;
   soilLight: number;
   /** décor du sol : fleurs (Pré) ou roseaux (Marais) */
-  deco: 'flowers' | 'reeds';
+  deco: 'flowers' | 'reeds' | 'crystals';
   /** voile de brume à l'horizon (0 = aucun) */
   mist: number;
+  /** nuages dans le ciel */
+  clouds: boolean;
 }
 
 export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
@@ -72,6 +74,7 @@ export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
     soilLight: PAL.soilLight,
     deco: 'flowers',
     mist: 0,
+    clouds: true,
   },
   // Marais : ciel turquoise doux, collines bleu-vert, herbe olive, terre de vase
   2: {
@@ -89,6 +92,7 @@ export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
     soilLight: 0x8c7650,
     deco: 'reeds',
     mist: 0.5,
+    clouds: true,
   },
   3: {
     skyTop: 0x6fa8ff,
@@ -96,33 +100,39 @@ export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
     sun: 0xfff3a0,
     hillFar: 0xb8b8d8,
     hillNear: 0x8f9ac0,
-    tintFar: 0xd0d0f0,
-    tintNear: 0xb8c0e0,
+    tintFar: 0xb8c4f0,
+    tintNear: 0xa0b4d8,
     grass: 0x6aa84a,
     grassLight: 0xb0dc7a,
     soil: 0x8a7a6a,
     soilDark: 0x5e5248,
     soilLight: 0xa89888,
     deco: 'flowers',
-    mist: 0.15,
+    mist: 0.25,
+    clouds: true,
   },
   4: {
-    skyTop: 0x2a2048,
-    skyBottom: 0x5a4a88,
-    sun: 0xb8f0ff,
-    hillFar: 0x4a3c6e,
-    hillNear: 0x3a2e58,
-    tintFar: 0x7a6aa8,
-    tintNear: 0x5a4c88,
+    skyTop: 0x120c24,
+    skyBottom: 0x2e2450,
+    sun: 0x2e2450,
+    hillFar: 0x3a2e5e,
+    hillNear: 0x2e2450,
+    tintFar: 0x5a4c90,
+    tintNear: 0x6a5aa0,
     grass: 0x3e8a6a,
     grassLight: 0x7ad0a0,
     soil: 0x4e3e5a,
     soilDark: 0x33283e,
     soilLight: 0x6e5c7e,
-    deco: 'flowers',
+    deco: 'crystals',
     mist: 0,
+    clouds: false,
   },
 };
+
+/** Roche et cristaux de la Grotte, vent des Crêtes. */
+export const CAVE = { rock: 0x5e4a86, rockLight: 0x8a74b8, crystal: 0x9ff0ff, crystal2: 0xd2a8ff } as const;
+export const WIND = { line: 0xffffff, band: 0xffffff } as const;
 
 /** Eau des mares (Marais). */
 export const WATER = { deep: 0x3a9bd0, top: 0x7fd8f0, shine: 0xe8fbff, reed: 0x6e8a32, cattail: 0x7a4a26 } as const;

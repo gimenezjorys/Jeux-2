@@ -235,6 +235,15 @@ export class Juice {
         this.ring(s.x, s.y, 20, 60, 300, PAL.bubble, 4);
         this.audio.play('bubble');
         break;
+      case 'wind':
+        this.burst(s.x, s.y, 8, 4, PAL.air, 4, 380, 0, 1, 0, 0.8);
+        this.audio.play('windGust');
+        break;
+      case 'vault':
+        this.burst(s.x, s.y + 0.3, 10, 4, PAL.dust, 5, 420, 12, 0, -1, 1);
+        if (!this.reduced) this.shakeLeft = Math.max(this.shakeLeft, 90);
+        this.audio.play('vaultHit');
+        break;
       case 'bounce': {
         const front = e.offset > 0;
         this.mushrooms.squash(e.mushroomId, now, e.speedOut / 16);
