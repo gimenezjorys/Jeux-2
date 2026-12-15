@@ -56,12 +56,12 @@ P = dict(
     X_PLANT_MIN=6.0,                 # D11 : abscisse de plantation minimale, comptée depuis le lance-pierre
     NEN_R=1.4, NEN_V=-3.0,           # nénuphar
     CAPN=60,                         # plafond de champignons par biome
-    LEN=[240.0, 300.0, 360.0, 300.0],
+    LEN=[320.0, 400.0, 440.0, 360.0],
     RELAIS=0.5,                      # D3 : relais à cette fraction de la longueur
     MB=[1, 2, 3, 4],
     PORTE=200,
     # champignons sauvages : (x, masse, numéro du lancer après lequel il pousse ; 0 = présent d'entrée)
-    START=[[(9, 2, 0), (18, 2, 0), (27, 1, 0), (45, 2, 1), (62, 2, 1), (80, 1, 1), (100, 1, 1)],
+    START=[[(8, 2, 0), (14, 2, 0), (20, 2, 0), (36, 1, 1), (50, 2, 1), (66, 1, 1), (84, 2, 1), (104, 1, 1)],
            [(10, 2, 0), (21, 2, 0), (40, 2, 0), (75, 2, 0), (110, 2, 0)],
            [(10, 2, 0), (22, 2, 0), (50, 2, 0), (80, 2, 0), (110, 2, 0)],
            [(10, 2, 0), (22, 2, 0), (50, 2, 0), (80, 2, 0), (110, 2, 0)]],
