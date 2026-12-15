@@ -86,3 +86,8 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - Repli : chaque image manquante laisse revenir le dessin par code.
 - Écarts connus : la graine illustrée passe toujours devant les chapeaux (avant : derrière quand elle frôle un bord) ; une petite encoche dans la couche de collines lointaines ; le regard de la graine ne suit plus la trajectoire.
 - M20 intégrée : lance-pierre illustré (élastique toujours dessiné par code), souche-porte avec halo doré, nuages en parallaxe lente, fleurs, herbe et buissons au sol. Le lance-pierre relais garde son dessin pendant qu'il sort de terre. Souche-porte non regardée en capture (couverte par le test e2e « relais et porte »).
+
+## Rebond parfait plus juteux (15/12/2026)
+- Codé et couvert par les tests (unitaires + e2e « rebond parfait ») : arrêt sur image 95 ms (au lieu de 40), éclair doré plein écran 220 ms, petite secousse, vibration 28 ms (téléphones qui la gèrent), double anneau et plus d'étincelles ; tintement qui monte d'un ton à chaque parfait d'affilée (3 fois au plus), puis une étincelle aiguë. « Effets réduits » : pas d'arrêt, pas de secousse, pas de vibration, éclair très léger.
+- Non vu à l'œil : l'éclair (trop bref pour une capture) ; à juger en jouant.
+- Mesure : le rendu illustré coûte ~15 % d'images/s sur la machine de test sans GPU (9,5 → 8 en portrait) ; délai de la fumée 7 porté à 60 s.

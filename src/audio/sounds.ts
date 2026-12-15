@@ -170,7 +170,13 @@ export const SOUNDS = {
   perfect: (s, p) => {
     const f = bounceNote(p.bounce ?? 0);
     boing(s, f, 0.22 * (p.volume ?? 1), p.pan ?? 0);
-    chime(s, f * 1.5, 0.1, 0.04, 0.35);
+    // parfaits d'affilée : le tintement monte d'un ton à chaque fois (3 fois au plus), puis une étincelle aiguë
+    const chain = Math.max(1, p.streak ?? 1);
+    const up = 2 ** ((2 * Math.min(chain - 1, 3)) / 12);
+    // tintements courts (règle anti-agression : aigu = bref)
+    chime(s, f * 1.5 * up, 0.11, 0.04, 0.25);
+    chime(s, f * 2 * up, 0.07, 0.1, 0.22);
+    if (chain >= 2) chime(s, f * 2.25 * up, 0.04, 0.16, 0.2);
   },
   streakChord: (s, p) => {
     // 5 : do-mi-sol ; 10 : une note plus haut ; 15 : encore plus haut.

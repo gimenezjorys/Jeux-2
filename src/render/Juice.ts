@@ -28,6 +28,10 @@ const MAX_P = 320;
 const MAX_RING = 24;
 const MAX_STAR = 8;
 const FREEZE_MS = 40;
+/** rebond parfait : arrêt plus long, éclair doré, vibration courte */
+const FREEZE_PERFECT_MS = 95;
+const FLASH_MS = 220;
+const HAPTIC_MS = 28;
 const SHAKE_MS = 150;
 
 /**
@@ -70,6 +74,11 @@ export class Juice {
   private sNext = 0;
 
   private freezeLeft = 0;
+  private flashLeft = 0;
+  /** parfaits d'affilée dans le vol (le tintement monte) */
+  private perfectChain = 0;
+  /** vibration du téléphone, branchée par la scène */
+  haptic: ((ms: number) => void) | null = null;
   private shakeLeft = 0;
   private trailAcc = 0;
   private seed = 0x1234567;
@@ -189,6 +198,13 @@ export class Juice {
     return delta - used;
   }
 
+  /** Opacité de l'éclair doré du rebond parfait (0 = rien). */
+  flashAlpha(): number {
+    if (this.flashLeft <= 0) return 0;
+    const u = this.flashLeft / FLASH_MS;
+    return (this.reduced ? 0.08 : 0.28) * u * u;
+  }
+
   get frozen(): boolean {
     return this.freezeLeft > 0;
   }
@@ -227,11 +243,19 @@ export class Juice {
         if (!this.reduced) this.freezeLeft = FREEZE_MS;
         this.audio.play(front ? 'boingFront' : 'boing', { bounce: s.bounces - 1 });
         if (e.perfect) {
+          this.perfectChain++;
           this.ring(s.x, s.y - 0.3, 14, 70, 420, PAL.gold, 7);
+          this.ring(s.x, s.y - 0.3, 8, 110, 520, PAL.dot, 4);
           this.star(s.x, s.y + 0.9);
-          this.burst(s.x, s.y, 10, 7, PAL.gold, 5, 500, 6);
-          this.audio.play('perfect');
-        }
+          this.burst(s.x, s.y, 18, 9, PAL.gold, 6, 600, 6);
+          this.flashLeft = FLASH_MS;
+          if (!this.reduced) {
+            this.freezeLeft = FREEZE_PERFECT_MS;
+            this.shakeLeft = SHAKE_MS * 0.7;
+            this.haptic?.(HAPTIC_MS);
+          }
+          this.audio.play('perfect', { bounce: s.bounces - 1, streak: this.perfectChain });
+        } else this.perfectChain = 0;
         if (s.bounces >= 2) {
           this.streak.n = s.bounces;
           this.streak.t0 = now;
@@ -307,6 +331,7 @@ export class Juice {
     const dt = dtMs / 1000;
     this.freezeLeft = Math.max(0, this.freezeLeft);
     this.shakeLeft = Math.max(0, this.shakeLeft - dtMs);
+    this.flashLeft = Math.max(0, this.flashLeft - dtMs);
     if (trail) {
       this.trailAcc += dtMs;
       const every = this.reduced ? 70 : 35;
@@ -350,6 +375,8 @@ export class Juice {
     this.sLife.fill(0);
     this.freezeLeft = 0;
     this.shakeLeft = 0;
+    this.flashLeft = 0;
+    this.perfectChain = 0;
   }
 
   draw(g: G, pxm: number): void {

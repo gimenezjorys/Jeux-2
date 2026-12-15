@@ -258,6 +258,9 @@ export class GameScene extends Phaser.Scene {
     this.playMs = this.run.metrics.lastMs;
     this.session.lastProgressMs = this.playMs;
     this.juice = new Juice(audio, this.mviews);
+    this.juice.haptic = (ms) => {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+    };
     this.applyOptions();
     this.back = this.add.graphics();
     this.makeGlow();
@@ -1191,6 +1194,9 @@ export class GameScene extends Phaser.Scene {
     const d = this.vp.dpr;
     const W = this.scale.width;
     const f = this.flight;
+    // éclair doré du rebond parfait
+    const fa = this.juice.flashAlpha();
+    if (fa > 0) u.fillStyle(0xffe066, fa).fillRect(0, 0, W, this.scale.height);
     const flying = this.phase === 'flight' && f.phase === 'flying';
     const seed = this.toScreen(sx, sy);
     const rPx = sr * this.cam.ppm * d;

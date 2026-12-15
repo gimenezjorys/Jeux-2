@@ -281,6 +281,8 @@ test('fumée 6 : clavier seul (lancer, toucher, Espace maintenu, pause et boutiq
 });
 
 test('fumée 7 : dix lancers enchaînés, objets affichés stables', async ({ page }, info) => {
+  // dix vols complets : ~29 s en portrait sur la machine de test (rendu logiciel, sans GPU) ; marge doublée
+  test.setTimeout(60_000);
   const errors = await boot(page);
   await page.evaluate(() => window.__boingarden.setTimeScale(6));
   let count = 0;
