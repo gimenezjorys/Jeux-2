@@ -1324,13 +1324,11 @@ export class UiScene extends Phaser.Scene {
       const bw = 104;
       const red = gs.reducedFx;
       label(t('options.reducedMotion'), rFx.x, cy, rFx.w - bw - 14);
-      small(
-        t(red ? 'ui.on' : 'ui.off'),
-        { x: rFx.x + rFx.w - bw, y, w: bw, h: bh },
-        () => gs.setOption({ reducedFx: !red }),
-        'reduced',
-        red,
-      );
+      const r = { x: rFx.x + rFx.w - bw, y, w: bw, h: bh };
+      // interrupteur du kit ; sans l'image, bouton Oui / Non
+      if (this.imgT(red ? 'kit-toggleOn' : 'kit-toggleOff', r.x + r.w / 2, cy, 96))
+        this.zone('reduced', r, () => gs.setOption({ reducedFx: !red }));
+      else small(t(red ? 'ui.on' : 'ui.off'), r, () => gs.setOption({ reducedFx: !red }), 'reduced', red);
     }
     if (G.warn) note(t('save.warn'), G.warn);
     // code de sauvegarde : changer d'appareil, ou seule sauvegarde si le navigateur ne garde rien
