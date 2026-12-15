@@ -26,7 +26,7 @@ Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, 
 - Aucun.
 
 ## Missions en attente
-- M29 : vignette 630×500 de la page itch.io (ChatGPT).
+- Aucune.
 
 ## Règle de travail ajoutée par l'utilisateur (15/12/2026)
 Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer et garder le plus de joueurs : sources, alternatives, critique adverse, mesure quand c'est possible, puis le meilleur choix. S'applique à : titre, vignette, description, tags, première minute, récompenses, équilibrage, sons, textes. Dans le respect des contraintes du projet (gratuit, licences, pas de mécanique de jeu d'argent, 12+).
@@ -132,4 +132,5 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   - Récompense d'objectif suivie de l'icône spore.
   - Bandeau d'arrivée dans un biome et bandeau de succès : glissent ensemble au lieu de laisser une boîte vide un instant.
   - Dossier `itch/` : 6 captures, GIF d'un vrai lancer, `npm run itch` (zip prêt à envoyer), marche à suivre dans ITCH_PAGE.md. Crochet de test `autoPerfect` (rebonds parfaits et battements automatiques, pour les captures seulement).
-- **Prévu** : vignette (M29), puis mise en ligne en brouillon sur itch.io par l'utilisateur.
+- Vignette M29 intégrée (`itch/vignette.png`, titre en Baloo 2). Page itch.io : tout est prêt.
+- **Prévu** : mise en ligne en brouillon sur itch.io par l'utilisateur (ITCH_PAGE.md).

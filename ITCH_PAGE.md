@@ -51,7 +51,7 @@ Gratuit, sans pub, sans compte.
 ## Images (prêtes dans `itch/`, 15/12/2026)
 - Captures 1280×720 : `1-pre.png` (vol dans le Pré), `2-marais.png`, `3-cretes.png`, `4-grotte.png`, `5-carte.png`, `6-jour.png` (bilan du lancer du jour).
 - GIF 400 px, 9 s, 3 Mo : `lancer.gif` (un vrai lancer avec 4 rebonds parfaits ; refait par `node tools/itch_gif.cjs`).
-- Vignette 630×500 : mission M29 (ChatGPT), titre posé ensuite par Claude avec la police Baloo 2.
+- Vignette 630×500 : `vignette.png` (et `vignette@2x.png` en 1260×1000) — illustration M29 (ChatGPT), titre en Baloo 2 posé par `tools/vignette.py`.
 - Jeu : `npm run itch` crée `itch/boingarden-web.zip` (index.html à la racine, 89 fichiers, 5 Mo ; non commité, refait à chaque fois).
 
 ## Mise en ligne (à faire par l'utilisateur, compte itch.io gratuit)

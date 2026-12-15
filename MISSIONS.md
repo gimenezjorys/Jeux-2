@@ -48,4 +48,4 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 ## Lot 6 — 15/12/2026 (publication itch.io)
 | Mission | IA | Statut |
 |---|---|---|
-| M29 Vignette de la page itch.io (630×500, sans texte ; le titre est ajouté par Claude avec la police du jeu) | ChatGPT (image), conversation de M16, 2 messages | envoyée |
+| M29 Vignette de la page itch.io (630×500, sans texte ; le titre est ajouté par Claude avec la police du jeu) | ChatGPT (image), conversation de M16, 2 messages | intégrée (itch/vignette.png) |
