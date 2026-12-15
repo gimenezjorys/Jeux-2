@@ -134,3 +134,13 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   - Dossier `itch/` : 6 captures, GIF d'un vrai lancer, `npm run itch` (zip prêt à envoyer), marche à suivre dans ITCH_PAGE.md. Crochet de test `autoPerfect` (rebonds parfaits et battements automatiques, pour les captures seulement).
 - Vignette M29 intégrée (`itch/vignette.png`, titre en Baloo 2). Page itch.io : tout est prêt.
 - **Prévu** : mise en ligne en brouillon sur itch.io par l'utilisateur (ITCH_PAGE.md).
+
+## Vagues 1 et 2 du plan « jeu complet » (15/12/2026) — artefact 1797375797-4ebb
+- **Testé** (check complet : 163 unitaires, 40 e2e ; captures 355×770 et 1280×720 regardées) :
+  série de parfaits (gain +0,05 par cran, poussée vers l'avant au centre/à l'avant du chapeau, « ×N » + son qui monte) ;
+  palier « bon » (toucher manqué de peu = série gardée) ; référence Python identique sur 48 vols ;
+  mise en page Pause / Boutique / HUD ; interface au kit M35 (panneaux bois, cartes, boutons, pastilles, piste, spore, interrupteur).
+- **Codé non testé** : son du « bon » à l'écoute ; vrai téléphone.
+- **Équilibrage** : fin du jeu 43,5 min (moyen) / 29,2 min (bon), un peu sous les cibles : à recaler avec la vague 3.
+- **Prévu** : vague 3 (arcs de spores, spore dorée, goutte de rosée), puis 4, 5, 6 (GDD 17). Petits restes : curseur de volume du kit,
+  rubans de titre, ligne « ici » de la carte au style du kit, Pause trop serrée sous 640×360 (revue).
