@@ -1404,7 +1404,8 @@ export class UiScene extends Phaser.Scene {
     const L = this.L;
     const cx = L.cssW / 2;
     const y = L.track.y + L.track.h + (L.portrait ? 120 : 70) + (1 - k) * -14;
-    const w = Math.min(360, L.cssW - 24);
+    const quiet = this.gs.playMs < 60_000;
+    const w = quiet ? 140 : Math.min(360, L.cssW - 24);
     this.chunky(
       { x: cx - w / 2, y: y - 36, w, h: 76 },
       0xfff3a0,
@@ -1414,6 +1415,11 @@ export class UiScene extends Phaser.Scene {
       false,
     );
     this.achIcon(a.id, cx - w / 2 + 40, y, 52, true);
+    // première minute : aucun mot (GDD 2), l'icône et une étoile suffisent
+    if (quiet) {
+      I.star(this.g, (cx + 30) * this.d, y * this.d, 40 * this.d);
+      return;
+    }
     const t1 = this.txt(t('rec.got'), cx - w / 2 + 76, y - 12, 15, 0, 0.5, '#8a5a10');
     t1?.setAlpha(k);
     const t2 = this.txt(t(`ach.${a.id}` as StringKey), cx - w / 2 + 76, y + 12, 22);
