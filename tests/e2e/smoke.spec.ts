@@ -54,6 +54,7 @@ type Hook = {
   enterDaily(): boolean;
   openMap(): void;
   setClock(ms: number): void;
+  setPlayMs(ms: number): void;
   saveCode(): string;
   applySaveCode(code: string): string;
 };

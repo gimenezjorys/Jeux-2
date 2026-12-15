@@ -1846,6 +1846,10 @@ export class GameScene extends Phaser.Scene {
           .map((o) => o.text)
           .filter((s) => s !== ''),
       zones: () => this.ui.zonesCss(),
+      /** temps de jeu simulé (libellés après la première minute) */
+      setPlayMs: (ms: number) => {
+        this.playMs = ms;
+      },
       lastInputs: () => this.lastInputs,
       viewport: () => ({
         ...this.vp,

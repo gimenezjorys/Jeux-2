@@ -16,7 +16,7 @@ import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
-import { type HudLayout, hudLayout, inside, type Rect } from './ui/layout';
+import { type HudLayout, hudLayout, inside, type Rect, uiScale } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
 export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | null;
@@ -64,6 +64,8 @@ export class UiScene extends Phaser.Scene {
   private gTop!: Phaser.GameObjects.Graphics;
   private L!: HudLayout;
   private d = 1;
+  /** agrandissement de l'interface (paysage sur grand écran) */
+  private k = 1;
   modal: Modal = null;
   private zones: Zone[] = [];
   private focus = -1;
@@ -109,8 +111,12 @@ export class UiScene extends Phaser.Scene {
   }
 
   private layout(): void {
-    this.d = 1 / (this.scale.zoom || 1);
-    this.L = hudLayout(this.scale.width / this.d, this.scale.height / this.d);
+    const dpr = 1 / (this.scale.zoom || 1);
+    const cw = this.scale.width / dpr;
+    const ch = this.scale.height / dpr;
+    this.k = uiScale(cw, ch);
+    this.d = dpr * this.k;
+    this.L = hudLayout(cw / this.k, ch / this.k);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
   }
 
@@ -231,7 +237,8 @@ export class UiScene extends Phaser.Scene {
 
   /** Zones actives en px CSS (crochet de test : cibles ≥ 48 px). */
   zonesCss(): Array<{ id: string } & Rect> {
-    return this.zones.map((z) => ({ id: z.id, ...z.r }));
+    const k = this.k;
+    return this.zones.map((z) => ({ id: z.id, x: z.r.x * k, y: z.r.y * k, w: z.r.w * k, h: z.r.h * k }));
   }
 
   // ---------- appuis ----------
@@ -504,7 +511,7 @@ export class UiScene extends Phaser.Scene {
     const ex = T.x + T.w - edgeW;
     g.lineStyle(1.5 * d, PAL.outline, 0.4).lineBetween(ex * d, (T.y + 5) * d, ex * d, (T.y + T.h - 5) * d);
     I.door(g, (ex + 13) * d, (T.y + T.h / 2) * d, 18 * d, r.doorReached);
-    this.txt(`${Math.round(r.biome.length)}`, ex + 24, T.y + T.h / 2, 24, 0, 0.5);
+    this.fit(this.txt(`${Math.round(r.biome.length)} m`, ex + 24, T.y + T.h / 2, 21, 0, 0.5), edgeW - 26);
     void time;
   }
 
@@ -610,6 +617,7 @@ export class UiScene extends Phaser.Scene {
       r.unlocked > 1 && !doorDone(r, 2) && r.biome.id === 1 && !di.active,
       di.open && di.used === 0,
     );
+    this.btnLabels(di.active);
     // jardin du jour : équipement imposé, pas de boutique
     if (di.active) return;
     const canBuy = offeredUpgrades(r.levels).some((id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores);
@@ -628,6 +636,17 @@ export class UiScene extends Phaser.Scene {
     const sc = { x: L.shop.x + L.shop.w / 2, y: L.shop.y + L.shop.h / 2 };
     this.ic('shop', sc.x, sc.y - 2, 42 * pulse, () => I.shop(g, sc.x * d, sc.y * d, 36 * d * pulse));
     this.zone('shop', L.shop, () => this.openShop());
+  }
+
+  /** Noms sous les boutons du bas, une fois la première minute passée (GDD : pas de mots avant). */
+  private btnLabels(daily: boolean): void {
+    if (this.gs.playMs < 60_000 || this.modal) return;
+    const L = this.L;
+    const lab = (r: Rect, k: StringKey) =>
+      this.fit(this.txt(t(k), r.x + r.w / 2, r.y + r.h + 11, 12, 0.5, 0.5, '#ffffff', 3), r.w + 20);
+    if (!daily) lab(L.shop, 'hud.shop');
+    lab(L.daily, 'hud.map');
+    lab(L.pause, 'hud.pause');
   }
 
   /** Carte (GDD 11) : bleue quand le Marais vient d'ouvrir ; pastille soleil quand le lancer du jour attend. */
@@ -1385,10 +1404,10 @@ export class UiScene extends Phaser.Scene {
       const tx = R.x + 16 + bs;
       const name = t(`biome.${id}` as StringKey);
       const color = open ? INK : '#7a6a80';
-      this.fit(this.txt(name, tx, cy - (open ? 10 : 9), 19, 0, 0.5, color), R.w - bs - 90);
+      this.fit(this.txt(name, tx, cy - (open ? 10 : 9), 19, 0, 0.5, color), R.w - bs - 130);
       let sub: string;
       if (!exists) sub = t('map.soon');
-      else if (!open) sub = t('map.locked');
+      else if (!open) sub = t('map.locked', { b: t(`biome.${id - 1}` as StringKey) });
       else if (id === 5) sub = t('end.phrase');
       else if (here) sub = t('map.here');
       else {
@@ -1407,7 +1426,11 @@ export class UiScene extends Phaser.Scene {
         // porte franchie : étoile ; sinon multiplicateur de spores
         if (doorDone(r, id as BiomeId))
           this.ic('star', R.x + R.w - 74, cy, 26, () => I.star(g, (R.x + R.w - 74) * d, cy * d, 22 * d));
-        else this.txt(`×${biomeOf(id as BiomeId).multiplier}`, R.x + R.w - 74, cy, 16, 0.5, 0.5, '#5a4a60');
+        else {
+          // multiplicateur des spores de ce biome : pastille spore + ×N
+          this.spore(R.x + R.w - 92, cy, 16);
+          this.txt(`×${biomeOf(id as BiomeId).multiplier}`, R.x + R.w - 82, cy, 16, 0, 0.5, '#5a4a60');
+        }
       }
       if (open && !here) {
         const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
@@ -1735,11 +1758,15 @@ export class UiScene extends Phaser.Scene {
       18 * d,
     );
     const k = Math.min(1, age / 600);
-    this.sunIc(cx, P.y + 70, 90 * (0.6 + 0.4 * k));
+    this.sunIc(cx, P.y + 52, 70 * (0.6 + 0.4 * k));
     this.txt(t('daily.title'), cx, P.y + 98, 24, 0.5, 0.5);
     const dk = di.dateKey;
     this.txt(
-      `${String(dk % 100).padStart(2, '0')}/${String(Math.floor(dk / 100) % 100).padStart(2, '0')}`,
+      new Date(Math.floor(dk / 10000), (Math.floor(dk / 100) % 100) - 1, dk % 100).toLocaleDateString(i18n.lang, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }),
       cx,
       P.y + 126,
       16,
@@ -1781,12 +1808,13 @@ export class UiScene extends Phaser.Scene {
       this.txt(String(h.dateKey % 100), x + bw / 2, hy + 12, 12, 0.5, 0.5, '#5a4a60');
       this.txt(String(Math.round(h.best)), x + bw / 2, hy - hh - 10, 12, 0.5, 0.5, '#5a4a60');
     });
+    this.txt(t('daily.history'), cx, hy + 28, 12, 0.5, 0.5, '#8a7a90');
     const ms = di.msLeft;
     this.fit(
       this.txt(
         t('daily.next', { h: Math.floor(ms / 3_600_000), m: Math.floor(ms / 60_000) % 60 }),
         cx,
-        hy + 38,
+        hy + 50,
         16,
         0.5,
         0.5,
@@ -1794,7 +1822,7 @@ export class UiScene extends Phaser.Scene {
       ),
       P.w - 30,
     );
-    const btY = Math.min(P.y + P.h - 70, hy + 60);
+    const btY = Math.min(P.y + P.h - 66, hy + 70);
     const w2 = Math.min(170, (P.w - 50) / 2);
     const share = { x: cx - w2 - 6, y: btY, w: w2, h: 56 };
     const cont = { x: cx + 6, y: btY, w: w2, h: 56 };
@@ -1811,9 +1839,10 @@ export class UiScene extends Phaser.Scene {
     );
     this.zone('continue', cont, () => this.closeModal());
     this.button(cont, false, 0x7fd36a, 1, 1 + 0.05 * Math.sin(time / 200));
-    this.ic('play', cont.x + cont.w / 2, cont.y + cont.h / 2, 34, () =>
-      I.play(g, (cont.x + cont.w / 2) * d, (cont.y + cont.h / 2) * d, 32 * d),
+    this.ic('play', cont.x + 26, cont.y + cont.h / 2, 28, () =>
+      I.play(g, (cont.x + 26) * d, (cont.y + cont.h / 2) * d, 26 * d),
     );
+    this.fit(this.txt(t('daily.back'), cont.x + 46, cont.y + cont.h / 2, 19, 0, 0.5), w2 - 54);
   }
 
   /** Texte court copié dans le presse-papiers (GDD 8.1). « Copié ! » seulement si la copie a réussi. */

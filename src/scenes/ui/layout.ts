@@ -35,6 +35,15 @@ export const TOUCH_MIN = 48;
 export const BUTTON = 56;
 export const EDGE = 0.08;
 
+/**
+ * Agrandissement de l'interface sur grand écran en paysage (ordinateur) : le HUD est pensé pour
+ * un téléphone ; à 1280×720 il paraissait minuscule. Jamais en portrait, jamais sous 1.
+ */
+export function uiScale(cssW: number, cssH: number): number {
+  if (cssH >= cssW) return 1;
+  return Math.max(1, Math.min(1.3, cssW / 1000, cssH / 600));
+}
+
 export function hudLayout(cssW: number, cssH: number): HudLayout {
   const portrait = cssH > cssW;
   const mx = Math.round(cssW * EDGE);

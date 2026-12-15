@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. Mission M28 (critique des vraies captures) envoyée.
+Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -26,7 +26,7 @@ Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, 
 - Aucun.
 
 ## Missions en attente
-- M28 : critique à froid des 17 vraies captures (`_external/captures_M28/`), en 2 messages (10 + 7 images).
+- Aucune.
 
 ## Règle de travail ajoutée par l'utilisateur (15/12/2026)
 Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer et garder le plus de joueurs : sources, alternatives, critique adverse, mesure quand c'est possible, puis le meilleur choix. S'applique à : titre, vignette, description, tags, première minute, récompenses, équilibrage, sons, textes. Dans le respect des contraintes du projet (gratuit, licences, pas de mécanique de jeu d'argent, 12+).
@@ -115,3 +115,13 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   - Revue indépendante (workflow, 3 angles + vérification adverse) : 3 bogues confirmés, corrigés.
 - **Codé non testé en vrai** : coller un code sur téléphone (lecture du presse-papiers selon le navigateur) ; tintement en vol à l'oreille.
 - **Critiques M27** reçues sur les planches et non sur le jeu : retenu ce qui était vérifiable (`_external/M27_critiques_planches_recues.md`).
+
+## Lisibilité d'après M28 (15/12/2026, soir)
+- **Testé** (`npm run check` complet : unitaires 140, e2e 40/40 ; captures 355×770 et 1280×720 regardées) :
+  - Interface agrandie en paysage sur grand écran (×1 à ×1,3 selon la taille ; ×1,2 à 1280×720), jamais sur téléphone.
+  - Noms sous les boutons du bas (Boutique, Carte, Pause) après la première minute.
+  - Distance de la porte avec son unité (« 235 m »).
+  - Carte : multiplicateur avec l'icône de spore ; biome fermé : « Passe la porte : <biome précédent> ».
+  - Bilan du jour : date en toutes lettres, légende des barres (« tes derniers jours (m) »), bouton vert « Retour », soleil qui ne cache plus le titre.
+- Écarté de M28 après vérification : l'explication des contrôles existe déjà (main animée à la visée, la capture était prise en vol) ; les noms des succès s'affichent déjà au toucher.
+- **Prévu** : légende du panneau de résultat (champignon +N) si un joueur bute dessus.
