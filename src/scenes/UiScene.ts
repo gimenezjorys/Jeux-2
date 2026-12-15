@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
-import type { UpgradeId } from '../core/types';
+import type { BiomeId, UpgradeId } from '../core/types';
+import { BIOMES, biomeOf, LAST_BIOME } from '../data/biomes';
 import type { ObjectiveType } from '../data/objectives';
 import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
@@ -8,14 +9,14 @@ import { i18n, type StringKey, t } from '../i18n/i18n';
 import { mix, PAL } from '../render/palette';
 import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
-import { loadoutOf, slingX } from '../sim/run';
+import { doorDone, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
 import { type HudLayout, hudLayout, inside, type Rect } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | null;
+export type Modal = 'shop' | 'pause' | 'door' | 'map' | null;
 
 interface Zone {
   id: string;
@@ -129,6 +130,24 @@ export class UiScene extends Phaser.Scene {
     this.openModal('door');
   }
 
+  openMap(): void {
+    this.openModal('map');
+  }
+
+  /** Titre du biome à l'arrivée (porte franchie ou carte). */
+  private arrival: { id: BiomeId; at: number } | null = null;
+  showArrival(id: BiomeId): void {
+    this.arrival = { id, at: this.time.now };
+  }
+
+  /** Voyage depuis la carte ou l'écran de porte : ferme le panneau sans relancer. */
+  private travel(id: BiomeId): void {
+    this.modal = null;
+    this.focus = -1;
+    this.blockUntil = this.time.now + 250;
+    if (this.gs.travel(id)) this.showArrival(id);
+  }
+
   closeModal(): void {
     if (!this.modal) return;
     if (this.modal === 'pause') this.gs.save();
@@ -229,6 +248,7 @@ export class UiScene extends Phaser.Scene {
     }
     o.setText(s)
       .setScale(1)
+      .setAlpha(1)
       .setOrigin(ox, oy)
       .setPosition(x * this.d, y * this.d)
       .setVisible(true);
@@ -292,6 +312,7 @@ export class UiScene extends Phaser.Scene {
     this.drawButtons(time, inFlight);
     if (ph === 'result' && !this.modal && time - gs.resultAt > 350) this.drawBanner(time);
     if (!this.modal) this.drawGhost(time);
+    if (!this.modal) this.drawArrival(time);
     if (this.modal) {
       this.zones = [];
       // les textes du HUD passeraient au-dessus du panneau : seuls ceux du panneau restent
@@ -518,15 +539,13 @@ export class UiScene extends Phaser.Scene {
     const sc = { x: L.shop.x + L.shop.w / 2, y: L.shop.y + L.shop.h / 2 };
     this.ic('shop', sc.x, sc.y - 2, 42 * pulse, () => I.shop(g, sc.x * d, sc.y * d, 36 * d * pulse));
     this.zone('shop', L.shop, () => this.openShop());
-    // lancer du jour : visible et cadenassé dès le début (GDD 2, 8.2)
-    const sh = time - this.dailyShakeAt < 300 ? Math.sin((time - this.dailyShakeAt) / 25) * 4 : 0;
-    this.button({ ...L.daily, x: L.daily.x + sh }, false, 0xe6dfd4, 0.85);
-    const dc = { x: L.daily.x + sh + L.daily.w / 2, y: L.daily.y + L.daily.h / 2 };
-    this.ic('daily', dc.x, dc.y - 2, 42, () => I.daily(g, dc.x * d, (dc.y + 4) * d, 38 * d, true));
-    this.zone('daily', L.daily, () => {
-      this.dailyShakeAt = this.time.now;
-      audio.play('deny');
-    });
+    // carte des biomes (GDD 11) : le Marais cadenassé se voit dès le début ; le lancer du jour y sera
+    const fresh = r.unlocked > 1 && !doorDone(r, 2) && r.biome.id === 1;
+    const mp = fresh ? 1 + 0.08 * Math.sin(time / 140) : 1;
+    this.button(L.daily, false, fresh ? 0x9fe0ff : 0xffffff, 0.95, mp);
+    const dc = { x: L.daily.x + L.daily.w / 2, y: L.daily.y + L.daily.h / 2 };
+    I.map(g, dc.x * d, dc.y * d, 44 * d * mp);
+    this.zone('map', L.daily, () => this.openMap());
   }
 
   /** Bandeau de résultat : distance, rebonds, spores gagnées ; un toucher relance. */
@@ -618,7 +637,7 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const LP = this.L.panel;
-    const h = Math.min(LP.h, this.modal === 'door' ? 390 : LP.h);
+    const h = Math.min(LP.h, this.modal === 'door' ? 400 : this.modal === 'map' ? 420 : LP.h);
     this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
     g.fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
@@ -628,6 +647,7 @@ export class UiScene extends Phaser.Scene {
     if (this.modal === 'shop') this.drawShop(time);
     else if (this.modal === 'pause') this.drawPause(time);
     else if (this.modal === 'door') this.drawDoorPanel(time);
+    else if (this.modal === 'map') this.drawMap(time);
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f)
@@ -992,7 +1012,7 @@ export class UiScene extends Phaser.Scene {
     this.txt(t('ui.resume'), rr.x + 52, rr.y + rr.h / 2, 20);
   }
 
-  /** Biome terminé : icônes et nombres ; continuer à jouer le Pré. */
+  /** Biome terminé : gain, distance, lancers ; gros bouton vers le biome suivant, petit bouton pour rester. */
   private drawDoorPanel(time: number): void {
     const gs = this.gs;
     const res = gs.last;
@@ -1001,27 +1021,122 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const cx = P.x + P.w / 2;
     const pulse = 1 + 0.06 * Math.sin(time / 200);
-    g.fillStyle(PAL.accent, 0.35).fillCircle(cx * d, (P.y + 90) * d, 64 * d * pulse);
-    I.door(g, cx * d, (P.y + 90) * d, 90 * d, true);
+    g.fillStyle(PAL.accent, 0.35).fillCircle(cx * d, (P.y + 80) * d, 60 * d * pulse);
+    I.door(g, cx * d, (P.y + 80) * d, 84 * d, true);
     const rows: Array<[(x: number, y: number) => void, string]> = [
       [(x, y) => this.spore(x, y, 30), `+${i18n.formatInt(res?.doorGain ?? 0)}`],
-      [
-        (x, y) => this.ic('flag', x, y, 34, () => I.flag(g, x * d, y * d, 30 * d, PAL.gold)),
-        `${Math.round(gs.run.biome.length)} m`,
-      ],
-      [(x, y) => void (this.img('seed', x, y, 36) || I.seed(g, x * d, y * d, 30 * d)), String(gs.run.launches)],
+      [(x, y) => void (this.img('seed', x, y, 36) || I.seed(g, x * d, y * d, 30 * d)), String(gs.run.biomeLaunches)],
     ];
-    let y = P.y + 170;
+    let y = P.y + 150;
     for (const [icon, s] of rows) {
       icon(cx - 50, y);
       this.txt(s, cx - 26, y, 24);
-      y += 46;
+      y += 44;
     }
-    const rr = { x: cx - 60, y: Math.min(y + 4, P.y + P.h - 64), w: 120, h: 56 };
-    this.zone('continue', rr, () => this.closeModal());
-    this.button(rr, false, 0x7fd36a, 1, pulse);
-    this.ic('play', rr.x + rr.w / 2, rr.y + rr.h / 2, 36, () =>
-      I.play(g, (rr.x + rr.w / 2) * d, (rr.y + rr.h / 2) * d, 34 * d),
+    const cur = gs.run.biome.id;
+    const next = (cur + 1) as BiomeId;
+    const canGo = next <= gs.run.unlocked && !!BIOMES[next];
+    const bw = Math.min(300, P.w - 40);
+    if (canGo) {
+      const rr = { x: cx - bw / 2, y: y + 4, w: bw, h: 66 };
+      this.zone('next', rr, () => this.travel(next));
+      this.button(rr, false, 0x7fd36a, 1, pulse);
+      I.biomeBadge(g, next, (rr.x + 38) * d, (rr.y + rr.h / 2) * d, 50 * d, false);
+      this.fit(this.txt(t(('biome.' + next) as StringKey), rr.x + 70, rr.y + rr.h / 2 - 2, 24), rr.w - 120);
+      this.ic('play', rr.x + rr.w - 30, rr.y + rr.h / 2, 32, () =>
+        I.play(g, (rr.x + rr.w - 30) * d, (rr.y + rr.h / 2) * d, 30 * d),
+      );
+      const sr = { x: cx - 80, y: rr.y + rr.h + 14, w: 160, h: 50 };
+      this.zone('continue', sr, () => this.closeModal());
+      this.button(sr, false, 0xffffff, 1);
+      this.txt(t('door.stay'), sr.x + sr.w / 2, sr.y + sr.h / 2, 18, 0.5, 0.5);
+    } else {
+      this.fit(this.txt(t('door.soon'), cx, y, 18, 0.5, 0.5), P.w - 40);
+      const rr = { x: cx - 60, y: y + 26, w: 120, h: 56 };
+      this.zone('continue', rr, () => this.closeModal());
+      this.button(rr, false, 0x7fd36a, 1, pulse);
+      this.ic('play', rr.x + rr.w / 2, rr.y + rr.h / 2, 36, () =>
+        I.play(g, (rr.x + rr.w / 2) * d, (rr.y + rr.h / 2) * d, 34 * d),
+      );
+    }
+  }
+
+  /** Carte (GDD 11) : les biomes en frise verticale, cadenas, record et porte ; toucher un biome ouvert = y aller. */
+  private drawMap(_time: number): void {
+    const gs = this.gs;
+    const r = gs.run;
+    const P = this.panel;
+    const d = this.d;
+    const g = this.g;
+    this.txt(t('map.title'), P.x + 24, P.y + 32, 26, 0, 0.5);
+    this.closeButton();
+    const ids = [1, 2, 3, 4, 5];
+    const top = P.y + 66;
+    const rowH = Math.min(68, (P.h - 66 - 16) / ids.length);
+    ids.forEach((id, i) => {
+      const y = top + i * rowH;
+      const R = { x: P.x + 14, y, w: P.w - 28, h: rowH - 8 };
+      const exists = id <= LAST_BIOME;
+      const open = exists && id <= r.unlocked;
+      const here = id === r.biome.id;
+      const cy = R.y + R.h / 2;
+      if (here) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
+      else if (open) this.chunky(R, 0xffffff, CREAM_EDGE, 1, 14, false);
+      const bs = Math.min(50, R.h - 6);
+      I.biomeBadge(g, id, (R.x + 8 + bs / 2) * d, cy * d, bs * d, !open);
+      const tx = R.x + 16 + bs;
+      const name = t(('biome.' + id) as StringKey);
+      const color = open ? INK : '#7a6a80';
+      this.fit(this.txt(name, tx, cy - (open ? 10 : 9), 19, 0, 0.5, color), R.w - bs - 90);
+      let sub: string;
+      if (!exists) sub = t('map.soon');
+      else if (!open) sub = t('map.locked');
+      else if (here) sub = t('map.here');
+      else sub = `${Math.round(r.others[id as BiomeId]?.best ?? 0)} / ${biomeOf(id as BiomeId).length} m`;
+      this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
+      if (open) {
+        // porte franchie : étoile ; sinon multiplicateur de spores
+        if (doorDone(r, id as BiomeId))
+          this.ic('star', R.x + R.w - 74, cy, 26, () => I.star(g, (R.x + R.w - 74) * d, cy * d, 22 * d));
+        else this.txt(`×${biomeOf(id as BiomeId).multiplier}`, R.x + R.w - 74, cy, 16, 0.5, 0.5, '#5a4a60');
+      }
+      if (open && !here) {
+        const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
+        this.button(br, false, 0x7fd36a, 1);
+        this.ic('play', br.x + 22, br.y + 22, 26, () => I.play(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
+        this.zone(`go:${id}`, R, () => this.travel(id as BiomeId));
+      }
+    });
+  }
+
+  /** Arrivée dans un biome : nom et multiplicateur de spores, 2,6 s en haut de l'écran. */
+  private drawArrival(time: number): void {
+    const a = this.arrival;
+    if (!a) return;
+    const age = time - a.at;
+    if (age > 2600) {
+      this.arrival = null;
+      return;
+    }
+    const k = Math.min(1, age / 250) * Math.min(1, (2600 - age) / 400);
+    const L = this.L;
+    const cx = L.cssW / 2;
+    const y = L.track.y + L.track.h + (L.portrait ? 120 : 70);
+    const w = Math.min(320, L.safe.w);
+    this.chunky({ x: cx - w / 2, y: y - 36 + (1 - k) * -14, w, h: 76 }, CREAM, CREAM_EDGE, 0.85 + 0.15 * k, 20, false);
+    I.biomeBadge(this.g, a.id, (cx - w / 2 + 40) * this.d, (y + (1 - k) * -14) * this.d, 52 * this.d, false);
+    const name = this.txt(t(('biome.' + a.id) as StringKey), cx - w / 2 + 76, y - 10 + (1 - k) * -14, 24);
+    this.fit(name, w - 96);
+    name?.setAlpha(k);
+    const b = this.txt(
+      t('biome.bonus', { k: biomeOf(a.id).multiplier }),
+      cx - w / 2 + 76,
+      y + 16 + (1 - k) * -14,
+      16,
+      0,
+      0.5,
+      '#5a4a60',
     );
+    b?.setAlpha(k);
   }
 }

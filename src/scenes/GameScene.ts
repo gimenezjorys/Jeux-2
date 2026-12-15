@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { fnv1a32 } from '../core/hash';
-import type { UpgradeId } from '../core/types';
+import type { BiomeId, UpgradeId } from '../core/types';
 import { BIOME_1 } from '../data/biomes';
 import { TUNING } from '../data/tuning';
 import { detectLang, i18n, t } from '../i18n/i18n';
@@ -21,7 +21,7 @@ import {
 import { Juice } from '../render/Juice';
 import { MeadowView, type ViewRect } from '../render/MeadowView';
 import { dotsForMass, MushroomViews } from '../render/MushroomView';
-import { PAL } from '../render/palette';
+import { PAL, THEMES } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
 import { computeViewport, type Viewport } from '../render/viewport';
@@ -47,6 +47,7 @@ import {
   newRun,
   type RunState,
   slingX,
+  switchBiome,
 } from '../sim/run';
 import {
   addPendingTouch,
@@ -179,6 +180,8 @@ export class GameScene extends Phaser.Scene {
   private back!: Phaser.GameObjects.Graphics;
   /** collines illustrées (M17), vides si les images manquent */
   private hillsFar: Phaser.GameObjects.Image[] = [];
+  /** brume entre les collines et le sol */
+  private mistG!: Phaser.GameObjects.Graphics;
   private hillsNear: Phaser.GameObjects.Image[] = [];
   private mushPool!: SpritePool;
   private propPool!: SpritePool;
@@ -271,6 +274,7 @@ export class GameScene extends Phaser.Scene {
       this.textures.exists(key) ? Array.from({ length: 5 }, () => this.add.image(0, 0, key)) : [];
     this.hillsFar = layer('bg-far');
     this.hillsNear = layer('bg-near');
+    this.mistG = this.add.graphics();
     const propLayer = this.add.layer();
     this.propPool = new SpritePool(this, propLayer);
     this.meadow.props = this.propPool;
@@ -311,6 +315,7 @@ export class GameScene extends Phaser.Scene {
       cloudLayer,
       ...this.hillsFar,
       ...this.hillsNear,
+      this.mistG,
       propLayer,
       mushLayer,
       this.relayG,
@@ -389,6 +394,22 @@ export class GameScene extends Phaser.Scene {
     this.juice.clear();
     this.playMs = 0;
     this.enterAim(true);
+  }
+
+  /** Voyage vers un biome ouvert (porte franchie ou carte) : jardin du biome, lance-pierre, objectifs. */
+  travel(id: BiomeId): boolean {
+    if (this.phase === 'flight' || this.phase === 'door') return false;
+    if (!switchBiome(this.run, id)) return false;
+    this.last = null;
+    this.tour = null;
+    this.relayRise = null;
+    this.capGhost = null;
+    this.mviews.prune(new Set());
+    this.juice.clear();
+    audio.play('relay');
+    this.save();
+    this.enterAim(true);
+    return true;
   }
 
   private onVisibility(): void {
@@ -1060,12 +1081,17 @@ export class GameScene extends Phaser.Scene {
     this.propPool.begin();
     this.meadow.placeClouds(v);
     this.cloudPool.end();
+    const theme = THEMES[b.id];
+    this.meadow.theme = theme;
+    this.meadow.ponds = b.ponds;
     const illustrated = this.hillsFar.length > 0 && this.hillsNear.length > 0;
     this.meadow.drawBack(this.back, v, !illustrated);
     if (illustrated) {
-      this.meadow.placeHills(this.hillsFar, v, 0.12, 0.6);
-      this.meadow.placeHills(this.hillsNear, v, 0.3, 0.34);
+      this.meadow.placeHills(this.hillsFar, v, 0.12, 0.6, theme.tintFar);
+      this.meadow.placeHills(this.hillsNear, v, 0.3, 0.34, theme.tintNear);
     }
+    this.mistG.clear();
+    this.meadow.drawMist(this.mistG, v);
     this.meadow.drawGround(g, v, b.length);
     const doorGlow = (this.phase === 'result' || this.phase === 'door') && this.last?.door ? 1 : 0;
     this.meadow.drawDoor(g, b.length, px, doorGlow);
@@ -1407,6 +1433,8 @@ export class GameScene extends Phaser.Scene {
         levels: { ...this.run.levels },
         relayLit: this.run.relayLit,
         doorReached: this.run.doorReached,
+        biome: this.run.biome.id,
+        unlocked: this.run.unlocked,
         objectives: this.run.objectives.active.map((a) => (a ? { ...a } : null)),
         mushrooms: this.run.garden.mushrooms.map((m) => ({ ...m })),
         pending: parsePendingFlight(storage()?.getItem(FLIGHT_KEY) ?? null),
@@ -1506,6 +1534,12 @@ export class GameScene extends Phaser.Scene {
         this.save();
         this.enterAim(true);
       },
+      /** ouvre les biomes jusqu'à `id` puis y voyage (tests du Marais) */
+      travel: (id: BiomeId) => {
+        if (this.run.unlocked < id) this.run.unlocked = id;
+        return this.travel(id);
+      },
+      openMap: () => this.ui.openMap(),
       /** donne des spores (tests de boutique) */
       give: (n: number) => {
         this.run.spores += n;

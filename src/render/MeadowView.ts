@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { hash01, PAL } from './palette';
+import { hash01, PAL, THEMES, type Theme, WATER } from './palette';
 import type { SpritePool } from './SpritePool';
 
 /** Rectangle visible du monde, en mètres (y vers le haut : top > 0 au-dessus du sol, bottom < 0 sous le sol). */
@@ -28,6 +28,15 @@ export class MeadowView {
   /** accessoires illustrés (M20) au sol, sous les champignons ; nuages dans le ciel */
   props: SpritePool | null = null;
   clouds: SpritePool | null = null;
+  /** couleurs du biome en cours */
+  theme: Theme = THEMES[1];
+  /** mares du biome en cours [début, fin] (m) */
+  ponds: ReadonlyArray<readonly [number, number]> = [];
+
+  private inPond(x: number, margin = 0): boolean {
+    for (const [a, b] of this.ponds) if (x > a - margin && x < b + margin) return true;
+    return false;
+  }
 
   private art(key: string): boolean {
     return !!this.props?.has(`prop-${key}`);
@@ -66,28 +75,28 @@ export class MeadowView {
   drawBack(g: G, v: ViewRect, codeHills = true): void {
     const w = v.right - v.left;
     const h = v.top - v.bottom;
-    g.fillLinearGradient(0, -v.top, 0, 0, [PAL.skyTop, PAL.skyBottom]);
+    const T = this.theme;
+    g.fillLinearGradient(0, -v.top, 0, 0, [T.skyTop, T.skyBottom]);
     g.fillRect(v.left - 1, -v.top - 1, w + 2, v.top + 2);
-    g.fillStyle(PAL.skyBottom);
     // soleil : fixe à l'écran
     const px = 1 / v.ppm;
     // hors des compteurs du HUD (critique M13) : plus bas en portrait, plus à gauche en paysage
     const portrait = h * v.ppm > w * v.ppm;
     const sx = v.left + w * (portrait ? 0.8 : 0.68);
     const sy = -(v.top - h * (portrait ? 0.3 : 0.2));
-    g.fillStyle(PAL.sun, 0.55).fillCircle(sx, sy, 46 * px);
-    g.fillStyle(PAL.sun).fillCircle(sx, sy, 36 * px);
+    g.fillStyle(T.sun, 0.55).fillCircle(sx, sy, 46 * px);
+    g.fillStyle(T.sun).fillCircle(sx, sy, 36 * px);
     // collines en parallaxe (taille constante à l'écran)
     if (!codeHills) return;
-    this.hill(g, v, 0.12, PAL.hillFar, v.top * 0.42, v.top * 0.1, 0.0042, 1.3);
-    this.hill(g, v, 0.3, PAL.hillNear, v.top * 0.24, v.top * 0.08, 0.0068, 4.1);
+    this.hill(g, v, 0.12, T.hillFar, v.top * 0.42, v.top * 0.1, 0.0042, 1.3);
+    this.hill(g, v, 0.3, T.hillNear, v.top * 0.24, v.top * 0.08, 0.0068, 4.1);
   }
 
   /**
    * Collines illustrées (M17) : images répétées en miroir, en parallaxe comme les collines dessinées.
    * `imgs` : réserve d'images d'une couche ; `f` : facteur de parallaxe ; `hk` : hauteur / haut de la vue.
    */
-  placeHills(imgs: Phaser.GameObjects.Image[], v: ViewRect, f: number, hk: number): void {
+  placeHills(imgs: Phaser.GameObjects.Image[], v: ViewRect, f: number, hk: number, tint = 0xffffff): void {
     const first = imgs[0];
     if (!first) return;
     const tw = first.width;
@@ -105,6 +114,7 @@ export class MeadowView {
       im.setOrigin(0, 1)
         .setScale(s * 1.002, s)
         .setPosition(x, 0.05)
+        .setTint(tint)
         .setFlipX((n0 + i) % 2 !== 0);
     });
   }
@@ -134,9 +144,10 @@ export class MeadowView {
   drawGround(g: G, v: ViewRect, length: number): void {
     const px = 1 / v.ppm;
     const w = v.right - v.left;
-    g.fillStyle(PAL.soil).fillRect(v.left - 1, 0, w + 2, -v.bottom + 2);
+    const T = this.theme;
+    g.fillStyle(T.soil).fillRect(v.left - 1, 0, w + 2, -v.bottom + 2);
     // terre en couches : bande plus foncée en profondeur, cailloux clairs (positions fixes)
-    g.fillStyle(PAL.soilDark, 0.55).fillRect(v.left - 1, 60 * px, w + 2, Math.max(0, -v.bottom + 2 - 60 * px));
+    g.fillStyle(T.soilDark, 0.55).fillRect(v.left - 1, 60 * px, w + 2, Math.max(0, -v.bottom + 2 - 60 * px));
     const j0 = Math.floor(v.left / 1.7) - 1;
     for (let j = j0; j <= Math.ceil(v.right / 1.7) + 1; j++) {
       const q = hash01(j * 13 + 5);
@@ -145,14 +156,14 @@ export class MeadowView {
       const cy = (26 + 70 * hash01(j * 19)) * px;
       if (cy > -v.bottom) continue;
       const rr = (3 + 4 * q) * px;
-      g.fillStyle(PAL.soilLight).fillEllipse(cx, cy, rr * 2.4, rr * 1.6);
+      g.fillStyle(T.soilLight).fillEllipse(cx, cy, rr * 2.4, rr * 1.6);
       g.lineStyle(2 * px, PAL.outline, 0.6).strokeEllipse(cx, cy, rr * 2.4, rr * 1.6);
     }
     // repères tous les 10 m, discrets dans la terre
     const k0 = Math.max(0, Math.ceil(v.left / 10));
     for (let k = k0; k * 10 <= Math.min(v.right, length); k++) {
       const big = k % 5 === 0;
-      g.fillStyle(PAL.soilDark).fillRoundedRect(k * 10 - 2 * px, 16 * px, 4 * px, (big ? 16 : 8) * px, 2 * px);
+      g.fillStyle(T.soilDark).fillRoundedRect(k * 10 - 2 * px, 16 * px, 4 * px, (big ? 16 : 8) * px, 2 * px);
     }
     // fleurs et touffes (positions fixes, tirées d'un hachage)
     const i0 = Math.floor(v.left / FLOWER_STEP) - 1;
@@ -160,6 +171,15 @@ export class MeadowView {
     for (let i = i0; i <= i1; i++) {
       const r = hash01(i + 7);
       const x = i * FLOWER_STEP + hash01(i * 3 + 1) * FLOWER_STEP;
+      if (this.inPond(x, 0.6)) continue;
+      if (T.deco === 'reeds') {
+        const q = hash01(i * 29 + 11);
+        if (q < 0.3) this.reeds(g, x, px, i);
+        else if (r < 0.5 && this.art('grass'))
+          this.put('grass', x, 0.06, (20 + 8 * hash01(i * 9)) * px, hash01(i * 2) < 0.5);
+        else if (r < 0.58 && this.art('bush')) this.put('bush', x, 0.1, (26 + 8 * hash01(i * 4)) * px);
+        continue;
+      }
       if (this.art('daisy') && r < 0.6) {
         if (r < 0.3)
           this.put(FLOWERS[Math.floor(hash01(i * 11) * 3)], x, 0.08, (24 + 10 * hash01(i * 5)) * px, hash01(i) < 0.5);
@@ -169,21 +189,87 @@ export class MeadowView {
       }
       if (r < 0.32) {
         const hgt = (10 + 8 * hash01(i * 5)) * px;
-        g.lineStyle(2.5 * px, PAL.grass).lineBetween(x, 0, x, -hgt);
+        g.lineStyle(2.5 * px, T.grass).lineBetween(x, 0, x, -hgt);
         const c = PAL.flowers[Math.floor(hash01(i * 11) * PAL.flowers.length)];
         g.fillStyle(c).fillCircle(x, -hgt, 4.5 * px);
         g.lineStyle(1.5 * px, PAL.outline).strokeCircle(x, -hgt, 4.5 * px);
         g.fillStyle(PAL.accent).fillCircle(x, -hgt, 1.8 * px);
       } else if (r < 0.6) {
-        g.fillStyle(PAL.grassLight).fillCircle(x, 0, 6 * px);
-        g.fillStyle(PAL.grassLight).fillCircle(x + 6 * px, 0, 4 * px);
+        g.fillStyle(T.grassLight).fillCircle(x, 0, 6 * px);
+        g.fillStyle(T.grassLight).fillCircle(x + 6 * px, 0, 4 * px);
       }
     }
     // bande d'herbe et trait du sol
-    g.fillStyle(PAL.grass).fillRect(v.left - 1, 0, w + 2, 16 * px);
-    g.fillStyle(PAL.grassLight).fillRect(v.left - 1, 0, w + 2, 5 * px);
+    g.fillStyle(T.grass).fillRect(v.left - 1, 0, w + 2, 16 * px);
+    g.fillStyle(T.grassLight).fillRect(v.left - 1, 0, w + 2, 5 * px);
     g.lineStyle(4 * px, PAL.outline).lineBetween(v.left - 1, 0, v.right + 1, 0);
     g.lineStyle(3 * px, PAL.outline).lineBetween(v.left - 1, 16 * px, v.right + 1, 16 * px);
+    for (const [a, b] of this.ponds) if (b > v.left - 2 && a < v.right + 2) this.drawPond(g, a, b, px, v);
+  }
+
+  /** Touffe de roseaux à massettes (Marais), dessinée par code. */
+  private reeds(g: G, x: number, px: number, i: number): void {
+    for (let k = 0; k < 3; k++) {
+      const xx = x + (k - 1) * 5 * px;
+      const h = (26 + 16 * hash01(i * 7 + k)) * px;
+      const lean = (hash01(i * 5 + k) - 0.5) * 8 * px;
+      g.lineStyle(3 * px, WATER.reed).lineBetween(xx, 0, xx + lean, -h);
+      if (k !== 1) {
+        g.fillStyle(WATER.cattail).fillRoundedRect(xx + lean - 3 * px, -h - 2 * px, 6 * px, 13 * px, 3 * px);
+        g.lineStyle(1.5 * px, PAL.outline).strokeRoundedRect(xx + lean - 3 * px, -h - 2 * px, 6 * px, 13 * px, 3 * px);
+      }
+    }
+  }
+
+  /** Voile de brume posé sur les collines (Marais, Crêtes). */
+  drawMist(g: G, v: ViewRect): void {
+    const a = this.theme.mist;
+    if (a <= 0) return;
+    const w = v.right - v.left;
+    const h = v.top * 0.45;
+    g.fillGradientStyle(0xffffff, 0xffffff, 0xffffff, 0xffffff, 0, 0, a, a);
+    g.fillRect(v.left - 1, -h, w + 2, h);
+  }
+
+  /** Mare : eau qui creuse le sol, reflets, roseaux sur les bords (lisible sans texte). */
+  private drawPond(g: G, a: number, b: number, px: number, v: ViewRect): void {
+    const depth = 34 * px;
+    const r = 10 * px;
+    g.fillStyle(WATER.deep).fillRoundedRect(a, -2 * px, b - a, depth, { tl: 0, tr: 0, bl: r, br: r });
+    g.fillStyle(WATER.top).fillRect(a, -2 * px, b - a, 9 * px);
+    g.lineStyle(4 * px, PAL.outline);
+    g.beginPath();
+    g.moveTo(a, -2 * px);
+    g.lineTo(a, depth - r - 2 * px);
+    g.arc(a + r, depth - r - 2 * px, r, Math.PI, Math.PI / 2, true);
+    g.lineTo(b - r, depth - 2 * px);
+    g.arc(b - r, depth - r - 2 * px, r, Math.PI / 2, 0, true);
+    g.lineTo(b, -2 * px);
+    g.strokePath();
+    // reflets : petits traits clairs à positions fixes
+    const n = Math.floor((b - a) / 1.6);
+    for (let i = 0; i < n; i++) {
+      const x = a + 0.6 + i * 1.6 + hash01(i * 7 + Math.round(a)) * 0.6;
+      if (x < v.left - 1 || x > v.right + 1) continue;
+      const y = (14 + 12 * hash01(i * 3 + Math.round(b))) * px;
+      g.lineStyle(3 * px, WATER.shine, 0.75).lineBetween(x, y, x + 10 * px, y);
+    }
+    // roseaux et massettes aux deux bords
+    for (const [x0, dir] of [
+      [a, 1],
+      [b, -1],
+    ] as const) {
+      for (let k = 0; k < 3; k++) {
+        const x = x0 + dir * (0.15 + k * 0.28);
+        const h = (34 + 12 * hash01(k + x0 * 3)) * px;
+        const lean = dir * -4 * px;
+        g.lineStyle(3 * px, WATER.reed).lineBetween(x, 0, x + lean, -h);
+        if (k !== 1) {
+          g.fillStyle(WATER.cattail).fillRoundedRect(x + lean - 3 * px, -h - 2 * px, 6 * px, 14 * px, 3 * px);
+          g.lineStyle(1.5 * px, PAL.outline).strokeRoundedRect(x + lean - 3 * px, -h - 2 * px, 6 * px, 14 * px, 3 * px);
+        }
+      }
+    }
   }
 
   /** Souche-porte au bout du biome (x = length). `glow` de 0 à 1. */

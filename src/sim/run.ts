@@ -1,5 +1,5 @@
 import type { BiomeId, UpgradeId } from '../core/types';
-import type { BiomeConfig } from '../data/biomes';
+import { type BiomeConfig, biomeOf, inPond, LAST_BIOME } from '../data/biomes';
 import { TUNING } from '../data/tuning';
 import { type BuyOutcome, doorBonus, launchGain, tryBuy } from './economy';
 import { type FlightContext, type FlightOutcome, makeContext } from './flight';
@@ -53,10 +53,24 @@ export function emptyMetrics(): RunMetrics {
   };
 }
 
-/** État d'une partie (biome 1 seulement en J1). */
+/** Ce qui reste propre à un biome quand on le quitte (GDD 7 : un jardin sauvegardé par biome). */
+export interface BiomeSlot {
+  garden: Garden;
+  best: number;
+  relayLit: boolean;
+  doorReached: boolean;
+  launches: number;
+}
+
+/** État d'une partie. Les champs `biome`… `doorReached` décrivent le biome en cours ; les autres sont dans `others`. */
 export interface RunState {
   biome: BiomeConfig;
   garden: Garden;
+  /** lancers faits dans le biome en cours (sauvages « après le lancer n ») */
+  biomeLaunches: number;
+  /** biome le plus loin ouvert */
+  unlocked: BiomeId;
+  others: Partial<Record<BiomeId, BiomeSlot>>;
   launches: number;
   spores: number;
   best: number;
@@ -69,15 +83,24 @@ export interface RunState {
   metrics: RunMetrics;
 }
 
-export function newRun(biome: BiomeConfig): RunState {
+function freshGarden(biome: BiomeConfig): Garden {
   const garden = createGarden(biome.id);
   growWilds(
     garden,
     biome.wilds.filter((w) => w.afterLaunch === 0),
+    (x) => inPond(biome, x),
   );
+  return garden;
+}
+
+export function newRun(biome: BiomeConfig): RunState {
+  const garden = freshGarden(biome);
   const r: RunState = {
     biome,
     garden,
+    biomeLaunches: 0,
+    unlocked: biome.id,
+    others: {},
     launches: 0,
     spores: 0,
     best: 0,
@@ -91,6 +114,34 @@ export function newRun(biome: BiomeConfig): RunState {
   };
   enterBiomeObjectives(r.objectives, objectiveEnv(r));
   return r;
+}
+
+/** Change de biome : le biome quitté garde son jardin, l'autre reprend le sien (ou part neuf). */
+export function switchBiome(r: RunState, id: BiomeId): boolean {
+  if (id === r.biome.id || id > r.unlocked) return false;
+  r.others[r.biome.id] = {
+    garden: r.garden,
+    best: r.best,
+    relayLit: r.relayLit,
+    doorReached: r.doorReached,
+    launches: r.biomeLaunches,
+  };
+  const b = biomeOf(id);
+  const slot = r.others[id];
+  delete r.others[id];
+  r.biome = b;
+  r.garden = slot?.garden ?? freshGarden(b);
+  r.best = slot?.best ?? 0;
+  r.relayLit = slot?.relayLit ?? false;
+  r.doorReached = slot?.doorReached ?? false;
+  r.biomeLaunches = slot?.launches ?? 0;
+  enterBiomeObjectives(r.objectives, objectiveEnv(r));
+  return true;
+}
+
+/** Porte d'un biome atteinte au moins une fois. */
+export function doorDone(r: RunState, id: BiomeId): boolean {
+  return id === r.biome.id ? r.doorReached : !!r.others[id]?.doorReached;
 }
 
 export function slingX(r: RunState): number {
@@ -168,6 +219,8 @@ export interface LaunchResult {
   objectiveGain: number;
   plant: PlantResult | null;
   relayLitNow: boolean;
+  /** biome ouvert par ce lancer (première porte) */
+  unlockedNow: BiomeId | null;
   record: boolean;
   recordsBeaten: RecordKey[];
   completed: Array<ObjectiveChange & { reward: number }>;
@@ -188,6 +241,7 @@ export function endLaunch(
   const met = r.metrics;
   const x = Math.min(xEnd, b.length);
   r.launches++;
+  r.biomeLaunches++;
   met.lastMs = nowMs;
   const mark = (): Mark => ({ launch: r.launches, ms: nowMs });
   if (met.firstFlightTicks === null && extra.ticks !== undefined) met.firstFlightTicks = extra.ticks;
@@ -199,7 +253,7 @@ export function endLaunch(
     plant = plantAt(r.garden, x, {
       slingX: slingX(r),
       relayX: b.relayX,
-      inPond: false,
+      inPond: (px) => inPond(b, px),
       forceFusion: r.firstFusionAt === null && r.launches === TUNING.fusionGuaranteeLaunch,
     });
     if (plant.kind === 'planted') met.firstMushroom ??= mark();
@@ -210,7 +264,8 @@ export function endLaunch(
   }
   growWilds(
     r.garden,
-    b.wilds.filter((w) => w.afterLaunch === r.launches),
+    b.wilds.filter((w) => w.afterLaunch === r.biomeLaunches),
+    (px) => inPond(b, px),
   );
   let relayLitNow = false;
   if (!r.relayLit && x >= b.relayX && !door) {
@@ -220,6 +275,7 @@ export function endLaunch(
     growWilds(
       r.garden,
       b.relayWilds.map((w) => ({ x: b.relayX + w.dx, mass: w.mass })),
+      (px) => inPond(b, px),
     );
   }
   const baseGain = launchGain(x, bounces, M);
@@ -228,6 +284,11 @@ export function endLaunch(
     doorGain = doorBonus(M);
     r.doorReached = true;
     met.door ??= mark();
+  }
+  let unlockedNow: BiomeId | null = null;
+  if (door && b.id === r.unlocked && b.id < LAST_BIOME) {
+    r.unlocked = (b.id + 1) as BiomeId;
+    unlockedNow = r.unlocked;
   }
   const measures = {
     distance: x,
@@ -251,6 +312,7 @@ export function endLaunch(
     objectiveGain: obj.reward,
     plant,
     relayLitNow,
+    unlockedNow,
     record,
     recordsBeaten,
     completed: obj.completed,

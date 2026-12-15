@@ -35,6 +35,98 @@ export const PAL = {
   flowers: [0xffffff, 0xff9ad5, 0xfff27a, 0xb28cff] as const,
 } as const;
 
+/** Couleurs propres à un biome (ciel, sol, teinte des collines illustrées). */
+export interface Theme {
+  skyTop: number;
+  skyBottom: number;
+  sun: number;
+  hillFar: number;
+  hillNear: number;
+  /** teinte multipliée sur les collines illustrées (0xffffff = aucune) */
+  tintFar: number;
+  tintNear: number;
+  grass: number;
+  grassLight: number;
+  soil: number;
+  soilDark: number;
+  soilLight: number;
+  /** décor du sol : fleurs (Pré) ou roseaux (Marais) */
+  deco: 'flowers' | 'reeds';
+  /** voile de brume à l'horizon (0 = aucun) */
+  mist: number;
+}
+
+export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
+  1: {
+    skyTop: PAL.skyTop,
+    skyBottom: PAL.skyBottom,
+    sun: PAL.sun,
+    hillFar: PAL.hillFar,
+    hillNear: PAL.hillNear,
+    tintFar: 0xffffff,
+    tintNear: 0xffffff,
+    grass: PAL.grass,
+    grassLight: PAL.grassLight,
+    soil: PAL.soil,
+    soilDark: PAL.soilDark,
+    soilLight: PAL.soilLight,
+    deco: 'flowers',
+    mist: 0,
+  },
+  // Marais : ciel turquoise doux, collines bleu-vert, herbe olive, terre de vase
+  2: {
+    skyTop: 0x3fb7c9,
+    skyBottom: 0xd9f7e8,
+    sun: 0xfff6c2,
+    hillFar: 0x7fcfb0,
+    hillNear: 0x3fa88a,
+    tintFar: 0x86c4e8,
+    tintNear: 0x7fb8a8,
+    grass: 0x4c9a3a,
+    grassLight: 0x9ccf5a,
+    soil: 0x6e5a3a,
+    soilDark: 0x4a3c26,
+    soilLight: 0x8c7650,
+    deco: 'reeds',
+    mist: 0.5,
+  },
+  3: {
+    skyTop: 0x6fa8ff,
+    skyBottom: 0xf3e6ff,
+    sun: 0xfff3a0,
+    hillFar: 0xb8b8d8,
+    hillNear: 0x8f9ac0,
+    tintFar: 0xd0d0f0,
+    tintNear: 0xb8c0e0,
+    grass: 0x6aa84a,
+    grassLight: 0xb0dc7a,
+    soil: 0x8a7a6a,
+    soilDark: 0x5e5248,
+    soilLight: 0xa89888,
+    deco: 'flowers',
+    mist: 0.15,
+  },
+  4: {
+    skyTop: 0x2a2048,
+    skyBottom: 0x5a4a88,
+    sun: 0xb8f0ff,
+    hillFar: 0x4a3c6e,
+    hillNear: 0x3a2e58,
+    tintFar: 0x7a6aa8,
+    tintNear: 0x5a4c88,
+    grass: 0x3e8a6a,
+    grassLight: 0x7ad0a0,
+    soil: 0x4e3e5a,
+    soilDark: 0x33283e,
+    soilLight: 0x6e5c7e,
+    deco: 'flowers',
+    mist: 0,
+  },
+};
+
+/** Eau des mares (Marais). */
+export const WATER = { deep: 0x3a9bd0, top: 0x7fd8f0, shine: 0xe8fbff, reed: 0x6e8a32, cattail: 0x7a4a26 } as const;
+
 /** Mélange linéaire de deux couleurs 0xRRGGBB (u de 0 à 1). */
 export function mix(a: number, b: number, u: number): number {
   const k = Math.max(0, Math.min(1, u));

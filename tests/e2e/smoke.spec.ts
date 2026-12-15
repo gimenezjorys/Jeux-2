@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 /** Fumées 1 à 8 d'ARCHITECTURE 9.2, plus boutique, pause, première minute, relais et porte. */
-type Mush = { id: number; x: number; mass: number; wild: boolean };
+type Mush = { id: number; x: number; mass: number; wild: boolean; type: string };
 type State = {
   phase: string;
   status: string;
@@ -13,6 +13,8 @@ type State = {
   levels: Record<string, number>;
   relayLit: boolean;
   doorReached: boolean;
+  biome: number;
+  unlocked: number;
   mushrooms: Mush[];
   pending: { launchNo: number; input: { angleDeciDeg: number; powerPermille: number }; touchTicks: number[] } | null;
   stateHash: number;
@@ -38,6 +40,7 @@ type Hook = {
   tap(): void;
   next(): void;
   reset(): void;
+  travel(id: number): boolean;
 };
 declare global {
   interface Window {
@@ -391,8 +394,51 @@ test('relais et porte : lance-pierre qui sort de terre, biome terminé, on conti
   expect(d.mushrooms.some((m) => m.x >= 234)).toBe(false);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `test-results/porte-${info.project.name}.png` });
+  expect(d.unlocked).toBe(2);
+  // Entrée = gros bouton « vers le Marais »
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await st(page)).phase).toBe('aim');
-  expect((await st(page)).modal).toBe(null);
+  const m = await st(page);
+  expect(m.modal).toBe(null);
+  expect(m.biome).toBe(2);
+  expect(m.mushrooms.map((k) => k.x)).toEqual([10, 21, 40, 75, 110]);
+  expect(errors).toEqual([]);
+});
+
+test('Marais : nénuphar dans une mare, carte, retour au Pré, rechargement', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.finishAt(60, false));
+  await waitPhase(page, 'result');
+  await page.evaluate(() => {
+    window.__boingarden.next();
+    window.__boingarden.travel(2);
+  });
+  await expect.poll(async () => (await st(page)).biome).toBe(2);
+  await page.evaluate(() => window.__boingarden.finishAt(30, false));
+  await waitPhase(page, 'result');
+  const s = await st(page);
+  expect(s.mushrooms.some((m) => m.type === 'lily' && m.x > 27 && m.x < 35)).toBe(true);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `test-results/marais-${info.project.name}.png` });
+  // carte : bouton du HUD, puis retour au Pré
+  await page.evaluate(() => window.__boingarden.next());
+  const z = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === 'map');
+  expect(z).toBeTruthy();
+  await page.mouse.click((z?.x ?? 0) + 20, (z?.y ?? 0) + 20);
+  await expect.poll(async () => (await st(page)).modal).toBe('map');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/carte-${info.project.name}.png` });
+  const go = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === 'go:1');
+  expect(go).toBeTruthy();
+  await page.mouse.click((go?.x ?? 0) + 30, (go?.y ?? 0) + 20);
+  await expect.poll(async () => (await st(page)).biome).toBe(1);
+  expect((await st(page)).mushrooms.some((m) => Math.abs(m.x - 60) < 3)).toBe(true);
+  // rechargement : on reste au Pré, le Marais garde son nénuphar
+  await page.reload();
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  expect((await st(page)).biome).toBe(1);
+  await page.evaluate(() => window.__boingarden.travel(2));
+  await expect.poll(async () => (await st(page)).biome).toBe(2);
+  expect((await st(page)).mushrooms.some((m) => m.type === 'lily')).toBe(true);
   expect(errors).toEqual([]);
 });

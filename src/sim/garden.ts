@@ -12,7 +12,8 @@ export interface Garden {
 export interface PlantContext {
   slingX: number;
   relayX: number | null;
-  inPond: boolean;
+  /** mare sous l'abscisse retenue → nénuphar (Marais) */
+  inPond?: (x: number) => boolean;
   forceFusion: boolean;
 }
 
@@ -98,7 +99,7 @@ export function plantAt(g: Garden, xCrash: number, ctx: PlantContext): PlantResu
     capMerge: false,
   };
   if (!best) {
-    const type: MushroomTypeId = ctx.inPond ? 'lily' : 'common';
+    const type: MushroomTypeId = ctx.inPond?.(x) ? 'lily' : 'common';
     const m: Mushroom = { id: g.nextId++, x, mass: 1, type, wild: false };
     ms.push(m);
     sortGarden(g);
@@ -163,12 +164,17 @@ export function chainMerge(g: Garden, res?: PlantResult): boolean {
 }
 
 /** Pousse de sauvages ; sautée si la place est prise. Retourne les ids poussés. */
-export function growWilds(g: Garden, wilds: ReadonlyArray<{ x: number; mass: number }>): number[] {
+export function growWilds(
+  g: Garden,
+  wilds: ReadonlyArray<{ x: number; mass: number }>,
+  inPond?: (x: number) => boolean,
+): number[] {
   const ids: number[] = [];
   for (const w of wilds) {
-    const wr = baseR({ mass: w.mass, type: 'common' });
+    const type: MushroomTypeId = inPond?.(w.x) ? 'lily' : 'common';
+    const wr = baseR({ mass: w.mass, type });
     if (g.mushrooms.some((m) => Math.abs(w.x - m.x) < baseR(m) + wr + 0.5)) continue;
-    const m: Mushroom = { id: g.nextId++, x: w.x, mass: w.mass, type: 'common', wild: true };
+    const m: Mushroom = { id: g.nextId++, x: w.x, mass: w.mass, type, wild: true };
     g.mushrooms.push(m);
     sortGarden(g);
     ids.push(m.id);

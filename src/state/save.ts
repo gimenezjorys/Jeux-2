@@ -1,6 +1,6 @@
 import { fnv1a32 } from '../core/hash';
 import type { BiomeId, MushroomTypeId, UpgradeId } from '../core/types';
-import { BIOME_1 } from '../data/biomes';
+import { BIOME_1, biomeOf, LAST_BIOME } from '../data/biomes';
 import { OBJECTIVE_RULES, OBJECTIVE_TYPES, type ObjectiveType } from '../data/objectives';
 import { MAX_MASS } from '../data/tiers';
 import { TUNING } from '../data/tuning';
@@ -91,6 +91,20 @@ export interface SaveBodyV2 {
   objectives: { ptr: number; excluded: ObjectiveType[]; active: Array<SavedObjective | null> } | null;
   metrics: RunMetrics;
   options: Options;
+  /** Facultatifs (J2, absents des sauvegardes J1) : biome en cours, biome le plus loin ouvert, autres biomes. */
+  biome?: BiomeId;
+  unlocked?: BiomeId;
+  biomeLaunches?: number;
+  others?: Partial<Record<BiomeId, SavedSlot>>;
+}
+
+interface SavedSlot {
+  garden: SavedMushroom[];
+  nextId: number;
+  best: number;
+  relayLit: boolean;
+  doorReached: boolean;
+  launches: number;
 }
 
 interface Envelope {
@@ -122,7 +136,7 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
     firstFusionAt: r.firstFusionAt,
     doorReached: r.doorReached,
     levels: { ...r.levels },
-    garden: r.garden.mushrooms.map((m) => [m.x, m.mass, m.type === 'lily' ? 'l' : 'c', m.wild ? 1 : 0, m.id]),
+    garden: savedGarden(r.garden.mushrooms),
     nextId: r.garden.nextId,
     records: { ...r.records },
     objectives: {
@@ -132,7 +146,27 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
     },
     metrics: r.metrics,
     options,
+    biome: r.biome.id,
+    unlocked: r.unlocked,
+    biomeLaunches: r.biomeLaunches,
+    others: Object.fromEntries(
+      Object.entries(r.others).map(([k, sl]) => [
+        k,
+        {
+          garden: savedGarden(sl.garden.mushrooms),
+          nextId: sl.garden.nextId,
+          best: sl.best,
+          relayLit: sl.relayLit,
+          doorReached: sl.doorReached,
+          launches: sl.launches,
+        },
+      ]),
+    ),
   };
+}
+
+function savedGarden(ms: readonly Mushroom[]): SavedMushroom[] {
+  return ms.map((m) => [m.x, m.mass, m.type === 'lily' ? 'l' : 'c', m.wild ? 1 : 0, m.id]);
 }
 
 export function serialize(r: RunState, options: Options = DEFAULT_OPTIONS, rev = 1): string {
@@ -176,7 +210,9 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 export function validateBody(raw: unknown): { run: RunState; options: Options; fixed: boolean } {
   const o = isObj(raw) ? raw : {};
   let fixed = !isObj(raw);
-  const r = newRun(BIOME_1);
+  const isBiome = (v: unknown): v is BiomeId => isInt(v, 1, LAST_BIOME);
+  const r = newRun(biomeOf(isBiome(o.biome) ? o.biome : 1));
+  if (o.biome !== undefined && !isBiome(o.biome)) fixed = true;
   const L = r.biome.length;
   const take = <T>(v: unknown, ok: (v: unknown) => v is T, dflt: T): T => {
     if (ok(v)) return v;
@@ -206,38 +242,43 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
   r.levels = levels;
 
   // jardin : entrées invalides retirées, puis retrié et refusionné
-  if (Array.isArray(o.garden) && o.garden.length <= 4 * TUNING.maxMushrooms) {
-    const ms: Mushroom[] = [];
-    for (const e of o.garden) {
-      if (
-        Array.isArray(e) &&
-        isIn(e[0], 0, L) &&
-        isInt(e[1], 1, MAX_MASS) &&
-        (e[2] === 'c' || e[2] === 'l') &&
-        (e[3] === 0 || e[3] === 1)
-      ) {
-        const type: MushroomTypeId = e[2] === 'l' ? 'lily' : 'common';
-        ms.push({ id: isInt(e[4], 1, 1e9) ? e[4] : 0, x: e[0], mass: e[1], type, wild: e[3] === 1 });
-      } else fixed = true;
-    }
-    // ids : uniques et ≥ 1, sinon renumérotés après le plus grand
-    let nextId = take(o.nextId, (v): v is number => isInt(v, 1, 1e9), 1);
-    for (const m of ms) nextId = Math.max(nextId, m.id + 1);
-    const seen = new Set<number>();
-    for (const m of ms) {
-      if (m.id === 0 || seen.has(m.id)) {
-        fixed = true;
-        m.id = nextId++;
-      }
-      seen.add(m.id);
-    }
-    ms.sort((a, b) => a.x - b.x || a.id - b.id);
-    r.garden.mushrooms = ms;
-    r.garden.nextId = nextId;
-    const n = ms.length;
-    chainMerge(r.garden);
-    if (r.garden.mushrooms.length !== n) fixed = true;
+  const g = parseGarden(o.garden, o.nextId, L);
+  if (g) {
+    if (g.fixed) fixed = true;
+    r.garden.mushrooms = g.garden.mushrooms;
+    r.garden.nextId = g.garden.nextId;
   } else fixed = true;
+
+  // biomes (J2) : champs facultatifs
+  r.unlocked = isBiome(o.unlocked) ? (Math.max(o.unlocked, r.biome.id) as BiomeId) : r.biome.id;
+  // une porte déjà passée ouvre le biome suivant (sauvegardes J1 dont la porte du Pré est atteinte)
+  if (r.doorReached && r.biome.id === r.unlocked && r.unlocked < LAST_BIOME) r.unlocked = (r.unlocked + 1) as BiomeId;
+  r.biomeLaunches = isInt(o.biomeLaunches, 0, 1e7) ? o.biomeLaunches : r.biome.id === 1 ? r.launches : 0;
+  if (isObj(o.others)) {
+    for (const b of [1, 2, 3, 4] as BiomeId[]) {
+      const sl = o.others[b];
+      if (sl === undefined || b === r.biome.id || b > r.unlocked) continue;
+      if (!isObj(sl)) {
+        fixed = true;
+        continue;
+      }
+      const bl = biomeOf(b).length;
+      const sg = parseGarden(sl.garden, sl.nextId, bl);
+      if (!sg) {
+        fixed = true;
+        continue;
+      }
+      if (sg.fixed) fixed = true;
+      sg.garden.biome = b;
+      r.others[b] = {
+        garden: sg.garden,
+        best: isIn(sl.best, 0, bl) ? sl.best : 0,
+        relayLit: sl.relayLit === true,
+        doorReached: sl.doorReached === true,
+        launches: isInt(sl.launches, 0, 1e7) ? sl.launches : 0,
+      };
+    }
+  }
 
   // records par biome
   const recs = sub(o.records);
@@ -333,6 +374,48 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
     options.tips = tips;
   }
   return { run: r, options, fixed };
+}
+
+/** Jardin sauvegardé → jardin valide ; null si le tableau manque ou est trop long. */
+function parseGarden(
+  raw: unknown,
+  rawNextId: unknown,
+  L: number,
+): { garden: { biome: BiomeId; mushrooms: Mushroom[]; nextId: number }; fixed: boolean } | null {
+  if (!Array.isArray(raw) || raw.length > 4 * TUNING.maxMushrooms) return null;
+  let fixed = false;
+  const ms: Mushroom[] = [];
+  for (const e of raw) {
+    if (
+      Array.isArray(e) &&
+      isIn(e[0], 0, L) &&
+      isInt(e[1], 1, MAX_MASS) &&
+      (e[2] === 'c' || e[2] === 'l') &&
+      (e[3] === 0 || e[3] === 1)
+    ) {
+      const type: MushroomTypeId = e[2] === 'l' ? 'lily' : 'common';
+      ms.push({ id: isInt(e[4], 1, 1e9) ? e[4] : 0, x: e[0], mass: e[1], type, wild: e[3] === 1 });
+    } else fixed = true;
+  }
+  // ids : uniques et ≥ 1, sinon renumérotés après le plus grand
+  let nextId = 1;
+  if (isInt(rawNextId, 1, 1e9)) nextId = rawNextId;
+  else fixed = true;
+  for (const m of ms) nextId = Math.max(nextId, m.id + 1);
+  const seen = new Set<number>();
+  for (const m of ms) {
+    if (m.id === 0 || seen.has(m.id)) {
+      fixed = true;
+      m.id = nextId++;
+    }
+    seen.add(m.id);
+  }
+  ms.sort((a, b) => a.x - b.x || a.id - b.id);
+  const garden = { biome: 1 as BiomeId, mushrooms: ms, nextId };
+  const n = ms.length;
+  chainMerge(garden);
+  if (garden.mushrooms.length !== n) fixed = true;
+  return { garden, fixed };
 }
 
 export interface Decoded {

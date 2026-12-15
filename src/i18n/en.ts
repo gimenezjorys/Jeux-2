@@ -41,6 +41,23 @@ export const en: Record<StringKey, string> = {
 
   'biome.meadow': 'The Meadow',
 
+  'biome.1': 'The Meadow',
+  'biome.2': 'The Marsh',
+  'biome.3': 'The Ridges',
+  'biome.4': 'The Cave',
+  'biome.5': 'The Glade',
+  'biome.bonus': 'Spores ×{k}',
+  'biome.rule.1': 'Bubbles: one extra wing flap',
+  'biome.rule.2': 'Ponds: a wide but soft lily pad',
+  'map.title': 'Map',
+  'map.here': 'You are here',
+  'map.go': 'Go',
+  'map.locked': 'Go through the previous door',
+  'map.soon': 'Soon',
+  'door.next': '{name}',
+  'door.stay': 'Stay',
+  'door.soon': 'More is sprouting soon!',
+
   'ui.pause': 'Pause',
   'ui.resume': 'Resume',
   'ui.shop': 'Shop',

@@ -39,6 +39,23 @@ export const fr = {
 
   'biome.meadow': 'Le Pré',
 
+  'biome.1': 'Le Pré',
+  'biome.2': 'Le Marais',
+  'biome.3': 'Les Crêtes',
+  'biome.4': 'La Grotte',
+  'biome.5': 'La Clairière',
+  'biome.bonus': 'Spores ×{k}',
+  'biome.rule.1': 'Bulles : un coup d’ailes en plus',
+  'biome.rule.2': 'Mares : un nénuphar large mais mou',
+  'map.title': 'Carte',
+  'map.here': 'Tu es ici',
+  'map.go': 'Y aller',
+  'map.locked': 'Franchis la porte précédente',
+  'map.soon': 'Bientôt',
+  'door.next': '{name}',
+  'door.stay': 'Rester',
+  'door.soon': 'La suite pousse bientôt !',
+
   'ui.pause': 'Pause',
   'ui.resume': 'Reprendre',
   'ui.shop': 'Boutique',

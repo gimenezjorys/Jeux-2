@@ -352,3 +352,118 @@ export function speaker(g: G, x: number, y: number, s: number, music: boolean): 
   g.arc(x + s * 0.05, y, s * 0.34, -0.8, 0.8, false);
   g.strokePath();
 }
+
+/** Carte : feuille pliée en trois, chemin en pointillés et croix. */
+export function map(g: G, x: number, y: number, s: number): void {
+  const lw = Math.max(1.5, s * 0.07);
+  const w = s * 0.78;
+  const h = s * 0.62;
+  const x0 = x - w / 2;
+  const y0 = y - h / 2;
+  const third = w / 3;
+  const tones = [0xfff3c4, 0xf2dc9a, 0xfff3c4];
+  for (let i = 0; i < 3; i++) {
+    const dy = i % 2 === 0 ? 0 : s * 0.05;
+    g.fillStyle(tones[i]).fillRect(x0 + i * third, y0 + dy, third, h);
+  }
+  g.lineStyle(lw, O);
+  g.beginPath();
+  g.moveTo(x0, y0);
+  g.lineTo(x0 + third, y0 + s * 0.05);
+  g.lineTo(x0 + 2 * third, y0);
+  g.lineTo(x0 + w, y0 + s * 0.05);
+  g.lineTo(x0 + w, y0 + h + s * 0.05);
+  g.lineTo(x0 + 2 * third, y0 + h);
+  g.lineTo(x0 + third, y0 + h + s * 0.05);
+  g.lineTo(x0, y0 + h);
+  g.closePath();
+  g.strokePath();
+  g.lineStyle(lw * 0.7, O, 0.6)
+    .lineBetween(x0 + third, y0 + s * 0.05, x0 + third, y0 + h + s * 0.05)
+    .lineBetween(x0 + 2 * third, y0, x0 + 2 * third, y0 + h);
+  // chemin en pointillés
+  g.fillStyle(PAL.tiers[0]);
+  const pts = [
+    [-0.28, 0.16],
+    [-0.18, 0.04],
+    [-0.06, 0.1],
+    [0.05, 0.0],
+    [0.14, -0.08],
+  ];
+  for (const [px, py] of pts) g.fillCircle(x + px * s, y + py * s, s * 0.035);
+  // croix
+  const cx = x + s * 0.24;
+  const cy = y - s * 0.14;
+  const k = s * 0.07;
+  g.lineStyle(lw * 1.2, PAL.tiers[0])
+    .lineBetween(cx - k, cy - k, cx + k, cy + k)
+    .lineBetween(cx + k, cy - k, cx - k, cy + k);
+}
+
+/** Médaillon de biome : pastille ronde avec un paysage minuscule (1 Pré, 2 Marais, 3 Crêtes, 4 Grotte, 5 Clairière). */
+export function biomeBadge(g: G, id: number, x: number, y: number, s: number, locked: boolean): void {
+  const r = s / 2;
+  const lw = Math.max(1.5, s * 0.05);
+  const sky = [0x8fd8ff, 0x7fd6d0, 0xb8c8ff, 0x4a3c6e, 0xffe6a0][id - 1] ?? 0x8fd8ff;
+  const ground = [0x5cc44a, 0x4c9a3a, 0x8f9ac0, 0x3e8a6a, 0x7fd36a][id - 1] ?? 0x5cc44a;
+  g.fillStyle(sky).fillCircle(x, y, r);
+  // sol : demi-disque bas
+  g.fillStyle(ground)
+    .slice(x, y + r * 0.15, r * 0.98, 0, Math.PI, false)
+    .fillPath();
+  g.fillStyle(ground).fillRect(x - r * 0.98, y + r * 0.1, r * 1.96, r * 0.1);
+  if (id === 1) {
+    // fleur et champignon
+    mushroom(g, x - r * 0.25, y + r * 0.05, s * 0.42);
+    g.fillStyle(0xffffff).fillCircle(x + r * 0.38, y + r * 0.02, r * 0.12);
+    g.fillStyle(PAL.accent).fillCircle(x + r * 0.38, y + r * 0.02, r * 0.05);
+  } else if (id === 2) {
+    // eau et nénuphar
+    g.fillStyle(0x3a9bd0).fillEllipse(x, y + r * 0.35, r * 1.5, r * 0.45);
+    g.fillStyle(PAL.lily).fillEllipse(x + r * 0.1, y + r * 0.0, r * 0.9, r * 0.35);
+    g.lineStyle(lw * 0.8, O).strokeEllipse(x + r * 0.1, y + r * 0.0, r * 0.9, r * 0.35);
+    g.lineStyle(lw * 0.8, 0x6e8a32).lineBetween(x - r * 0.55, y + r * 0.2, x - r * 0.6, y - r * 0.4);
+    g.fillStyle(0x7a4a26).fillRoundedRect(x - r * 0.68, y - r * 0.5, r * 0.16, r * 0.3, r * 0.08);
+  } else if (id === 3) {
+    // crêtes et lignes de vent
+    g.fillStyle(0xeef0ff).fillTriangle(x - r * 0.7, y + r * 0.2, x - r * 0.2, y - r * 0.45, x + r * 0.3, y + r * 0.2);
+    g.fillStyle(0xd0d6f0).fillTriangle(x - r * 0.1, y + r * 0.2, x + r * 0.35, y - r * 0.25, x + r * 0.8, y + r * 0.2);
+    g.lineStyle(lw, 0xffffff).lineBetween(x - r * 0.6, y - r * 0.6, x + r * 0.1, y - r * 0.6);
+    g.lineStyle(lw, 0xffffff).lineBetween(x - r * 0.2, y - r * 0.75, x + r * 0.5, y - r * 0.75);
+  } else if (id === 4) {
+    // voûte et cristaux lumineux
+    g.fillStyle(0x2a2048)
+      .slice(x, y + r * 0.4, r * 0.75, Math.PI, 0, false)
+      .fillPath();
+    g.fillStyle(0x9ff0ff).fillTriangle(
+      x + r * 0.35,
+      y + r * 0.35,
+      x + r * 0.45,
+      y - r * 0.05,
+      x + r * 0.55,
+      y + r * 0.35,
+    );
+    g.fillStyle(0xd2a8ff).fillTriangle(
+      x - r * 0.5,
+      y + r * 0.35,
+      x - r * 0.42,
+      y + r * 0.0,
+      x - r * 0.34,
+      y + r * 0.35,
+    );
+  } else {
+    // clairière : arbre-champignon géant
+    g.fillStyle(PAL.stem).fillRect(x - r * 0.12, y - r * 0.1, r * 0.24, r * 0.5);
+    g.fillStyle(PAL.tiers[3])
+      .slice(x, y - r * 0.05, r * 0.6, Math.PI, 0, false)
+      .fillPath();
+    g.fillStyle(0xffffff)
+      .fillCircle(x - r * 0.2, y - r * 0.3, r * 0.08)
+      .fillCircle(x + r * 0.22, y - r * 0.25, r * 0.07);
+  }
+  g.lineStyle(lw * 1.4, O).strokeCircle(x, y, r);
+  if (locked) {
+    g.fillStyle(0x2b1b3a, 0.45).fillCircle(x, y, r);
+    lock(g, x, y + r * 0.05, s * 0.5);
+  }
+}
