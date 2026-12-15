@@ -9,6 +9,7 @@ import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
+import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
 import { type HudLayout, hudLayout, inside, type Rect } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
@@ -33,6 +34,12 @@ interface TextSlot {
 const FONT = '"Baloo 2", Fredoka, "Trebuchet MS", system-ui, sans-serif';
 const INK = '#2b1b3a';
 const TEXT_POOL = 64;
+const IMG_POOL = 16;
+
+interface ImgSlot {
+  o: Phaser.GameObjects.Image;
+  used: boolean;
+}
 /** hauteur d'une carte de la boutique (px CSS) */
 const SHOP_ROW = 112;
 const VOL_STEP = 0.1;
@@ -44,6 +51,9 @@ const VOL_STEP = 0.1;
 export class UiScene extends Phaser.Scene {
   private g!: Phaser.GameObjects.Graphics;
   private texts: TextSlot[] = [];
+  private imgs: ImgSlot[] = [];
+  /** dessiné au-dessus des icônes illustrées (cadenas) */
+  private gTop!: Phaser.GameObjects.Graphics;
   private L!: HudLayout;
   private d = 1;
   modal: Modal = null;
@@ -73,6 +83,9 @@ export class UiScene extends Phaser.Scene {
 
   create(): void {
     this.g = this.add.graphics();
+    for (let i = 0; i < IMG_POOL; i++)
+      this.imgs.push({ o: this.add.image(0, 0, '__DEFAULT').setVisible(false), used: false });
+    this.gTop = this.add.graphics();
     for (let i = 0; i < TEXT_POOL; i++) {
       const o = this.add
         .text(0, 0, '', { fontFamily: FONT, fontSize: '16px', color: INK, fontStyle: 'bold' })
@@ -218,12 +231,37 @@ export class UiScene extends Phaser.Scene {
     return o;
   }
 
+  /** Icône illustrée centrée en (x, y), côté `size` (px CSS). Faux si l'image manque. */
+  private img(key: UiImg, x: number, y: number, size: number, dim = false): boolean {
+    if (!this.textures.exists(`ui-${key}`)) return false;
+    const slot = this.imgs.find((k) => !k.used);
+    if (!slot) return false;
+    slot.used = true;
+    const d = this.d;
+    const o = slot.o;
+    if (o.texture.key !== `ui-${key}`) o.setTexture(`ui-${key}`);
+    o.setPosition(x * d, y * d)
+      .setDisplaySize(size * d, size * d)
+      .setAlpha(dim ? 0.75 : 1)
+      .setVisible(true);
+    if (dim) o.setTint(0xb8b0a8);
+    else o.clearTint();
+    return true;
+  }
+
+  /** Spore : image si chargée, sinon dessin (px CSS). */
+  private spore(x: number, y: number, s: number): void {
+    if (!this.img('spore', x, y, s * 1.05)) I.spore(this.g, x * this.d, y * this.d, s * this.d);
+  }
+
   // ---------- image ----------
   update(time: number): void {
     this.layout();
     const g = this.g;
     g.clear();
+    this.gTop.clear();
     for (const s of this.texts) s.used = false;
+    for (const s of this.imgs) s.used = false;
     this.zones = [];
     const gs = this.gs;
     const ph = gs.phase;
@@ -242,9 +280,11 @@ export class UiScene extends Phaser.Scene {
       this.zones = [];
       // les textes du HUD passeraient au-dessus du panneau : seuls ceux du panneau restent
       for (const s of this.texts) s.used = false;
+      for (const s of this.imgs) s.used = false;
       this.drawModal(time);
     }
     for (const s of this.texts) if (!s.used && s.o.visible) s.o.setVisible(false);
+    for (const s of this.imgs) if (!s.used && s.o.visible) s.o.setVisible(false);
   }
 
   /** Fond de bouton rond (px CSS). */
@@ -361,8 +401,7 @@ export class UiScene extends Phaser.Scene {
   // ---------- HUD ----------
   private drawSpores(): void {
     const S = this.L.spores;
-    const d = this.d;
-    I.spore(this.g, (S.x + 16) * d, (S.y + S.h / 2) * d, 28 * d);
+    this.spore(S.x + 16, S.y + S.h / 2, 28);
     this.txt(i18n.formatInt(this.gs.run.spores), S.x + 36, S.y + S.h / 2, 24);
   }
 
@@ -488,7 +527,7 @@ export class UiScene extends Phaser.Scene {
     if (res.record) I.star(g, (B.x + 14) * d, (row - 22) * d, 18 * d);
     I.bounces(g, (B.x + c2 + 16) * d, row * d, 26 * d);
     this.txt(String(this.gs.flight.bounces), B.x + c2 + 34, row, 24);
-    I.spore(g, (B.x + c3 + 14) * d, row * d, 26 * d);
+    this.spore(B.x + c3 + 14, row, 26);
     this.txt(`+${i18n.formatInt(res.gain)}`, B.x + c3 + 30, row, 24);
     // objectifs remplis : icône + récompense
     const row2 = y + 84;
@@ -661,7 +700,7 @@ export class UiScene extends Phaser.Scene {
     const { P, rows, launch } = this.shopGeom();
     const pill = { x: P.x + 12, y: P.y + 6, w: Math.min(200, P.w - 90), h: 44 };
     this.chunky(pill, 0xfff6e2, 0xd8c9a8, 1, 22);
-    I.spore(g, (pill.x + 28) * d, (pill.y + 22) * d, 30 * d);
+    this.spore(pill.x + 28, pill.y + 22, 30);
     const so = this.txt(i18n.formatInt(r.spores), pill.x + 52, pill.y + 22, 28, 0, 0.5, INK);
     this.fit(so, pill.w - 60);
     // tant que les Ailes ne sont pas achetées, seule leur ligne s'achète (GDD 6.2) ; les autres restent visibles
@@ -682,15 +721,15 @@ export class UiScene extends Phaser.Scene {
       // zone 1 : icône
       const ix = cr.x + 34;
       const iy = cr.y + cr.h / 2;
-      g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
-      g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
-      g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);
-      g.lineStyle(3.5 * d, PAL.outline).strokeCircle(ix * d, iy * d, 28 * d);
-      I.upgrade(g, id, ix * d, iy * d, 40 * d);
-      if (locked) {
-        g.fillStyle(0xece6dc, 0.55).fillCircle(ix * d, iy * d, 27 * d);
-        I.lock(g, (ix + 13) * d, (iy + 13) * d, 24 * d);
+      if (!this.img(id, ix, iy, 62, locked)) {
+        g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
+        g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
+        g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);
+        g.lineStyle(3.5 * d, PAL.outline).strokeCircle(ix * d, iy * d, 28 * d);
+        I.upgrade(g, id, ix * d, iy * d, 40 * d);
+        if (locked) g.fillStyle(0xece6dc, 0.55).fillCircle(ix * d, iy * d, 27 * d);
       }
+      if (locked) I.lock(this.gTop, (ix + 15) * d, (iy + 15) * d, 24 * d);
       // zone 3 : bouton prix, toujours au même endroit
       const bw = 104;
       const b = { x: cr.x + cr.w - 10 - bw, y: cr.y + (cr.h - 62) / 2, w: bw, h: 62 };
@@ -753,7 +792,7 @@ export class UiScene extends Phaser.Scene {
       if (afford) this.chunky(b, 0xffd84a, 0xd9a520, pulse);
       else this.chunky(b, 0xd9d4cc, 0x9e978c);
       const py = afford ? b.y + b.h / 2 : b.y + 22;
-      I.spore(g, (b.x + 20) * d, py * d, 22 * d);
+      this.spore(b.x + 20, py, 22);
       const po = this.txt(i18n.formatInt(price), b.x + 36, py, 24, 0, 0.5, afford ? INK : '#5e564e');
       this.fit(po, b.w - 42);
       if (!afford) {
@@ -939,9 +978,9 @@ export class UiScene extends Phaser.Scene {
     g.fillStyle(PAL.accent, 0.35).fillCircle(cx * d, (P.y + 90) * d, 64 * d * pulse);
     I.door(g, cx * d, (P.y + 90) * d, 90 * d, true);
     const rows: Array<[(x: number, y: number) => void, string]> = [
-      [(x, y) => I.spore(g, x * d, y * d, 30 * d), `+${i18n.formatInt(res?.doorGain ?? 0)}`],
+      [(x, y) => this.spore(x, y, 30), `+${i18n.formatInt(res?.doorGain ?? 0)}`],
       [(x, y) => I.flag(g, x * d, y * d, 30 * d, PAL.gold), `${Math.round(gs.run.biome.length)} m`],
-      [(x, y) => I.seed(g, x * d, y * d, 30 * d), String(gs.run.launches)],
+      [(x, y) => void (this.img('seed', x, y, 36) || I.seed(g, x * d, y * d, 30 * d)), String(gs.run.launches)],
     ];
     let y = P.y + 170;
     for (const [icon, s] of rows) {

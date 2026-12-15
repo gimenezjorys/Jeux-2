@@ -23,3 +23,4 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M13 Critique à froid de 8 captures | ChatGPT avec images | reçue (_external/M13_chatgpt_critique.md) |
 | M14 Rétention et méta des jeux web à lancers | Grok (DeepSearch) | reçue (_external/M14_grok_retention.md) |
 | M15 Maquette visuelle de la boutique (maquette seulement, jamais dans le jeu) | ChatGPT (image) | reçue (_external/M15_maquette_boutique_chatgpt.png) |
+| M16 Planche de 6 icônes (Ailes, Chapeau large, Tempo, Ressort, spore, graine) | ChatGPT (image) | intégrée (15/12/2026) — découpée en public/assets/ui/*.png, licence dans ASSETS.md |

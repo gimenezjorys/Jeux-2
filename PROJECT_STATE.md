@@ -73,3 +73,10 @@ Ouvert : info-bulle de la boutique en texte dans la première minute (GDD 2 cont
 
 Traités, testés automatiquement (109 tests unitaires, 32/32 e2e) : musique générative d'aventure à la place de l'ambiance, son de visée doux, passe anti-agression ; anneau de timing du rebond parfait (doré = toucher maintenant marche, décalé du retard d'entrée), ralenti + main + indices, aides qui restent tant que le joueur n'a pas réussi ; coups d'ailes enseignés après l'achat ; boutique avec effets chiffrés, aperçu, cartes verrouillées visibles ; son de vol coupé en pause.
 Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouvert : fuite éventuelle de nœuds audio sur longue session (non mesurée) ; musique composée si la générative ne convainc pas.
+
+## Boutique refaite + icônes illustrées (15/12/2026)
+- Testé : boutique en lignes fixes (icône / textes / bouton prix), 1 colonne au téléphone, 2 en paysage ; style « en relief » de la maquette M15 ; pastilles de niveau ; barre de progression vers le prix ; gros bouton « Relancer ! ». Captures 355×770, 360×640, 1280×720 regardées.
+- Testé : petites corrections (soleil hors du HUD, jauge de visée dans la terre, bandeau de résultat avec gros bouton vert, objectifs plus lisibles, effacement en rouge dans la pause).
+- Testé : icônes M16 (ChatGPT) dans la boutique, le compteur de spores, les prix, le bandeau et la porte ; repli automatique sur les icônes dessinées si une image manque. Licence : ASSETS.md.
+- Études M11–M16 reçues et archivées dans _external/.
+- Prévu : rebond parfait plus « juteux » (arrêt sur image court, éclair doré, vibration) ; graine illustrée en vol (l'image seed.png est prête) ; achats : rythme à vérifier (D4).

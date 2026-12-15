@@ -8,6 +8,10 @@ type G = Phaser.GameObjects.Graphics;
 
 const O = PAL.outline;
 
+/** Icônes illustrées (M16, public/assets/ui) ; à défaut, les icônes dessinées ici. */
+export const UI_IMGS = ['flaps', 'wideCap', 'tempo', 'spring', 'spore', 'seed'] as const;
+export type UiImg = (typeof UI_IMGS)[number];
+
 function poly(g: G, pts: number[], fill: number, lw: number, alpha = 1): void {
   const p: Phaser.Math.Vector2[] = [];
   for (let i = 0; i < pts.length; i += 2) p.push(new Phaser.Math.Vector2(pts[i], pts[i + 1]));

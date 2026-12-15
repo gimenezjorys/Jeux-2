@@ -66,6 +66,7 @@ import {
 } from '../state/save';
 import type { UiScene } from './UiScene';
 import * as I from './ui/icons';
+import { UI_IMGS } from './ui/icons';
 
 export type Phase = 'aim' | 'flight' | 'door' | 'result';
 
@@ -210,6 +211,11 @@ export class GameScene extends Phaser.Scene {
 
   constructor() {
     super('Game');
+  }
+
+  /** Icônes illustrées de l'interface, chargées avant les deux scènes (UiScene démarre après). */
+  preload(): void {
+    for (const k of UI_IMGS) this.load.image(`ui-${k}`, `assets/ui/${k}.png`);
   }
 
   create(): void {
