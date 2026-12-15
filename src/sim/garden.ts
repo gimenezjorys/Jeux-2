@@ -14,6 +14,8 @@ export interface PlantContext {
   relayX: number | null;
   /** mare sous l'abscisse retenue → nénuphar (Marais) */
   inPond?: (x: number) => boolean;
+  /** longueur du biome : un champignon ne pousse jamais au-delà (la sauvegarde le rejetterait) */
+  length?: number;
   forceFusion: boolean;
 }
 
@@ -79,6 +81,7 @@ export function plantAt(g: Garden, xCrash: number, ctx: PlantContext): PlantResu
     besideFull = true;
     const r = baseR(full) + reach;
     x = x >= full.x || full.x - r < floor ? full.x + r : full.x - r;
+    if (ctx.length !== undefined && x > ctx.length - 0.5) x = full.x - r;
     for (const m of ms) {
       const d = Math.abs(x - m.x);
       if (!isFull(m) && d < baseR(m) + reach && d < bd) {

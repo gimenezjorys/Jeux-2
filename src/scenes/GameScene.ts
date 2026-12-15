@@ -408,6 +408,8 @@ export class GameScene extends Phaser.Scene {
 
   save(): void {
     if (!this.writable) return;
+    // le temps passé dans le jardin du jour compte pour l'aventure (bilan de fin)
+    if (this.adventure) this.adventure.metrics.lastMs = Math.max(this.adventure.metrics.lastMs, this.playMs);
     saveRun(storage(), this.adventure ?? this.run, this.options);
     this.saveDaily();
   }
@@ -459,7 +461,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   dailyInfo(): DailyInfo {
-    rollDay(this.daily, dateKeyOf(this.now()));
+    // pendant un lancer du jour, le jour reste celui où il a commencé (minuit UTC passé en jouant)
+    if (!this.inDaily) rollDay(this.daily, dateKeyOf(this.now()));
     const d = this.daily;
     return {
       open: this.adv.unlocked >= 2,
@@ -700,7 +703,7 @@ export class GameScene extends Phaser.Scene {
       } else if (this.phase === 'flight') {
         this.touchQueue.push(p.event?.timeStamp ?? performance.now());
       } else if (this.phase === 'result' && this.time.now - this.resultAt > 250) {
-        this.enterAim(false);
+        this.relaunch();
       }
     });
     this.input.on(IE.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
@@ -741,7 +744,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.phase === 'flight' && k === 'Space') this.touchQueue.push(e.timeStamp);
     if (this.phase === 'result' && enter && !e.repeat) {
-      this.enterAim(false);
+      this.relaunch();
       return;
     }
     if (this.phase !== 'aim') return;
@@ -789,7 +792,11 @@ export class GameScene extends Phaser.Scene {
 
   /** Relance depuis le bandeau de résultat ou l'écran de fin de biome. */
   relaunch(): void {
-    if (this.inDaily && this.daily.used >= DAILY_LAUNCHES) return;
+    if (this.inDaily && this.daily.used >= DAILY_LAUNCHES) {
+      // 5 essais faits : toucher ouvre le bilan au lieu d'un 6e essai
+      if (this.phase === 'result' && !this.ui.modal) this.ui.openDailyEnd();
+      return;
+    }
     if (this.phase === 'result') this.enterAim(false);
   }
 
@@ -848,6 +855,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Lâcher : l'essai est consommé (clé `boingarden:vol` écrite avant le premier pas). */
   private launch(a: LaunchInput, raw = false): void {
+    // jardin du jour : jamais de 6e essai (le bilan s'ouvre 0,7 s après le 5e)
+    if (this.inDaily && this.daily.used >= DAILY_LAUNCHES) return;
     const input = raw ? a : this.effectiveAim(a);
     createFlight(this.ctx, input, this.flight);
     this.prev.copyFrom(this.flight);
@@ -973,7 +982,10 @@ export class GameScene extends Phaser.Scene {
     this.phase = 'result';
     this.resultAt = now;
     if (this.inDaily) {
-      if (this.daily.used >= DAILY_LAUNCHES) this.time.delayedCall(700, () => this.ui.openDailyEnd());
+      if (this.daily.used >= DAILY_LAUNCHES)
+        this.time.delayedCall(700, () => {
+          if (!this.ui.modal && this.inDaily) this.ui.openDailyEnd();
+        });
       return;
     }
     if (this.last?.finishedNow) this.ui.openEnd();

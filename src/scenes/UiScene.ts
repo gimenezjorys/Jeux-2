@@ -157,6 +157,7 @@ export class UiScene extends Phaser.Scene {
     for (const id of ids) this.achQueue.push({ id, at: -1 });
   }
   private recSel: AchievementId | null = null;
+  private lastTime = 0;
 
   /** Bilan du lancer du jour (5 essais faits). */
   openDailyEnd(): void {
@@ -349,6 +350,12 @@ export class UiScene extends Phaser.Scene {
     if (!this.modal) this.drawGhost(time);
     if (!this.modal) this.drawArrival(time);
     if (!this.modal && !this.arrival) this.drawAchToast(time);
+    else {
+      // bandeau de succès caché derrière un panneau : son temps ne court pas
+      const a = this.achQueue[0];
+      if (a && a.at >= 0) a.at += time - this.lastTime;
+    }
+    this.lastTime = time;
     if (this.modal) {
       this.zones = [];
       // les textes du HUD passeraient au-dessus du panneau : seuls ceux du panneau restent

@@ -182,7 +182,8 @@ export function parseDaily(text: string | null): DailyState {
   }
   if (!o || typeof o !== 'object') return st;
   if (num(o.dateKey, 19700101, 99991231)) st.dateKey = Math.floor(o.dateKey);
-  if (num(o.used, 0, DAILY_LAUNCHES)) st.used = Math.floor(o.used);
+  // au-delà de 5 (ancienne version) : borné, jamais remis à zéro
+  if (num(o.used, 0, 1e6)) st.used = Math.min(DAILY_LAUNCHES, Math.floor(o.used));
   if (num(o.best, 0, 1000)) st.best = o.best;
   st.rewarded = o.rewarded === true;
   if (Array.isArray(o.garden))

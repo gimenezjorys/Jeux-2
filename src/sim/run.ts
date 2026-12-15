@@ -204,6 +204,7 @@ export function aimAssistActive(r: RunState): boolean {
 
 /** Ce que lisent les objectifs du biome en cours. */
 export function objectiveEnv(r: RunState): ObjectiveEnv {
+  const from = slingX(r);
   let ownCount = 0;
   let bestTier = 0;
   let lilyCount = 0;
@@ -216,9 +217,10 @@ export function objectiveEnv(r: RunState): ObjectiveEnv {
   return {
     biome: r.biome.id,
     length: r.biome.length,
-    bubbleCount: r.biome.bubbles.length,
-    windCount: r.biome.wind.filter((z) => z[2] > 0).length,
-    vaultCount: r.biome.vault?.passages.length ?? 0,
+    // seulement ce qu'un lancer peut encore atteindre depuis le lance-pierre en service (relais allumé : la suite)
+    bubbleCount: r.biome.bubbles.filter((bb) => bb.x > from).length,
+    windCount: r.biome.wind.filter((z) => z[2] > 0 && z[1] > from).length,
+    vaultCount: r.biome.vault?.passages.filter((p) => p[0] >= from).length ?? 0,
     records: r.records[r.biome.id],
     ownCount,
     bestTier,
@@ -296,6 +298,7 @@ export function endLaunch(
       slingX: slingX(r),
       relayX: b.relayX,
       inPond: (px) => inPond(b, px),
+      length: b.length,
       forceFusion: r.firstFusionAt === null && r.launches === TUNING.fusionGuaranteeLaunch,
     });
     if (plant.kind === 'planted') {
