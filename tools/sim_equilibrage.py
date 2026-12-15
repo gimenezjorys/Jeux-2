@@ -45,7 +45,7 @@ P = dict(
     PMIN=0.30, AMIN=20.0, AMAX=70.0,
     VPLAF=30.0, VXMIN=5.0, VXMAX=10.0, VXVENT=13.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
-    FJ=8.0, FX=0.0, FCD=0.25,        # battement : +vy, +vx, délai
+    FJ=8.0, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
     PARF_W=0.15, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     RIC_E=0.6, RIC_VMIN=8.0, RIC_F=1.0,       # D4 : ricochet de Coque retravaillé
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
@@ -281,7 +281,7 @@ def view(P, g, lv):
 
 # ----------------------------------------------------------------------------
 # Vol. État S = [0 x, 1 y, 2 vx, 3 vy, 4 tick, 5 battements, 6 ricochets, 7 rebonds, 8 masque des bulles,
-#                 9 indice du dernier chapeau, 10 décalage s, 11 tick de fin de délai, 12 contacts plafond,
+#                 9 indice du dernier chapeau, 10 décalage s, 11 tick à partir duquel un battement est permis (0 après un contact, BIG après un battement), 12 contacts plafond,
 #                 13 rebond parfait armé, 14 rebonds parfaits, 15 x du dernier contact, 16 plafond du stock (max + 1),
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact]
 # ----------------------------------------------------------------------------
@@ -436,7 +436,7 @@ def advance(P, S, V, B, stop):
                     vx = min(VXMAX, max(P['VXMIN'], vt * cs + vn2 * sn)); vy = -vt * sn + vn2 * cs
                     d = sqrt(hd) or 1.0; R = r + RG
                     x = xs[i] + dx / d * R; y = hs[i] + dy / d * R
-                    nb += 1; S[9] = i; S[10] = s
+                    nb += 1; S[9] = i; S[10] = s; S[11] = 0
                     ev = BOUNCE
                     if x >= Lx:
                         ev = DOOR
@@ -445,7 +445,7 @@ def advance(P, S, V, B, stop):
             ev = DOOR; break
         if y <= RG:
             if ric > 0:
-                vy = max(P['RIC_E'] * abs(vy), P['RIC_VMIN']); vx *= P['RIC_F']; ric -= 1; y = RG
+                vy = max(P['RIC_E'] * abs(vy), P['RIC_VMIN']); vx *= P['RIC_F']; ric -= 1; y = RG; S[11] = 0
                 ev = RICO                             # D11 : un ricochet ne compte pas comme rebond
             else:
                 ev = CRASH
@@ -456,7 +456,7 @@ def advance(P, S, V, B, stop):
 
 def do_flap(P, S):
     S[3] = max(S[3], 0.0) + P['FJ']; S[2] = min(S[2] + P['FX'], P['VXMAX']); S[5] -= 1
-    S[11] = S[4] + int(round(P['FCD'] / DT)); S[18] += 1
+    S[11] = BIG; S[18] += 1          # D2 : un seul battement entre deux contacts
 
 
 def tgauss(rng, sig):

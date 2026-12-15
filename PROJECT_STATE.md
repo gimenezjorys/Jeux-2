@@ -27,3 +27,6 @@ Dernière mise à jour : 14/12/2026 — Phase 3 (conception) : révision v1.2 en
 
 ## Missions en attente
 - Aucune. Comité de lecture complet (M07, M08, M09 intégrées). Recommandation : Ça Repousse (82/110). En attente de la validation n°1 de l'utilisateur.
+
+## Règle de travail ajoutée par l'utilisateur (15/12/2026)
+Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer et garder le plus de joueurs : sources, alternatives, critique adverse, mesure quand c'est possible, puis le meilleur choix. S'applique à : titre, vignette, description, tags, première minute, récompenses, équilibrage, sons, textes. Dans le respect des contraintes du projet (gratuit, licences, pas de mécanique de jeu d'argent, 12+).
