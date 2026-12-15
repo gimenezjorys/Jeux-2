@@ -16,6 +16,7 @@ import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
+import { KIT, type KitKey } from './ui/kit';
 import { type HudLayout, hudLayout, inside, PAUSE_BTN, PAUSE_NOTE, pauseLayout, type Rect, uiScale } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
@@ -62,6 +63,11 @@ export class UiScene extends Phaser.Scene {
   private imgs: ImgSlot[] = [];
   /** dessiné au-dessus des icônes illustrées (cadenas) */
   private gTop!: Phaser.GameObjects.Graphics;
+  /** voile des panneaux, sous les pièces du kit */
+  private gBack!: Phaser.GameObjects.Graphics;
+  /** pièces du kit, sous `g` ; une réserve par pièce, ordre de dessin par profondeur */
+  private skins = new Map<KitKey, { o: Phaser.GameObjects.NineSlice; used: boolean }[]>();
+  private skinSeq = 0;
   private L!: HudLayout;
   private d = 1;
   /** agrandissement de l'interface (paysage sur grand écran) */
@@ -95,6 +101,7 @@ export class UiScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.gBack = this.add.graphics().setDepth(-3);
     this.g = this.add.graphics();
     for (let i = 0; i < IMG_POOL; i++)
       this.imgs.push({ o: this.add.image(0, 0, '__DEFAULT').setVisible(false), used: false });
@@ -365,7 +372,8 @@ export class UiScene extends Phaser.Scene {
 
   /** Spore : image si chargée, sinon dessin (px CSS). */
   private spore(x: number, y: number, s: number): void {
-    if (!this.img('spore', x, y, s * 1.05)) I.spore(this.g, x * this.d, y * this.d, s * this.d);
+    if (!this.imgT('kit-spore', x, y, s * 1.15) && !this.img('spore', x, y, s * 1.05))
+      I.spore(this.g, x * this.d, y * this.d, s * this.d);
   }
 
   // ---------- image ----------
@@ -374,6 +382,9 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     g.clear();
     this.gTop.clear();
+    this.gBack.clear();
+    this.skinSeq = 0;
+    for (const l of this.skins.values()) for (const s of l) s.used = false;
     for (const s of this.texts) s.used = false;
     for (const s of this.imgs) s.used = false;
     this.zones = [];
@@ -404,6 +415,47 @@ export class UiScene extends Phaser.Scene {
     if (this.modal) this.drawModal(time);
     for (const s of this.texts) if (!s.used && s.o.visible) s.o.setVisible(false);
     for (const s of this.imgs) if (!s.used && s.o.visible) s.o.setVisible(false);
+    for (const l of this.skins.values()) for (const s of l) if (!s.used && s.o.visible) s.o.setVisible(false);
+  }
+
+  /** Pièce du kit étirée sur `r` (px CSS), sous les dessins de `g`. Faux si la texture manque. */
+  private skin(key: KitKey, r: Rect): boolean {
+    const tex = `kit-${key}`;
+    if (!this.textures.exists(tex)) return false;
+    let list = this.skins.get(key);
+    if (!list) {
+      list = [];
+      this.skins.set(key, list);
+    }
+    let slot = list.find((k) => !k.used);
+    if (!slot) {
+      const S = KIT[key];
+      const o = this.add.nineslice(0, 0, tex, undefined, 256, 128, S.l, S.r, S.t, S.b).setVisible(false);
+      slot = { o, used: false };
+      list.push(slot);
+    }
+    slot.used = true;
+    const S = KIT[key];
+    const d = this.d;
+    const fr = this.textures.getFrame(tex);
+    // 3 tranches : la hauteur de la texture suit le rectangle ; 9 tranches : le bord mesure `css` px
+    let f = S.t === 0 ? (r.h * d) / fr.height : (S.css * d) / S.ref;
+    if ((r.w * d) / f < S.l + S.r) f = (r.w * d) / (S.l + S.r);
+    const o = slot.o;
+    o.setSize(Math.max(S.l + S.r, (r.w * d) / f), S.t === 0 ? fr.height : Math.max(S.t + S.b, (r.h * d) / f))
+      .setScale(f)
+      .setPosition((r.x + r.w / 2) * d, (r.y + r.h / 2) * d)
+      .setDepth(-2 + 0.001 * this.skinSeq++)
+      .setVisible(true);
+    return true;
+  }
+
+  /** Pièce du kit qui remplace un bouton « en relief » de cette couleur, ou null (dessin par code). */
+  private kitFor(face: number, h: number): KitKey | null {
+    if (face === 0x7fd36a) return 'btnGreen';
+    if (face === 0xffd84a) return 'btnYellow';
+    if (face === CREAM || face === 0xffffff) return h > 64 ? 'square' : 'pill';
+    return null;
   }
 
   /** Fond de bouton rond (px CSS). */
@@ -426,10 +478,12 @@ export class UiScene extends Phaser.Scene {
   }
 
   /** Bouton « en relief » (maquette M15) : tranche plus foncée dessous, face, contour épais. */
-  private chunky(r: Rect, face: number, edge: number, scale = 1, rad = 14, gloss = true): void {
+  private chunky(r: Rect, face: number, edge: number, scale = 1, rad = 14, gloss = true, kit = true): void {
     const d = this.d;
     const w = r.w * scale;
     const h = r.h * scale;
+    const key = kit ? this.kitFor(face, h) : null;
+    if (key && this.skin(key, { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h: h + 4 })) return;
     const x = (r.x + (r.w - w) / 2) * d;
     const y = (r.y + (r.h - h) / 2) * d;
     const g = this.g;
@@ -472,7 +526,9 @@ export class UiScene extends Phaser.Scene {
     // ligne de sol placée pour que graine, points et repères soient centrés sur la face du bandeau
     const gy = T.y + T.h * 0.66;
     const toX = (u: number) => (ix + u * iw) * d;
-    this.chunky(T, CREAM, CREAM_EDGE, 1, 12, false);
+    // cadre en bois à feuilles du kit ; ses feuilles débordent sur les côtés
+    if (!this.skin('rail', { x: T.x - 14, y: T.y - 5, w: T.w + 28, h: T.h + 10 }))
+      this.chunky(T, CREAM, CREAM_EDGE, 1, 12, false);
     g.lineStyle(2 * d, PAL.grass).lineBetween(toX(0), gy * d, toX(1), gy * d);
     for (let m = Math.ceil(x0 / 10) * 10; m <= x0 + span; m += 10) {
       if (m < 0 || m > r.biome.length) continue;
@@ -923,10 +979,12 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'pause') this.panel = this.pauseGeom().panel;
     else this.panel = { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
-    g.fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
-    if (this.modal !== 'shop') {
+    this.gBack
+      .fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35)
+      .fillRect(0, 0, this.scale.width, this.scale.height);
+    // le bois déborde un peu du panneau : le crème commence à ~12 px du bord, comme l'ancien fond
+    if (this.modal !== 'shop' && !this.skin('panel', { x: P.x - 6, y: P.y - 12, w: P.w + 12, h: P.h + 20 }))
       this.chunky({ ...P, h: P.h - 4 }, CREAM, CREAM_EDGE, 1, 24, false);
-    }
     if (this.modal === 'shop') this.drawShop(time);
     else if (this.modal === 'pause') this.drawPause(time);
     else if (this.modal === 'door') this.drawDoorPanel(time);
