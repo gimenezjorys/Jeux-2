@@ -49,3 +49,14 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | Mission | IA | Statut |
 |---|---|---|
 | M29 Vignette de la page itch.io (630×500, sans texte ; le titre est ajouté par Claude avec la police du jeu) | ChatGPT (image), conversation de M16, 2 messages | intégrée (itch/vignette.png) |
+
+## Lot 7 — 15/12/2026 (jeu complet : études multi-IA + interface au style du jeu)
+Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basique » (fonds blancs, piste du haut au style d'avant, mal centrée, pièces « or » peu jolies, pause qui déborde) ; envie d'un jeu plus complet (série de parfaits qui porte, objets en l'air, déblocages, cosmétiques), sans frustration. Prompts complets dans la conversation ; réponses à déposer dans `_external/`.
+| Mission | IA | Statut |
+|---|---|---|
+| M30 Catalogue des mécaniques des jeux de lancer / rebond / incrémentaux, adaptées à Boingarden | ChatGPT (Deep Research) | envoyée |
+| M31 Sensation, séries, anti-frustration, « directeur » invisible (DDA) | Gemini (Deep Research) | envoyée |
+| M32 Économie, progression, coffres, cosmétiques, ce que les joueurs détestent | Grok (DeepSearch) | envoyée |
+| M33 30 objets en l'air et éléments de terrain, avec règles et ordre de déblocage | Claude (claude.ai) | envoyée |
+| M34 Remue-méninges divergent : 50 idées dont des folles, puis auto-critique | DeepSeek | envoyée |
+| M35 Kit d'interface au style du jeu (cadres, boutons, piste, pièce, curseur…) en 2 messages | ChatGPT (image), conversation de M16 | envoyée |
