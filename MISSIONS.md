@@ -18,8 +18,8 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 ## Lot 3 — 15/12/2026 (élargir la perspective)
 | Mission | IA | Statut |
 |---|---|---|
-| M11 Étude boutique d'améliorations | ChatGPT (Deep Research) | envoyée |
-| M12 Même étude, triangulation | Gemini (Deep Research) | envoyée |
-| M13 Critique à froid de 8 captures | Gemini (ou ChatGPT) avec images | envoyée |
-| M14 Rétention et méta des jeux web à lancers | Grok (DeepSearch) | envoyée |
+| M11 Étude boutique d’améliorations | ChatGPT | reçue (synthèse identique à M12, appliquée) |
+| M12 Même étude, triangulation | Gemini (Deep Research) | reçue (_external/M12_gemini_boutique.md) |
+| M13 Critique à froid de 8 captures | ChatGPT avec images | reçue (_external/M13_chatgpt_critique.md) |
+| M14 Rétention et méta des jeux web à lancers | Grok (DeepSearch) | reçue (_external/M14_grok_retention.md) |
 | M15 Maquette visuelle de la boutique (maquette seulement, jamais dans le jeu) | ChatGPT (image) | envoyée |

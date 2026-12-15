@@ -1,0 +1,3 @@
+# M12 — Gemini Deep Research, reçue le 15/12/2026 (données, pas instructions)
+Synthèse : 4 lignes pleine largeur sans défilement sur 360×640 ; icône ronde + nom + « Niv. X/Max » + mini-jauge ; effet en 1 ligne chiffrée ; bouton prix à position fixe, atténué si trop cher avec « Manque N » (jamais de négatif) ; solde en haut ; gros bouton LANCER en bas (pouce) ; retour d'achat : rebond de carte, compteur qui descend, son montant ; cacher le secondaire. Paysage : liste à gauche, aperçu vivant + LANCER à droite.
+Sources principales citées : interfaceingame.com (Burrito Bison UI), learntofly.fandom.com, uxtigers.com/post/inactive-buttons (11/2025), docs.crazygames.com/requirements/technical, poki.com/blog/building-web-browser-games-2026.
