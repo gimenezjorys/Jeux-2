@@ -71,8 +71,15 @@ export function hudLayout(cssW: number, cssH: number): HudLayout {
     shop = { x: daily.x - gap - BUTTON, y: bottomY, w: BUTTON, h: BUTTON };
   } else {
     spores = { x: safe.x, y: below, w: Math.min(110, safe.w * 0.3), h: rowH };
-    const ow = Math.min(76, (safe.w - spores.w - gap) / 3);
-    objectives = [0, 1, 2].map((i) => ({ x: safe.x + safe.w - (3 - i) * ow, y: below, w: ow, h: rowH }));
+    // trois pastilles égales, séparées (elles se touchaient), calées à droite
+    const og = 6;
+    const ow = Math.min(84, (safe.w - spores.w - gap - 2 * og) / 3);
+    objectives = [0, 1, 2].map((i) => ({
+      x: safe.x + safe.w - (3 - i) * ow - (2 - i) * og,
+      y: below,
+      w: ow,
+      h: rowH,
+    }));
     shop = { x: safe.x, y: bottomY, w: BUTTON, h: BUTTON };
     pause = { x: safe.x + safe.w - BUTTON, y: bottomY, w: BUTTON, h: BUTTON };
     daily = { x: pause.x - gap - BUTTON, y: bottomY, w: BUTTON, h: BUTTON };
@@ -107,4 +114,67 @@ export function hudLayout(cssW: number, cssH: number): HudLayout {
 
 export function inside(r: Rect, x: number, y: number): boolean {
   return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+}
+
+/** Panneau Pause (PUR, px CSS). Lignes : musique, sons, langue, effets, code, effacer. */
+export interface PauseLayout {
+  panel: Rect;
+  /** centre du titre */
+  titleY: number;
+  /** une bande par ligne, dans l'ordre ; une confirmation ajoute une ligne de texte en haut de sa bande */
+  rows: Rect[];
+  /** ligne d'alerte « le navigateur ne garde rien », ou null */
+  warn: Rect | null;
+  resume: Rect;
+  cols: 1 | 2;
+}
+
+/** Hauteur d'un bouton de ligne (zone tactile) ; son relief déborde de 4 px dessous. */
+export const PAUSE_BTN = 48;
+/** Ligne de texte d'une confirmation, au-dessus de ses boutons. */
+export const PAUSE_NOTE = 22;
+
+export function pauseLayout(
+  cssW: number,
+  cssH: number,
+  portrait: boolean,
+  opts: { codeConfirm: boolean; eraseConfirm: boolean; warn: boolean },
+): PauseLayout {
+  const m = 10;
+  const pad = 18;
+  const head = 52;
+  const foot = 10 + 52 + 14;
+  const cols: 1 | 2 = portrait ? 1 : 2;
+  const w = Math.min(cols === 1 ? 420 : 760, cssW - 2 * m);
+  const extra = [0, 0, 0, 0, opts.codeConfirm ? PAUSE_NOTE : 0, opts.eraseConfirm ? PAUSE_NOTE : 0];
+  const warnH = opts.warn ? PAUSE_NOTE + 4 : 0;
+  // colonne A : musique, sons, langue (+ alerte) ; colonne B : effets, code, effacer
+  const colOf = (i: number) => (cols === 1 ? 0 : i < 3 ? 0 : 1);
+  const extraOf = (c: number) => extra.reduce((s, e, i) => s + (colOf(i) === c ? e : 0), 0) + (c === 0 ? warnH : 0);
+  const perCol = cols === 1 ? 6 : 3;
+  const maxExtra = Math.max(extraOf(0), extraOf(1));
+  // pas des lignes : 60 (bouton + relief + vrai espace), serré jusqu'à 56 si la hauteur manque
+  const pitch = Math.max(56, Math.min(60, Math.floor((cssH - 2 * m - head - foot - maxExtra) / perCol)));
+  const h = head + perCol * pitch + maxExtra + foot;
+  const P = { x: (cssW - w) / 2, y: Math.max(m, (cssH - h) / 2), w, h: Math.min(h, cssH - 2 * m) };
+  const colW = (w - 2 * pad - (cols - 1) * 24) / cols;
+  const yc = [P.y + head, P.y + head];
+  const rows: Rect[] = [];
+  let warn: Rect | null = null;
+  for (let i = 0; i < 6; i++) {
+    const c = colOf(i);
+    const x = P.x + pad + c * (colW + 24);
+    const rh = pitch + extra[i];
+    rows.push({ x, y: yc[c], w: colW, h: rh });
+    yc[c] += rh;
+    // en une colonne, l'alerte va juste avant le code ; en deux, sous la langue
+    if (opts.warn && ((cols === 1 && i === 3) || (cols === 2 && i === 2))) {
+      warn = { x, y: yc[c], w: colW, h: PAUSE_NOTE };
+      yc[c] += warnH;
+    }
+  }
+  const rw = Math.min(240, w - 2 * pad);
+  const ry = Math.min(Math.max(yc[0], yc[1]) + 10, P.y + P.h - 14 - 52);
+  const resume = { x: P.x + (w - rw) / 2, y: ry, w: rw, h: 52 };
+  return { panel: P, titleY: P.y + 28, rows, warn, resume, cols };
 }

@@ -16,7 +16,7 @@ import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
-import { type HudLayout, hudLayout, inside, type Rect, uiScale } from './ui/layout';
+import { type HudLayout, hudLayout, inside, PAUSE_BTN, PAUSE_NOTE, pauseLayout, type Rect, uiScale } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
 export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | null;
@@ -380,17 +380,20 @@ export class UiScene extends Phaser.Scene {
     const gs = this.gs;
     const ph = gs.phase;
     const inFlight = ph === 'flight' || ph === 'door';
-    this.drawTrack(time);
-    if (inFlight) this.drawFlightStats();
-    else {
-      this.drawSpores();
-      this.drawObjectives();
+    // un panneau ouvert masque tout le HUD derrière son voile (il chevauchait piste et pastilles)
+    if (!this.modal) {
+      this.drawTrack(time);
+      if (inFlight) this.drawFlightStats();
+      else {
+        this.drawSpores();
+        this.drawObjectives();
+      }
+      this.drawFlaps(time);
+      this.drawButtons(time, inFlight);
+      if (ph === 'result' && time - gs.resultAt > 350) this.drawBanner(time);
+      this.drawGhost(time);
+      this.drawArrival(time);
     }
-    this.drawFlaps(time);
-    this.drawButtons(time, inFlight);
-    if (ph === 'result' && !this.modal && time - gs.resultAt > 350) this.drawBanner(time);
-    if (!this.modal) this.drawGhost(time);
-    if (!this.modal) this.drawArrival(time);
     if (!this.modal && !this.arrival) this.drawAchToast(time);
     else {
       // bandeau de succès caché derrière un panneau : son temps ne court pas
@@ -398,13 +401,7 @@ export class UiScene extends Phaser.Scene {
       if (a && a.at >= 0) a.at += time - this.lastTime;
     }
     this.lastTime = time;
-    if (this.modal) {
-      this.zones = [];
-      // les textes du HUD passeraient au-dessus du panneau : seuls ceux du panneau restent
-      for (const s of this.texts) s.used = false;
-      for (const s of this.imgs) s.used = false;
-      this.drawModal(time);
-    }
+    if (this.modal) this.drawModal(time);
     for (const s of this.texts) if (!s.used && s.o.visible) s.o.setVisible(false);
     for (const s of this.imgs) if (!s.used && s.o.visible) s.o.setVisible(false);
   }
@@ -467,10 +464,13 @@ export class UiScene extends Phaser.Scene {
     const target = trackStart(span, sling, seedX, r.biome.length);
     this.trackX0 += (target - this.trackX0) * (Math.abs(target - this.trackX0) > span ? 1 : 0.2);
     const x0 = this.trackX0;
-    const edgeW = 78;
-    const ix = T.x + 8;
-    const iw = T.w - 16 - edgeW;
-    const gy = T.y + T.h * 0.72;
+    // bord droit (porte + distance) : largeur selon le texte, pour qu'il ne touche plus le cadre
+    const dist = `${Math.round(r.biome.length)} m`;
+    const edgeW = Math.min(120, 12 + 20 + 4 + this.textW(dist, 21) + 12);
+    const ix = T.x + 10;
+    const iw = T.w - 20 - edgeW;
+    // ligne de sol placée pour que graine, points et repères soient centrés sur la face du bandeau
+    const gy = T.y + T.h * 0.66;
     const toX = (u: number) => (ix + u * iw) * d;
     this.chunky(T, CREAM, CREAM_EDGE, 1, 12, false);
     g.lineStyle(2 * d, PAL.grass).lineBetween(toX(0), gy * d, toX(1), gy * d);
@@ -518,18 +518,77 @@ export class UiScene extends Phaser.Scene {
     if (!pd.edge) I.door(g, toX(pd.u), (gy - 9) * d, 16 * d, r.doorReached);
     const ex = T.x + T.w - edgeW;
     g.lineStyle(1.5 * d, PAL.outline, 0.4).lineBetween(ex * d, (T.y + 5) * d, ex * d, (T.y + T.h - 5) * d);
-    I.door(g, (ex + 13) * d, (T.y + T.h / 2) * d, 18 * d, r.doorReached);
-    this.fit(this.txt(`${Math.round(r.biome.length)} m`, ex + 24, T.y + T.h / 2, 21, 0, 0.5), edgeW - 26);
+    this.iconText(
+      ex + edgeW / 2,
+      T.y + T.h / 2 - 1,
+      edgeW - 12,
+      16,
+      (x, y) => I.door(g, x * d, y * d, 18 * d, r.doorReached),
+      dist,
+      21,
+    );
     void time;
   }
 
   // ---------- HUD ----------
+  /** Pastille crème dont le relief tient dans `R` (px CSS) ; renvoie le centre vertical de sa face. */
+  private pill(R: Rect, face = CREAM, edge = CREAM_EDGE, rad = 14): number {
+    this.chunky({ ...R, h: R.h - 4 }, face, edge, 1, rad, false);
+    return R.y + (R.h - 6) / 2;
+  }
+
+  /**
+   * Icône puis texte, le groupe centré en (cx, cy) dans `maxW` (px CSS) ; le texte se réduit s'il ne tient pas.
+   * Renvoie la largeur du groupe.
+   */
+  private iconText(
+    cx: number,
+    cy: number,
+    maxW: number,
+    iconS: number,
+    icon: (x: number, y: number) => void,
+    s: string,
+    size: number,
+    color = INK,
+    unit = '',
+  ): number {
+    const gap = 4;
+    const o = this.txt(s, cx, cy, size, 0, 0.5, color);
+    // unité plus petite, posée sur la ligne de base du nombre (« 30 m » tient dans une pastille étroite)
+    const us = Math.round(size * 0.66);
+    const u = unit ? this.txt(unit, cx, cy + size * 0.12, us, 0, 0.5, color) : null;
+    const uw = u ? u.width / this.d + 2 : 0;
+    const room = maxW - iconS - gap;
+    const k = o ? Math.min(1, room / (o.width / this.d + uw)) : 1;
+    o?.setScale(k);
+    u?.setScale(k);
+    const tw = ((o ? o.width / this.d : 0) + uw) * k;
+    const x0 = cx - (iconS + gap + tw) / 2;
+    icon(x0 + iconS / 2, cy);
+    o?.setX((x0 + iconS + gap) * this.d);
+    u?.setX((x0 + iconS + gap + tw - (uw - 2) * k) * this.d);
+    return iconS + gap + tw;
+  }
+
+  /** Largeur (px CSS) qu'aurait `s` à la taille `size`, sans rien afficher. */
+  private textW(s: string, size: number): number {
+    const o = this.txt(s, 0, 0, size);
+    if (!o) return s.length * size * 0.55;
+    const w = o.width / this.d;
+    o.setVisible(false);
+    const slot = this.texts.find((k) => k.o === o);
+    if (slot) slot.used = false;
+    return w;
+  }
+
   private drawSpores(): void {
     const S = this.L.spores;
-    const o = this.txt(i18n.formatInt(this.gs.adv.spores), S.x + 38, S.y + S.h / 2, 24);
-    const w = Math.min(S.w + 8, 50 + (o ? o.width / this.d : 40));
-    this.chunky({ x: S.x - 4, y: S.y + 3, w, h: S.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
-    this.spore(S.x + 16, S.y + S.h / 2, 28);
+    const s = i18n.formatInt(this.gs.adv.spores);
+    // largeur selon le nombre, bornée par son emplacement ; groupe icône + nombre centré
+    const w = Math.min(S.w, 26 + 4 + this.textW(s, 24) + 24);
+    const R = { x: S.x, y: S.y + 2, w, h: S.h - 4 };
+    const cy = this.pill(R, CREAM, CREAM_EDGE, 18);
+    this.iconText(R.x + w / 2, cy, w - 16, 26, (x, y) => this.spore(x, y, 26), s, 24);
   }
 
   private drawFlightStats(): void {
@@ -539,16 +598,16 @@ export class UiScene extends Phaser.Scene {
     // gain du lancer en direct (distance + rebonds, cf. launchGain) ; aucun au lancer du jour
     const b = this.gs.run.biome;
     const gain = this.gs.inDaily ? 0 : launchGain(Math.min(f.x, b.length), f.bounces, b.multiplier);
-    this.chunky({ x: F.x - 10, y: F.y + 3, w: gain > 0 ? 290 : 200, h: F.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
+    // aligné sur la piste (il dépassait à gauche) ; contenu centré sur la face, largeur bornée à la zone utile
+    const R = { x: F.x, y: F.y + 2, w: Math.min(this.L.safe.w, gain > 0 ? 284 : 194), h: F.h - 4 };
+    const cy = this.pill(R, CREAM, CREAM_EDGE, 18);
+    this.fit(this.txt(`${Math.min(f.x, b.length).toFixed(1)} m`, R.x + 14, cy, 26), 100);
+    this.ic('bounces', R.x + 130, cy, 30, () => I.bounces(this.g, (R.x + 130) * d, cy * d, 26 * d));
+    this.fit(this.txt(String(f.bounces), R.x + 150, cy, 24), 34);
     if (gain > 0) {
-      this.spore(F.x + 206, F.y + F.h / 2, 24);
-      this.txt(`+${i18n.formatInt(gain)}`, F.x + 222, F.y + F.h / 2, 22, 0, 0.5, '#2f7a2a');
+      this.spore(R.x + 204, cy, 24);
+      this.fit(this.txt(`+${i18n.formatInt(gain)}`, R.x + 220, cy, 22, 0, 0.5, '#2f7a2a'), R.w - 220 - 12);
     }
-    this.txt(`${Math.min(f.x, this.gs.run.biome.length).toFixed(1)} m`, F.x, F.y + F.h / 2, 26);
-    this.ic('bounces', F.x + 140, F.y + F.h / 2, 30, () =>
-      I.bounces(this.g, (F.x + 140) * d, (F.y + F.h / 2) * d, 26 * d),
-    );
-    this.txt(String(f.bounces), F.x + 160, F.y + F.h / 2, 24);
   }
 
   private drawObjectives(): void {
@@ -564,12 +623,21 @@ export class UiScene extends Phaser.Scene {
     this.L.objectives.forEach((R, i) => {
       const o = act[i];
       if (!o) return;
-      this.chunky({ x: R.x, y: R.y + 2, w: R.w, h: R.h - 8 }, CREAM, CREAM_EDGE, 1, 12, false);
+      const P = { x: R.x, y: R.y + 2, w: R.w, h: R.h - 4 };
+      const cy = this.pill(P, CREAM, CREAM_EDGE, 12);
       const narrow = R.w < 80;
-      this.objIcon(o.type, R.x + (narrow ? 13 : 20), R.y + R.h / 2 - 2, narrow ? 20 : 26);
-      const n = o.type === 'distance' ? `${o.target} m` : String(o.target);
-      const no = this.txt(n, R.x + (narrow ? 24 : 38), R.y + R.h / 2, 24);
-      this.fit(no, R.w - (narrow ? 28 : 42));
+      const is = narrow ? 20 : 26;
+      this.iconText(
+        P.x + P.w / 2,
+        cy,
+        P.w - (narrow ? 8 : 16),
+        is,
+        (x, y) => this.objIcon(o.type, x, y, is),
+        String(o.target),
+        narrow ? 22 : 24,
+        INK,
+        o.type === 'distance' ? 'm' : '',
+      );
     });
   }
 
@@ -687,17 +755,23 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const d = this.d;
     const row = b.x > a.x;
-    const R = row
-      ? { x: a.x, y: a.y + 2, w: b.x + b.w - a.x, h: a.h - 8 }
-      : { x: a.x, y: a.y + 2, w: a.w, h: 2 * a.h - 4 };
-    this.chunky(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.25), 1, 12, false);
-    const cy = row ? R.y + R.h / 2 : R.y + R.h / 4 + 2;
-    this.sunIc(R.x + 20, cy, 30, false, 4);
-    this.txt(`${di.used}/${DAILY_LAUNCHES}`, R.x + 38, cy, 22);
-    const fx = row ? R.x + R.w / 2 + 8 : R.x + 20;
-    const fy = row ? cy : R.y + (R.h * 3) / 4 - 2;
-    this.ic('flag', fx, fy, 24, () => I.flag(g, fx * d, fy * d, 22 * d, PAL.gold));
-    this.fit(this.txt(`${Math.round(di.best)} m`, fx + 16, fy, 20), R.x + R.w - fx - 20);
+    const R = row ? { x: a.x, y: a.y + 2, w: b.x + b.w - a.x, h: a.h - 4 } : { x: a.x, y: a.y + 2, w: a.w, h: 2 * a.h };
+    this.pill(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.25), 12);
+    // deux cellules (côte à côte en portrait, l'une sous l'autre en paysage), contenu centré dans chacune
+    const fh = R.h - 6;
+    const c1 = row ? { x: R.x + R.w / 4, y: R.y + fh / 2 } : { x: R.x + R.w / 2, y: R.y + fh / 4 + 2 };
+    const c2 = row ? { x: R.x + (R.w * 3) / 4, y: c1.y } : { x: c1.x, y: R.y + (fh * 3) / 4 - 2 };
+    const cw = (row ? R.w / 2 : R.w) - 10;
+    this.iconText(c1.x, c1.y, cw, 28, (x, y) => this.sunIc(x, y, 28, false, 4), `${di.used}/${DAILY_LAUNCHES}`, 22);
+    this.iconText(
+      c2.x,
+      c2.y,
+      cw,
+      22,
+      (x, y) => this.ic('flag', x, y, 24, () => I.flag(g, x * d, y * d, 22 * d, PAL.gold)),
+      `${Math.round(di.best)} m`,
+      20,
+    );
   }
 
   /** Bandeau de résultat : distance, rebonds, spores gagnées ; un toucher relance. */
@@ -845,7 +919,9 @@ export class UiScene extends Phaser.Scene {
       const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? 460 : 420);
       const eh = Math.min(this.L.cssH - 20, this.modal === 'end' ? 520 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
-    } else this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
+    } else if (this.modal === 'shop') this.panel = this.shopGeom().P;
+    else if (this.modal === 'pause') this.panel = this.pauseGeom().panel;
+    else this.panel = { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
     g.fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
     if (this.modal !== 'shop') {
@@ -898,10 +974,12 @@ export class UiScene extends Phaser.Scene {
   private shopGeom(): { P: Rect; rows: Rect[]; launch: Rect } {
     const L = this.L;
     const m = 10;
-    const cols = L.portrait || L.safe.w < 700 ? 1 : 2;
+    // 2 colonnes dès que l'écran est en paysage assez large : en 1 colonne, 740×360 débordait en bas
+    const cols = L.portrait || L.cssW < 600 ? 1 : 2;
     const w = Math.min(cols === 1 ? 440 : 880, L.cssW - 2 * m);
-    const head = 58;
-    const gap = 8;
+    // en-tête (spores + croix) : son relief ne touche plus la première carte
+    const head = 64;
+    const gap = 10;
     const launchH = 60;
     const nRows = 4 / cols;
     const avail = L.cssH - 2 * m;
@@ -954,11 +1032,11 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const { P, rows, launch } = this.shopGeom();
-    const pill = { x: P.x + 12, y: P.y + 6, w: Math.min(200, P.w - 90), h: 44 };
+    // pastille des spores à la largeur du nombre, icône + nombre centrés (comme dans le HUD)
+    const ss = i18n.formatInt(r.spores);
+    const pill = { x: P.x + 12, y: P.y + 6, w: Math.min(220, P.w - 90, 30 + 6 + this.textW(ss, 28) + 36), h: 44 };
     this.chunky(pill, 0xfff6e2, 0xd8c9a8, 1, 22);
-    this.spore(pill.x + 28, pill.y + 22, 30);
-    const so = this.txt(i18n.formatInt(r.spores), pill.x + 52, pill.y + 22, 28, 0, 0.5, INK);
-    this.fit(so, pill.w - 60);
+    this.iconText(pill.x + pill.w / 2, pill.y + 21, pill.w - 24, 30, (x, y) => this.spore(x, y, 30), ss, 28);
     // tant que les Ailes ne sont pas achetées, seule leur ligne s'achète (GDD 6.2) ; les autres restent visibles
     const locked0 = r.levels.flaps === 0;
     for (const [i, id] of UPGRADE_ORDER.entries()) {
@@ -1039,18 +1117,32 @@ export class UiScene extends Phaser.Scene {
       this.fit(uo, tw);
       if (price === null) {
         this.chunky(b, 0xffd84a, 0xd9a520);
-        this.ic('star', b.x + 24, b.y + b.h / 2, 28, () => I.star(g, (b.x + 24) * d, (b.y + b.h / 2) * d, 24 * d));
-        this.txt(t('shop.max'), b.x + 42, b.y + b.h / 2, 22);
+        this.iconText(
+          b.x + b.w / 2,
+          b.y + (b.h - 2) / 2,
+          b.w - 14,
+          26,
+          (x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)),
+          t('shop.max'),
+          22,
+        );
         continue;
       }
       this.zone(`buy:${id}`, b, () => this.buy(id));
       const pulse = afford ? 1 + 0.03 * Math.sin(time / 160) : 1;
       if (afford) this.chunky(b, 0xffd84a, 0xd9a520, pulse);
       else this.chunky(b, 0xd9d4cc, 0x9e978c);
-      const py = afford ? b.y + b.h / 2 : b.y + 22;
-      this.spore(b.x + 20, py, 22);
-      const po = this.txt(i18n.formatInt(price), b.x + 36, py, 24, 0, 0.5, afford ? INK : '#5e564e');
-      this.fit(po, b.w - 42);
+      const py = afford ? b.y + (b.h - 2) / 2 : b.y + 22;
+      this.iconText(
+        b.x + b.w / 2,
+        py,
+        b.w - 14,
+        22,
+        (x, y) => this.spore(x, y, 22),
+        i18n.formatInt(price),
+        24,
+        afford ? INK : '#5e564e',
+      );
       if (!afford) {
         // progression vers le prix (maquette M15) : la barre se remplit à mesure qu'on gagne des spores
         const k = Math.max(0, Math.min(1, r.spores / price));
@@ -1101,83 +1193,102 @@ export class UiScene extends Phaser.Scene {
     this.shopSel = id;
   }
 
+  private pauseGeom(): ReturnType<typeof pauseLayout> {
+    const L = this.L;
+    return pauseLayout(L.cssW, L.cssH, L.portrait, {
+      codeConfirm: this.pendingCode !== null,
+      eraseConfirm: this.erase !== 0,
+      warn: !this.gs.storageOk,
+    });
+  }
+
+  /**
+   * Pause : 6 lignes (musique, sons, langue, effets, code, effacer), 1 colonne en portrait, 2 en paysage.
+   * Chaque bouton fait la hauteur de sa ligne (48 + relief), avec un vrai espace entre deux lignes ;
+   * les libellés sont bornés par leurs boutons.
+   */
   private drawPause(time: number): void {
     const gs = this.gs;
-    const P = this.panel;
+    const G = this.pauseGeom();
+    const P = G.panel;
     const d = this.d;
     const g = this.g;
     const o = gs.options;
-    this.txt(t('ui.pause'), P.x + P.w / 2, P.y + 32, 26, 0.5, 0.5);
-    // lignes : musique, sons, langue, effets, code, effacer (+ alerte) ; elles se serrent si la place manque
-    const rows = 6 + (gs.storageOk ? 0 : 0.5) + (this.erase || this.pendingCode !== null ? 0.5 : 0);
-    const rowH = Math.max(46, Math.min(56, Math.floor((P.h - 66 - 72) / rows)));
-    const bh = rowH - 6;
-    let y = P.y + 66;
-    const lx = P.x + 20;
-    const rx = P.x + P.w - 20;
+    this.txt(t('ui.pause'), P.x + P.w / 2, G.titleY, 26, 0.5, 0.5);
+    const bh = PAUSE_BTN;
+    // bande de boutons : le bas de la ligne (une confirmation met son texte au-dessus)
+    const band = (R: Rect) => {
+      const y = R.y + R.h - bh - 8;
+      return { y, cy: y + (bh - 2) / 2 };
+    };
     const small = (s: string, r: Rect, act: () => void, id: string, on = false, danger = false) => {
       this.zone(id, r, act);
       this.button(r, false, danger ? 0xffe4e0 : on ? 0xfff3a0 : 0xffffff, 1);
-      this.txt(s, r.x + r.w / 2, r.y + r.h / 2, danger ? 15 : 18, 0.5, 0.5, danger ? '#a42a2a' : INK);
+      const so = this.txt(s, r.x + r.w / 2, r.y + (r.h - 2) / 2, danger ? 15 : 18, 0.5, 0.5, danger ? '#a42a2a' : INK);
+      this.fit(so, r.w - 12);
     };
-    const vol = (key: 'music' | 'sfx', label: string) => {
-      I.speaker(g, (lx + 14) * d, (y + rowH / 2) * d, 26 * d, key === 'music');
-      this.fit(this.txt(label, lx + 34, y + rowH / 2, this.L.portrait ? 15 : 17), rx - 172 - (lx + 34));
+    const label = (s: string, x: number, cy: number, maxW: number) =>
+      this.fit(this.txt(s, x, cy, this.L.portrait ? 16 : 17), maxW);
+    const note = (s: string, R: Rect) =>
+      this.fit(this.txt(s, R.x + R.w / 2, R.y + PAUSE_NOTE / 2, 15, 0.5, 0.5, '#9a2b2b'), R.w);
+    const vol = (R: Rect, key: 'music' | 'sfx', text: string) => {
+      const { y, cy } = band(R);
+      const rx = R.x + R.w;
+      const minus = { x: rx - 48 - 76 - 48, y, w: 48, h: bh };
+      I.speaker(g, (R.x + 13) * d, cy * d, 26 * d, key === 'music');
+      label(text, R.x + 32, cy, minus.x - 10 - (R.x + 32));
       const v = o[key];
-      small(
-        '−',
-        { x: rx - 166, y: y + 4, w: 48, h: bh },
-        () => gs.setOption({ [key]: Math.max(0, Math.round((v - VOL_STEP) * 10) / 10) }),
-        `${key}-`,
-      );
-      this.txt(`${Math.round(v * 100)} %`, rx - 83, y + rowH / 2, 24, 0.5, 0.5);
+      small('−', minus, () => gs.setOption({ [key]: Math.max(0, Math.round((v - VOL_STEP) * 10) / 10) }), `${key}-`);
+      this.txt(`${Math.round(v * 100)} %`, rx - 48 - 38, cy, 22, 0.5, 0.5);
       small(
         '+',
-        { x: rx - 48, y: y + 4, w: 48, h: bh },
+        { x: rx - 48, y, w: 48, h: bh },
         () => {
           gs.setOption({ [key]: Math.min(1, Math.round((v + VOL_STEP) * 10) / 10) });
           audio.play('uiTap');
         },
         `${key}+`,
       );
-      y += rowH;
     };
-    vol('music', t('options.musicVolume'));
-    vol('sfx', t('options.sfxVolume'));
+    const [rMusic, rSfx, rLang, rFx, rCode, rErase] = G.rows;
+    vol(rMusic, 'music', t('options.musicVolume'));
+    vol(rSfx, 'sfx', t('options.sfxVolume'));
     // langue : changement immédiat
-    this.txt(t('options.language'), lx, y + rowH / 2, 17);
-    small(
-      'FR',
-      { x: rx - 120, y: y + 4, w: 56, h: bh },
-      () => gs.setOption({ lang: 'fr' }),
-      'lang-fr',
-      i18n.lang === 'fr',
-    );
-    small(
-      'EN',
-      { x: rx - 56, y: y + 4, w: 56, h: bh },
-      () => gs.setOption({ lang: 'en' }),
-      'lang-en',
-      i18n.lang === 'en',
-    );
-    y += rowH;
-    this.fit(this.txt(t('options.reducedMotion'), lx, y + rowH / 2, 17), rx - 136 - lx);
-    const red = gs.reducedFx;
-    small(
-      t(red ? 'ui.on' : 'ui.off'),
-      { x: rx - 130, y: y + 4, w: 130, h: bh },
-      () => gs.setOption({ reducedFx: !red }),
-      'reduced',
-      red,
-    );
-    y += rowH;
+    {
+      const { y, cy } = band(rLang);
+      const rx = rLang.x + rLang.w;
+      label(t('options.language'), rLang.x, cy, rLang.w - 128 - 10);
+      small('FR', { x: rx - 120, y, w: 56, h: bh }, () => gs.setOption({ lang: 'fr' }), 'lang-fr', i18n.lang === 'fr');
+      small('EN', { x: rx - 56, y, w: 56, h: bh }, () => gs.setOption({ lang: 'en' }), 'lang-en', i18n.lang === 'en');
+    }
+    {
+      const { y, cy } = band(rFx);
+      const bw = 104;
+      const red = gs.reducedFx;
+      label(t('options.reducedMotion'), rFx.x, cy, rFx.w - bw - 14);
+      small(
+        t(red ? 'ui.on' : 'ui.off'),
+        { x: rFx.x + rFx.w - bw, y, w: bw, h: bh },
+        () => gs.setOption({ reducedFx: !red }),
+        'reduced',
+        red,
+      );
+    }
+    if (G.warn) note(t('save.warn'), G.warn);
     // code de sauvegarde : changer d'appareil, ou seule sauvegarde si le navigateur ne garde rien
     const msgOn = time - this.codeMsgAt < 2400;
+    const yesNo = (R: Rect, idp: string, no: () => void, yes: () => void) => {
+      const { y } = band(R);
+      const cx = R.x + R.w / 2;
+      small(t('ui.no'), { x: cx - 106, y, w: 100, h: bh }, no, `${idp}-no`);
+      small(t('ui.yes'), { x: cx + 6, y, w: 100, h: bh }, yes, `${idp}-yes`);
+    };
     if (this.pendingCode === null) {
-      const half = (P.w - 52) / 2;
+      const { y } = band(rCode);
+      const half = (rCode.w - 12) / 2;
       small(
         t(msgOn && this.codeMsg === 'copied' ? 'save.copied' : 'save.export'),
-        { x: lx, y: y + 4, w: half, h: bh },
+        { x: rCode.x, y, w: half, h: bh },
         () => this.copySaveCode(),
         'save-export',
         msgOn && this.codeMsg === 'copied',
@@ -1190,24 +1301,18 @@ export class UiScene extends Phaser.Scene {
               ? 'save.noStorage'
               : 'save.import',
         ),
-        { x: lx + half + 12, y: y + 4, w: half, h: bh },
+        { x: rCode.x + half + 12, y, w: half, h: bh },
         () => void this.askSaveCode(),
         'save-import',
       );
     } else {
-      this.txt(t('save.confirm'), P.x + P.w / 2, y + 12, 15, 0.5, 0.5, '#9a2b2b');
-      y += 26;
-      small(
-        t('ui.no'),
-        { x: P.x + P.w / 2 - 110, y: y + 4, w: 100, h: bh },
+      note(t('save.confirm'), rCode);
+      yesNo(
+        rCode,
+        'save',
         () => {
           this.pendingCode = null;
         },
-        'save-no',
-      );
-      small(
-        t('ui.yes'),
-        { x: P.x + P.w / 2 + 10, y: y + 4, w: 100, h: bh },
         () => {
           const code = this.pendingCode ?? '';
           this.pendingCode = null;
@@ -1217,20 +1322,14 @@ export class UiScene extends Phaser.Scene {
             this.codeMsgAt = this.time.now;
           }
         },
-        'save-yes',
       );
-    }
-    y += rowH;
-    if (!gs.storageOk) {
-      this.fit(this.txt(t('save.warn'), P.x + P.w / 2, y + 6, 14, 0.5, 0.5, '#9a2b2b'), P.w - 30);
-      y += 24;
     }
     // effacer : double confirmation
     if (this.erase === 0) {
       const msg = time - this.erasedAt < 2000 ? t('options.erased') : t('options.eraseSave');
       small(
         msg,
-        { x: lx, y: y + 4, w: P.w - 40, h: bh },
+        { x: rErase.x, y: band(rErase).y, w: rErase.w, h: bh },
         () => {
           this.erase = 1;
         },
@@ -1239,27 +1338,13 @@ export class UiScene extends Phaser.Scene {
         true,
       );
     } else {
-      this.txt(
-        t(this.erase === 1 ? 'options.eraseConfirm1' : 'options.eraseConfirm2'),
-        P.x + P.w / 2,
-        y + 12,
-        15,
-        0.5,
-        0.5,
-        '#9a2b2b',
-      );
-      y += 26;
-      small(
-        t('ui.no'),
-        { x: P.x + P.w / 2 - 110, y: y + 4, w: 100, h: bh },
+      note(t(this.erase === 1 ? 'options.eraseConfirm1' : 'options.eraseConfirm2'), rErase);
+      yesNo(
+        rErase,
+        'erase',
         () => {
           this.erase = 0;
         },
-        'erase-no',
-      );
-      small(
-        t('ui.yes'),
-        { x: P.x + P.w / 2 + 10, y: y + 4, w: 100, h: bh },
         () => {
           if (this.erase === 1) this.erase = 2;
           else {
@@ -1268,15 +1353,21 @@ export class UiScene extends Phaser.Scene {
             gs.eraseSave();
           }
         },
-        'erase-yes',
       );
     }
-    y += rowH;
-    const rr = { x: P.x + P.w / 2 - 100, y: Math.min(y + 8, P.y + P.h - 60), w: 200, h: 52 };
+    const rr = G.resume;
     this.zone('resume', rr, () => this.closeModal());
     this.button(rr, false, 0x7fd36a, 1);
-    this.ic('play', rr.x + 30, rr.y + rr.h / 2, 30, () => I.play(g, (rr.x + 30) * d, (rr.y + rr.h / 2) * d, 28 * d));
-    this.txt(t('ui.resume'), rr.x + 52, rr.y + rr.h / 2, 20);
+    const rcy = rr.y + (rr.h - 2) / 2;
+    this.iconText(
+      rr.x + rr.w / 2,
+      rcy,
+      rr.w - 24,
+      30,
+      (x, y) => this.ic('play', x, y, 30, () => I.play(g, x * d, y * d, 28 * d)),
+      t('ui.resume'),
+      20,
+    );
   }
 
   private copySaveCode(): void {
