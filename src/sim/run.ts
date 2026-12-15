@@ -71,6 +71,10 @@ export interface RunState {
   /** biome le plus loin ouvert */
   unlocked: BiomeId;
   others: Partial<Record<BiomeId, BiomeSlot>>;
+  /** fin du jeu (porte de la Grotte) : lancer et temps de jeu de la première fois (GDD 8.1) */
+  finished: Mark | null;
+  /** champignons plantés depuis le début (succès, bilan) */
+  planted: number;
   launches: number;
   spores: number;
   best: number;
@@ -101,6 +105,8 @@ export function newRun(biome: BiomeConfig): RunState {
     biomeLaunches: 0,
     unlocked: biome.id,
     others: {},
+    finished: null,
+    planted: 0,
     launches: 0,
     spores: 0,
     best: 0,
@@ -137,6 +143,36 @@ export function switchBiome(r: RunState, id: BiomeId): boolean {
   r.biomeLaunches = slot?.launches ?? 0;
   enterBiomeObjectives(r.objectives, objectiveEnv(r));
   return true;
+}
+
+/** Bilan de fin (GDD 8.1) : lancers, temps, plantés, plus gros champignon, meilleure série de rebonds. */
+export interface EndStats {
+  launches: number;
+  ms: number;
+  planted: number;
+  biggest: number;
+  bounces: number;
+  perfects: number;
+}
+
+export function endStats(r: RunState): EndStats {
+  let biggest = 0;
+  const gardens = [r.garden, ...Object.values(r.others).map((s) => s.garden)];
+  for (const g of gardens) for (const m of g.mushrooms) if (!m.wild) biggest = Math.max(biggest, m.mass);
+  let bounces = 0;
+  let perfects = 0;
+  for (const k of [1, 2, 3, 4] as BiomeId[]) {
+    bounces = Math.max(bounces, r.records[k].bounces);
+    perfects = Math.max(perfects, r.records[k].perfects);
+  }
+  return {
+    launches: r.finished?.launch ?? r.launches,
+    ms: r.finished?.ms ?? r.metrics.lastMs,
+    planted: r.planted,
+    biggest,
+    bounces,
+    perfects,
+  };
 }
 
 /** Porte d'un biome atteinte au moins une fois. */
@@ -221,6 +257,8 @@ export interface LaunchResult {
   relayLitNow: boolean;
   /** biome ouvert par ce lancer (première porte) */
   unlockedNow: BiomeId | null;
+  /** première sortie de la Grotte : la fin est jouée */
+  finishedNow: boolean;
   record: boolean;
   recordsBeaten: RecordKey[];
   completed: Array<ObjectiveChange & { reward: number }>;
@@ -256,7 +294,10 @@ export function endLaunch(
       inPond: (px) => inPond(b, px),
       forceFusion: r.firstFusionAt === null && r.launches === TUNING.fusionGuaranteeLaunch,
     });
-    if (plant.kind === 'planted') met.firstMushroom ??= mark();
+    if (plant.kind === 'planted') {
+      met.firstMushroom ??= mark();
+      r.planted++;
+    }
     if (plant.kind === 'grew' && r.firstFusionAt === null) {
       r.firstFusionAt = r.launches;
       met.firstFusion ??= mark();
@@ -284,6 +325,11 @@ export function endLaunch(
     doorGain = doorBonus(M);
     r.doorReached = true;
     met.door ??= mark();
+  }
+  let finishedNow = false;
+  if (door && b.id === LAST_BIOME && !r.finished) {
+    r.finished = mark();
+    finishedNow = true;
   }
   let unlockedNow: BiomeId | null = null;
   if (door && b.id === r.unlocked && b.id < LAST_BIOME) {
@@ -313,6 +359,7 @@ export function endLaunch(
     plant,
     relayLitNow,
     unlockedNow,
+    finishedNow,
     record,
     recordsBeaten,
     completed: obj.completed,

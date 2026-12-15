@@ -6,7 +6,8 @@ import { createFlight, makeContext, type SimEvent, simulateFlight, stepFlight } 
 import { createGarden } from '../../src/sim/garden';
 import { buildGardenView } from '../../src/sim/gardenView';
 import { deriveLoadout, NO_UPGRADES } from '../../src/sim/loadout';
-import { newRun, objectiveEnv, switchBiome } from '../../src/sim/run';
+import { endLaunch, endStats, newRun, objectiveEnv, switchBiome } from '../../src/sim/run';
+import { decodeSave, serialize } from '../../src/state/save';
 
 const lo0 = deriveLoadout(NO_UPGRADES);
 const ctxFor = (biome: typeof BIOME_3, slingX = 0) =>
@@ -106,5 +107,25 @@ describe('J4 — Grotte : voûte', () => {
     expect(switchBiome(r, 4)).toBe(true);
     expect(objectiveEnv(r).vaultCount).toBe(3);
     expect(r.objectives.active.some((a) => a?.type === 'vault' || a !== null)).toBe(true);
+  });
+});
+
+describe('J5 — fin du jeu', () => {
+  it('la porte de la Grotte joue la fin une seule fois, gardée par la sauvegarde', () => {
+    const r = newRun(BIOME_3);
+    r.unlocked = 4;
+    switchBiome(r, 4);
+    endLaunch(r, 30, false, 2, { nowMs: 60_000 });
+    const a = endLaunch(r, 245, true, 5, { nowMs: 120_000 });
+    expect(a.finishedNow).toBe(true);
+    expect(r.finished).toEqual({ launch: 2, ms: 120_000 });
+    expect(endLaunch(r, 245, true, 5).finishedNow).toBe(false);
+    const st = endStats(r);
+    expect(st.launches).toBe(2);
+    expect(st.planted).toBe(1);
+    expect(st.bounces).toBe(5);
+    const back = decodeSave(serialize(r)).run;
+    expect(back?.finished).toEqual({ launch: 2, ms: 120_000 });
+    expect(back?.planted).toBe(1);
   });
 });

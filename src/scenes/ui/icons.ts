@@ -467,3 +467,59 @@ export function biomeBadge(g: G, id: number, x: number, y: number, s: number, lo
     lock(g, x, y + r * 0.05, s * 0.5);
   }
 }
+
+/** Horloge (temps de jeu). */
+export function clock(g: G, x: number, y: number, s: number): void {
+  const lw = Math.max(1.5, s * 0.08);
+  g.fillStyle(0xffffff).fillCircle(x, y, s * 0.4);
+  g.lineStyle(lw, O).strokeCircle(x, y, s * 0.4);
+  g.lineStyle(lw, O)
+    .lineBetween(x, y, x, y - s * 0.26)
+    .lineBetween(x, y, x + s * 0.18, y + s * 0.08);
+  g.fillStyle(O).fillCircle(x, y, s * 0.05);
+}
+
+/** Arbre-champignon géant de la Clairière (`k` de 0 à 1 : croissance). */
+export function bigTree(g: G, x: number, y: number, s: number, k: number, time: number): void {
+  const e = 1 - (1 - k) ** 3;
+  // rayons dorés qui tournent lentement
+  const rays = 12;
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2 + time / 4000;
+    const r0 = s * 0.25;
+    const r1 = s * (0.42 + 0.04 * Math.sin(time / 300 + i));
+    g.fillStyle(PAL.gold, 0.18 * e).fillTriangle(
+      x + Math.cos(a - 0.08) * r0,
+      y - s * 0.3 + Math.sin(a - 0.08) * r0,
+      x + Math.cos(a + 0.08) * r0,
+      y - s * 0.3 + Math.sin(a + 0.08) * r0,
+      x + Math.cos(a) * r1,
+      y - s * 0.3 + Math.sin(a) * r1,
+    );
+  }
+  const h = s * 0.42 * e;
+  const sw = s * 0.16;
+  g.fillStyle(PAL.stem).fillRoundedRect(x - sw / 2, y - h, sw, h, sw * 0.3);
+  g.lineStyle(Math.max(2, s * 0.012), O).strokeRoundedRect(x - sw / 2, y - h, sw, h, sw * 0.3);
+  const cw = s * 0.62 * e;
+  const ch = s * 0.3 * e;
+  const cy = y - h + ch * 0.15;
+  g.fillStyle(PAL.tiers[3])
+    .slice(x, cy, cw / 2, Math.PI, 0, false)
+    .fillPath();
+  g.fillStyle(PAL.tiers[3]).fillEllipse(x, cy, cw, ch * 0.35);
+  g.lineStyle(Math.max(2, s * 0.014), O)
+    .slice(x, cy, cw / 2, Math.PI, 0, false)
+    .strokePath();
+  g.fillStyle(0xffffff, 0.35).fillEllipse(x - cw * 0.18, cy - cw * 0.3, cw * 0.22, cw * 0.1);
+  const dots = [
+    [-0.28, -0.12],
+    [0.0, -0.32],
+    [0.27, -0.14],
+    [-0.1, -0.2],
+    [0.14, -0.3],
+  ];
+  for (const [dx, dy] of dots) g.fillStyle(PAL.dot).fillCircle(x + dx * cw, cy + dy * cw, cw * 0.045);
+  // herbe au pied
+  g.fillStyle(PAL.grass).fillEllipse(x, y, s * 0.7, s * 0.08);
+}

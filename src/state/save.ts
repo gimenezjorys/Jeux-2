@@ -96,6 +96,8 @@ export interface SaveBodyV2 {
   unlocked?: BiomeId;
   biomeLaunches?: number;
   others?: Partial<Record<BiomeId, SavedSlot>>;
+  finished?: Mark | null;
+  planted?: number;
 }
 
 interface SavedSlot {
@@ -149,6 +151,8 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
     biome: r.biome.id,
     unlocked: r.unlocked,
     biomeLaunches: r.biomeLaunches,
+    finished: r.finished,
+    planted: r.planted,
     others: Object.fromEntries(
       Object.entries(r.others).map(([k, sl]) => [
         k,
@@ -248,6 +252,11 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
     r.garden.mushrooms = g.garden.mushrooms;
     r.garden.nextId = g.garden.nextId;
   } else fixed = true;
+
+  // fin du jeu et compteur de plantations (J5) : facultatifs
+  if (isObj(o.finished) && isInt(o.finished.launch, 1, 1e7) && isIn(o.finished.ms, 0, 1e12))
+    r.finished = { launch: o.finished.launch, ms: o.finished.ms };
+  r.planted = isInt(o.planted, 0, 1e7) ? o.planted : 0;
 
   // biomes (J2) : champs facultatifs
   r.unlocked = isBiome(o.unlocked) ? (Math.max(o.unlocked, r.biome.id) as BiomeId) : r.biome.id;

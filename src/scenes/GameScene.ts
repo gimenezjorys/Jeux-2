@@ -751,7 +751,8 @@ export class GameScene extends Phaser.Scene {
   private enterResult(now: number): void {
     this.phase = 'result';
     this.resultAt = now;
-    if (this.last?.door && this.last.doorGain > 0) this.ui.openDoor();
+    if (this.last?.finishedNow) this.ui.openEnd();
+    else if (this.last?.door && this.last.doorGain > 0) this.ui.openDoor();
   }
 
   /** Moment où une graine apparaît, pour qu'un sauvage pousse quand la caméra passe au-dessus. */
@@ -1546,6 +1547,7 @@ export class GameScene extends Phaser.Scene {
         return this.travel(id);
       },
       openMap: () => this.ui.openMap(),
+      openEnd: () => this.ui.openEnd(),
       /** donne des spores (tests de boutique) */
       give: (n: number) => {
         this.run.spores += n;

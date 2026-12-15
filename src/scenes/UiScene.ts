@@ -9,14 +9,14 @@ import { i18n, type StringKey, t } from '../i18n/i18n';
 import { mix, PAL } from '../render/palette';
 import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
-import { doorDone, loadoutOf, slingX } from '../sim/run';
+import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
 import { type HudLayout, hudLayout, inside, type Rect } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | 'map' | null;
+export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | null;
 
 interface Zone {
   id: string;
@@ -134,6 +134,14 @@ export class UiScene extends Phaser.Scene {
     this.openModal('map');
   }
 
+  /** Fin du jeu (GDD 8.1) : la Clairière, le bilan, partager. */
+  openEnd(): void {
+    this.copiedAt = -1e9;
+    this.openModal('end');
+    audio.play('door');
+  }
+  private copiedAt = -1e9;
+
   /** Titre du biome à l'arrivée (porte franchie ou carte). */
   private arrival: { id: BiomeId; at: number } | null = null;
   showArrival(id: BiomeId): void {
@@ -151,7 +159,7 @@ export class UiScene extends Phaser.Scene {
   closeModal(): void {
     if (!this.modal) return;
     if (this.modal === 'pause') this.gs.save();
-    const wasDoor = this.modal === 'door';
+    const wasDoor = this.modal === 'door' || this.modal === 'end';
     this.modal = null;
     this.focus = -1;
     this.blockUntil = this.time.now + 150;
@@ -638,7 +646,11 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const LP = this.L.panel;
     const h = Math.min(LP.h, this.modal === 'door' ? 400 : this.modal === 'map' ? 420 : LP.h);
-    this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
+    if (this.modal === 'end') {
+      const ew = Math.min(this.L.cssW - 20, 460);
+      const eh = Math.min(this.L.cssH - 20, 520);
+      this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
+    } else this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
     g.fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
     if (this.modal !== 'shop') {
@@ -648,6 +660,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'pause') this.drawPause(time);
     else if (this.modal === 'door') this.drawDoorPanel(time);
     else if (this.modal === 'map') this.drawMap(time);
+    else if (this.modal === 'end') this.drawEnd(time);
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f)
@@ -1076,8 +1089,8 @@ export class UiScene extends Phaser.Scene {
     ids.forEach((id, i) => {
       const y = top + i * rowH;
       const R = { x: P.x + 14, y, w: P.w - 28, h: rowH - 8 };
-      const exists = id <= LAST_BIOME;
-      const open = exists && id <= r.unlocked;
+      const exists = id <= LAST_BIOME || id === 5;
+      const open = id === 5 ? !!r.finished : exists && id <= r.unlocked;
       const here = id === r.biome.id;
       const cy = R.y + R.h / 2;
       if (here) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
@@ -1091,9 +1104,17 @@ export class UiScene extends Phaser.Scene {
       let sub: string;
       if (!exists) sub = t('map.soon');
       else if (!open) sub = t('map.locked');
+      else if (id === 5) sub = t('end.phrase');
       else if (here) sub = t('map.here');
       else sub = `${Math.round(r.others[id as BiomeId]?.best ?? 0)} / ${biomeOf(id as BiomeId).length} m`;
       this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
+      if (open && id === 5) {
+        const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
+        this.button(br, false, PAL.gold, 1);
+        this.ic('star', br.x + 22, br.y + 22, 28, () => I.star(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
+        this.zone('end', R, () => this.openEnd());
+        return;
+      }
       if (open) {
         // porte franchie : étoile ; sinon multiplicateur de spores
         if (doorDone(r, id as BiomeId))
@@ -1107,6 +1128,85 @@ export class UiScene extends Phaser.Scene {
         this.zone(`go:${id}`, R, () => this.travel(id as BiomeId));
       }
     });
+  }
+
+  /** Fin : arbre-champignon qui pousse, bilan en icônes et nombres, partager, continuer. */
+  private drawEnd(time: number): void {
+    const gs = this.gs;
+    const P = this.panel;
+    const d = this.d;
+    const g = this.g;
+    const age = time - this.openedAt;
+    const cx = P.x + P.w / 2;
+    // ciel doré de la Clairière
+    g.fillGradientStyle(0xffe9a8, 0xffe9a8, 0xbff0c8, 0xbff0c8, 1).fillRoundedRect(
+      (P.x + 6) * d,
+      (P.y + 6) * d,
+      (P.w - 12) * d,
+      210 * d,
+      18 * d,
+    );
+    const k = Math.min(1, age / 1400);
+    I.bigTree(g, cx * d, (P.y + 202) * d, 240 * d, k, time);
+    // spores qui montent
+    for (let i = 0; i < 14; i++) {
+      const u = (((time / 2600 + i / 14) % 1) + 1) % 1;
+      const x = P.x + 30 + ((i * 97) % (P.w - 60));
+      const y = P.y + 200 - u * 180;
+      g.fillStyle(PAL.spore, 0.9 * (1 - u) * k).fillCircle(x * d, y * d, (3 + (i % 3)) * d);
+    }
+    this.txt(t('biome.5'), cx, P.y + 236, 28, 0.5, 0.5);
+    this.fit(this.txt(t('end.phrase'), cx, P.y + 266, 17, 0.5, 0.5, '#5a4a60'), P.w - 30);
+    const st = endStats(gs.run);
+    const cells: Array<[(x: number, y: number) => void, string]> = [
+      [(x, y) => void (this.img('seed', x, y, 32) || I.seed(g, x * d, y * d, 28 * d)), i18n.formatInt(st.launches)],
+      [(x, y) => I.clock(g, x * d, y * d, 30 * d), t('unit.min', { n: Math.max(1, Math.round(st.ms / 60000)) })],
+      [(x, y) => I.mushroom(g, x * d, y * d, 30 * d, PAL.tiers[0], 2), i18n.formatInt(st.planted)],
+      [(x, y) => this.ic('bounces', x, y, 30, () => I.bounces(g, x * d, y * d, 26 * d)), String(st.bounces)],
+      [(x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)), String(st.perfects)],
+      [(x, y) => I.mushroom(g, x * d, y * d, 30 * d, PAL.tiers[3], 4), `×${st.biggest}`],
+    ];
+    const colW = (P.w - 40) / 2;
+    cells.forEach(([icon, v], i) => {
+      const x = P.x + 20 + (i % 2) * colW + 26;
+      const y = P.y + 304 + Math.floor(i / 2) * 42;
+      icon(x, y);
+      this.txt(v, x + 24, y, 22);
+    });
+    if (age < 1500) return;
+    const by = Math.min(P.y + P.h - 70, P.y + 304 + 3 * 42 + 8);
+    const bw = Math.min(180, (P.w - 50) / 2);
+    const share = { x: cx - bw - 6, y: by, w: bw, h: 56 };
+    const cont = { x: cx + 6, y: by, w: bw, h: 56 };
+    this.zone('share', share, () => this.share());
+    this.button(share, false, 0x9fe0ff, 1);
+    const copied = time - this.copiedAt < 1800;
+    this.fit(
+      this.txt(copied ? t('end.copied') : t('end.share'), share.x + share.w / 2, share.y + share.h / 2, 19, 0.5, 0.5),
+      bw - 16,
+    );
+    this.zone('continue', cont, () => this.closeModal());
+    this.button(cont, false, 0x7fd36a, 1, 1 + 0.05 * Math.sin(time / 200));
+    this.ic('play', cont.x + cont.w / 2, cont.y + cont.h / 2, 34, () =>
+      I.play(g, (cont.x + cont.w / 2) * d, (cont.y + cont.h / 2) * d, 32 * d),
+    );
+  }
+
+  /** Texte court copié dans le presse-papiers (GDD 8.1). « Copié ! » seulement si la copie a réussi. */
+  private share(): void {
+    const st = endStats(this.gs.run);
+    const text = t('end.shareText', { n: st.launches, t: Math.max(1, Math.round(st.ms / 60000)) });
+    audio.play('uiTap');
+    try {
+      void navigator.clipboard
+        ?.writeText(text)
+        .then(() => {
+          this.copiedAt = this.time.now;
+        })
+        .catch(() => undefined);
+    } catch {
+      /* presse-papiers refusé (iframe) : rien n'est affiché comme copié */
+    }
   }
 
   /** Arrivée dans un biome : nom et multiplicateur de spores, 2,6 s en haut de l'écran. */
