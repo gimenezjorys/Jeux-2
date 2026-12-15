@@ -1193,6 +1193,16 @@ export class GameScene extends Phaser.Scene {
           // l'anneau éclate en or sur le point de contact
           this.juice.ring(this.landX, this.landY, 18, 46, 260, PAL.gold, 7);
           this.juice.ring(this.landX, this.landY, 8, 30, 200, PAL.air, 4);
+        } else if (e.t === 'good') {
+          // « bon » : la série tient, en plus discret que le parfait (anneau clair, note douce)
+          const gx = e.late ? f.x : this.landX;
+          const gy = e.late ? f.y : this.landY;
+          this.juice.ring(gx, gy, 10, 30, 220, PAL.air, 4);
+          audio.play('sporeTick', { index: 0 });
+          if (e.late) {
+            this.chain.n = e.streak;
+            this.chain.at = time;
+          }
         } else if (e.t === 'tapIgnored' && !this.prev.perfectArmed) this.onMiss(capAhead, sinceBounce, time);
       }
       this.simEvents.length = 0;
@@ -1763,7 +1773,10 @@ export class GameScene extends Phaser.Scene {
       .setVisible(true)
       .setText(`×${n}`)
       .setScale(d * pop * grow)
-      .setPosition(Math.min(sxp + wr * ppm + 6 * d, this.scale.width - this.chainText.width * d * grow * pop - 8 * d), syp);
+      .setPosition(
+        Math.min(sxp + wr * ppm + 6 * d, this.scale.width - this.chainText.width * d * grow * pop - 8 * d),
+        syp,
+      );
   }
 
   /** Jauges de tirage et de visée (nombres seulement). */

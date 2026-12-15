@@ -8,6 +8,7 @@ export interface DerivedLoadout {
   vMax: number;
   flapsMax: number;
   perfectWindowTicks: number;
+  goodTicks: number;
   springBonus: number;
   wideCapK: number;
   wideCapLevel: number;
@@ -18,6 +19,7 @@ export function deriveLoadout(lv: Levels): DerivedLoadout {
     vMax: TUNING.vMax,
     flapsMax: lv.flaps,
     perfectWindowTicks: Math.round((TUNING.perfectWindow + TUNING.perfectWindowPerTempo * lv.tempo) * 120),
+    goodTicks: Math.round(TUNING.goodWindow * 120),
     springBonus: TUNING.springPerLevel * lv.spring,
     wideCapK: 1 + TUNING.wideCapPerLevel * lv.wideCap,
     wideCapLevel: lv.wideCap,

@@ -766,6 +766,10 @@ ou un deuxième timing que « toucher au contact ».
 ### 17.1 Ce qui est décidé
 1. **Série de parfaits** (vague 1, en cours) : chaque parfait de suite rend le suivant plus fort et **pousse en avant**.
    Contacts à 3 issues : **+1** (parfait), **garde** (« bon » : juste hors fenêtre, la série reste sans monter), **casse** (raté).
+   **Fait (15/12/2026)** : gain +0,05 par cran (4 crans), poussée vx ≥ 6,5 + 0,25 × cran au centre et à l'avant du chapeau
+   (décalage ≥ −0,3 ; l'arrière renvoie toujours haut) ; palier « bon » = 0,08 s au-delà de la fenêtre du parfait, ou 0,08 s
+   après le contact (la série perdue est rendue) — seulement quand une série est en cours. [SIM 120 parties] fin du jeu :
+   robot moyen 43,5 min, robot bon 29,2 min (cibles 45–60 / 30–45 : un peu court, à recaler avec la vague 3 qui ajoute des spores).
    Son : gamme pentatonique qui monte d'une note par parfait ; arrêt sur image ~45 ms au parfait seulement.
 2. **Interface au style du jeu** (vague 2) : kit M35 (bois, champignons, crème), nouvelle spore, pause avec curseurs et interrupteurs.
 3. **Ciel habité** (vague 3) :

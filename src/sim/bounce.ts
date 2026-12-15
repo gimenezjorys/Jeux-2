@@ -44,9 +44,17 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
     k = Math.min(s.streak - 1, T.perfectStreakCap);
     vn2 *= T.perfectGain + T.perfectStreakStep * k;
     s.perfectArmed = false;
+    s.goodArmed = false;
     s.perfects++;
     if (s.flapsLeft < s.flapCap) s.flapsLeft++;
-  } else s.streak = 0;
+    s.lostStreak = 0;
+  } else if (s.goodArmed) {
+    s.goodArmed = false; // « bon » : la série reste, sans monter
+  } else {
+    s.lostStreak = s.streak;
+    s.streak = 0;
+    s.lastBounceTick = s.tick;
+  }
   if (vn2 > T.vOutCap) vn2 = T.vOutCap;
   vt *= T.restT;
   s.vx = Math.min(T.vxMax, Math.max(T.vxMin, vt * cs + vn2 * sn));

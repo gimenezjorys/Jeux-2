@@ -18,6 +18,8 @@ export const TUNING = {
   perfectWindow: 0.1,
   perfectWindowPerTempo: 0.02,
   perfectGain: 1.15,
+  /** palier « bon » : un toucher manqué de peu (avant la fenêtre, ou juste après le contact) garde la série sans l'augmenter */
+  goodWindow: 0.08,
   /** série de parfaits : + gain normal par cran au-delà du 1er parfait, crans comptés au plus */
   perfectStreakStep: 0.05,
   perfectStreakCap: 4,

@@ -27,6 +27,8 @@ export type FlightPhase = 'flying' | 'crashed' | 'door';
 export type SimEvent =
   | { t: 'flap' }
   | { t: 'perfectArmed' }
+  /** « bon » : armé avant le contact (late=false) ou série rendue juste après (late=true) */
+  | { t: 'good'; late: boolean; streak: number }
   | { t: 'tapIgnored' }
   | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean; streak: number }
   | { t: 'bubble'; index: number }
@@ -49,6 +51,11 @@ export class FlightState {
   perfects = 0;
   /** rebonds parfaits consécutifs dans ce lancer (0 après un rebond non parfait) */
   streak = 0;
+  /** toucher « bon » armé : le prochain rebond garde la série */
+  goodArmed = false;
+  /** série perdue au dernier rebond, rendable pendant goodTicks */
+  lostStreak = 0;
+  lastBounceTick = -1000;
   flapsUsed = 0;
   bubblesMask = 0;
   /** zones de vent arrière traversées en altitude (bit = indice de zone) */
@@ -69,6 +76,9 @@ export class FlightState {
     this.bounces = o.bounces;
     this.perfects = o.perfects;
     this.streak = o.streak;
+    this.goodArmed = o.goodArmed;
+    this.lostStreak = o.lostStreak;
+    this.lastBounceTick = o.lastBounceTick;
     this.flapsUsed = o.flapsUsed;
     this.bubblesMask = o.bubblesMask;
     this.windMask = o.windMask;
@@ -104,6 +114,9 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.bounces = 0;
   s.perfects = 0;
   s.streak = 0;
+  s.goodArmed = false;
+  s.lostStreak = 0;
+  s.lastBounceTick = -1000;
   s.flapsUsed = 0;
   s.bubblesMask = 0;
   s.windMask = 0;
@@ -208,6 +221,18 @@ export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]):
   if (bounceWithin(s, ctx, ctx.loadout.perfectWindowTicks)) {
     s.perfectArmed = true;
     out.push({ t: 'perfectArmed' });
+    return;
+  }
+  const L = ctx.loadout;
+  if (s.streak > 0 && !s.goodArmed && bounceWithin(s, ctx, L.perfectWindowTicks + L.goodTicks)) {
+    s.goodArmed = true;
+    out.push({ t: 'good', late: false, streak: s.streak });
+    return;
+  }
+  if (s.lostStreak > 0 && s.tick - s.lastBounceTick <= L.goodTicks) {
+    s.streak = s.lostStreak;
+    s.lostStreak = 0;
+    out.push({ t: 'good', late: true, streak: s.streak });
     return;
   }
   if (s.flapsLeft > 0 && !s.flapUsedSinceBounce) {

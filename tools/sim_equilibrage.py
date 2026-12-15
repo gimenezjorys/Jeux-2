@@ -49,6 +49,7 @@ P = dict(
     FJ=6.5, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
     PARF_W=0.10, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
+    BON_W=0.08,                      # palier « bon » : marge après la fenêtre du parfait, et après le contact
     PARF_VX=6.5, PARF_DVX=0.25, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
@@ -301,14 +302,14 @@ def view(P, g, lv):
 #                 9 indice du dernier chapeau, 10 décalage s, 11 tick à partir duquel un battement est permis (0 après un contact, BIG après un battement), 12 contacts plafond,
 #                 13 rebond parfait armé, 14 rebonds parfaits, 15 x du dernier contact, 16 plafond du stock (max + 1),
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact,
-#                 19 série de rebonds parfaits consécutifs]
+#                 19 série de rebonds parfaits consécutifs, 20 « bon » armé, 21 série perdue au dernier rebond, 22 tick de ce rebond]
 # ----------------------------------------------------------------------------
 def new_state(P, lv, x0, ang, pw):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
     f0 = P['BATT0'] + lv['battements']
     return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
-            0, 0, x0, f0 + 1, 0, 0, 0]
+            0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000]
 
 
 def advance(P, S, V, B, stop):
@@ -447,11 +448,13 @@ def advance(P, S, V, B, stop):
                     parf = S[13]
                     if parf:                          # D1 : rebond parfait, plus fort en série
                         S[19] += 1; ks = min(S[19] - 1, P['PARF_NMAX'])
-                        vn2 *= P['PARF_K'] + P['PARF_DK'] * ks; S[13] = 0; S[14] += 1
+                        vn2 *= P['PARF_K'] + P['PARF_DK'] * ks; S[13] = 0; S[14] += 1; S[20] = 0; S[21] = 0
                         if flaps < S[16]:
                             flaps += 1
+                    elif S[20]:                       # « bon » armé : la série reste, sans monter
+                        S[20] = 0
                     else:
-                        S[19] = 0
+                        S[21] = S[19]; S[19] = 0; S[22] = tick
                     if vn2 > P['VPLAF']:
                         vn2 = P['VPLAF']
                     vt *= P['KT']
@@ -528,7 +531,9 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None):
     S = new_state(P, lv, x0, ang, pw)
     Wt = int(round((P['PARF_W'] + P['PARF_DW'] * lv['tempo']) / DT))
     p_parf = bot['p_parf']
+    Gt = int(round(P['BON_W'] / DT))
     forced = -1
+    late_good = False
     while True:
         T = S[:]
         ev0 = advance(P, T, V, B, BIG)
@@ -543,9 +548,14 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None):
                 if p_parf > 0.0 and ((rng.random() < p_parf) if noisy else p_parf >= 0.5):
                     tp = tc - Wt // 2 + (int(tgauss(rng, bot['sig_tap']) / DT) if noisy else 0)
                     if tp >= tc:
-                        forced = tp               # trop tard
+                        if S[19] > 0 and tp - tc <= Gt:
+                            late_good = True      # juste après le contact : « bon », la série est rendue
+                        else:
+                            forced = tp           # trop tard
                     elif max(tp, S[4] + 1) >= tc - Wt:
                         S[13] = 1                 # dans la fenêtre : rebond parfait
+                    elif S[19] > 0 and max(tp, S[4] + 1) >= tc - Wt - Gt:
+                        S[20] = 1                 # un peu trop tôt : « bon »
                     elif S[5] > 0 and tp >= max(S[4] + 1, S[11]):
                         ft = tp                   # trop tôt : battement involontaire
             elif ev0 != DOOR:
@@ -559,6 +569,10 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None):
             J.append((S[0] - S[15], S[18], S[15] == x0))
         S[15] = S[0]; S[18] = 0
         if ev == BOUNCE:
+            if late_good:
+                late_good = False
+                if S[21] > 0:
+                    S[19] = S[21]; S[21] = 0
             continue
         return (S[0], S[4] * DT, S[7], ev == DOOR, S[12], S[14], bin(S[8]).count('1'), bin(S[17]).count('1'))
 
