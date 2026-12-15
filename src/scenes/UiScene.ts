@@ -256,6 +256,19 @@ export class UiScene extends Phaser.Scene {
         .strokeRoundedRect(cx - w / 2 - 5 * d, cy - h / 2 - 5 * d, w + 10 * d, h + 10 * d, 18 * d);
   }
 
+  /** Bouton « en relief » (maquette M15) : tranche plus foncée dessous, face, contour épais. */
+  private chunky(r: Rect, face: number, edge: number, scale = 1): void {
+    const d = this.d;
+    const w = r.w * scale;
+    const h = r.h * scale;
+    const x = (r.x + (r.w - w) / 2) * d;
+    const y = (r.y + (r.h - h) / 2) * d;
+    const g = this.g;
+    g.fillStyle(edge, 1).fillRoundedRect(x, y + 4 * d, w * d, h * d, 14 * d);
+    g.fillStyle(face, 1).fillRoundedRect(x, y, w * d, (h - 2) * d, 14 * d);
+    g.lineStyle(3 * d, PAL.outline).strokeRoundedRect(x, y, w * d, (h + 4) * d, 14 * d);
+  }
+
   // ---------- mini-piste ----------
   private drawTrack(time: number): void {
     const gs = this.gs;
@@ -536,7 +549,9 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     const r = { x: P.x + P.w - 56, y: P.y + 8, w: 48, h: 48 };
     this.zone('close', r, () => this.closeModal());
-    I.close(this.g, (r.x + 24) * this.d, (r.y + 24) * this.d, 30 * this.d);
+    this.g.fillStyle(0xf06a5a, 1).fillCircle((r.x + 24) * this.d, (r.y + 24) * this.d, 22 * this.d);
+    this.g.lineStyle(3 * this.d, PAL.outline).strokeCircle((r.x + 24) * this.d, (r.y + 24) * this.d, 22 * this.d);
+    I.close(this.g, (r.x + 24) * this.d, (r.y + 24) * this.d, 24 * this.d);
   }
 
   /**
@@ -619,11 +634,13 @@ export class UiScene extends Phaser.Scene {
       const bump = this.cardFx?.ok && fx < 300 ? 1 + 0.04 * Math.sin((Math.PI * fx) / 300) : 1;
       const cr = { ...rr, x: rr.x + shake };
       if (!locked) this.zone(`card:${id}`, rr, () => this.selectCard(id));
-      this.button(cr, false, locked ? 0xece6dc : afford ? 0xfff8dc : 0xffffff, 1, bump);
+      this.button(cr, false, locked ? 0xece6dc : 0xfffaf0, 1, bump);
       // zone 1 : icône
       const ix = cr.x + 34;
       const iy = cr.y + cr.h / 2;
-      I.upgrade(g, id, ix * d, iy * d, 46 * d);
+      g.fillStyle(locked ? 0xd8d2c8 : 0x9adf6a, 1).fillCircle(ix * d, iy * d, 28 * d);
+      g.lineStyle(3 * d, PAL.outline).strokeCircle(ix * d, iy * d, 28 * d);
+      I.upgrade(g, id, ix * d, iy * d, 40 * d);
       if (locked) {
         g.fillStyle(0xece6dc, 0.55).fillCircle(ix * d, iy * d, 27 * d);
         I.lock(g, (ix + 13) * d, (iy + 13) * d, 24 * d);
@@ -639,18 +656,26 @@ export class UiScene extends Phaser.Scene {
       const nameO = this.txt(this.upName(id), tx, top, 19, 0, 0.5, ink);
       const lvO = this.txt(t('shop.level', { a: lv, b: max }), tx + tw, top, 15, 1, 0.5, '#5a4a68');
       this.fit(nameO, tw - (lvO ? lvO.width / d : 40) - 6);
-      // barre de niveau en segments
+      // niveau : pastilles jaunes (≤ 8 niveaux) ou barre en segments (Chapeau large, 16)
       const by = cr.y + cr.h * 0.42;
       const segW = tw / max;
       for (let k = 0; k < max; k++) {
         const on = k < lv;
-        g.fillStyle(on ? (lv >= max ? PAL.gold : 0x5cbf4a) : 0xe4ddd2, 1).fillRoundedRect(
-          (tx + k * segW + 1) * d,
-          (by - 4) * d,
-          Math.max(1, segW - 2) * d,
-          8 * d,
-          3 * d,
-        );
+        const col = on ? PAL.gold : 0xe8e1d6;
+        if (max <= 8) {
+          const rad = Math.min(7, segW / 2 - 1.5);
+          const cx = tx + k * segW + rad + 1;
+          g.fillStyle(col, 1).fillCircle(cx * d, by * d, rad * d);
+          g.lineStyle(2 * d, PAL.outline, on ? 1 : 0.35).strokeCircle(cx * d, by * d, rad * d);
+        } else {
+          g.fillStyle(col, 1).fillRoundedRect(
+            (tx + k * segW + 1) * d,
+            (by - 4) * d,
+            Math.max(1, segW - 2) * d,
+            8 * d,
+            3 * d,
+          );
+        }
       }
       if (locked) {
         const o = this.txt(t('shop.locked'), tx, cr.y + cr.h * 0.7, 15, 0, 0.5, '#7a6a5a');
@@ -671,46 +696,37 @@ export class UiScene extends Phaser.Scene {
       );
       this.fit(uo, tw);
       if (price === null) {
-        this.button(b, false, 0xd8f5c8, 1);
-        I.star(g, (b.x + 26) * d, (b.y + b.h / 2) * d, 26 * d);
-        this.txt(t('shop.max'), b.x + 46, b.y + b.h / 2, 22);
+        this.chunky(b, 0xffd84a, 0xd9a520);
+        I.star(g, (b.x + 24) * d, (b.y + b.h / 2) * d, 24 * d);
+        this.txt(t('shop.max'), b.x + 42, b.y + b.h / 2, 22);
         continue;
       }
       this.zone(`buy:${id}`, b, () => this.buy(id));
       const pulse = afford ? 1 + 0.03 * Math.sin(time / 160) : 1;
-      this.button(b, false, afford ? 0xffd84a : 0xe8e4de, 1, pulse);
-      if (!afford) {
-        // progression vers le prix : le bouton se remplit à mesure qu'on gagne des spores
-        const k = Math.max(0, Math.min(1, r.spores / price));
-        g.fillStyle(0xffe9a0, 1).fillRoundedRect(
-          (b.x + 3) * d,
-          (b.y + 3) * d,
-          (b.w - 6) * k * d,
-          (b.h - 6) * d,
-          11 * d,
-        );
-        g.lineStyle(3 * d, PAL.outline).strokeRoundedRect(b.x * d, b.y * d, b.w * d, b.h * d, 14 * d);
-      }
+      if (afford) this.chunky(b, 0xffd84a, 0xd9a520, pulse);
+      else this.chunky(b, 0xd9d4cc, 0x9e978c);
       const py = afford ? b.y + b.h / 2 : b.y + 22;
       I.spore(g, (b.x + 20) * d, py * d, 22 * d);
-      const po = this.txt(i18n.formatInt(price), b.x + 36, py, 24, 0, 0.5, afford ? INK : '#6a6058');
+      const po = this.txt(i18n.formatInt(price), b.x + 36, py, 24, 0, 0.5, afford ? INK : '#5e564e');
       this.fit(po, b.w - 42);
       if (!afford) {
-        const mo = this.txt(
-          t('shop.missing', { n: i18n.formatInt(price - r.spores) }),
-          b.x + b.w / 2,
-          b.y + 46,
-          13,
-          0.5,
-          0.5,
-          '#8a3a3a',
-        );
-        this.fit(mo, b.w - 10);
+        // progression vers le prix (maquette M15) : la barre se remplit à mesure qu'on gagne des spores
+        const k = Math.max(0, Math.min(1, r.spores / price));
+        const bar = { x: b.x + 10, y: b.y + 42, w: b.w - 20, h: 10 };
+        g.fillStyle(0x4a3f52, 1).fillRoundedRect(bar.x * d, bar.y * d, bar.w * d, bar.h * d, 5 * d);
+        if (k > 0)
+          g.fillStyle(PAL.gold, 1).fillRoundedRect(
+            bar.x * d,
+            bar.y * d,
+            Math.max(bar.h, bar.w * k) * d,
+            bar.h * d,
+            5 * d,
+          );
       }
     }
     // relancer : toujours là, même sans achat
     this.zone('launch', launch, () => this.closeModal());
-    this.button(launch, false, 0x7fd36a, 1);
+    this.chunky(launch, 0x7fd36a, 0x3f9a3a);
     const lo = this.txt(t('shop.relaunch'), launch.x + launch.w / 2, launch.y + launch.h / 2, 26, 0.5, 0.5);
     this.fit(lo, launch.w - 20);
     this.closeButton();

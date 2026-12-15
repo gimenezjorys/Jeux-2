@@ -22,4 +22,4 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M12 Même étude, triangulation | Gemini (Deep Research) | reçue (_external/M12_gemini_boutique.md) |
 | M13 Critique à froid de 8 captures | ChatGPT avec images | reçue (_external/M13_chatgpt_critique.md) |
 | M14 Rétention et méta des jeux web à lancers | Grok (DeepSearch) | reçue (_external/M14_grok_retention.md) |
-| M15 Maquette visuelle de la boutique (maquette seulement, jamais dans le jeu) | ChatGPT (image) | envoyée |
+| M15 Maquette visuelle de la boutique (maquette seulement, jamais dans le jeu) | ChatGPT (image) | reçue (_external/M15_maquette_boutique_chatgpt.png) |
