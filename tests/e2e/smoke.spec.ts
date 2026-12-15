@@ -54,6 +54,8 @@ type Hook = {
   enterDaily(): boolean;
   openMap(): void;
   setClock(ms: number): void;
+  saveCode(): string;
+  applySaveCode(code: string): string;
 };
 declare global {
   interface Window {
@@ -544,5 +546,24 @@ test('Succès : première pousse annoncée, écran Records depuis la carte', asy
   await page.reload();
   await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
   expect((await page.evaluate(() => window.__boingarden.state())).achievements).toContain(first);
+  expect(errors).toEqual([]);
+});
+
+test('Code de sauvegarde : copier, effacer, coller rend la même partie', async ({ page }) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.finishAt(30, false));
+  await waitPhase(page, 'result');
+  await page.evaluate(() => window.__boingarden.give(500));
+  const before = await st(page);
+  const code = await page.evaluate(() => window.__boingarden.saveCode());
+  expect(code.startsWith('BG1.')).toBe(true);
+  await page.evaluate(() => window.__boingarden.reset());
+  expect((await st(page)).spores).toBe(0);
+  expect(await page.evaluate(() => window.__boingarden.applySaveCode('BG1.abimé'))).toBe('bad');
+  await Promise.all([page.waitForEvent('load'), page.evaluate((c) => window.__boingarden.applySaveCode(c), code)]);
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  const after = await st(page);
+  expect(after.spores).toBe(before.spores);
+  expect(after.launches).toBe(before.launches);
   expect(errors).toEqual([]);
 });

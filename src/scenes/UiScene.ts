@@ -71,6 +71,10 @@ export class UiScene extends Phaser.Scene {
   private trackX0 = 0;
   private erase = 0;
   private erasedAt = -1e9;
+  /** code de sauvegarde collé, en attente de confirmation */
+  private pendingCode: string | null = null;
+  private codeMsg: 'copied' | 'bad' | 'noStorage' | 'shown' = 'copied';
+  private codeMsgAt = -1e9;
   private openedAt = 0;
   private cardFx: { id: UpgradeId; ok: boolean; at: number } | null = null;
   /** carte dont l'aperçu est montré */
@@ -330,8 +334,11 @@ export class UiScene extends Phaser.Scene {
 
   /** Soleil levant du lancer du jour (M25), sinon dessin. `dy` : décalage du dessin de secours. */
   private sunIc(x: number, y: number, s: number, locked = false, dy = 0): void {
-    if (!this.img('sunrise', x, y, s * 1.15, locked))
+    if (!this.img('sunrise', x, y, s * 1.15, locked)) {
       I.daily(this.g, x * this.d, (y + dy) * this.d, s * this.d, locked);
+      return;
+    }
+    if (locked) I.lock(this.gTop, (x + s * 0.3) * this.d, (y + s * 0.3) * this.d, s * 0.42 * this.d);
   }
 
   /** Icône d'objectif : illustrée pour distance, rebonds et parfaits. */
@@ -1067,7 +1074,10 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const o = gs.options;
     this.txt(t('ui.pause'), P.x + P.w / 2, P.y + 32, 26, 0.5, 0.5);
-    const rowH = 56;
+    // lignes : musique, sons, langue, effets, code, effacer (+ alerte) ; elles se serrent si la place manque
+    const rows = 6 + (gs.storageOk ? 0 : 0.5) + (this.erase || this.pendingCode !== null ? 0.5 : 0);
+    const rowH = Math.max(46, Math.min(56, Math.floor((P.h - 66 - 72) / rows)));
+    const bh = rowH - 6;
     let y = P.y + 66;
     const lx = P.x + 20;
     const rx = P.x + P.w - 20;
@@ -1078,18 +1088,18 @@ export class UiScene extends Phaser.Scene {
     };
     const vol = (key: 'music' | 'sfx', label: string) => {
       I.speaker(g, (lx + 14) * d, (y + rowH / 2) * d, 26 * d, key === 'music');
-      this.txt(label, lx + 34, y + rowH / 2, this.L.portrait ? 15 : 17);
+      this.fit(this.txt(label, lx + 34, y + rowH / 2, this.L.portrait ? 15 : 17), rx - 172 - (lx + 34));
       const v = o[key];
       small(
         '−',
-        { x: rx - 166, y: y + 4, w: 48, h: 48 },
+        { x: rx - 166, y: y + 4, w: 48, h: bh },
         () => gs.setOption({ [key]: Math.max(0, Math.round((v - VOL_STEP) * 10) / 10) }),
         `${key}-`,
       );
       this.txt(`${Math.round(v * 100)} %`, rx - 83, y + rowH / 2, 24, 0.5, 0.5);
       small(
         '+',
-        { x: rx - 48, y: y + 4, w: 48, h: 48 },
+        { x: rx - 48, y: y + 4, w: 48, h: bh },
         () => {
           gs.setOption({ [key]: Math.min(1, Math.round((v + VOL_STEP) * 10) / 10) });
           audio.play('uiTap');
@@ -1104,35 +1114,89 @@ export class UiScene extends Phaser.Scene {
     this.txt(t('options.language'), lx, y + rowH / 2, 17);
     small(
       'FR',
-      { x: rx - 120, y: y + 4, w: 56, h: 48 },
+      { x: rx - 120, y: y + 4, w: 56, h: bh },
       () => gs.setOption({ lang: 'fr' }),
       'lang-fr',
       i18n.lang === 'fr',
     );
     small(
       'EN',
-      { x: rx - 56, y: y + 4, w: 56, h: 48 },
+      { x: rx - 56, y: y + 4, w: 56, h: bh },
       () => gs.setOption({ lang: 'en' }),
       'lang-en',
       i18n.lang === 'en',
     );
     y += rowH;
-    this.txt(t('options.reducedMotion'), lx, y + rowH / 2, 17);
+    this.fit(this.txt(t('options.reducedMotion'), lx, y + rowH / 2, 17), rx - 136 - lx);
     const red = gs.reducedFx;
     small(
       t(red ? 'ui.on' : 'ui.off'),
-      { x: rx - 130, y: y + 4, w: 130, h: 48 },
+      { x: rx - 130, y: y + 4, w: 130, h: bh },
       () => gs.setOption({ reducedFx: !red }),
       'reduced',
       red,
     );
     y += rowH;
+    // code de sauvegarde : changer d'appareil, ou seule sauvegarde si le navigateur ne garde rien
+    const msgOn = time - this.codeMsgAt < 2400;
+    if (this.pendingCode === null) {
+      const half = (P.w - 52) / 2;
+      small(
+        t(msgOn && this.codeMsg === 'copied' ? 'save.copied' : 'save.export'),
+        { x: lx, y: y + 4, w: half, h: bh },
+        () => this.copySaveCode(),
+        'save-export',
+        msgOn && this.codeMsg === 'copied',
+      );
+      small(
+        t(
+          msgOn && this.codeMsg === 'bad'
+            ? 'save.bad'
+            : msgOn && this.codeMsg === 'noStorage'
+              ? 'save.noStorage'
+              : 'save.import',
+        ),
+        { x: lx + half + 12, y: y + 4, w: half, h: bh },
+        () => void this.askSaveCode(),
+        'save-import',
+      );
+    } else {
+      this.txt(t('save.confirm'), P.x + P.w / 2, y + 12, 15, 0.5, 0.5, '#9a2b2b');
+      y += 26;
+      small(
+        t('ui.no'),
+        { x: P.x + P.w / 2 - 110, y: y + 4, w: 100, h: bh },
+        () => {
+          this.pendingCode = null;
+        },
+        'save-no',
+      );
+      small(
+        t('ui.yes'),
+        { x: P.x + P.w / 2 + 10, y: y + 4, w: 100, h: bh },
+        () => {
+          const code = this.pendingCode ?? '';
+          this.pendingCode = null;
+          const r = gs.applySaveCode(code);
+          if (r !== 'ok') {
+            this.codeMsg = r;
+            this.codeMsgAt = this.time.now;
+          }
+        },
+        'save-yes',
+      );
+    }
+    y += rowH;
+    if (!gs.storageOk) {
+      this.fit(this.txt(t('save.warn'), P.x + P.w / 2, y + 6, 14, 0.5, 0.5, '#9a2b2b'), P.w - 30);
+      y += 24;
+    }
     // effacer : double confirmation
     if (this.erase === 0) {
       const msg = time - this.erasedAt < 2000 ? t('options.erased') : t('options.eraseSave');
       small(
         msg,
-        { x: lx, y: y + 4, w: P.w - 40, h: 48 },
+        { x: lx, y: y + 4, w: P.w - 40, h: bh },
         () => {
           this.erase = 1;
         },
@@ -1153,7 +1217,7 @@ export class UiScene extends Phaser.Scene {
       y += 26;
       small(
         t('ui.no'),
-        { x: P.x + P.w / 2 - 110, y: y + 4, w: 100, h: 48 },
+        { x: P.x + P.w / 2 - 110, y: y + 4, w: 100, h: bh },
         () => {
           this.erase = 0;
         },
@@ -1161,7 +1225,7 @@ export class UiScene extends Phaser.Scene {
       );
       small(
         t('ui.yes'),
-        { x: P.x + P.w / 2 + 10, y: y + 4, w: 100, h: 48 },
+        { x: P.x + P.w / 2 + 10, y: y + 4, w: 100, h: bh },
         () => {
           if (this.erase === 1) this.erase = 2;
           else {
@@ -1179,6 +1243,59 @@ export class UiScene extends Phaser.Scene {
     this.button(rr, false, 0x7fd36a, 1);
     this.ic('play', rr.x + 30, rr.y + rr.h / 2, 30, () => I.play(g, (rr.x + 30) * d, (rr.y + rr.h / 2) * d, 28 * d));
     this.txt(t('ui.resume'), rr.x + 52, rr.y + rr.h / 2, 20);
+  }
+
+  private copySaveCode(): void {
+    audio.play('uiTap');
+    const code = this.gs.saveCode();
+    const shown = () => {
+      // presse-papiers refusé : le code est montré pour une copie à la main
+      try {
+        window.prompt(t('save.copyHere'), code);
+      } catch {
+        /* boîtes de dialogue refusées */
+      }
+    };
+    try {
+      const p = navigator.clipboard?.writeText(code);
+      if (!p) {
+        shown();
+        return;
+      }
+      void p
+        .then(() => {
+          this.codeMsg = 'copied';
+          this.codeMsgAt = this.time.now;
+        })
+        .catch(shown);
+    } catch {
+      shown();
+    }
+  }
+
+  /** Lit un code : presse-papiers d'abord (un seul geste), sinon boîte de saisie. Demande confirmation ensuite. */
+  private async askSaveCode(): Promise<void> {
+    audio.play('uiTap');
+    let text: string | null = null;
+    try {
+      text = (await navigator.clipboard?.readText()) ?? null;
+    } catch {
+      text = null;
+    }
+    if (!text || !this.gs.checkSaveCode(text)) {
+      try {
+        text = window.prompt(t('save.prompt'));
+      } catch {
+        text = null;
+      }
+    }
+    if (!text) return;
+    if (!this.gs.checkSaveCode(text)) {
+      this.codeMsg = 'bad';
+      this.codeMsgAt = this.time.now;
+      return;
+    }
+    this.pendingCode = text;
   }
 
   /** Biome terminé : gain, distance, lancers ; gros bouton vers le biome suivant, petit bouton pour rester. */
@@ -1752,8 +1869,11 @@ export class UiScene extends Phaser.Scene {
     this.fit(name, w - 96);
     name?.setAlpha(k);
     const b = this.txt(
-      a.daily && a.id <= this.gs.adv.unlocked
-        ? t('daily.rules')
+      a.daily
+        ? // biome pas encore ouvert : sa règle d'abord ; jamais le multiplicateur (le jour ne paie pas de spores)
+          a.id > this.gs.adv.unlocked
+          ? `${t(`biome.rule.${a.id}` as StringKey)} · ${t('daily.rules')}`
+          : t('daily.rules')
         : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16 + (1 - k) * -14,

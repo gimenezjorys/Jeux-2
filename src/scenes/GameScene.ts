@@ -82,8 +82,10 @@ import {
   replayPendingFlight,
   SAVE_KEY,
   saveRun,
+  serialize,
   startPendingFlight,
 } from '../state/save';
+import { exportCode, importCode } from '../state/savecode';
 import type { UiScene } from './UiScene';
 import * as I from './ui/icons';
 import { UI_IMGS } from './ui/icons';
@@ -427,6 +429,45 @@ export class GameScene extends Phaser.Scene {
     if (this.adventure) this.adventure.metrics.lastMs = Math.max(this.adventure.metrics.lastMs, this.playMs);
     saveRun(storage(), this.adventure ?? this.run, this.options);
     this.saveDaily();
+  }
+
+  /** Code de sauvegarde de l'aventure et du lancer du jour (même si le navigateur ne garde rien). */
+  saveCode(): string {
+    this.save();
+    return exportCode(serialize(this.adv, this.options), this.daily.dateKey ? JSON.stringify(this.daily) : null);
+  }
+
+  /** Vérifie un code collé : vrai s'il est lisible (rien n'est encore remplacé). */
+  checkSaveCode(code: string): boolean {
+    return importCode(code) !== null;
+  }
+
+  /**
+   * Remplace la partie par celle du code puis recharge la page.
+   * 'bad' : code illisible ; 'noStorage' : le navigateur refuse d'écrire (rien n'est changé).
+   */
+  applySaveCode(code: string): 'ok' | 'bad' | 'noStorage' {
+    const c = importCode(code);
+    if (!c) return 'bad';
+    const st = storage();
+    try {
+      if (!st) return 'noStorage';
+      st.setItem(SAVE_KEY, c.save);
+      if (st.getItem(SAVE_KEY) !== c.save) return 'noStorage';
+      if (c.daily) st.setItem(DAILY_KEY, c.daily);
+      else st.removeItem(DAILY_KEY);
+      st.removeItem(FLIGHT_KEY);
+    } catch {
+      return 'noStorage';
+    }
+    this.writable = false; // plus aucune écriture de l'ancienne partie avant le rechargement
+    window.location.reload();
+    return 'ok';
+  }
+
+  /** Le navigateur garde-t-il la partie ? (sinon le code est la seule sauvegarde) */
+  get storageOk(): boolean {
+    return this.writable && storage() !== null;
   }
 
   // ---------- lancer du jour (GDD 8.2) ----------
@@ -1357,7 +1398,7 @@ export class GameScene extends Phaser.Scene {
     this.meadow.drawBack(this.back, v, !illustrated);
     if (illustrated) {
       // collines illustrées propres au biome (M22-M24), sinon celles du Pré teintées
-      const own = this.textures.exists(`bg-far-${b.id}`);
+      const own = this.textures.exists(`bg-far-${b.id}`) && this.textures.exists(`bg-near-${b.id}`);
       const skin = (imgs: Phaser.GameObjects.Image[], key: string) => {
         for (const im of imgs) if (im.texture.key !== key) im.setTexture(key);
       };
@@ -1857,6 +1898,8 @@ export class GameScene extends Phaser.Scene {
       },
       openMap: () => this.ui.openMap(),
       openEnd: () => this.ui.openEnd(),
+      saveCode: () => this.saveCode(),
+      applySaveCode: (code: string) => this.applySaveCode(code),
       /** donne des spores (tests de boutique) */
       give: (n: number) => {
         this.run.spores += n;
