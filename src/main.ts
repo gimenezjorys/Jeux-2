@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GameScene } from './scenes/GameScene';
+import { UiScene } from './scenes/UiScene';
 
 const parent = document.getElementById('game') as HTMLElement;
 const dpr = () => Math.min(window.devicePixelRatio || 1, 3);
@@ -15,7 +16,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() },
   input: { activePointers: 1 },
   disableContextMenu: true,
-  scene: [GameScene],
+  scene: [GameScene, UiScene],
 });
 
 // Montage haute densité : taille du jeu = taille CSS × densité, affichée à la taille CSS.

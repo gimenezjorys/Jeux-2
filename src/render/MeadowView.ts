@@ -1,0 +1,177 @@
+import type Phaser from 'phaser';
+import { hash01, PAL } from './palette';
+
+/** Rectangle visible du monde, en mètres (y vers le haut : top > 0 au-dessus du sol, bottom < 0 sous le sol). */
+export interface ViewRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  ppm: number;
+  camX: number;
+}
+
+type G = Phaser.GameObjects.Graphics;
+
+const FLOWER_STEP = 1.7;
+/** Référence fixe pour la parallaxe, indépendante du zoom (px par mètre). */
+const PARALLAX_PPM = 30;
+
+/** Décor du Pré par code (DIRECTION_ARTISTIQUE §4-5) : ciel, collines, sol, fleurs, souche-porte, lance-pierres. */
+export class MeadowView {
+  /** Ciel, soleil et collines (derrière tout). */
+  drawBack(g: G, v: ViewRect): void {
+    const w = v.right - v.left;
+    const h = v.top - v.bottom;
+    g.fillLinearGradient(0, -v.top, 0, 0, [PAL.skyTop, PAL.skyBottom]);
+    g.fillRect(v.left - 1, -v.top - 1, w + 2, v.top + 2);
+    g.fillStyle(PAL.skyBottom);
+    // soleil : fixe à l'écran
+    const px = 1 / v.ppm;
+    const sx = v.left + w * 0.82;
+    const sy = -(v.top - h * 0.16);
+    g.fillStyle(PAL.sun, 0.55).fillCircle(sx, sy, 46 * px);
+    g.fillStyle(PAL.sun).fillCircle(sx, sy, 36 * px);
+    // collines en parallaxe (taille constante à l'écran)
+    this.hill(g, v, 0.12, PAL.hillFar, v.top * 0.42, v.top * 0.1, 0.0042, 1.3);
+    this.hill(g, v, 0.3, PAL.hillNear, v.top * 0.24, v.top * 0.08, 0.0068, 4.1);
+  }
+
+  private hill(g: G, v: ViewRect, f: number, color: number, base: number, amp: number, freq: number, ph: number): void {
+    const px = 1 / v.ppm;
+    const stepPx = 14;
+    const n = Math.ceil(((v.right - v.left) * v.ppm) / stepPx) + 1;
+    const off = v.camX * PARALLAX_PPM * f;
+    g.fillStyle(color);
+    g.lineStyle(3 * px, PAL.outline, 0.25);
+    g.beginPath();
+    g.moveTo(v.left, 0.2);
+    for (let i = 0; i <= n; i++) {
+      const sPx = i * stepPx;
+      const u = sPx + off;
+      const y = base + amp * (Math.sin(u * freq + ph) + 0.45 * Math.sin(u * freq * 2.3 + ph * 2));
+      g.lineTo(v.left + sPx * px, -y);
+    }
+    g.lineTo(v.left + n * stepPx * px, 0.2);
+    g.closePath();
+    g.fillPath();
+    g.strokePath();
+  }
+
+  /** Sol, herbe, fleurs, repères de distance (devant les collines, derrière les champignons). */
+  drawGround(g: G, v: ViewRect, length: number): void {
+    const px = 1 / v.ppm;
+    const w = v.right - v.left;
+    g.fillStyle(PAL.soil).fillRect(v.left - 1, 0, w + 2, -v.bottom + 2);
+    // repères tous les 10 m, discrets dans la terre
+    const k0 = Math.max(0, Math.ceil(v.left / 10));
+    for (let k = k0; k * 10 <= Math.min(v.right, length); k++) {
+      const big = k % 5 === 0;
+      g.fillStyle(PAL.soilDark).fillRoundedRect(k * 10 - 2 * px, 16 * px, 4 * px, (big ? 16 : 8) * px, 2 * px);
+    }
+    // fleurs et touffes (positions fixes, tirées d'un hachage)
+    const i0 = Math.floor(v.left / FLOWER_STEP) - 1;
+    const i1 = Math.ceil(v.right / FLOWER_STEP) + 1;
+    for (let i = i0; i <= i1; i++) {
+      const r = hash01(i + 7);
+      const x = i * FLOWER_STEP + hash01(i * 3 + 1) * FLOWER_STEP;
+      if (r < 0.32) {
+        const hgt = (10 + 8 * hash01(i * 5)) * px;
+        g.lineStyle(2.5 * px, PAL.grass).lineBetween(x, 0, x, -hgt);
+        const c = PAL.flowers[Math.floor(hash01(i * 11) * PAL.flowers.length)];
+        g.fillStyle(c).fillCircle(x, -hgt, 4.5 * px);
+        g.lineStyle(1.5 * px, PAL.outline).strokeCircle(x, -hgt, 4.5 * px);
+        g.fillStyle(PAL.accent).fillCircle(x, -hgt, 1.8 * px);
+      } else if (r < 0.6) {
+        g.fillStyle(PAL.grassLight).fillCircle(x, 0, 6 * px);
+        g.fillStyle(PAL.grassLight).fillCircle(x + 6 * px, 0, 4 * px);
+      }
+    }
+    // bande d'herbe et trait du sol
+    g.fillStyle(PAL.grass).fillRect(v.left - 1, 0, w + 2, 16 * px);
+    g.fillStyle(PAL.grassLight).fillRect(v.left - 1, 0, w + 2, 5 * px);
+    g.lineStyle(4 * px, PAL.outline).lineBetween(v.left - 1, 0, v.right + 1, 0);
+    g.lineStyle(3 * px, PAL.outline).lineBetween(v.left - 1, 16 * px, v.right + 1, 16 * px);
+  }
+
+  /** Souche-porte au bout du biome (x = length). `glow` de 0 à 1. */
+  drawDoor(g: G, x: number, px: number, glow: number): void {
+    const w = 2.6;
+    const h = 4.2;
+    const lw = 4 * px;
+    if (glow > 0) g.fillStyle(PAL.accent, 0.35 * glow).fillCircle(x + w / 2, -h / 2, h * 0.9);
+    g.fillStyle(PAL.wood).fillRoundedRect(x, -h, w, h, 0.3);
+    g.lineStyle(lw, PAL.outline).strokeRoundedRect(x, -h, w, h, 0.3);
+    g.fillStyle(PAL.woodLight).fillEllipse(x + w / 2, -h, w, 0.7);
+    g.lineStyle(lw, PAL.outline).strokeEllipse(x + w / 2, -h, w, 0.7);
+    g.lineStyle(2 * px, PAL.wood).strokeEllipse(x + w / 2, -h, w * 0.55, 0.36);
+    // porte en arche
+    const dw = 1.1;
+    const dh = 1.8;
+    const dx = x + (w - dw) / 2;
+    g.fillStyle(glow > 0 ? PAL.accent : PAL.outline).fillRoundedRect(dx, -dh, dw, dh, {
+      tl: 0.5,
+      tr: 0.5,
+      bl: 0,
+      br: 0,
+    });
+    g.fillStyle(PAL.accent).fillCircle(dx + dw * 0.78, -dh * 0.45, 3.5 * px);
+    // petite pousse sur la souche
+    g.lineStyle(3 * px, PAL.grass).lineBetween(x + w * 0.3, -h, x + w * 0.3, -h - 0.5);
+    g.fillStyle(PAL.seedLeaf).fillEllipse(x + w * 0.3 + 0.18, -h - 0.5, 0.36, 0.18);
+  }
+
+  /** Lance-pierre en brindille. `pouch` : position de la graine tenue (élastique tendu), sinon élastique au repos. */
+  drawSling(g: G, x: number, px: number, pouch: { x: number; y: number } | null): void {
+    const top = 1.0;
+    const tipY = 2.05;
+    const tl = { x: x - 0.55, y: tipY };
+    const tr = { x: x + 0.55, y: tipY };
+    // élastique de derrière
+    if (pouch) g.lineStyle(5 * px, PAL.elastic).lineBetween(tr.x, -tr.y, pouch.x, -pouch.y);
+    const stroke = (x0: number, y0: number, x1: number, y1: number) => {
+      g.lineStyle(11 * px, PAL.outline).lineBetween(x0, -y0, x1, -y1);
+    };
+    stroke(x, 0, x, top);
+    stroke(x, top, tl.x, tl.y);
+    stroke(x, top, tr.x, tr.y);
+    g.lineStyle(6 * px, PAL.wood).lineBetween(x, 0, x, -top);
+    g.lineBetween(x, -top, tl.x, -tl.y);
+    g.lineBetween(x, -top, tr.x, -tr.y);
+    for (const p of [tl, tr]) {
+      g.fillStyle(PAL.woodLight).fillCircle(p.x, -p.y, 5 * px);
+      g.lineStyle(2.5 * px, PAL.outline).strokeCircle(p.x, -p.y, 5 * px);
+    }
+    // petite feuille sur la brindille
+    g.fillStyle(PAL.seedLeaf).fillEllipse(x + 0.22, -top * 0.55, 0.34, 0.16);
+    if (!pouch) {
+      g.lineStyle(4 * px, PAL.elastic);
+      g.beginPath();
+      g.moveTo(tl.x, -tl.y);
+      g.lineTo(x, -tipY + 0.18);
+      g.lineTo(tr.x, -tr.y);
+      g.strokePath();
+    }
+  }
+
+  /** Élastique de devant (dessiné après la graine). */
+  drawSlingFront(g: G, x: number, px: number, pouch: { x: number; y: number }): void {
+    g.lineStyle(5 * px, PAL.elastic).lineBetween(x - 0.55, -2.05, pouch.x, -pouch.y);
+  }
+
+  /** Emplacement du relais encore éteint : petite butte. */
+  drawRelaySpot(g: G, x: number, px: number): void {
+    g.fillStyle(PAL.soil).fillEllipse(x, 0, 1.4, 0.6);
+    g.lineStyle(3 * px, PAL.outline).strokeEllipse(x, 0, 1.4, 0.6);
+    g.lineStyle(3 * px, PAL.grass).lineBetween(x, -0.25, x, -0.6);
+    g.fillStyle(PAL.seedLeaf).fillEllipse(x + 0.12, -0.6, 0.24, 0.12);
+  }
+
+  /** Bulle de pollen (rayon de collision exact). */
+  drawBubble(g: G, x: number, y: number, r: number, px: number, time: number): void {
+    const a = 0.3 + 0.08 * Math.sin(time / 300 + x);
+    g.fillStyle(PAL.bubble, a).fillCircle(x, -y, r);
+    g.lineStyle(2.5 * px, PAL.outline, 0.55).strokeCircle(x, -y, r);
+    g.fillStyle(0xffffff, 0.7).fillCircle(x - r * 0.4, -y - r * 0.4, r * 0.16);
+  }
+}

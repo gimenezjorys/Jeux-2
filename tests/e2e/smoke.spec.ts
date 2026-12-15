@@ -1,11 +1,41 @@
 import { expect, type Page, test } from '@playwright/test';
 
+/** Fumées 1 à 8 d'ARCHITECTURE 9.2, plus boutique, pause, première minute, relais et porte. */
+type Mush = { id: number; x: number; mass: number; wild: boolean };
+type State = {
+  phase: string;
+  status: string;
+  modal: string | null;
+  lang: string;
+  options: { music: number; sfx: number; lang: string | null; reducedFx: boolean | null };
+  launches: number;
+  spores: number;
+  levels: Record<string, number>;
+  relayLit: boolean;
+  doorReached: boolean;
+  mushrooms: Mush[];
+  pending: { launchNo: number; input: { angleDeciDeg: number; powerPermille: number }; touchTicks: number[] } | null;
+  stateHash: number;
+};
+type Zone = { id: string; x: number; y: number; w: number; h: number };
 type Hook = {
   phase(): string;
-  run(): { launches: number; spores: number; mushrooms: { x: number; mass: number; wild: boolean }[] };
+  state(): State;
+  run(): { launches: number; spores: number; mushrooms: Mush[] };
   viewport(): { seedCssPx: number; cap1CssPx: number; portrait: boolean };
+  lastInputs(): { touches: number[] } | null;
+  measures(): Record<string, unknown>;
+  objects(): number;
+  texts(): string[];
+  zones(): Zone[];
+  referenceHash(pre: string, pending: string): number | null;
   setTimeScale(k: number): void;
   launch(a: number, p: number): void;
+  launchScripted(a: number, p: number, ticks: number[]): void;
+  finishAt(x: number, door: boolean): void;
+  buy(id: string): { ok: boolean };
+  give(n: number): void;
+  tap(): void;
   next(): void;
   reset(): void;
 };
@@ -15,36 +45,100 @@ declare global {
   }
 }
 
-async function boot(page: Page, errors: string[]) {
-  page.on('pageerror', (e) => errors.push(String(e)));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('/?test=1');
-  await page.waitForFunction(() => !!window.__boingarden);
-  await page.evaluate(() => window.__boingarden.reset());
-}
+/** Nombres, unités et signes seulement : aucun mot pendant la première minute (GDD 2). */
+const NO_WORDS = /^[\d\s.,%°m+×−\-➜  ]*$/;
 
-async function waitResult(page: Page) {
-  await page.waitForFunction(() => window.__boingarden.phase() === 'result', null, { timeout: 20000 });
-}
-
-test('fumée 1 : démarrage sans erreur, 3 sauvages, tailles minimales', async ({ page }, info) => {
+function watch(page: Page): string[] {
   const errors: string[] = [];
-  await boot(page, errors);
-  const run = await page.evaluate(() => window.__boingarden.run());
-  expect(run.mushrooms.map((m) => m.x)).toEqual([8, 14, 20]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('GL Driver Message')) errors.push(m.text());
+  });
+  page.on('requestfailed', (r) => errors.push(`requête en échec : ${r.url()}`));
+  return errors;
+}
+
+async function boot(page: Page, reset = true): Promise<string[]> {
+  const errors = watch(page);
+  await page.goto('/?test=1');
+  await page.waitForFunction(() => !!window.__boingarden && window.__boingarden.zones().length > 0, null, {
+    timeout: 5000,
+  });
+  if (reset) await page.evaluate(() => window.__boingarden.reset());
+  return errors;
+}
+
+const st = (page: Page) => page.evaluate(() => window.__boingarden.state());
+
+async function waitPhase(page: Page, phase: string, timeout = 20000) {
+  await page.waitForFunction((p) => window.__boingarden.phase() === p, phase, { timeout });
+}
+
+/**
+ * Recharge la page en écrivant le stockage avant le démarrage du jeu : un rechargement cache l'onglet,
+ * et le jeu sauvegarde alors (ARCH 7.2), ce qui écraserait une valeur posée juste avant.
+ */
+async function reloadWith(page: Page, set: Record<string, string | null>) {
+  const tag = `inj-${Math.random()}`;
+  await page.addInitScript(
+    ([set, tag]) => {
+      if (sessionStorage.getItem(tag as string)) return;
+      sessionStorage.setItem(tag as string, '1');
+      for (const [k, v] of Object.entries(set as Record<string, string | null>)) {
+        if (v === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, v);
+      }
+    },
+    [set, tag] as const,
+  );
+  await page.reload();
+  await page.waitForFunction(() => !!window.__boingarden);
+}
+
+async function zone(page: Page, id: string): Promise<Zone> {
+  const zs = await page.evaluate(() => window.__boingarden.zones());
+  const z = zs.find((k) => k.id === id);
+  if (!z) throw new Error(`zone ${id} absente : ${zs.map((k) => k.id).join(', ')}`);
+  return z;
+}
+
+async function click(page: Page, id: string) {
+  const z = await zone(page, id);
+  await page.mouse.click(z.x + z.w / 2, z.y + z.h / 2);
+}
+
+test('fumée 1 : chargement, 3 sauvages, cibles ≥ 48 px, aucun mot, main fantôme (0 s)', async ({ page }, info) => {
+  const t0 = Date.now();
+  const errors = await boot(page);
+  await waitPhase(page, 'aim', 5000);
+  expect(Date.now() - t0).toBeLessThan(5000);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  const s = await st(page);
+  expect(s.mushrooms.map((m) => m.x)).toEqual([8, 14, 20]);
   const vp = await page.evaluate(() => window.__boingarden.viewport());
   expect(vp.seedCssPx).toBeGreaterThanOrEqual(24);
   expect(vp.cap1CssPx).toBeGreaterThanOrEqual(40 - 0.5);
-  await page.screenshot({ path: `test-results/visee-${info.project.name}.png` });
+  const size = page.viewportSize();
+  if (!size) throw new Error('viewport');
+  for (const z of await page.evaluate(() => window.__boingarden.zones())) {
+    expect(Math.min(z.w, z.h), z.id).toBeGreaterThanOrEqual(48);
+    // rien d'utile dans les 8 % du bord
+    expect(z.x).toBeGreaterThanOrEqual(size.width * 0.08 - 1);
+    expect(z.y + z.h).toBeLessThanOrEqual(size.height * 0.92 + 1);
+  }
+  for (const s of await page.evaluate(() => window.__boingarden.texts())) expect(s).toMatch(NO_WORDS);
+  await page.waitForTimeout(1100);
+  await page.screenshot({ path: `test-results/minute-00s-${info.project.name}.png` });
   expect(errors).toEqual([]);
 });
 
-test('fumée 2 : tirer-lâcher au pointeur lance un vol, toucher en vol', async ({ page }) => {
-  const errors: string[] = [];
-  await boot(page, errors);
+test('fumée 2 : tirer-lâcher au pointeur, toucher en vol, 5 sauvages après le lancer 1 (5 s)', async ({
+  page,
+}, info) => {
+  const errors = await boot(page);
   const box = await page.locator('canvas').boundingBox();
   if (!box) throw new Error('canevas absent');
-  const x = box.x + box.width * 0.6;
+  const x = box.x + box.width * 0.55;
   const y = box.y + box.height * 0.4;
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -52,44 +146,238 @@ test('fumée 2 : tirer-lâcher au pointeur lance un vol, toucher en vol', async 
   await page.mouse.up();
   await expect.poll(() => page.evaluate(() => window.__boingarden.phase())).toBe('flight');
   await page.mouse.click(x, y);
-  await page.screenshot({ path: `test-results/vol-${test.info().project.name}.png` });
-  await waitResult(page);
-  const run = await page.evaluate(() => window.__boingarden.run());
-  expect(run.launches).toBe(1);
-  expect(run.spores).toBeGreaterThan(0);
+  for (const s of await page.evaluate(() => window.__boingarden.texts())) expect(s).toMatch(NO_WORDS);
+  await page.screenshot({ path: `test-results/vol-${info.project.name}.png` });
+  await waitPhase(page, 'result');
+  const s = await st(page);
+  expect(s.launches).toBe(1);
+  expect(s.spores).toBeGreaterThan(0);
+  const own = s.mushrooms.filter((m) => !m.wild).length;
+  const masses = s.mushrooms.reduce((a, m) => a + m.mass, 0);
+  expect(own > 0 || masses > 6).toBe(true);
+  for (const wx of [36, 50, 66, 84, 104]) expect(s.mushrooms.some((m) => Math.abs(m.x - wx) < 3)).toBe(true);
+  await page.waitForTimeout(1600);
+  for (const s of await page.evaluate(() => window.__boingarden.texts())) expect(s).toMatch(NO_WORDS);
+  await page.screenshot({ path: `test-results/minute-05s-${info.project.name}.png` });
   expect(errors).toEqual([]);
 });
 
-test('fumée 3 : 10 lancers enchaînés, sauvegarde relue après rechargement', async ({ page }, info) => {
-  const errors: string[] = [];
-  await boot(page, errors);
+test('fumée 3 : rechargement après des lancers, achat à la boutique puis rechargement (25 s)', async ({
+  page,
+}, info) => {
+  const errors = await boot(page);
   await page.evaluate(() => window.__boingarden.setTimeScale(6));
-  for (let i = 0; i < 10; i++) {
-    await page.evaluate((i) => window.__boingarden.launch(350 + (i % 4) * 60, 600 + (i % 3) * 150), i);
-    await waitResult(page);
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate((i) => window.__boingarden.launch(380 + i * 60, 650 + i * 100), i);
+    await waitPhase(page, 'result');
   }
-  const before = await page.evaluate(() => window.__boingarden.run());
-  expect(before.launches).toBe(10);
-  expect(before.mushrooms.some((m) => !m.wild)).toBe(true);
-  await page.screenshot({ path: `test-results/jardin-${info.project.name}.png` });
+  const s0 = await st(page);
+  if (s0.spores < 60) await page.evaluate((n) => window.__boingarden.give(n), 60 - s0.spores);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `test-results/minute-25s-${info.project.name}.png` });
+  // boutique au pointeur : une seule carte (Battements) tant qu'elle n'est pas achetée
+  await click(page, 'shop');
+  await expect.poll(async () => (await st(page)).modal).toBe('shop');
+  const cards = (await page.evaluate(() => window.__boingarden.zones())).filter((z) => z.id.startsWith('card:'));
+  expect(cards.map((c) => c.id)).toEqual(['card:flaps']);
+  await click(page, 'card:flaps');
+  await expect.poll(async () => (await st(page)).levels.flaps).toBe(1);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/boutique-${info.project.name}.png` });
+  const cards2 = (await page.evaluate(() => window.__boingarden.zones())).filter((z) => z.id.startsWith('card:'));
+  expect(cards2).toHaveLength(4);
+  await click(page, 'close');
+  await expect.poll(async () => (await st(page)).modal).toBe(null);
+  const before = await st(page);
   await page.reload();
   await page.waitForFunction(() => !!window.__boingarden);
-  const after = await page.evaluate(() => window.__boingarden.run());
-  expect(after).toEqual(before);
+  const after = await st(page);
+  expect(after.status).toBe('ok');
+  expect(after.mushrooms).toEqual(before.mushrooms);
+  expect(after.spores).toBe(before.spores);
+  expect(after.levels).toEqual(before.levels);
+  expect(after.stateHash).toBe(before.stateHash);
   expect(errors).toEqual([]);
 });
 
-test('fumée 6 : clavier, Entrée lance et Espace touche', async ({ page }) => {
-  const errors: string[] = [];
-  await boot(page, errors);
-  await page
-    .locator('canvas')
-    .click({ position: { x: 5, y: 5 }, force: true })
-    .catch(() => {});
+test('fumée 4 : changement d’orientation en plein vol', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.setTimeScale(0.5));
+  await page.evaluate(() => window.__boingarden.launch(450, 900));
+  await waitPhase(page, 'flight');
+  const size = page.viewportSize();
+  if (!size) throw new Error('viewport');
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `test-results/rotation-${info.project.name}.png` });
+  expect((await page.evaluate(() => window.__boingarden.viewport())).portrait).toBe(size.width > size.height);
+  await page.evaluate(() => window.__boingarden.setTimeScale(4));
+  await waitPhase(page, 'result');
+  expect((await st(page)).launches).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('fumée 5 : sauvegarde abîmée injectée', async ({ page }, info) => {
+  const errors = await boot(page);
+  await reloadWith(page, { 'boingarden:A': '{"v":2,"rev":4,"sum":1,"body":"{}"}' });
+  const s = await st(page);
+  expect(['recovered', 'corrupt']).toContain(s.status);
+  expect(s.phase).toBe('aim');
+  expect(s.mushrooms).toHaveLength(3);
+  expect(await page.evaluate(() => localStorage.getItem('boingarden:corrupt'))).not.toBeNull();
+  await page.screenshot({ path: `test-results/abimee-${info.project.name}.png` });
+  expect(errors).toEqual([]);
+});
+
+test('fumée 6 : clavier seul (lancer, toucher, Espace maintenu, pause et boutique)', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.locator('canvas').click({ position: { x: 5, y: 5 }, force: true });
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowRight');
+  // Échap annule d'abord la visée, puis met en pause
+  await page.keyboard.press('Escape');
+  expect((await st(page)).modal).toBe(null);
+  await page.keyboard.press('Escape');
+  expect((await st(page)).modal).toBe('pause');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  expect((await st(page)).options.music).toBeCloseTo(0.6);
+  await page.keyboard.press('Escape');
+  expect((await st(page)).modal).toBe(null);
+  await page.keyboard.press('KeyB');
+  expect((await st(page)).modal).toBe('shop');
+  await page.keyboard.press('KeyB');
+  expect((await st(page)).modal).toBe(null);
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => window.__boingarden.phase())).toBe('flight');
   await page.keyboard.press('Space');
-  await waitResult(page);
+  await waitPhase(page, 'result');
+  expect((await page.evaluate(() => window.__boingarden.lastInputs()))?.touches.length).toBe(1);
+  // Espace maintenu au retour au lance-pierre ne lance jamais
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__boingarden.phase())).toBe('aim');
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.__boingarden.phase())).toBe('aim');
+  await page.screenshot({ path: `test-results/clavier-${info.project.name}.png` });
+  expect(errors).toEqual([]);
+});
+
+test('fumée 7 : dix lancers enchaînés, objets affichés stables', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.setTimeScale(6));
+  let count = 0;
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate((i) => window.__boingarden.launch(350 + (i % 4) * 60, 600 + (i % 3) * 150), i);
+    await waitPhase(page, 'result');
+    if (i === 1) count = await page.evaluate(() => window.__boingarden.objects());
+  }
+  expect(await page.evaluate(() => window.__boingarden.objects())).toBe(count);
+  const s = await st(page);
+  expect(s.launches).toBe(10);
+  expect(s.mushrooms.some((m) => !m.wild)).toBe(true);
+  const m = await page.evaluate(() => window.__boingarden.measures());
+  expect(m.firstCrash).not.toBeNull();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `test-results/jardin-${info.project.name}.png` });
+  expect(errors).toEqual([]);
+});
+
+test('fumée 8 : rechargement en plein vol après 2 touchers, essai consommé', async ({ page }) => {
+  const errors = await boot(page);
+  const pre = await page.evaluate(() => localStorage.getItem('boingarden:A'));
+  if (!pre) throw new Error('sauvegarde absente');
+  await page.evaluate(() => window.__boingarden.setTimeScale(0.3));
+  await page.evaluate(() => window.__boingarden.launch(450, 900));
+  await waitPhase(page, 'flight');
+  for (let i = 0; i < 2; i++) {
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.__boingarden.tap());
+  }
+  await expect.poll(async () => (await st(page)).pending?.touchTicks.length).toBe(2);
+  expect(await page.evaluate(() => window.__boingarden.phase())).toBe('flight');
+  const pend = await page.evaluate(() => localStorage.getItem('boingarden:vol'));
+  if (!pend) throw new Error('vol en cours absent');
+  await page.reload();
+  await page.waitForFunction(() => !!window.__boingarden);
+  const a = await st(page);
+  expect(a.launches).toBe(1);
+  expect(a.phase).toBe('result');
+  expect(a.pending).toBeNull();
+  expect(await page.evaluate(([p, v]) => window.__boingarden.referenceHash(p, v), [pre, pend])).toBe(a.stateHash);
+  // le même vol joué en entier dans la boucle réelle, avec ces 2 touchers
+  const p = JSON.parse(pend) as { input: { angleDeciDeg: number; powerPermille: number }; touchTicks: number[] };
+  await reloadWith(page, { 'boingarden:A': pre, 'boingarden:vol': null });
+  expect((await st(page)).launches).toBe(0);
+  await page.evaluate(() => window.__boingarden.setTimeScale(4));
+  await page.evaluate(
+    (p) => window.__boingarden.launchScripted(p.input.angleDeciDeg, p.input.powerPermille, p.touchTicks),
+    p,
+  );
+  await waitPhase(page, 'result');
+  expect((await st(page)).stateHash).toBe(a.stateHash);
+  // impossible de rejouer l'essai : un rechargement ne rejoue rien
+  await page.reload();
+  await page.waitForFunction(() => !!window.__boingarden);
+  expect((await st(page)).launches).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('pause : langue immédiate, effets réduits, effacement en double confirmation', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.launch(450, 700));
+  await waitPhase(page, 'result');
+  await click(page, 'pause');
+  expect((await st(page)).modal).toBe('pause');
+  await click(page, 'lang-en');
+  expect((await st(page)).lang).toBe('en');
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.__boingarden.texts())).toContain('Resume');
+  await click(page, 'lang-fr');
+  expect(await page.evaluate(() => window.__boingarden.texts())).toContain('Reprendre');
+  await click(page, 'reduced');
+  expect((await st(page)).options.reducedFx).not.toBeNull();
+  await page.screenshot({ path: `test-results/pause-${info.project.name}.png` });
+  await click(page, 'erase');
+  await click(page, 'erase-yes');
+  expect((await st(page)).launches).toBe(1);
+  await click(page, 'erase-yes');
+  const s = await st(page);
+  expect(s.launches).toBe(0);
+  expect(s.mushrooms).toHaveLength(3);
+  await click(page, 'resume');
+  expect((await st(page)).modal).toBe(null);
+  await page.reload();
+  await page.waitForFunction(() => !!window.__boingarden);
+  expect((await st(page)).launches).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('relais et porte : lance-pierre qui sort de terre, biome terminé, on continue', async ({ page }, info) => {
+  const errors = await boot(page);
+  await page.evaluate(() => window.__boingarden.finishAt(117.6, false));
+  await waitPhase(page, 'result');
+  const s = await st(page);
+  expect(s.relayLit).toBe(true);
+  // 3 sauvages poussent après le relais (un peut se confondre avec le champignon planté à côté)
+  expect(s.mushrooms.filter((m) => m.x > 117.5).length).toBeGreaterThanOrEqual(3);
+  await page.waitForTimeout(1300);
+  await page.screenshot({ path: `test-results/relais-${info.project.name}.png` });
+  const spores = s.spores;
+  await page.evaluate(() => window.__boingarden.finishAt(235, true));
+  await expect.poll(async () => (await st(page)).modal).toBe('door');
+  const d = await st(page);
+  expect(d.doorReached).toBe(true);
+  expect(d.spores - spores).toBeGreaterThanOrEqual(200);
+  expect(d.mushrooms.some((m) => m.x >= 234)).toBe(false);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/porte-${info.project.name}.png` });
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await st(page)).phase).toBe('aim');
+  expect((await st(page)).modal).toBe(null);
   expect(errors).toEqual([]);
 });

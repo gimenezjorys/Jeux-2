@@ -144,9 +144,13 @@ describe('sauvegarde', () => {
     expect(back?.garden.mushrooms).toEqual(r.garden.mushrooms);
     expect(back?.spores).toBe(r.spores);
     expect(deserialize('{')).toBeNull();
-    expect(deserialize(JSON.stringify({ format: 1, mushrooms: [{ x: -5 }] }))).toBeNull();
+    expect(deserialize('{"v":2,"sum":1,"body":"{}"}')).toBeNull();
     const mem = new Map<string, string>([[SAVE_KEY, 'xx']]);
-    const st = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const st = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+    };
     expect(loadRun(st).launches).toBe(0);
     expect(mem.get('boingarden:corrupt')).toBe('xx');
   });

@@ -1,0 +1,60 @@
+/** Chaînes françaises : fichier de référence des clés (ARCHITECTURE 4.10). Variables : {nom}. */
+export const fr = {
+  'game.title': 'Boingarden',
+  'game.tagline': 'Ça repousse !',
+
+  'unit.m': '{n} m',
+
+  'upgrade.flaps.name': 'Battements',
+  'upgrade.flaps.tip': '+1 battement par lancer',
+  'upgrade.wideCap.name': 'Chapeau large',
+  'upgrade.wideCap.tip': 'Tous les chapeaux un peu plus larges',
+  'upgrade.tempo.name': 'Tempo',
+  'upgrade.tempo.tip': 'Rebond parfait plus facile à réussir',
+  'upgrade.spring.name': 'Ressort',
+  'upgrade.spring.tip': 'Tous les champignons rebondissent plus fort',
+
+  'biome.meadow': 'Le Pré',
+
+  'ui.pause': 'Pause',
+  'ui.resume': 'Reprendre',
+  'ui.shop': 'Boutique',
+  'ui.close': 'Fermer',
+  'ui.options': 'Options',
+  'ui.yes': 'Oui',
+  'ui.no': 'Non',
+  'ui.on': 'Activé',
+  'ui.off': 'Désactivé',
+
+  'options.musicVolume': 'Musique',
+  'options.sfxVolume': 'Effets sonores',
+  'options.mute': 'Muet',
+  'options.language': 'Langue',
+  'options.lang.fr': 'Français',
+  'options.lang.en': 'English',
+  'options.reducedMotion': 'Effets réduits',
+  'options.slowFlight': 'Vol ralenti',
+  'options.tapAim': 'Visée par touchers',
+  'options.eraseSave': 'Effacer la sauvegarde',
+  'options.eraseConfirm1': 'Effacer toute la progression ?',
+  'options.eraseConfirm2': 'Vraiment ? Impossible de revenir en arrière.',
+  'options.erased': 'Sauvegarde effacée',
+
+  'event.doorReached': 'Porte atteinte !',
+  'event.relayLit': 'Relais allumé',
+  'event.record': 'Record !',
+  'event.perfect': 'Parfait !',
+  'event.flap': 'Battement',
+
+  // Libellés provisoires de la scène grise (J0), à retirer avec le HUD définitif.
+  'test.result': '{distance} m   +{gain} spores',
+  'test.sprouted': 'Un champignon a poussé',
+  'test.merged': 'Fusion : il grossit !',
+  'test.adopted': 'Sauvage adopté : il grossit !',
+  'test.hud': 'Spores {spores}   Lancer {launch}   Record {best} m',
+  'test.flaps': 'Battements',
+  'test.hintFirst': 'Appuie, tire en arrière, lâche',
+  'test.hintPullMore': 'Tire plus loin pour viser',
+  'test.hintTap': 'Touche juste avant un chapeau !',
+  'test.hintRetry': 'Touche pour relancer',
+} as const;

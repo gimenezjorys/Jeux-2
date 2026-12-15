@@ -1,0 +1,42 @@
+import type { UpgradeId } from '../core/types';
+import { TUNING } from '../data/tuning';
+import { maxLevel, UPGRADE_ORDER, UPGRADES } from '../data/upgrades';
+import type { Levels } from './loadout';
+
+/** Gain d'un lancer sans porte ni objectif (GDD 6.1). */
+export function launchGain(distance: number, bounces: number, multiplier: number): number {
+  return Math.floor((distance + 2 * bounces) * multiplier);
+}
+
+/** Bonus de la première porte d'un biome (GDD 6.1). */
+export function doorBonus(multiplier: number): number {
+  return TUNING.doorBonus * multiplier;
+}
+
+/** Prix du niveau suivant, ou null au niveau maximal. */
+export function nextPrice(levels: Levels, id: UpgradeId): number | null {
+  const lv = levels[id];
+  return lv < maxLevel(id) ? UPGRADES[id].prices[lv] : null;
+}
+
+/** Cartes proposées : tant que Battements n'est pas acheté, c'est la seule (GDD 6.2). */
+export function offeredUpgrades(levels: Levels): UpgradeId[] {
+  if (levels.flaps === 0) return ['flaps'];
+  return UPGRADE_ORDER.filter((id) => levels[id] < maxLevel(id));
+}
+
+export type BuyRefusal = 'maxed' | 'notEnough' | 'locked';
+
+export type BuyOutcome =
+  | { ok: true; id: UpgradeId; price: number; level: number; spores: number; levels: Levels }
+  | { ok: false; id: UpgradeId; reason: BuyRefusal };
+
+/** Achat pur : ne modifie rien, renvoie les nouvelles spores et les nouveaux niveaux. */
+export function tryBuy(spores: number, levels: Levels, id: UpgradeId): BuyOutcome {
+  const price = nextPrice(levels, id);
+  if (price === null) return { ok: false, id, reason: 'maxed' };
+  if (!offeredUpgrades(levels).includes(id)) return { ok: false, id, reason: 'locked' };
+  if (spores < price) return { ok: false, id, reason: 'notEnough' };
+  const level = levels[id] + 1;
+  return { ok: true, id, price, level, spores: spores - price, levels: { ...levels, [id]: level } };
+}
