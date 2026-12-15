@@ -184,6 +184,16 @@ export function doorDone(r: RunState, id: BiomeId): boolean {
   return id === r.biome.id ? r.doorReached : !!r.others[id]?.doorReached;
 }
 
+/** Relais d'un biome allumé au moins une fois. */
+export function relayDone(r: RunState, id: BiomeId): boolean {
+  return id === r.biome.id ? r.relayLit : !!r.others[id]?.relayLit;
+}
+
+/** Le lancer du jour s'ouvre dès le relais du Pré (avant la première porte, pour donner une raison de revenir tôt). */
+export function dailyOpen(r: RunState): boolean {
+  return r.unlocked >= 2 || doorDone(r, 1) || relayDone(r, 1);
+}
+
 export function slingX(r: RunState): number {
   return r.relayLit ? r.biome.relayX : 0;
 }

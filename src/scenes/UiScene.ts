@@ -9,7 +9,7 @@ import { i18n, type StringKey, t } from '../i18n/i18n';
 import { mix, PAL } from '../render/palette';
 import { ACHIEVEMENTS, type AchievementId } from '../sim/achievements';
 import { DT_MS } from '../sim/constants';
-import { DAILY_LAUNCHES, dailyRecords, dailyShareKey } from '../sim/daily';
+import { DAILY_LAUNCHES, dailyRecords, dailyShareKey, dailyShareLines, generateDaily } from '../sim/daily';
 import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
@@ -1642,7 +1642,7 @@ export class UiScene extends Phaser.Scene {
       this.txt(`+${i18n.formatInt(di.gotReward)}`, cx - 60, ry, 24);
     }
     this.txt(
-      `🔥 ${t('daily.streak', { n: di.streak })}`,
+      `🔥 ${t('daily.streak', { n: di.streak })}${di.saved > 0 ? ` · ${t('daily.saved', { n: di.saved })}` : ''}`,
       di.gotReward > 0 ? cx + 20 : cx,
       ry,
       20,
@@ -1681,7 +1681,11 @@ export class UiScene extends Phaser.Scene {
     const w2 = Math.min(170, (P.w - 50) / 2);
     const share = { x: cx - w2 - 6, y: btY, w: w2, h: 56 };
     const cont = { x: cx + 6, y: btY, w: w2, h: 56 };
-    this.zone('share', share, () => this.shareText(t('daily.shareText', { k: dailyShareKey(this.gs.dailyState) })));
+    this.zone('share', share, () => {
+      const st = this.gs.dailyState;
+      const len = generateDaily(st.dateKey).biome.length;
+      this.shareText(`${t('daily.shareText', { k: dailyShareKey(st) })}\n${dailyShareLines(st, len)}`);
+    });
     this.button(share, false, 0x9fe0ff, 1);
     const copied = time - this.copiedAt < 1800;
     this.fit(
@@ -1748,7 +1752,7 @@ export class UiScene extends Phaser.Scene {
     this.fit(name, w - 96);
     name?.setAlpha(k);
     const b = this.txt(
-      a.daily
+      a.daily && a.id <= this.gs.adv.unlocked
         ? t('daily.rules')
         : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,

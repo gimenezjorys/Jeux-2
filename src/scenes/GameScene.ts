@@ -34,6 +34,7 @@ import {
   type DailyState,
   dailyReward,
   dailyStreak,
+  dailyStreakInfo,
   dateKeyOf,
   emptyDaily,
   generateDaily,
@@ -57,6 +58,7 @@ import { tierIndex } from '../sim/mushroom';
 import {
   aimAssistActive,
   buy,
+  dailyOpen,
   endLaunch,
   flightContextOf,
   type LaunchResult,
@@ -100,6 +102,8 @@ export interface DailyInfo {
   left: number;
   best: number;
   streak: number;
+  /** jours manqués pardonnés dans la série en cours */
+  saved: number;
   reward: number;
   rewarded: boolean;
   /** récompense versée par le dernier lancer (bilan) */
@@ -476,13 +480,14 @@ export class GameScene extends Phaser.Scene {
     if (!this.inDaily) rollDay(this.daily, dateKeyOf(this.now()));
     const d = this.daily;
     return {
-      open: this.adv.unlocked >= 2,
+      open: dailyOpen(this.adv),
       active: this.inDaily,
       dateKey: d.dateKey,
       used: d.used,
       left: DAILY_LAUNCHES - d.used,
       best: d.best,
-      streak: dailyStreak(d),
+      streak: dailyStreakInfo(d).n,
+      saved: dailyStreakInfo(d).saved,
       reward: dailyReward(this.adv.unlocked),
       rewarded: d.rewarded,
       gotReward: this.dailyGot,
@@ -494,7 +499,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Entre dans le jardin du jour ; si les 5 essais sont faits, montre le bilan. */
   enterDaily(): boolean {
-    if (this.phase === 'flight' || this.phase === 'door' || this.adv.unlocked < 2) return false;
+    if (this.phase === 'flight' || this.phase === 'door' || !dailyOpen(this.adv)) return false;
     rollDay(this.daily, dateKeyOf(this.now()));
     this.dailyGot = 0;
     if (this.daily.used >= DAILY_LAUNCHES) {

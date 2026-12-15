@@ -133,17 +133,48 @@ export function rollDay(st: DailyState, key: number): void {
   st.rewarded = false;
 }
 
-/** Jours consécutifs joués jusqu'à aujourd'hui (aujourd'hui compte s'il est joué). */
-export function dailyStreak(st: DailyState): number {
+/** Jours joués entre deux jours sauvés (un jour manqué pardonné au plus tous les 7 jours joués). */
+export const GRACE_EVERY = 7;
+
+/**
+ * Série en cours : jours consécutifs joués jusqu'à aujourd'hui (aujourd'hui compte s'il est joué).
+ * Un jour manqué isolé est sauvé (non compté) si au moins GRACE_EVERY jours joués le séparent du jour sauvé
+ * plus récent ; le plus récent est toujours sauvable. Calculé depuis l'historique seul : rien à stocker.
+ */
+export function dailyStreakInfo(st: DailyState): { n: number; saved: number } {
   const played = new Set(st.history.map((h) => h.dateKey));
   if (st.used > 0) played.add(st.dateKey);
   let k = st.used > 0 ? st.dateKey : prevDateKey(st.dateKey);
   let n = 0;
-  while (played.has(k)) {
-    n++;
-    k = prevDateKey(k);
+  let saved = 0;
+  let since = GRACE_EVERY; // jours joués depuis le dernier jour sauvé (vers le passé)
+  for (;;) {
+    if (played.has(k)) {
+      n++;
+      since++;
+      k = prevDateKey(k);
+      continue;
+    }
+    const before = prevDateKey(k);
+    if (!played.has(before) || since < GRACE_EVERY) break;
+    saved++;
+    since = 0;
+    k = before;
   }
-  return n;
+  return { n, saved };
+}
+
+export function dailyStreak(st: DailyState): number {
+  return dailyStreakInfo(st).n;
+}
+
+/** Texte à partager : clé du jour, barre de 10 cases (distance sur la longueur du jardin), série. */
+export function dailyShareLines(st: DailyState, length: number): string {
+  const cells = Math.max(0, Math.min(10, Math.floor((st.best / length) * 10)));
+  const door = st.best >= length;
+  const bar = '🟩'.repeat(door ? 9 : cells) + (door ? '🚪' : '⬜'.repeat(10 - cells));
+  const n = dailyStreak(st);
+  return `${bar}${n > 0 ? `\n🔥 ${n}` : ''}`;
 }
 
 /** Récompense du 5e lancer : 50 × M du biome le plus avancé de l'aventure (GDD 8.2). */
@@ -225,5 +256,5 @@ export function dailyRecords(st: DailyState): { streak: number; best: number } {
     }
     streak = Math.max(streak, n);
   }
-  return { streak, best };
+  return { streak: Math.max(streak, dailyStreak(st)), best };
 }

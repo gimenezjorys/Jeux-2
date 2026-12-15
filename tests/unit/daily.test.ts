@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { biomeOf } from '../../src/data/biomes';
 import {
   DAILY_LAUNCHES,
+  dailyShareLines,
   dailyStreak,
+  dailyStreakInfo,
   dateKeyOf,
   emptyDaily,
   generateDaily,
@@ -10,6 +13,7 @@ import {
   rollDay,
 } from '../../src/sim/daily';
 import { createGarden, growWilds } from '../../src/sim/garden';
+import { dailyOpen, newRun } from '../../src/sim/run';
 
 describe('J6 — lancer du jour', () => {
   it('clés de date UTC et jour précédent', () => {
@@ -61,5 +65,44 @@ describe('J6 — lancer du jour', () => {
     expect(dailyStreak(st)).toBe(3);
     rollDay(st, 20261218);
     expect(dailyStreak(st)).toBe(0);
+  });
+
+  it('série : un jour manqué pardonné au plus tous les 7 jours joués, jamais deux de suite', () => {
+    const st = emptyDaily();
+    const play = (k: number) => {
+      rollDay(st, k);
+      st.used = 1;
+      st.best = 10;
+    };
+    // 1..10 déc joués, 11 manqué, 12..14 joués
+    for (let k = 20261201; k <= 20261210; k++) play(k);
+    for (let k = 20261212; k <= 20261214; k++) play(k);
+    expect(dailyStreakInfo(st)).toEqual({ n: 13, saved: 1 });
+    // 15 manqué, 16 joué : le 15 est pardonné, mais pas le 11 (3 jours joués seulement entre les deux)
+    play(20261216);
+    expect(dailyStreakInfo(st)).toEqual({ n: 4, saved: 1 });
+    // aujourd'hui pas encore joué, hier manqué : la série reste visible (pardon possible)
+    rollDay(st, 20261218);
+    expect(dailyStreakInfo(st)).toEqual({ n: 1, saved: 1 });
+    // deux jours manqués : rien à sauver
+    rollDay(st, 20261219);
+    expect(dailyStreak(st)).toBe(0);
+  });
+
+  it('partage : barre de 10 cases et série, porte en bout', () => {
+    const st = emptyDaily();
+    rollDay(st, 20261215);
+    st.used = 2;
+    st.best = 75;
+    expect(dailyShareLines(st, 250)).toBe('🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n🔥 1');
+    st.best = 250;
+    expect(dailyShareLines(st, 250).startsWith('🟩'.repeat(9) + '🚪')).toBe(true);
+  });
+
+  it('le lancer du jour s’ouvre dès le relais du Pré', () => {
+    const r = newRun(biomeOf(1));
+    expect(dailyOpen(r)).toBe(false);
+    r.relayLit = true;
+    expect(dailyOpen(r)).toBe(true);
   });
 });
