@@ -6,7 +6,7 @@ import { BIOME_1, ceilingAt, passagesCrossed } from '../data/biomes';
 import { TUNING } from '../data/tuning';
 import { detectLang, i18n, t } from '../i18n/i18n';
 import { aimFromDrag } from '../input/aimMath';
-import { frameCamera } from '../render/camera';
+import { frameCamera, SEED_EDGE } from '../render/camera';
 import {
   emptyTips,
   FLAP_SLOW,
@@ -1269,7 +1269,8 @@ export class GameScene extends Phaser.Scene {
     // en vol, la graine ne sort jamais du cadre horizontalement
     if (this.phase === 'flight') {
       const half = this.vp.cssW / this.cam.ppm / 2;
-      this.cam.x = Math.min(Math.max(this.cam.x, s.x - half * 0.9), s.x + half * 0.9);
+      const lim = half * (1 - 2 * SEED_EDGE);
+      this.cam.x = Math.min(Math.max(this.cam.x, s.x - lim), s.x + lim);
     }
     const cm = this.cameras.main;
     cm.setZoom(this.cam.ppm * this.vp.dpr);

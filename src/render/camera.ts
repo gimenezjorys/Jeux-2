@@ -12,6 +12,8 @@ export interface CameraTarget {
 }
 
 const MARGIN = 0.05;
+/** point de chute hors cadre : la graine reste à 18 % du bord (sous la marge, elle passait sous les puces du HUD) */
+export const SEED_EDGE = 0.18;
 
 /**
  * Cadre la graine et le point de chute prévu (GDD 4) avec 5 % de marge, entre le zoom de repos
@@ -37,10 +39,11 @@ export function frameCamera(vp: Viewport, seedX: number, seedY: number, landX: n
   } else {
     landOffscreen = true;
     const dir = landX >= seedX ? 1 : -1;
-    centerX = seedX + dir * visibleW * (0.5 - MARGIN);
+    centerX = seedX + dir * visibleW * (0.5 - SEED_EDGE);
   }
-  // hauteur : la graine reste sous la marge haute
-  const topRoomM = (vp.groundY - vp.cssH * MARGIN) / ppm;
+  // hauteur : la graine reste sous le HUD du haut (piste et distance), sinon elle passe dessous et disparaît
+  const top = Math.max(vp.cssH * MARGIN, vp.hudBottom ?? 0);
+  const topRoomM = (vp.groundY - top) / ppm;
   const liftY = Math.max(0, seedY + 1 - topRoomM);
   return { centerX, ppm, liftY, landOffscreen };
 }

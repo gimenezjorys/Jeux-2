@@ -10,6 +10,8 @@ export interface Viewport {
   pxPerMeterMin: number;
   /** ordonnée du sol à l'écran, px CSS depuis le haut */
   groundY: number;
+  /** bas du HUD du haut en vol (piste + distance), px CSS : la graine reste dessous */
+  hudBottom: number;
   /** diamètre minimal de la graine dessinée, px CSS */
   seedMinPx: number;
   /** tirage : zone morte et longueur maximale, px CSS */
@@ -38,6 +40,8 @@ export function computeViewport(cssW: number, cssH: number, dpr: number): Viewpo
     pxPerMeterRest: rest,
     pxPerMeterMin: min,
     groundY: cssH * (portrait ? 0.7 : 0.82),
+    // marge 8 % + piste 34 + écart 10 + rangée 44 (ui/layout.ts) + 8 de respiration
+    hudBottom: Math.round(cssH * 0.08) + 96,
     seedMinPx: 24,
     deadZone: 24,
     maxDrag: 0.3 * Math.min(cssW, cssH),

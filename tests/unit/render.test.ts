@@ -44,6 +44,19 @@ describe('caméra', () => {
     const half = vp.cssW / c.ppm / 2;
     expect(Math.abs(c.centerX)).toBeLessThan(half);
   });
+  it('graine très haute : toujours sous le HUD du haut (piste, distance)', () => {
+    for (const [w, h] of [
+      [1280, 720],
+      [355, 770],
+    ]) {
+      const vp = computeViewport(w, h, 1);
+      const seedY = 14;
+      const c = frameCamera(vp, 0, seedY, 40);
+      // ordonnée écran de la graine (px CSS depuis le haut) : sol à groundY, monde descendu de liftY
+      const screenY = vp.groundY - (seedY + 1 - c.liftY) * c.ppm;
+      expect(screenY).toBeGreaterThanOrEqual(vp.hudBottom - 0.5);
+    }
+  });
 });
 
 describe('visée', () => {
