@@ -1676,7 +1676,7 @@ export class UiScene extends Phaser.Scene {
     name?.setAlpha(k);
     const b = this.txt(
       a.daily
-        ? `${t(('biome.rule.' + a.id) as StringKey)} · ${t('daily.rules')}`
+        ? t('daily.rules')
         : `${t(('biome.rule.' + a.id) as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16 + (1 - k) * -14,

@@ -33,3 +33,13 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M19 La graine en 6 poses | ChatGPT (image) | intégrée (15/12/2026) — pose « étirée » non utilisée (traînée collée) |
 | M20 Accessoires du pré (lance-pierre, souche-porte, fleurs, nuages…) | ChatGPT (image) | intégrée (15/12/2026) — vrai fond transparent ; caillou non utilisé (les cailloux sont dans la terre) |
 | M21 Icônes du HUD (9) | ChatGPT (image) | intégrée (15/12/2026) — haut-parleur gardé en dessin (états marche/arrêt) |
+
+## Lot 5 — 15/12/2026 (art des biomes 2 à 4, icônes, critique à froid du jeu complet)
+| Mission | IA | Statut |
+|---|---|---|
+| M22 Collines du Marais (2 couches) + roseaux | ChatGPT (image), conversation de M16 | envoyée |
+| M23 Collines des Crêtes (2 couches) | ChatGPT (image), conversation de M16 | envoyée |
+| M24 Grotte : fond (2 couches) + roche de voûte | ChatGPT (image), conversation de M16 | envoyée |
+| M25 Icônes : carte, soleil du jour, coupe, 5 médaillons de biome | ChatGPT (image), conversation de M16 | envoyée |
+| M26 Planche des 20 icônes de succès | ChatGPT (image), conversation de M16 | envoyée |
+| M27 Critique à froid de 16 captures (`_external/captures_M27/`) | ChatGPT avec images (ou Gemini) | envoyée |

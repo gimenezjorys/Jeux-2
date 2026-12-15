@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 — Phase 5 : J1 + corrections du 1er essai joueur (musique, sons, apprentissage rebond parfait / coups d'ailes, boutique) codés et testés automatiquement ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. En attente : nouvel essai de l'utilisateur (son à l'oreille).
+Dernière mise à jour : 15/12/2026 — Phase 5 : jeu complet de A à Z (4 biomes + fin, lancer du jour, 20 succès, Records) codé et testé automatiquement ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. Art des biomes 2 à 4 : provisoire (teintes et dessin par code), lot 5 de missions envoyé.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -91,3 +91,15 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - Codé et couvert par les tests (unitaires + e2e « rebond parfait ») : arrêt sur image 95 ms (au lieu de 40), éclair doré plein écran 220 ms, petite secousse, vibration 28 ms (téléphones qui la gèrent), double anneau et plus d'étincelles ; tintement qui monte d'un ton à chaque parfait d'affilée (3 fois au plus), puis une étincelle aiguë. « Effets réduits » : pas d'arrêt, pas de secousse, pas de vibration, éclair très léger.
 - Non vu à l'œil : l'éclair (trop bref pour une capture) ; à juger en jouant.
 - Mesure : le rendu illustré coûte ~15 % d'images/s sur la machine de test sans GPU (9,5 → 8 en portrait) ; délai de la fumée 7 porté à 60 s.
+
+## J2 à J7 — le jeu complet (15/12/2026)
+- **Testé** (unitaires + e2e paysage et portrait + captures regardées) :
+  - J2 Marais : mares, nénuphars (gros chapeau mou), carte des biomes, écran de porte avec « biome suivant », retour au Pré, chaque biome garde son jardin.
+  - J3 Crêtes : zones de vent au-dessus de 6 m (arrière qui pousse, de face qui freine), bandes et traits animés.
+  - J4 Grotte : voûte basse avec passages hauts, la graine rebondit mollement sur la roche ; ciel sombre, cristaux, stalactites.
+  - J5 Fin : porte de la Grotte → la Clairière, arbre-champignon qui pousse, bilan en 6 chiffres, Partager (presse-papiers), continuer à jouer.
+  - J6 Lancer du jour (ouvert après la porte du Pré) : même jardin pour tous à la même date UTC (biome, sauvages, équipement imposé), 5 essais consommés au lâcher, jardin du jour gardé entre les essais et au rechargement, récompense unique au 5e essai (50 × M du biome le plus avancé), série de jours, bilan avec barres des derniers jours, compte à rebours, texte de partage `Boingarden #AAAAMMJJ · g1 — N m`. Pastille soleil sur le bouton carte quand le jour attend. Clé séparée `boingarden:jour`.
+  - J7 : 20 succès permanents (GDD 9.2) vérifiés après chaque lancer et chaque achat, bandeau « Succès ! » (icône seule pendant la première minute, règle « aucun mot »), écran Records depuis la coupe de la carte (distance par biome, rebonds, parfaits, plus long vol, fin du jeu, jour et série).
+- Vérification complète (`npm run check`) passée le 15/12/2026 ; seuls 2 tests avaient cassé (bandeau de succès avec des mots dans la première minute), corrigés et repassés.
+- **Codé non testé en vrai** : la sensation du vent et de la voûte au doigt ; le lancer du jour sur deux appareils (même date → même jardin vérifié par tests unitaires seulement) ; le partage sur téléphone (presse-papiers refusé dans certaines iframes : rien n'est alors affiché comme copié).
+- **Prévu** : art final des biomes 2 à 4, icônes de succès et de carte (lot 5, MISSIONS.md) ; page itch.io.
