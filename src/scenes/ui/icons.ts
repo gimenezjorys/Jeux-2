@@ -9,7 +9,22 @@ type G = Phaser.GameObjects.Graphics;
 const O = PAL.outline;
 
 /** Icônes illustrées (M16, public/assets/ui) ; à défaut, les icônes dessinées ici. */
-export const UI_IMGS = ['flaps', 'wideCap', 'tempo', 'spring', 'spore', 'seed'] as const;
+export const UI_IMGS = [
+  'flaps',
+  'wideCap',
+  'tempo',
+  'spring',
+  'spore',
+  'seed',
+  'pause',
+  'shop',
+  'daily',
+  'star',
+  'flag',
+  'bounces',
+  'play',
+  'close',
+] as const;
 export type UiImg = (typeof UI_IMGS)[number];
 
 function poly(g: G, pts: number[], fill: number, lw: number, alpha = 1): void {

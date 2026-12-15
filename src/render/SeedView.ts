@@ -23,8 +23,28 @@ export interface SeedPose {
   lookY: number;
 }
 
-/** Graine ronde à gros yeux. Dessin pur sur Graphics, sans allocation. */
+/** Poses illustrées (M19) : centre du corps et largeur du corps, en fraction de l'image (tools/decoupe_graine.py). */
+const ART: Record<string, { cx: number; cy: number; d: number }> = {
+  idle: { cx: 0.498, cy: 0.613, d: 0.809 },
+  pull: { cx: 0.502, cy: 0.629, d: 0.949 },
+  flap: { cx: 0.539, cy: 0.568, d: 0.656 },
+  bounce: { cx: 0.498, cy: 0.604, d: 0.809 },
+  crash: { cx: 0.498, cy: 0.586, d: 0.895 },
+};
+const ART_OF: Record<SeedExpr, string> = {
+  idle: 'idle',
+  pull: 'pull',
+  fly: 'idle',
+  flap: 'flap',
+  bounce: 'bounce',
+  crash: 'crash',
+};
+
+/** Graine ronde à gros yeux. Dessin pur sur Graphics, sans allocation ; image illustrée si fournie. */
 export class SeedView {
+  /** image de la graine (au-dessus du monde) ; sans elle, dessin par code */
+  sprite: Phaser.GameObjects.Image | null = null;
+
   private ca = 1;
   private sa = 0;
   private cx = 0;
@@ -41,6 +61,7 @@ export class SeedView {
   }
 
   draw(g: G, p: SeedPose, px: number, time: number): void {
+    if (this.sprite && this.drawArt(this.sprite, p)) return;
     const r = p.r;
     this.cx = p.x;
     this.cy = p.y;
@@ -93,6 +114,23 @@ export class SeedView {
     const topY = this.Y(0, r * 0.95);
     g.fillStyle(PAL.seedLeaf).fillEllipse(topX + r * 0.18, topY - r * 0.12, r * 0.5, r * 0.26);
     this.face(g, p, px);
+  }
+
+  private drawArt(im: Phaser.GameObjects.Image, p: SeedPose): boolean {
+    const key = p.wings > 0.3 ? 'flap' : ART_OF[p.expr];
+    const tex = `seed-${key}`;
+    if (!im.scene.textures.exists(tex)) return false;
+    if (im.texture.key !== tex) im.setTexture(tex);
+    const a = ART[key];
+    const base = (2 * p.r * 1.06) / (a.d * im.width);
+    // la pose « tension » est déjà aplatie : pas d'écrasement en plus
+    const q = key === 'pull' ? 1 : p.squash;
+    im.setOrigin(a.cx, a.cy)
+      .setPosition(p.x, -p.y)
+      .setRotation(-p.angle)
+      .setScale(base / Math.sqrt(q), base * q)
+      .setVisible(true);
+    return true;
   }
 
   private face(g: G, p: SeedPose, px: number): void {

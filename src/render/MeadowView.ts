@@ -20,7 +20,7 @@ const PARALLAX_PPM = 30;
 /** Décor du Pré par code (DIRECTION_ARTISTIQUE §4-5) : ciel, collines, sol, fleurs, souche-porte, lance-pierres. */
 export class MeadowView {
   /** Ciel, soleil et collines (derrière tout). */
-  drawBack(g: G, v: ViewRect): void {
+  drawBack(g: G, v: ViewRect, codeHills = true): void {
     const w = v.right - v.left;
     const h = v.top - v.bottom;
     g.fillLinearGradient(0, -v.top, 0, 0, [PAL.skyTop, PAL.skyBottom]);
@@ -35,8 +35,35 @@ export class MeadowView {
     g.fillStyle(PAL.sun, 0.55).fillCircle(sx, sy, 46 * px);
     g.fillStyle(PAL.sun).fillCircle(sx, sy, 36 * px);
     // collines en parallaxe (taille constante à l'écran)
+    if (!codeHills) return;
     this.hill(g, v, 0.12, PAL.hillFar, v.top * 0.42, v.top * 0.1, 0.0042, 1.3);
     this.hill(g, v, 0.3, PAL.hillNear, v.top * 0.24, v.top * 0.08, 0.0068, 4.1);
+  }
+
+  /**
+   * Collines illustrées (M17) : images répétées en miroir, en parallaxe comme les collines dessinées.
+   * `imgs` : réserve d'images d'une couche ; `f` : facteur de parallaxe ; `hk` : hauteur / haut de la vue.
+   */
+  placeHills(imgs: Phaser.GameObjects.Image[], v: ViewRect, f: number, hk: number): void {
+    const first = imgs[0];
+    if (!first) return;
+    const tw = first.width;
+    const th = first.height;
+    const s = (v.top * hk) / th; // mètres par pixel de l'image
+    const P = tw * s;
+    const off = (v.camX * PARALLAX_PPM * f) / v.ppm;
+    const n0 = Math.floor(off / P);
+    const x0 = v.left - (off - n0 * P);
+    imgs.forEach((im, i) => {
+      const x = x0 + i * P;
+      const on = x < v.right;
+      im.setVisible(on);
+      if (!on) return;
+      im.setOrigin(0, 1)
+        .setScale(s * 1.002, s)
+        .setPosition(x, 0.05)
+        .setFlipX((n0 + i) % 2 !== 0);
+    });
   }
 
   private hill(g: G, v: ViewRect, f: number, color: number, base: number, amp: number, freq: number, ph: number): void {

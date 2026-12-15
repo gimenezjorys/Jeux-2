@@ -3,6 +3,7 @@ import { TIERS } from '../data/tiers';
 import type { Mushroom } from '../sim/mushroom';
 import { tierIndex } from '../sim/mushroom';
 import { mix, PAL } from './palette';
+import type { SpritePool } from './SpritePool';
 
 type G = Phaser.GameObjects.Graphics;
 
@@ -49,8 +50,15 @@ function easeOutBack(u: number): number {
  * Vue des champignons (GDD 5, 10). Le rayon dessiné est celui qu'on lui passe : en vol et en visée,
  * c'est le rayon de collision du vol (ctx.view.r), pour que le marqueur de chute reste honnête.
  */
+/** Champignons illustrés (M18) : px de l'image (tools/decoupe_champignons.py). */
+const ART = { capW: 390, stemW: 169, stemOverlap: 30, stemDx: 2 };
+/** hauteur visible du chapeau illustré / rayon (le demi-disque de collision vaut 1) */
+const ART_CAP_K = 1.1;
+
 export class MushroomViews {
   private readonly anims = new Map<number, Anim>();
+  /** images des champignons ; sans elles, dessin par code */
+  sprites: SpritePool | null = null;
 
   private get(id: number): Anim {
     let a = this.anims.get(id);
@@ -144,6 +152,13 @@ export class MushroomViews {
     const lw = 4 * px;
     const isLily = m.type === 'lily';
     const fill = isLily ? PAL.lily : m.wild ? PAL.wild : mix(PAL.wild, PAL.tiers[ti], colorU);
+    const sp = this.sprites;
+    const key = isLily ? 'lily' : m.wild ? 'wild' : `t${ti}`;
+    if (sp?.has(`mush-${key}-cap`)) {
+      this.drawArt(sp, m, key, R, H, capH, colorU, isLily);
+      this.drawMarks(g, m, R, H, capH * ART_CAP_K, px, targeted, dm, dotsShown, lastDotScale, isLily);
+      return;
+    }
     // pied
     const sw = Math.max(R * 0.42, 6 * px);
     g.fillStyle(PAL.stem).fillRoundedRect(m.x - sw / 2, -H, sw, H, Math.min(sw / 2, 0.25));
@@ -202,6 +217,85 @@ export class MushroomViews {
     }
     if (isLily) {
       g.lineStyle(2.5 * px, PAL.outline).lineBetween(m.x, -H - capH * 0.2, m.x + R * 0.5, -H - capH * 0.75);
+    }
+  }
+
+  /** Pied étiré à la hauteur H, chapeau calé sur le rayon de collision (bas du chapeau en -H). */
+  private drawArt(
+    sp: SpritePool,
+    m: Mushroom,
+    key: string,
+    R: number,
+    H: number,
+    capH: number,
+    colorU: number,
+    lily: boolean,
+  ): void {
+    const k = (2 * R * 1.04) / ART.capW; // m par px de l'image (le contour déborde un peu)
+    const st = sp.get(`mush-${key}-stem`);
+    st.setOrigin(0.5, 1)
+      .setPosition(m.x + ART.stemDx * k, 0.12)
+      .setDisplaySize(ART.stemW * k, H + 0.12 + ART.stemOverlap * k);
+    const capVis = capH * ART_CAP_K;
+    const put = (kk: string, a: number) =>
+      sp
+        .get(`mush-${kk}-cap`)
+        .setOrigin(0.5, 1)
+        .setPosition(m.x, -H + 0.02 * R)
+        .setDisplaySize(2 * R * 1.04, capVis)
+        .setAlpha(a);
+    // adoption d'un sauvage : la couleur du palier apparaît en fondu
+    if (!lily && !m.wild && colorU < 1) {
+      put('wild', 1);
+      if (colorU > 0) put(key, colorU);
+    } else put(key, 1);
+  }
+
+  /** Repères dessinés par-dessus l'image : chapeau visé, pois de palier, nervure du nénuphar. */
+  private drawMarks(
+    g: G,
+    m: Mushroom,
+    R: number,
+    H: number,
+    capH: number,
+    px: number,
+    targeted: boolean,
+    dm: { total: number; small: boolean },
+    dotsShown: number,
+    lastDotScale: number,
+    isLily: boolean,
+  ): void {
+    if (targeted) {
+      const path = () => {
+        g.beginPath();
+        g.moveTo(m.x - R, -H);
+        for (let k = 1; k <= 20; k++) {
+          const t = Math.PI * (1 - k / 20);
+          g.lineTo(m.x + Math.cos(t) * R, -H - Math.sin(t) * capH);
+        }
+        g.closePath();
+      };
+      g.lineStyle(9 * px, PAL.outline);
+      path();
+      g.strokePath();
+      g.lineStyle(4 * px, PAL.aimHit);
+      path();
+      g.strokePath();
+    }
+    if (!m.wild && !isLily && dotsShown > 0) {
+      const total = dm.total;
+      const dr = Math.max(R * 0.11, 2.5 * px);
+      for (let d = 0; d < dotsShown; d++) {
+        const ang = Math.PI * (0.16 + (0.68 * (d + 0.5)) / total);
+        const ring = d % 2 ? 0.42 : 0.62;
+        const x = m.x + Math.cos(ang) * R * ring;
+        const y = -H - Math.sin(ang) * capH * ring - capH * 0.06;
+        const k = (d === dotsShown - 1 ? lastDotScale : 1) * (dm.small && d === total - 1 ? 0.6 : 1);
+        if (k > 0) {
+          g.fillStyle(PAL.dot).fillCircle(x, y, dr * k);
+          g.lineStyle(1.5 * px, PAL.outline, 0.35).strokeCircle(x, y, dr * k);
+        }
+      }
     }
   }
 }

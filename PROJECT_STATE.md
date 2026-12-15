@@ -80,3 +80,9 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - Testé : icônes M16 (ChatGPT) dans la boutique, le compteur de spores, les prix, le bandeau et la porte ; repli automatique sur les icônes dessinées si une image manque. Licence : ASSETS.md.
 - Études M11–M16 reçues et archivées dans _external/.
 - Prévu : rebond parfait plus « juteux » (arrêt sur image court, éclair doré, vibration) ; graine illustrée en vol (l'image seed.png est prête) ; achats : rythme à vérifier (D4).
+
+## Atelier graphique multi-IA, lot 4 (15/12/2026)
+- Testé (captures 355×770 et 1280×720 + vérification complète) : HUD et panneaux en relief crème, couleurs plus vives, police Baloo 2 embarquée ; collines illustrées M17 en parallaxe (répétées en miroir) ; champignons M18 (chapeau calé sur le rayon de collision, pied étiré à la hauteur, pois de palier et contour visé dessinés par-dessus) ; graine M19 (5 expressions, tournée et écrasée par le code) ; icônes HUD M21.
+- Repli : chaque image manquante laisse revenir le dessin par code.
+- Écarts connus : la graine illustrée passe toujours devant les chapeaux (avant : derrière quand elle frôle un bord) ; une petite encoche dans la couche de collines lointaines ; le regard de la graine ne suit plus la trajectoire.
+- En attente : M20 (lance-pierre, souche-porte, fleurs, nuages).

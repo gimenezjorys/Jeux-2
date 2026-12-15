@@ -24,3 +24,12 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M14 Rétention et méta des jeux web à lancers | Grok (DeepSearch) | reçue (_external/M14_grok_retention.md) |
 | M15 Maquette visuelle de la boutique (maquette seulement, jamais dans le jeu) | ChatGPT (image) | reçue (_external/M15_maquette_boutique_chatgpt.png) |
 | M16 Planche de 6 icônes (Ailes, Chapeau large, Tempo, Ressort, spore, graine) | ChatGPT (image) | intégrée (15/12/2026) — découpée en public/assets/ui/*.png, licence dans ASSETS.md |
+
+## Lot 4 — 15/12/2026 (atelier graphique : tout le jeu au style M15/M16, conversation ChatGPT de M16)
+| Mission | IA | Statut |
+|---|---|---|
+| M17 Collines de fond (2 couches répétables) | ChatGPT (image) | intégrée (15/12/2026) — fond noir + halo au lieu de transparent, détouré par code |
+| M18 Champignons (6 chapeaux unis) | ChatGPT (image) | intégrée (15/12/2026) |
+| M19 La graine en 6 poses | ChatGPT (image) | intégrée (15/12/2026) — pose « étirée » non utilisée (traînée collée) |
+| M20 Accessoires du pré (lance-pierre, souche-porte, fleurs, nuages…) | ChatGPT (image) | envoyée |
+| M21 Icônes du HUD (9) | ChatGPT (image) | intégrée (15/12/2026) — haut-parleur gardé en dessin (états marche/arrêt) |

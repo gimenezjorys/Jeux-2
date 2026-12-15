@@ -23,6 +23,7 @@ import { MeadowView, type ViewRect } from '../render/MeadowView';
 import { dotsForMass, MushroomViews } from '../render/MushroomView';
 import { PAL } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
+import { SpritePool } from '../render/SpritePool';
 import { computeViewport, type Viewport } from '../render/viewport';
 import { aimAssist } from '../sim/aimAssist';
 import { DT_MS } from '../sim/constants';
@@ -176,6 +177,11 @@ export class GameScene extends Phaser.Scene {
   private wasPaused = false;
   private cam = { x: 10, ppm: 40, lift: 0 };
   private back!: Phaser.GameObjects.Graphics;
+  /** collines illustrées (M17), vides si les images manquent */
+  private hillsFar: Phaser.GameObjects.Image[] = [];
+  private hillsNear: Phaser.GameObjects.Image[] = [];
+  private mushPool!: SpritePool;
+  private seedImg!: Phaser.GameObjects.Image;
   private relayG!: Phaser.GameObjects.Graphics;
   private world!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -216,6 +222,11 @@ export class GameScene extends Phaser.Scene {
   /** Icônes illustrées de l'interface, chargées avant les deux scènes (UiScene démarre après). */
   preload(): void {
     for (const k of UI_IMGS) this.load.image(`ui-${k}`, `assets/ui/${k}.png`);
+    this.load.image('bg-far', 'assets/bg/hills_far.png');
+    this.load.image('bg-near', 'assets/bg/hills_near.png');
+    for (const k of ['t0', 't1', 't2', 't3', 'wild', 'lily'])
+      for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.png`);
+    for (const k of ['idle', 'pull', 'flap', 'bounce', 'crash']) this.load.image(`seed-${k}`, `assets/seed/${k}.png`);
   }
 
   create(): void {
@@ -230,8 +241,17 @@ export class GameScene extends Phaser.Scene {
     this.juice = new Juice(audio, this.mviews);
     this.applyOptions();
     this.back = this.add.graphics();
+    const layer = (key: string) =>
+      this.textures.exists(key) ? Array.from({ length: 5 }, () => this.add.image(0, 0, key)) : [];
+    this.hillsFar = layer('bg-far');
+    this.hillsNear = layer('bg-near');
+    const mushLayer = this.add.layer();
+    this.mushPool = new SpritePool(this, mushLayer);
+    this.mviews.sprites = this.mushPool;
     this.relayG = this.add.graphics();
     this.world = this.add.graphics();
+    this.seedImg = this.add.image(0, 0, '__DEFAULT').setVisible(false);
+    this.seedView.sprite = this.seedImg;
     this.overlay = this.add.graphics();
     const txt = (size: number) =>
       this.add.text(0, 0, '', {
@@ -257,7 +277,15 @@ export class GameScene extends Phaser.Scene {
       this.gainText,
     ];
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
-    this.uiCam.ignore([this.back, this.relayG, this.world]);
+    this.uiCam.ignore([
+      this.back,
+      ...this.hillsFar,
+      ...this.hillsNear,
+      mushLayer,
+      this.relayG,
+      this.world,
+      this.seedImg,
+    ]);
     this.cameras.main.ignore(uiObjs);
     this.layout();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
@@ -994,9 +1022,15 @@ export class GameScene extends Phaser.Scene {
     const b = this.run.biome;
     const v = this.viewRect;
     this.back.clear();
+    this.seedImg.setVisible(false);
     this.relayG.clear();
     g.clear();
-    this.meadow.drawBack(this.back, v);
+    const illustrated = this.hillsFar.length > 0 && this.hillsNear.length > 0;
+    this.meadow.drawBack(this.back, v, !illustrated);
+    if (illustrated) {
+      this.meadow.placeHills(this.hillsFar, v, 0.12, 0.6);
+      this.meadow.placeHills(this.hillsNear, v, 0.3, 0.34);
+    }
     this.meadow.drawGround(g, v, b.length);
     const doorGlow = (this.phase === 'result' || this.phase === 'door') && this.last?.door ? 1 : 0;
     this.meadow.drawDoor(g, b.length, px, doorGlow);
@@ -1029,6 +1063,7 @@ export class GameScene extends Phaser.Scene {
     // champignons : rayon de collision du vol en cours (Chapeau large compris)
     const cv = this.ctx.view;
     const showTarget = this.phase === 'flight' || (this.phase === 'aim' && this.pathPts > 0);
+    this.mushPool.begin();
     for (let i = 0; i < cv.ids.length; i++) {
       const x = cv.x[i];
       if (x + cv.r[i] < v.left || x - cv.r[i] > v.right) continue;
@@ -1036,6 +1071,7 @@ export class GameScene extends Phaser.Scene {
       if (!m) continue;
       this.mviews.draw(g, m, cv.r[i], cv.h[i], time, px, showTarget && this.landCapId === m.id);
     }
+    this.mushPool.end();
     this.drawCapGhost(g, time, px, v.left, v.right);
     // pointillés de visée
     if (this.phase === 'aim' && this.pathPts) {

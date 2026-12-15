@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import type { UpgradeId } from '../core/types';
+import type { ObjectiveType } from '../data/objectives';
 import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
 import { i18n, type StringKey, t } from '../i18n/i18n';
@@ -37,7 +38,7 @@ const TEXT_POOL = 64;
 /** crème des cartes « en relief » (maquette M15) */
 const CREAM = 0xfff6e2;
 const CREAM_EDGE = 0xd8c9a8;
-const IMG_POOL = 16;
+const IMG_POOL = 32;
 
 interface ImgSlot {
   o: Phaser.GameObjects.Image;
@@ -252,6 +253,18 @@ export class UiScene extends Phaser.Scene {
     return true;
   }
 
+  /** Icône illustrée (px CSS), sinon dessin par code `fb` (px du jeu). */
+  private ic(key: UiImg, x: number, y: number, s: number, fb: () => void): void {
+    if (!this.img(key, x, y, s)) fb();
+  }
+
+  /** Icône d'objectif : illustrée pour distance, rebonds et parfaits. */
+  private objIcon(type: ObjectiveType, x: number, y: number, s: number): void {
+    const key: UiImg | null =
+      type === 'distance' ? 'flag' : type === 'bounces' ? 'bounces' : type === 'perfects' ? 'star' : null;
+    if (!key || !this.img(key, x, y, s * 1.1)) I.objective(this.g, type, x * this.d, y * this.d, s * this.d);
+  }
+
   /** Spore : image si chargée, sinon dessin (px CSS). */
   private spore(x: number, y: number, s: number): void {
     if (!this.img('spore', x, y, s * 1.05)) I.spore(this.g, x * this.d, y * this.d, s * this.d);
@@ -419,12 +432,13 @@ export class UiScene extends Phaser.Scene {
     const f = this.gs.flight;
     this.chunky({ x: F.x - 10, y: F.y + 3, w: 200, h: F.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
     this.txt(`${Math.min(f.x, this.gs.run.biome.length).toFixed(1)} m`, F.x, F.y + F.h / 2, 26);
-    I.bounces(this.g, (F.x + 140) * d, (F.y + F.h / 2) * d, 26 * d);
+    this.ic('bounces', F.x + 140, F.y + F.h / 2, 30, () =>
+      I.bounces(this.g, (F.x + 140) * d, (F.y + F.h / 2) * d, 26 * d),
+    );
     this.txt(String(f.bounces), F.x + 160, F.y + F.h / 2, 24);
   }
 
   private drawObjectives(): void {
-    const d = this.d;
     // un emplacement vide (objectif retiré, remplacé au lancer suivant) ne laisse pas de trou
     const act = this.gs.run.objectives.active.filter((o) => !!o);
     const R0 = this.L.objectives[0];
@@ -435,7 +449,7 @@ export class UiScene extends Phaser.Scene {
       if (!o) return;
       this.chunky({ x: R.x, y: R.y + 2, w: R.w, h: R.h - 8 }, CREAM, CREAM_EDGE, 1, 12, false);
       const narrow = R.w < 80;
-      I.objective(this.g, o.type, (R.x + (narrow ? 13 : 20)) * d, (R.y + R.h / 2) * d, (narrow ? 20 : 26) * d);
+      this.objIcon(o.type, R.x + (narrow ? 13 : 20), R.y + R.h / 2 - 2, narrow ? 20 : 26);
       const n = o.type === 'distance' ? `${o.target} m` : String(o.target);
       const no = this.txt(n, R.x + (narrow ? 24 : 38), R.y + R.h / 2, 24);
       this.fit(no, R.w - (narrow ? 28 : 42));
@@ -483,7 +497,8 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     // en vol, seule la pause reste active (GDD 11)
     this.button(L.pause, false, 0xffffff, inFlight ? 0.6 : 0.92);
-    I.pause(g, (L.pause.x + L.pause.w / 2) * d, (L.pause.y + L.pause.h / 2) * d, 30 * d);
+    const pc = { x: L.pause.x + L.pause.w / 2, y: L.pause.y + L.pause.h / 2 };
+    this.ic('pause', pc.x, pc.y - 2, 30, () => I.pause(g, pc.x * d, pc.y * d, 30 * d));
     this.zone('pause', L.pause, () => this.openPause());
     if (inFlight) return;
     const r = this.gs.run;
@@ -500,12 +515,14 @@ export class UiScene extends Phaser.Scene {
         18 * d,
       );
     }
-    I.shop(g, (L.shop.x + L.shop.w / 2) * d, (L.shop.y + L.shop.h / 2) * d, 36 * d * pulse);
+    const sc = { x: L.shop.x + L.shop.w / 2, y: L.shop.y + L.shop.h / 2 };
+    this.ic('shop', sc.x, sc.y - 2, 42 * pulse, () => I.shop(g, sc.x * d, sc.y * d, 36 * d * pulse));
     this.zone('shop', L.shop, () => this.openShop());
     // lancer du jour : visible et cadenassé dès le début (GDD 2, 8.2)
     const sh = time - this.dailyShakeAt < 300 ? Math.sin((time - this.dailyShakeAt) / 25) * 4 : 0;
     this.button({ ...L.daily, x: L.daily.x + sh }, false, 0xe6dfd4, 0.85);
-    I.daily(g, (L.daily.x + sh + L.daily.w / 2) * d, (L.daily.y + L.daily.h / 2 + 4) * d, 38 * d, true);
+    const dc = { x: L.daily.x + sh + L.daily.w / 2, y: L.daily.y + L.daily.h / 2 };
+    this.ic('daily', dc.x, dc.y - 2, 42, () => I.daily(g, dc.x * d, (dc.y + 4) * d, 38 * d, true));
     this.zone('daily', L.daily, () => {
       this.dailyShakeAt = this.time.now;
       audio.play('deny');
@@ -527,10 +544,12 @@ export class UiScene extends Phaser.Scene {
     // colonnes : la distance (« 123.4 m ») est le nombre le plus large
     const c2 = B.w * 0.4;
     const c3 = B.w * 0.68;
-    I.flag(g, (B.x + 22) * d, row * d, 26 * d, res.record ? PAL.gold : PAL.tiers[0]);
+    this.ic('flag', B.x + 22, row, 30, () =>
+      I.flag(g, (B.x + 22) * d, row * d, 26 * d, res.record ? PAL.gold : PAL.tiers[0]),
+    );
     this.fit(this.txt(`${res.x.toFixed(1)} m`, B.x + 38, row, 24), c2 - 46);
-    if (res.record) I.star(g, (B.x + 14) * d, (row - 22) * d, 18 * d);
-    I.bounces(g, (B.x + c2 + 16) * d, row * d, 26 * d);
+    if (res.record) this.ic('star', B.x + 10, row - 24, 22, () => I.star(g, (B.x + 14) * d, (row - 22) * d, 18 * d));
+    this.ic('bounces', B.x + c2 + 16, row, 30, () => I.bounces(g, (B.x + c2 + 16) * d, row * d, 26 * d));
     this.txt(String(this.gs.flight.bounces), B.x + c2 + 34, row, 24);
     this.spore(B.x + c3 + 14, row, 26);
     this.txt(`+${i18n.formatInt(res.gain)}`, B.x + c3 + 30, row, 24);
@@ -540,14 +559,16 @@ export class UiScene extends Phaser.Scene {
     const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
     res.completed.slice(0, fitN).forEach((c, i) => {
       const x = B.x + 24 + i * 96;
-      I.objective(g, c.type, x * d, row2 * d, 22 * d);
+      this.objIcon(c.type, x, row2, 22);
       this.txt(`+${c.reward}`, x + 16, row2, 24);
     });
     // relancer : vrai bouton (critique M13) ; toucher le bandeau relance aussi
     const p = 1 + 0.03 * Math.sin(time / 180);
     const rb = { x: B.x + B.w - bw - 12, y: row2 - 22, w: bw, h: 44 };
     this.chunky(rb, 0x7fd36a, 0x3f9a3a, p);
-    I.play(g, (rb.x + 20) * d, (rb.y + rb.h / 2) * d, 20 * d);
+    this.ic('play', rb.x + 20, rb.y + rb.h / 2 - 1, 24, () =>
+      I.play(g, (rb.x + 20) * d, (rb.y + rb.h / 2) * d, 20 * d),
+    );
     if (this.gs.run.launches >= 2) {
       const ro = this.txt(t('shop.relaunch'), rb.x + 34, rb.y + rb.h / 2, 18);
       this.fit(ro, rb.w - 40);
@@ -623,6 +644,7 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     const r = { x: P.x + P.w - 56, y: P.y + 8, w: 48, h: 48 };
     this.zone('close', r, () => this.closeModal());
+    if (this.img('close', r.x + 24, r.y + 24, 48)) return;
     this.g.fillStyle(0xf06a5a, 1).fillCircle((r.x + 24) * this.d, (r.y + 24) * this.d, 22 * this.d);
     this.g.lineStyle(3 * this.d, PAL.outline).strokeCircle((r.x + 24) * this.d, (r.y + 24) * this.d, 22 * this.d);
     const cx = (r.x + 24) * this.d;
@@ -787,7 +809,7 @@ export class UiScene extends Phaser.Scene {
       this.fit(uo, tw);
       if (price === null) {
         this.chunky(b, 0xffd84a, 0xd9a520);
-        I.star(g, (b.x + 24) * d, (b.y + b.h / 2) * d, 24 * d);
+        this.ic('star', b.x + 24, b.y + b.h / 2, 28, () => I.star(g, (b.x + 24) * d, (b.y + b.h / 2) * d, 24 * d));
         this.txt(t('shop.max'), b.x + 42, b.y + b.h / 2, 22);
         continue;
       }
@@ -966,7 +988,7 @@ export class UiScene extends Phaser.Scene {
     const rr = { x: P.x + P.w / 2 - 100, y: Math.min(y + 8, P.y + P.h - 60), w: 200, h: 52 };
     this.zone('resume', rr, () => this.closeModal());
     this.button(rr, false, 0x7fd36a, 1);
-    I.play(g, (rr.x + 30) * d, (rr.y + rr.h / 2) * d, 28 * d);
+    this.ic('play', rr.x + 30, rr.y + rr.h / 2, 30, () => I.play(g, (rr.x + 30) * d, (rr.y + rr.h / 2) * d, 28 * d));
     this.txt(t('ui.resume'), rr.x + 52, rr.y + rr.h / 2, 20);
   }
 
@@ -983,7 +1005,10 @@ export class UiScene extends Phaser.Scene {
     I.door(g, cx * d, (P.y + 90) * d, 90 * d, true);
     const rows: Array<[(x: number, y: number) => void, string]> = [
       [(x, y) => this.spore(x, y, 30), `+${i18n.formatInt(res?.doorGain ?? 0)}`],
-      [(x, y) => I.flag(g, x * d, y * d, 30 * d, PAL.gold), `${Math.round(gs.run.biome.length)} m`],
+      [
+        (x, y) => this.ic('flag', x, y, 34, () => I.flag(g, x * d, y * d, 30 * d, PAL.gold)),
+        `${Math.round(gs.run.biome.length)} m`,
+      ],
       [(x, y) => void (this.img('seed', x, y, 36) || I.seed(g, x * d, y * d, 30 * d)), String(gs.run.launches)],
     ];
     let y = P.y + 170;
@@ -995,6 +1020,8 @@ export class UiScene extends Phaser.Scene {
     const rr = { x: cx - 60, y: Math.min(y + 4, P.y + P.h - 64), w: 120, h: 56 };
     this.zone('continue', rr, () => this.closeModal());
     this.button(rr, false, 0x7fd36a, 1, pulse);
-    I.play(g, (rr.x + rr.w / 2) * d, (rr.y + rr.h / 2) * d, 34 * d);
+    this.ic('play', rr.x + rr.w / 2, rr.y + rr.h / 2, 36, () =>
+      I.play(g, (rr.x + rr.w / 2) * d, (rr.y + rr.h / 2) * d, 34 * d),
+    );
   }
 }
