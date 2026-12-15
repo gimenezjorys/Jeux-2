@@ -201,29 +201,43 @@ def chain(P, g):
     return up
 
 
-def plant(P, g, x, typ, force=False):
+def plant(P, g, x, typ, force=False, xmin=0.0):
     """Plante en x (crash). Fusions calculées sur le rayon de base (sans Chapeau large).
+    D6 : un palier 4 plein (masse au plafond) ne fusionne plus ; le crash fait grossir le champignon
+    non plein le plus proche à portée, sinon un champignon neuf pousse, repoussé jusqu'au bord de
+    portée du palier 4 plein (r + DM de son centre) pour ne pas être avalé.
     force : la fusion se fait avec le champignon le plus proche quel que soit l'écart (D7).
-    Retourne (nouveau, palier_gagné, fusion, plein)."""
-    best = None; bd = 1e9
+    Retourne (nouveau, palier_gagné, fusion, repoussé)."""
+    mcap = P['MASS'][-1]
+    best = None; bd = 1e9; plein = None; pd = 1e9
     for m in g:
         d = abs(x - m[0])
-        if (force or d < base_r(P, m) + P['DM']) and d < bd:
-            best = m; bd = d
-    new = up = fus = plein = False
+        if force or d < base_r(P, m) + P['DM']:
+            if m[1] >= mcap and not force:
+                if d < pd:
+                    plein = m; pd = d
+            elif d < bd:
+                best = m; bd = d
+    new = up = fus = pousse = False
+    if best is None and plein is not None:
+        pousse = True
+        r = base_r(P, plein) + P['DM']
+        x = plein[0] + r if (x >= plein[0] or plein[0] - r < xmin) else plein[0] - r
+        for m in g:                       # à sa nouvelle place, il peut être à portée d'un autre champignon non plein
+            d = abs(x - m[0])
+            if m[1] < mcap and d < base_r(P, m) + P['DM'] and d < bd:
+                best = m; bd = d
     if best is None:
         g.append([x, 1, typ, 0]); g.sort(); new = True
     else:
         fus = True
         best[3] = 0                       # un sauvage touché devient un champignon du joueur
-        if best[1] >= P['MASS'][-1]:
-            plein = True                  # palier 4 plein : la masse ne monte plus (D6)
-        else:
+        if best[1] < mcap:
             t0 = tier(P, best[1]); best[1] += 1
             up = tier(P, best[1]) > t0
     if chain(P, g):
         up = True
-    return new, up, fus, plein
+    return new, up, fus, pousse
 
 
 def grow_wild(P, g, x, mass):
@@ -747,7 +761,7 @@ def play(args):
                 if force and not any(abs(xp - m[0]) < base_r(P, m) + P['DM'] for m in g):
                     fus_forcee = True         # hors de portée normale : la règle de garantie joue
                     d_forcee = min(abs(xp - m[0]) for m in g)
-                new, up, fus, plein = plant(P, g, xp, 1 if (bi == 1 and B.in_pond(xp)) else 0, force)
+                new, up, fus, plein = plant(P, g, xp, 1 if (bi == 1 and B.in_pond(xp)) else 0, force, x0 + P['X_PLANT_MIN'])
                 if fus and first_fus is None:
                     first_fus = ng
                 if new and first_new is None:
