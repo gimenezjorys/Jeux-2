@@ -2,7 +2,8 @@
  * Recettes des sons synthétisés (GDD 10 et 13.2), biome 1. Aucun fichier, donc aucune licence.
  * Chaque recette décrit un son à l'aide d'une petite interface `Synth` (tons et bruits filtrés) :
  * le moteur Web Audio est dans `AudioManager.ts`, ce qui permet de tester les recettes sans AudioContext.
- * Ton visé : doux, rond, organique ; enveloppes courtes, peu d'harmoniques, aucun son au-dessus de ~0,35 de gain.
+ * Règle anti-agression : pas d'onde carrée ni dent de scie sans passe-bas, attaque ≥ 4 ms (pas de clic),
+ * fondamentales ≤ 2 kHz sauf tintements courts, gain de crête ≤ 0,25. La musique est dans `music.ts`.
  */
 
 export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth';
@@ -80,12 +81,12 @@ function boing(s: Synth, f: number, gain: number, pan = 0): void {
     vibrato: { rate: 16, depth: f * 0.04 },
     pan,
   });
-  s.tone({ wave: 'triangle', freqs: [[0, f * 0.5]], dur: 0.12, gain: gain * 0.35, attack: 0.003, lowpass: 900, pan });
+  s.tone({ wave: 'triangle', freqs: [[0, f * 0.5]], dur: 0.12, gain: gain * 0.35, attack: 0.004, lowpass: 900, pan });
 }
 
 function chime(s: Synth, f: number, gain: number, delay = 0, dur = 0.45): void {
-  s.tone({ wave: 'sine', freqs: [[0, f]], dur, gain, delay, attack: 0.002 });
-  s.tone({ wave: 'sine', freqs: [[0, f * 2.76]], dur: dur * 0.5, gain: gain * 0.25, delay, attack: 0.002 });
+  s.tone({ wave: 'sine', freqs: [[0, f]], dur, gain, delay, attack: 0.004 });
+  s.tone({ wave: 'sine', freqs: [[0, f * 2.76]], dur: dur * 0.5, gain: gain * 0.25, delay, attack: 0.004 });
 }
 
 function arpeggio(
@@ -107,23 +108,12 @@ type Recipe = (s: Synth, p: SoundParams) => void;
 export const SOUNDS = {
   // Lancer
   stretch: (s, p) => {
-    // Grincement court, rejoué en boucle par le gestionnaire ; la hauteur suit la puissance.
-    const f = 180 + 420 * (p.power ?? 0);
-    s.noise({ dur: 0.09, gain: 0.08, band: [f * 2, f * 2.4], q: 9, attack: 0.01 });
-    s.tone({
-      wave: 'sawtooth',
-      freqs: [
-        [0, f],
-        [0.09, f * 1.05],
-      ],
-      dur: 0.09,
-      gain: 0.03,
-      lowpass: 1400,
-      attack: 0.01,
-    });
+    // Version ponctuelle ; pendant la visée, le gestionnaire tient la note de HELD.stretch.
+    const f = stretchHz(p.power ?? 0);
+    s.tone({ wave: 'sine', freqs: [[0, f]], dur: 0.25, gain: 0.04, attack: 0.06 });
   },
   release: (s) => {
-    s.noise({ dur: 0.22, gain: 0.12, band: [500, 2400], q: 1.2, attack: 0.02 });
+    s.noise({ dur: 0.22, gain: 0.09, band: [500, 1800], q: 1.2, attack: 0.02 });
     s.tone({
       wave: 'triangle',
       freqs: [
@@ -131,16 +121,18 @@ export const SOUNDS = {
         [0.05, 140],
       ],
       dur: 0.07,
-      gain: 0.18,
-      attack: 0.001,
-      lowpass: 2000,
+      gain: 0.16,
+      attack: 0.005,
+      lowpass: 1600,
     });
   },
   flightLoop: (s) => {
-    s.noise({ dur: 0.5, gain: 0.04, band: [700, 900], q: 0.8, attack: 0.15 });
+    // Version ponctuelle ; en vol, le gestionnaire tient le souffle de HELD.flightLoop.
+    s.noise({ dur: 0.6, gain: 0.02, band: [520, 480], q: 0.7, attack: 0.2 });
   },
   aimClick: (s) => {
-    s.tone({ wave: 'sine', freqs: [[0, 1800]], dur: 0.03, gain: 0.1, attack: 0.001 });
+    // Petit « tic » de bois doux (la visée accroche un chapeau).
+    s.tone({ wave: 'sine', freqs: [[0, 1320]], dur: 0.07, gain: 0.05, attack: 0.004 });
   },
   // Vol
   flap: (s) => {
@@ -165,20 +157,20 @@ export const SOUNDS = {
       ],
       dur: 0.08,
       gain: 0.18,
-      attack: 0.002,
+      attack: 0.004,
     });
     s.tone({ wave: 'sine', freqs: [[0, note(4)]], dur: 0.25, gain: 0.12, delay: 0.05, attack: 0.004 });
   },
   // Rebonds
   boing: (s, p) => boing(s, bounceNote(p.bounce ?? 0), 0.24 * (p.volume ?? 1), p.pan ?? 0),
   boingFront: (s, p) => {
-    boing(s, bounceNote(p.bounce ?? 0) * 1.5, 0.22 * (p.volume ?? 1), p.pan ?? 0);
+    boing(s, Math.min(1880, bounceNote(p.bounce ?? 0) * 1.5), 0.22 * (p.volume ?? 1), p.pan ?? 0);
     s.noise({ dur: 0.2, gain: 0.07, band: [800, 3000], q: 1, attack: 0.03 });
   },
   perfect: (s, p) => {
     const f = bounceNote(p.bounce ?? 0);
     boing(s, f, 0.22 * (p.volume ?? 1), p.pan ?? 0);
-    chime(s, f * 2, 0.1, 0.04, 0.35);
+    chime(s, f * 1.5, 0.1, 0.04, 0.35);
   },
   streakChord: (s, p) => {
     // 5 : do-mi-sol ; 10 : une note plus haut ; 15 : encore plus haut.
@@ -197,8 +189,8 @@ export const SOUNDS = {
         [0.25, 55],
       ],
       dur: 0.28,
-      gain: 0.25,
-      attack: 0.003,
+      gain: 0.22,
+      attack: 0.004,
     });
   },
   // Jardin
@@ -223,7 +215,7 @@ export const SOUNDS = {
       dur: 0.07,
       gain: 0.18,
       delay: 0.32,
-      attack: 0.002,
+      attack: 0.004,
     });
   },
   merge: (s) => {
@@ -256,7 +248,7 @@ export const SOUNDS = {
       ],
       dur: 0.1,
       gain: 0.2,
-      attack: 0.003,
+      attack: 0.004,
     });
     s.tone({
       wave: 'triangle',
@@ -274,7 +266,7 @@ export const SOUNDS = {
   // Récompenses
   sporeTick: (s, p) => {
     const i = Math.min(16, p.index ?? 0);
-    s.tone({ wave: 'sine', freqs: [[0, note(8 + Math.floor(i / 2))]], dur: 0.12, gain: 0.07, attack: 0.002 });
+    s.tone({ wave: 'sine', freqs: [[0, note(8 + Math.floor(i / 2))]], dur: 0.12, gain: 0.07, attack: 0.004 });
   },
   record: (s) => {
     // Fanfare de 1 s : arpège montant puis accord tenu.
@@ -309,7 +301,7 @@ export const SOUNDS = {
       ],
       dur: 0.05,
       gain: 0.1,
-      attack: 0.002,
+      attack: 0.004,
     });
   },
   buy: (s) => {
@@ -321,7 +313,7 @@ export const SOUNDS = {
       ],
       dur: 0.06,
       gain: 0.14,
-      attack: 0.002,
+      attack: 0.004,
     });
     chime(s, note(7), 0.09, 0.06, 0.4);
     chime(s, note(9), 0.07, 0.11, 0.4);
@@ -386,34 +378,52 @@ export const SOUNDS = {
       });
     }
   },
-  // Ambiance : une phrase douce du pré ; le gestionnaire la rejoue en boucle (avec un souffle de fond).
-  ambienceMeadow: (s, p) => {
-    const k = p.index ?? 0;
-    const phrase = [0, 2, 4, 3, 2, 4, 5, 3];
-    const n = phrase[k % phrase.length] - 8;
-    s.tone({ wave: 'sine', freqs: [[0, note(n)]], dur: 2.4, gain: 0.03, attack: 0.6, lowpass: 1200 });
-    s.tone({ wave: 'sine', freqs: [[0, note(n - 3)]], dur: 2.6, gain: 0.025, attack: 0.8, lowpass: 900 });
-    if (k % 3 === 1) {
-      // Gazouillis lointain.
-      s.tone({
-        wave: 'sine',
-        freqs: [
-          [0, 2600],
-          [0.06, 3200],
-          [0.12, 2800],
-        ],
-        dur: 0.14,
-        gain: 0.012,
-        delay: 1.1,
-        attack: 0.01,
-        pan: 0.4,
-      });
-    }
-  },
 } satisfies Record<string, Recipe>;
 
 export type SoundId = keyof typeof SOUNDS;
 export const SOUND_IDS = Object.keys(SOUNDS) as SoundId[];
 
-/** Sons rejoués en boucle par le gestionnaire (période en s). */
-export const LOOP_PERIOD: Partial<Record<SoundId, number>> = { stretch: 0.11, flightLoop: 0.4, ambienceMeadow: 2.2 };
+/** Hauteur de la note de visée : sol3, monte d'une quinte avec la puissance (0..1). */
+export function stretchHz(power: number): number {
+  return 196 * 2 ** ((7 * Math.max(0, Math.min(1, power))) / 12);
+}
+
+/**
+ * Sons tenus (une seule voix continue, jamais de rafale) : la hauteur et le gain suivent les paramètres
+ * en douceur (`setTargetAtTime`, constante `glide`). Ton : sinus + triangle à l'octave, passés dans un passe-bas.
+ */
+export interface HeldSpec {
+  kind: 'tone' | 'noise';
+  /** Fréquence du ton, ou centre de la bande du bruit, en Hz. */
+  freq: (p: SoundParams) => number;
+  gain: (p: SoundParams) => number;
+  lowpass: number;
+  attack: number;
+  release: number;
+  glide: number;
+  q?: number;
+}
+
+export const HELD: Partial<Record<SoundId, HeldSpec>> = {
+  // Note tenue feutrée qui monte doucement avec la puissance (remplace le grincement répété).
+  stretch: {
+    kind: 'tone',
+    freq: (p) => stretchHz(p.power ?? 0),
+    gain: (p) => 0.014 + 0.01 * Math.max(0, Math.min(1, p.power ?? 0)),
+    lowpass: 900,
+    attack: 0.12,
+    release: 0.12,
+    glide: 0.08,
+  },
+  // Souffle de vol continu, grave et lointain.
+  flightLoop: {
+    kind: 'noise',
+    freq: () => 520,
+    gain: () => 0.02,
+    lowpass: 900,
+    attack: 0.4,
+    release: 0.35,
+    glide: 0.2,
+    q: 0.7,
+  },
+};

@@ -4,9 +4,20 @@ import { fnv1a32 } from '../core/hash';
 import type { UpgradeId } from '../core/types';
 import { BIOME_1 } from '../data/biomes';
 import { TUNING } from '../data/tuning';
-import { detectLang, i18n } from '../i18n/i18n';
+import { detectLang, i18n, t } from '../i18n/i18n';
 import { aimFromDrag } from '../input/aimMath';
 import { frameCamera } from '../render/camera';
+import {
+  emptyTips,
+  FLAP_SLOW,
+  flapCoachOn,
+  missedPerfect,
+  missTipOn,
+  PERFECT_SLOW,
+  perfectCoachOn,
+  type RingState,
+  timingRing,
+} from '../render/coach';
 import { Juice } from '../render/Juice';
 import { MeadowView, type ViewRect } from '../render/MeadowView';
 import { dotsForMass, MushroomViews } from '../render/MushroomView';
@@ -54,6 +65,7 @@ import {
   startPendingFlight,
 } from '../state/save';
 import type { UiScene } from './UiScene';
+import * as I from './ui/icons';
 
 export type Phase = 'aim' | 'flight' | 'door' | 'result';
 
@@ -69,6 +81,13 @@ const TOUR_DELAY_MS = 700;
 /** le relais sort de terre */
 const RELAY_DELAY_MS = 900;
 const RELAY_RISE_MS = 650;
+/** durée du contour fantôme après la fermeture de la boutique (Chapeau large) */
+const GHOST_MS = 1800;
+/** durées des indices et de l'effet « Parfait ! » */
+const FLAP_TIP_MS = 2600;
+const FLAP_SLOW_MS = 1400;
+const MISS_TIP_MS = 1700;
+const PERFECT_FX_MS = 1300;
 
 function prefersReducedMotion(): boolean {
   try {
@@ -132,6 +151,28 @@ export class GameScene extends Phaser.Scene {
   private landX = 20;
   private landY = 0;
   private landCapId: number | null = null;
+  /** pas du contact prévu (sans toucher à venir) */
+  private landTick = 0;
+  /** marqueur de chute qui glisse vers sa nouvelle place après un battement */
+  private markerFrom: { x: number; y: number; at: number } | null = null;
+  /** indices du vol en cours (rebond parfait, battement, toucher manqué) */
+  private coach = {
+    perfect: false,
+    perfectCounted: false,
+    flapTipAt: -1e9,
+    flapTipDone: false,
+    flapSlow: false,
+    missAt: -1e9,
+    lastBounceTick: -1,
+    perfectAt: -1e9,
+    perfectX: 0,
+    perfectY: 0,
+    perfectWing: false,
+    perfectWords: true,
+  };
+  private ring: RingState = { visible: false, gold: false, k: 0 };
+  private coachSlow = 1;
+  private wasPaused = false;
   private cam = { x: 10, ppm: 40, lift: 0 };
   private back!: Phaser.GameObjects.Graphics;
   private relayG!: Phaser.GameObjects.Graphics;
@@ -149,6 +190,9 @@ export class GameScene extends Phaser.Scene {
   private seedView = new SeedView();
   private juice!: Juice;
   private streakText!: Phaser.GameObjects.Text;
+  private tipText!: Phaser.GameObjects.Text;
+  private perfectText!: Phaser.GameObjects.Text;
+  private gainText!: Phaser.GameObjects.Text;
   private viewRect: ViewRect = { left: 0, right: 1, top: 1, bottom: -1, ppm: 40, camX: 0 };
   private yc = 0;
   private stretching = false;
@@ -161,6 +205,8 @@ export class GameScene extends Phaser.Scene {
   /** mesures de séance (J1-17) */
   private session = { taps: 0, flaps: 0, perfects: 0, lastProgressMs: 0 };
   private ui!: UiScene;
+  /** anciens rayons des chapeaux après un achat de Chapeau large (contour fantôme) */
+  private capGhost: { r: Map<number, number>; at: number; shown: boolean } | null = null;
 
   constructor() {
     super('Game');
@@ -170,6 +216,7 @@ export class GameScene extends Phaser.Scene {
     const loaded = loadGame(storage());
     this.run = loaded.run;
     this.options = loaded.options;
+    this.options.tips ??= emptyTips();
     this.loadStatus = loaded.status;
     this.writable = loaded.writable;
     this.playMs = this.run.metrics.lastMs;
@@ -191,7 +238,18 @@ export class GameScene extends Phaser.Scene {
     this.arrow = txt(24).setOrigin(1, 0.5);
     this.gauge = txt(24).setOrigin(0.5, 1);
     this.streakText = txt(26).setOrigin(0.5).setStroke('#ffffff', 6);
-    const uiObjs = [this.overlay, this.arrow, this.gauge, this.streakText];
+    this.tipText = txt(24).setOrigin(0.5, 1).setStroke('#ffffff', 7);
+    this.perfectText = txt(40).setOrigin(0.5).setStroke('#2b1b3a', 8).setColor('#ffd23f');
+    this.gainText = txt(26).setOrigin(0, 0.5).setStroke('#ffffff', 6);
+    const uiObjs = [
+      this.overlay,
+      this.arrow,
+      this.gauge,
+      this.streakText,
+      this.tipText,
+      this.perfectText,
+      this.gainText,
+    ];
     this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     this.uiCam.ignore([this.back, this.relayG, this.world]);
     this.cameras.main.ignore(uiObjs);
@@ -229,6 +287,17 @@ export class GameScene extends Phaser.Scene {
     return this.juice.reduced;
   }
 
+  /** Le joueur a déjà réussi un rebond parfait (la boutique explique Tempo sinon). */
+  get perfectKnown(): boolean {
+    return this.tips.perfectOk > 0;
+  }
+
+  /** Compteurs des indices, enregistrés avec les options. */
+  private get tips() {
+    this.options.tips ??= emptyTips();
+    return this.options.tips;
+  }
+
   save(): void {
     if (this.writable) saveRun(storage(), this.run, this.options);
   }
@@ -250,6 +319,7 @@ export class GameScene extends Phaser.Scene {
     this.pending = null;
     this.tour = null;
     this.relayRise = null;
+    this.capGhost = null;
     this.mviews.prune(new Set());
     this.juice.clear();
     this.playMs = 0;
@@ -287,7 +357,50 @@ export class GameScene extends Phaser.Scene {
       const grew = nv.r[i] > (before.get(nv.ids[i]) ?? nv.r[i]) + 1e-9;
       if (id === 'spring' || grew) this.mviews.squash(nv.ids[i], now + i * 25, id === 'spring' ? 1.2 : 0.9);
     }
+    // Chapeau large : l'ancien contour reste dessiné, puis s'efface après la fermeture de la boutique
+    if (id === 'wideCap') {
+      const old = this.capGhost?.r ?? before;
+      this.capGhost = { r: old, at: now, shown: false };
+    }
     return o;
+  }
+
+  /** Contour pointillé des chapeaux avant l'achat de Chapeau large : la différence se voit. */
+  private drawCapGhost(g: Phaser.GameObjects.Graphics, time: number, px: number, left: number, right: number): void {
+    const cg = this.capGhost;
+    if (!cg) return;
+    const cv = this.ctx.view;
+    if (this.ui.modal === 'shop') cg.at = time;
+    else if (!cg.shown) {
+      // boutique fermée : on rejoue l'élargissement pour qu'il se voie sans le panneau
+      cg.shown = true;
+      for (let i = 0; i < cv.ids.length; i++)
+        if (cv.r[i] > (cg.r.get(cv.ids[i]) ?? cv.r[i]) + 1e-9) this.mviews.squash(cv.ids[i], time + i * 25, 0.9);
+    }
+    const a = 1 - (time - cg.at) / GHOST_MS;
+    if (a <= 0) {
+      this.capGhost = null;
+      return;
+    }
+    for (let i = 0; i < cv.ids.length; i++) {
+      const r0 = cg.r.get(cv.ids[i]);
+      if (r0 === undefined || r0 >= cv.r[i] - 1e-9) continue;
+      const x = cv.x[i];
+      if (x + cv.r[i] < left || x - cv.r[i] > right) continue;
+      const y0 = -cv.h[i];
+      // demi-cercle en tirets : ancien bord du chapeau
+      const n = 18;
+      for (let k = 0; k < n; k += 2) {
+        const t0 = Math.PI * (1 - k / n);
+        const t1 = Math.PI * (1 - (k + 1) / n);
+        const ax = x + Math.cos(t0) * r0;
+        const ay = y0 - Math.sin(t0) * r0;
+        const bx = x + Math.cos(t1) * r0;
+        const by = y0 - Math.sin(t1) * r0;
+        g.lineStyle(6 * px, PAL.outline, 0.5 * a).lineBetween(ax, ay, bx, by);
+        g.lineStyle(3 * px, 0xffffff, 0.95 * a).lineBetween(ax, ay, bx, by);
+      }
+    }
   }
 
   // ---------- mise en page ----------
@@ -296,7 +409,7 @@ export class GameScene extends Phaser.Scene {
     this.vp = computeViewport(this.scale.width / d, this.scale.height / d, d);
     this.uiCam.setSize(this.scale.width, this.scale.height);
     this.cameras.main.setSize(this.scale.width, this.scale.height);
-    for (const o of [this.arrow, this.gauge]) o.setScale(d);
+    for (const o of [this.arrow, this.gauge, this.tipText, this.perfectText, this.gainText]) o.setScale(d);
     this.drag = null;
   }
 
@@ -397,7 +510,7 @@ export class GameScene extends Phaser.Scene {
   private unlockAudio(): void {
     if (audio.unlocked) return;
     audio.unlock();
-    audio.startLoop('ambienceMeadow');
+    audio.startMusic();
   }
 
   /** Grincement de l'élastique pendant le tirage au pointeur ; la hauteur suit la puissance. */
@@ -492,6 +605,17 @@ export class GameScene extends Phaser.Scene {
     this.updateStretch();
     this.juice.release(this.ctx.slingX, (input.powerPermille - 300) / 700);
     audio.startLoop('flightLoop');
+    audio.setMusicIntensity(1);
+    this.markerFrom = null;
+    const c = this.coach;
+    c.perfect = perfectCoachOn(this.tips, this.run.launches);
+    c.perfectCounted = false;
+    c.flapTipAt = -1e9;
+    c.flapTipDone = false;
+    c.flapSlow = false;
+    c.missAt = -1e9;
+    c.lastBounceTick = -1;
+    c.perfectAt = -1e9;
     this.predictLanding();
   }
 
@@ -500,12 +624,14 @@ export class GameScene extends Phaser.Scene {
     this.landX = r.landX;
     this.landY = r.landY;
     this.landCapId = r.hitMushroomId;
+    this.landTick = r.landTick;
   }
 
   private endFlight(): void {
     const f = this.flight;
     const now = this.time.now;
     audio.stopLoop('flightLoop');
+    audio.setMusicIntensity(0);
     const before = new Map(this.run.garden.mushrooms.map((m) => [m.id, m.mass] as const));
     const firstLaunch = this.run.launches === 0;
     this.last = endLaunch(this.run, f.x, f.phase === 'door', f.bounces, {
@@ -600,8 +726,21 @@ export class GameScene extends Phaser.Scene {
   // ---------- boucle ----------
   update(time: number, delta: number): void {
     const paused = this.ui.modal === 'pause';
+    if (paused !== this.wasPaused) {
+      this.wasPaused = paused;
+      if (this.phase === 'flight') {
+        if (paused) {
+          audio.stopLoop('flightLoop');
+          audio.setMusicIntensity(0);
+        } else {
+          audio.startLoop('flightLoop');
+          audio.setMusicIntensity(1);
+        }
+      }
+    }
     if (!paused && document.visibilityState !== 'hidden') this.playMs += Math.min(delta, 250);
     if (this.phase === 'flight' && !paused) this.tickFlight(time, delta);
+    this.updateCoach(time, delta);
     if (this.phase === 'door' && time - this.doorAt >= DOOR_SLOW_MS) this.enterResult(time);
     const fl = this.phase === 'flight' && this.flight.phase === 'flying';
     const s = fl ? this.seedPos() : null;
@@ -613,9 +752,11 @@ export class GameScene extends Phaser.Scene {
 
   private tickFlight(time: number, delta: number): void {
     // l'arrêt sur image ne retient que le temps donné à l'accumulateur : la simulation n'est jamais touchée
-    this.acc += this.juice.consumeFreeze(Math.min(delta, 100)) * this.timeScale;
+    // ralenti d'apprentissage : seule l'horloge de la boucle ralentit, les touchers restent datés au bon pas
+    const scale = this.timeScale * this.coachSlow;
+    this.acc += this.juice.consumeFreeze(Math.min(delta, 100)) * scale;
     while (this.acc >= DT_MS && this.flight.phase === 'flying' && !this.juice.frozen) {
-      const stepEnd = time - (this.acc - DT_MS) / this.timeScale;
+      const stepEnd = time - (this.acc - DT_MS) / scale;
       let touch = false;
       if (this.scriptedTicks) touch = this.scriptedTicks.includes(this.flight.tick);
       else if (this.touchQueue.length && this.touchQueue[0] <= stepEnd) {
@@ -627,29 +768,141 @@ export class GameScene extends Phaser.Scene {
         if (this.pending) addPendingTouch(storage(), this.pending, this.flight.tick);
         this.session.taps++;
       }
+      // pour l'indice « toucher manqué » : contact prévu et dernier rebond, avant ce pas
+      const capAhead = this.landCapId !== null ? this.landTick - this.flight.tick : null;
+      const sinceBounce = this.coach.lastBounceTick >= 0 ? this.flight.tick - this.coach.lastBounceTick : null;
       this.prev.copyFrom(this.flight);
       stepFlight(this.flight, this.ctx, touch, this.simEvents);
       this.acc -= DT_MS;
       let replan = false;
+      let flapped = false;
       const f = this.flight;
       for (const e of this.simEvents) {
         this.juice.onSim(e, { x: f.x, y: f.y, vx: f.vx, vy: f.vy, bounces: f.bounces }, time);
         if (e.t === 'bounce') {
           replan = true;
-          if (e.perfect) this.session.perfects++;
+          this.onBounce(e.perfect, time);
         } else if (e.t === 'flap') {
           replan = true;
+          flapped = true;
           this.session.flaps++;
-        }
+          this.onFlap(capAhead, sinceBounce, time);
+        } else if (e.t === 'perfectArmed') {
+          // l'anneau éclate en or sur le point de contact
+          this.juice.ring(this.landX, this.landY, 18, 46, 260, PAL.gold, 7);
+          this.juice.ring(this.landX, this.landY, 8, 30, 200, PAL.air, 4);
+        } else if (e.t === 'tapIgnored' && !this.prev.perfectArmed) this.onMiss(capAhead, sinceBounce, time);
       }
       this.simEvents.length = 0;
-      if (replan && this.flight.phase === 'flying') this.predictLanding();
+      if (replan && this.flight.phase === 'flying') {
+        const from = { x: this.landX, y: this.landY, at: time };
+        this.predictLanding();
+        if (flapped) {
+          // le marqueur de chute glisse vers sa nouvelle place
+          this.markerFrom = from;
+          this.juice.ring(this.landX, this.landY, 8, 40, 320, PAL.air, 4);
+        }
+      }
     }
     if (this.flight.phase !== 'flying') {
       this.prev.copyFrom(this.flight);
       this.scriptedTicks = null;
       this.endFlight();
     }
+  }
+
+  private onBounce(perfect: boolean, time: number): void {
+    const c = this.coach;
+    c.lastBounceTick = this.flight.tick;
+    if (!perfect) return;
+    this.session.perfects++;
+    this.tips.perfectOk++;
+    c.perfectAt = time;
+    c.perfectX = this.flight.x;
+    c.perfectY = this.flight.y;
+    c.perfectWing = this.flight.flapsLeft > this.prev.flapsLeft;
+    // premier lancer : aucun mot (GDD 2), seuls les gains chiffrés s'affichent
+    c.perfectWords = this.run.launches > 0;
+  }
+
+  private onFlap(capAhead: number | null, sinceBounce: number | null, time: number): void {
+    const c = this.coach;
+    if (flapCoachOn(this.tips, this.run.levels.flaps)) this.tips.flapOk++;
+    if (c.flapTipAt > 0) c.flapTipDone = true;
+    c.flapSlow = false;
+    this.onMiss(capAhead, sinceBounce, time);
+  }
+
+  /** Toucher trop tôt ou trop tard pour le rebond parfait : petit indice, une seule fois. */
+  private onMiss(capAhead: number | null, sinceBounce: number | null, time: number): void {
+    if (!missTipOn(this.tips, this.run.launches)) return;
+    if (!missedPerfect(capAhead, sinceBounce, this.ctx.loadout.perfectWindowTicks)) return;
+    this.tips.missSeen++;
+    this.coach.missAt = time;
+  }
+
+  /** Indices et ralenti d'apprentissage, une fois par image. */
+  /**
+   * Anneau décalé du retard d'entrée : un toucher fait pendant cette image est daté au pas qui suit l'affichage
+   * (reste de l'accumulateur + environ une demi-image). L'or annonce donc le pas où le toucher sera vraiment pris.
+   */
+  private ringWithLag(tick: number, frac: number, delta: number): RingState {
+    if (this.landCapId === null) return { visible: false, gold: false, k: 0 };
+    const perFrame = (Math.min(delta, 100) * this.timeScale * this.coachSlow) / DT_MS;
+    const lag = Math.max(0, Math.round(this.acc / DT_MS + 0.5 * perFrame));
+    const r = timingRing(this.landTick, tick + lag, frac, this.ctx.loadout.perfectWindowTicks);
+    if (!r.visible && this.landTick > tick) return { visible: true, gold: false, k: 0 };
+    return r;
+  }
+
+  private updateCoach(time: number, delta: number): void {
+    const f = this.flight;
+    const c = this.coach;
+    const flying = this.phase === 'flight' && f.phase === 'flying';
+    const a = flying ? Math.min(1, this.acc / DT_MS) : 1;
+    this.ring = flying
+      ? f.perfectArmed
+        ? { visible: this.landCapId !== null, gold: true, k: 0 }
+        : this.ringWithLag(f.tick, a, delta)
+      : { visible: false, gold: false, k: 0 };
+    if (c.perfect && this.tips.perfectOk >= 3) c.perfect = false;
+    if (flying && c.perfect && this.ring.visible && !c.perfectCounted) {
+      c.perfectCounted = true;
+      this.tips.perfectSeen++;
+    }
+    // battement : quand la graine redescend vers le sol alors qu'il reste un battement
+    if (
+      flying &&
+      c.flapTipAt < 0 &&
+      flapCoachOn(this.tips, this.run.levels.flaps) &&
+      f.flapsLeft > 0 &&
+      !f.flapUsedSinceBounce &&
+      !f.perfectArmed &&
+      f.vy <= 0 &&
+      this.landCapId === null
+    ) {
+      c.flapSlow = this.tips.flapSeen === 0;
+      this.tips.flapSeen++;
+      c.flapTipAt = time;
+    }
+    let target = 1;
+    if (flying && !this.juice.reduced) {
+      if (c.perfect && this.ring.visible) target = PERFECT_SLOW;
+      if (c.flapSlow && time - c.flapTipAt < FLAP_SLOW_MS) target = Math.min(target, FLAP_SLOW);
+    }
+    this.coachSlow += (target - this.coachSlow) * (1 - Math.exp(-delta / 70));
+    if (Math.abs(this.coachSlow - target) < 0.01) this.coachSlow = target;
+  }
+
+  /** Indice affiché maintenant, s'il y en a un. */
+  private activeTip(time: number): 'perfect' | 'flap' | 'miss' | null {
+    if (this.phase !== 'flight') return null;
+    const c = this.coach;
+    if (c.perfect && this.ring.visible && !this.flight.perfectArmed) return 'perfect';
+    if (c.flapTipAt > 0 && !c.flapTipDone && time - c.flapTipAt < FLAP_TIP_MS && !this.flight.flapUsedSinceBounce)
+      return 'flap';
+    if (time - c.missAt < MISS_TIP_MS) return 'miss';
+    return null;
   }
 
   private seedPos(): { x: number; y: number } {
@@ -777,6 +1030,7 @@ export class GameScene extends Phaser.Scene {
       if (!m) continue;
       this.mviews.draw(g, m, cv.r[i], cv.h[i], time, px, showTarget && this.landCapId === m.id);
     }
+    this.drawCapGhost(g, time, px, v.left, v.right);
     // pointillés de visée
     if (this.phase === 'aim' && this.pathPts) {
       const c = this.pathHit ? PAL.aimHit : PAL.aim;
@@ -787,14 +1041,25 @@ export class GameScene extends Phaser.Scene {
     }
     // marqueur de chute : sur le chapeau visé (cercle à la place exacte de la graine au contact) ou croix au sol
     if (showTarget) {
-      if (this.landCapId !== null) {
-        g.lineStyle(4 * px, PAL.outline).strokeCircle(this.landX, -this.landY, TUNING.seedR);
-        g.lineStyle(2.5 * px, PAL.aimHit).strokeCircle(this.landX, -this.landY, TUNING.seedR);
-      } else {
-        g.fillStyle(PAL.outline, 0.35).fillEllipse(this.landX, -2 * px, 26 * px, 8 * px);
-        g.lineStyle(3.5 * px, PAL.outline).lineBetween(this.landX - 7 * px, -16 * px, this.landX + 7 * px, -2 * px);
-        g.lineBetween(this.landX + 7 * px, -16 * px, this.landX - 7 * px, -2 * px);
+      // après un battement, le marqueur glisse de l'ancienne place à la nouvelle
+      let lx = this.landX;
+      let ly = this.landY;
+      const mf = this.phase === 'flight' ? this.markerFrom : null;
+      if (mf && time - mf.at < 320) {
+        const u = (time - mf.at) / 320;
+        const e = 1 - (1 - u) * (1 - u);
+        lx = mf.x + (lx - mf.x) * e;
+        ly = mf.y + (ly - mf.y) * e;
       }
+      if (this.landCapId !== null) {
+        g.lineStyle(4 * px, PAL.outline).strokeCircle(lx, -ly, TUNING.seedR);
+        g.lineStyle(2.5 * px, PAL.aimHit).strokeCircle(lx, -ly, TUNING.seedR);
+      } else {
+        g.fillStyle(PAL.outline, 0.35).fillEllipse(lx, -2 * px, 26 * px, 8 * px);
+        g.lineStyle(3.5 * px, PAL.outline).lineBetween(lx - 7 * px, -16 * px, lx + 7 * px, -2 * px);
+        g.lineBetween(lx + 7 * px, -16 * px, lx - 7 * px, -2 * px);
+      }
+      if (this.phase === 'flight') this.drawTimingRing(g, px, time);
     }
     this.juice.draw(g, px);
     // graine
@@ -806,6 +1071,117 @@ export class GameScene extends Phaser.Scene {
     if (pouch) this.meadow.drawSlingFront(g, sx, px, pouch);
     this.drawOverlay();
     this.drawStreak(time, pose.x, pose.y + pose.r);
+    this.drawCoach(time, pose.x, pose.y, pose.r);
+  }
+
+  /**
+   * Anneau de timing du rebond parfait sur le point de contact : il se resserre pendant l'approche
+   * et devient doré pile pendant la fenêtre où un toucher arme le rebond parfait.
+   */
+  private drawTimingRing(g: Phaser.GameObjects.Graphics, px: number, time: number): void {
+    const rg = this.ring;
+    if (!rg.visible) return;
+    const base = Math.max(TUNING.seedR, this.vp.seedMinPx / 2 / this.cam.ppm) + 3 * px;
+    const x = this.landX;
+    const y = -this.landY;
+    if (rg.gold) {
+      const armed = this.flight.perfectArmed;
+      const pulse = armed ? 1 : 1 + 0.08 * Math.sin(time / 30);
+      const R = base * 1.25 * pulse;
+      g.fillStyle(PAL.gold, armed ? 0.45 : 0.3).fillCircle(x, y, R);
+      g.lineStyle(9 * px, PAL.outline).strokeCircle(x, y, R);
+      g.lineStyle(6 * px, PAL.gold).strokeCircle(x, y, R);
+      return;
+    }
+    const R = base * (1.25 + 2.6 * rg.k);
+    const a = 0.55 + 0.45 * (1 - rg.k);
+    g.lineStyle(6 * px, PAL.outline, a * 0.7).strokeCircle(x, y, R);
+    g.lineStyle(3.5 * px, PAL.air, a).strokeCircle(x, y, R);
+    // repère fixe : la taille que l'anneau aura dans la fenêtre
+    g.lineStyle(2 * px, PAL.gold, 0.8).strokeCircle(x, y, base * 1.25);
+  }
+
+  /** Monde (m) vers écran (px du jeu). */
+  private toScreen(wx: number, wy: number): { x: number; y: number } {
+    const d = this.vp.dpr;
+    return {
+      x: this.scale.width / 2 + (wx - this.cam.x) * this.cam.ppm * d,
+      y: this.scale.height / 2 + (this.yc - wy) * this.cam.ppm * d,
+    };
+  }
+
+  /** Ailes près de la graine, main fantôme, indice court et effet « Parfait ! ». */
+  private drawCoach(time: number, sx: number, sy: number, sr: number): void {
+    const u = this.overlay;
+    const d = this.vp.dpr;
+    const W = this.scale.width;
+    const f = this.flight;
+    const flying = this.phase === 'flight' && f.phase === 'flying';
+    const seed = this.toScreen(sx, sy);
+    const rPx = sr * this.cam.ppm * d;
+    // stock de battements sous la graine : une petite aile par battement, éteinte une fois utilisée
+    const maxW = Math.max(this.ctx.loadout.flapsMax, f.flapsLeft);
+    if (flying && maxW > 0) {
+      const n = Math.min(maxW, 9);
+      const step = 17 * d;
+      const x0 = seed.x - ((n - 1) * step) / 2;
+      const y0 = seed.y + rPx + 14 * d;
+      for (let i = 0; i < n; i++) I.wing(u, x0 + i * step, y0, 18 * d, i >= f.flapsLeft);
+    }
+    const tip = this.activeTip(time);
+    let tipPos: { x: number; y: number } | null = null;
+    let label = '';
+    if (tip === 'perfect') {
+      // main qui tapote sur le point de contact, au rythme de l'anneau
+      const c = this.toScreen(this.landX, this.landY);
+      const pressed = this.ring.gold;
+      I.hand(u, c.x + 18 * d, c.y + 26 * d, 56 * d, pressed, 0.92);
+      tipPos = { x: c.x, y: c.y - 46 * d };
+      label = t('tip.tapOnContact');
+    } else if (tip === 'flap') {
+      const pressed = (time - this.coach.flapTipAt) % 700 > 420;
+      I.hand(u, seed.x + 40 * d, seed.y + 40 * d, 56 * d, pressed, 0.92);
+      tipPos = { x: seed.x, y: seed.y - rPx - 34 * d };
+      label = t('tip.flap');
+    } else if (tip === 'miss') {
+      tipPos = { x: seed.x, y: seed.y - rPx - 34 * d };
+      label = t('tip.waitGold');
+    }
+    if (tipPos) {
+      const half = (this.tipText.width * this.tipText.scaleX) / 2 + 8 * d;
+      const x = Math.min(Math.max(tipPos.x, half), W - half);
+      // trop haut, l'indice chevaucherait le HUD : il passe sous la graine (et sous la main)
+      const y = tipPos.y < 175 * d ? tipPos.y + rPx * 2 + 150 * d : tipPos.y;
+      this.tipText.setVisible(true).setText(label).setPosition(x, y);
+    } else this.tipText.setVisible(false);
+    // rebond parfait réussi : « Parfait ! » et les gains (×1,15 de rebond, +1 battement)
+    const age = time - this.coach.perfectAt;
+    if (age >= 0 && age < PERFECT_FX_MS && this.phase === 'flight') {
+      const p = this.toScreen(this.coach.perfectX, this.coach.perfectY);
+      const rise = Math.min(1, age / PERFECT_FX_MS) * 40 * d;
+      const pop = age < 180 ? 1 + 0.6 * (1 - age / 180) : 1;
+      const alpha = age > PERFECT_FX_MS - 300 ? (PERFECT_FX_MS - age) / 300 : 1;
+      this.perfectText
+        .setVisible(this.coach.perfectWords)
+        .setText(t('event.perfect'))
+        .setScale(d * pop)
+        .setAlpha(alpha);
+      // jamais coupé par le bord de l'écran
+      const half = (this.perfectText.width * d * pop) / 2 + 10 * d;
+      const cx = Math.min(Math.max(p.x, half), W - half);
+      const ty = Math.max(p.y - 90 * d - rise, 110 * d);
+      this.perfectText.setPosition(cx, ty);
+      const k = TUNING.perfectGain.toLocaleString(i18n.lang === 'fr' ? 'fr-FR' : 'en-US');
+      const gain = `${t('tip.perfectBoost', { k })}${this.coach.perfectWing ? '   +1' : ''}`;
+      this.gainText.setVisible(true).setText(gain).setAlpha(alpha);
+      const gw = this.gainText.width * this.gainText.scaleX + (this.coach.perfectWing ? 22 * d : 0);
+      const gy = ty + 38 * d;
+      this.gainText.setPosition(cx - gw / 2, gy);
+      if (this.coach.perfectWing) I.wing(u, cx + gw / 2 - 8 * d, gy, 24 * d);
+    } else {
+      this.perfectText.setVisible(false);
+      this.gainText.setVisible(false);
+    }
   }
 
   /** Pose de la graine : position, expression, inclinaison. Son rayon reste celui de la zone de contact. */
@@ -961,6 +1337,21 @@ export class GameScene extends Phaser.Scene {
         return stateHash(r);
       },
       buy: (id: UpgradeId) => this.buyUpgrade(id),
+      /** anneau de timing, indice affiché, ralenti d'apprentissage et compteurs d'indices */
+      coach: () => ({
+        ring: this.ring.visible,
+        gold: this.ring.visible && this.ring.gold,
+        armed: this.flight.perfectArmed,
+        tip: this.activeTip(this.time.now),
+        slow: this.coachSlow,
+        perfects: this.session.perfects,
+        flaps: this.session.flaps,
+        flapsLeft: this.flight.flapsLeft,
+        landX: this.landX,
+        tick: this.flight.tick,
+        landTick: this.landTick,
+        tips: { ...this.tips },
+      }),
       measures: () => {
         const m = this.run.metrics;
         return {

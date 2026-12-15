@@ -51,7 +51,20 @@ export interface Options {
   lang: Lang | null;
   /** null : suit `prefers-reduced-motion` */
   reducedFx: boolean | null;
+  /** Indices déjà vus ou réussis (facultatif : absent des sauvegardes plus anciennes). */
+  tips?: TipsSeen;
 }
+
+/** Compteurs des indices contextuels (rebond parfait, battement, toucher manqué). */
+export interface TipsSeen {
+  perfectSeen: number;
+  perfectOk: number;
+  flapSeen: number;
+  flapOk: number;
+  missSeen: number;
+}
+
+export const TIP_KEYS: readonly (keyof TipsSeen)[] = ['perfectSeen', 'perfectOk', 'flapSeen', 'flapOk', 'missSeen'];
 
 export const DEFAULT_OPTIONS: Readonly<Options> = { music: 0.7, sfx: 0.8, lang: null, reducedFx: null };
 
@@ -312,6 +325,13 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
     lang: take(op.lang, (v): v is Lang | null => v === null || v === 'fr' || v === 'en', null),
     reducedFx: take(op.reducedFx, (v): v is boolean | null => v === null || typeof v === 'boolean', null),
   };
+  // indices : champ facultatif, valeurs invalides ramenées à 0 sans marquer la sauvegarde comme réparée
+  if (isObj(op.tips)) {
+    const tp = op.tips;
+    const tips = {} as TipsSeen;
+    for (const k of TIP_KEYS) tips[k] = isInt(tp[k], 0, 1000) ? (tp[k] as number) : 0;
+    options.tips = tips;
+  }
   return { run: r, options, fixed };
 }
 

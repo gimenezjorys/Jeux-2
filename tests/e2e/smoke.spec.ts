@@ -175,17 +175,30 @@ test('fumée 3 : rechargement après des lancers, achat à la boutique puis rech
   if (s0.spores < 60) await page.evaluate((n) => window.__boingarden.give(n), 60 - s0.spores);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `test-results/minute-25s-${info.project.name}.png` });
-  // boutique au pointeur : une seule carte (Battements) tant qu'elle n'est pas achetée
+  // boutique au pointeur : seules les Ailes s'achètent tant qu'elles ne sont pas achetées ;
+  // les autres cartes sont visibles mais verrouillées (GDD 6.2)
   await click(page, 'shop');
   await expect.poll(async () => (await st(page)).modal).toBe('shop');
-  const cards = (await page.evaluate(() => window.__boingarden.zones())).filter((z) => z.id.startsWith('card:'));
-  expect(cards.map((c) => c.id)).toEqual(['card:flaps']);
-  await click(page, 'card:flaps');
+  const ids = async (p: string) =>
+    (await page.evaluate(() => window.__boingarden.zones())).filter((z) => z.id.startsWith(p)).map((z) => z.id);
+  expect(await ids('card:')).toEqual(['card:flaps']);
+  expect(await ids('buy:')).toEqual(['buy:flaps']);
+  const texts0 = await page.evaluate(() => window.__boingarden.texts());
+  expect(texts0.some((s) => /0 → 1/.test(s))).toBe(true);
+  expect(texts0.some((s) => /Ailes|Wings/.test(s) && /abord|first/.test(s))).toBe(true);
+  await click(page, 'buy:flaps');
   await expect.poll(async () => (await st(page)).levels.flaps).toBe(1);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `test-results/boutique-${info.project.name}.png` });
-  const cards2 = (await page.evaluate(() => window.__boingarden.zones())).filter((z) => z.id.startsWith('card:'));
-  expect(cards2).toHaveLength(4);
+  expect(await ids('card:')).toHaveLength(4);
+  expect(await ids('buy:')).toHaveLength(4);
+  // toucher une carte la choisit (aperçu) sans l'acheter
+  const before0 = await st(page);
+  await click(page, 'card:tempo');
+  await page.waitForTimeout(100);
+  expect((await st(page)).spores).toBe(before0.spores);
+  for (const z of await page.evaluate(() => window.__boingarden.zones()))
+    expect(Math.min(z.w, z.h), z.id).toBeGreaterThanOrEqual(48);
   await click(page, 'close');
   await expect.poll(async () => (await st(page)).modal).toBe(null);
   const before = await st(page);

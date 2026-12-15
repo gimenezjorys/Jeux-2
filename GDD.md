@@ -747,3 +747,10 @@ Le saut de distance au milieu de chaque ligne est le relais.
 - **L'aide à la visée et la garantie de fusion** sont simulées comme des règles, pas comme une mise en scène.
 - **Le lancer du jour, la sauvegarde au lâcher, la fin** : non simulés.
 - **La valeur des améliorations** n'est mesurée que pour le robot moyen, sur 60 parties.
+
+## Révision 15/12/2026 — après le premier essai joueur (J1)
+
+- **Première minute** : la clarté passe avant « aucun mot ». Le 1er lancer reste sans mot ; ensuite, indices contextuels courts (icône + quelques mots, FR/EN) au moment où ils servent : anneau de timing du rebond parfait (doré pendant la fenêtre, décalé du retard d'entrée), main + « Touche au contact ! » avec léger ralenti, « Touche en l'air : coup d'ailes ! » après l'achat des Ailes. Chaque aide s'arrête après 3 réussites (ou 3 affichages après une première réussite, 8 sans réussite). L'anneau reste toujours affiché.
+- **Nom** : l'amélioration « Battements » s'appelle **Ailes** pour le joueur ; l'action est un « coup d'ailes ».
+- **Boutique** : effet chiffré actuel → suivant affiché en permanence, aperçu animé avant/après, toucher une carte la sélectionne, achat par le bouton prix ; cartes verrouillées visibles (« Achète d'abord les Ailes »).
+- **Musique (13.3)** : l'ambiance du pré est remplacée par une musique d'aventure générative synthétisée (fa majeur, 88 bpm, sans fichier ni licence). Une musique composée reste possible plus tard si l'écoute ne convainc pas.

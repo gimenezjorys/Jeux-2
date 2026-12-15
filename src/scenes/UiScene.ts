@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import type { UpgradeId } from '../core/types';
+import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
-import { i18n, t } from '../i18n/i18n';
+import { i18n, type StringKey, t } from '../i18n/i18n';
 import { PAL } from '../render/palette';
 import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
@@ -30,7 +31,9 @@ interface TextSlot {
 
 const FONT = '"Baloo 2", Fredoka, "Trebuchet MS", system-ui, sans-serif';
 const INK = '#2b1b3a';
-const TEXT_POOL = 40;
+const TEXT_POOL = 64;
+/** hauteur d'une carte de la boutique (px CSS) */
+const SHOP_ROW = 112;
 const VOL_STEP = 0.1;
 
 /**
@@ -52,6 +55,9 @@ export class UiScene extends Phaser.Scene {
   private erasedAt = -1e9;
   private openedAt = 0;
   private cardFx: { id: UpgradeId; ok: boolean; at: number } | null = null;
+  /** carte dont l'aperçu est montré */
+  private shopSel: UpgradeId = 'flaps';
+  private shopSelAt = 0;
   private dailyShakeAt = -1e9;
   private flapsSeen = -1;
   private flapsPopAt = -1e9;
@@ -96,6 +102,8 @@ export class UiScene extends Phaser.Scene {
   }
 
   openShop(): void {
+    this.shopSel = this.defaultCard();
+    this.shopSelAt = this.time.now;
     this.openModal('shop');
   }
 
@@ -135,6 +143,9 @@ export class UiScene extends Phaser.Scene {
     const zs = this.zones;
     if (k === 'Tab') {
       if (zs.length) this.focus = (this.focus + (e.shiftKey ? -1 : 1) + zs.length) % zs.length;
+      // boutique : la carte qui reçoit le focus montre son aperçu
+      const z = zs[this.focus];
+      if (this.modal === 'shop' && z?.id.startsWith('card:')) z.act();
       audio.play('uiTap');
       return;
     }
@@ -200,6 +211,7 @@ export class UiScene extends Phaser.Scene {
       slot.color = color;
     }
     o.setText(s)
+      .setScale(1)
       .setOrigin(ox, oy)
       .setPosition(x * this.d, y * this.d)
       .setVisible(true);
@@ -228,6 +240,8 @@ export class UiScene extends Phaser.Scene {
     if (!this.modal) this.drawGhost(time);
     if (this.modal) {
       this.zones = [];
+      // les textes du HUD passeraient au-dessus du panneau : seuls ceux du panneau restent
+      for (const s of this.texts) s.used = false;
       this.drawModal(time);
     }
     for (const s of this.texts) if (!s.used && s.o.visible) s.o.setVisible(false);
@@ -460,7 +474,7 @@ export class UiScene extends Phaser.Scene {
     I.play(g, (B.x + B.w - 28) * d, row2 * d, 30 * d * p);
   }
 
-  /** Main fantôme : « tirer en arrière puis lâcher » avant le premier lâcher ; un tapotement au lancer 3. */
+  /** Main fantôme : « tirer en arrière puis lâcher » avant le premier lâcher. */
   private drawGhost(time: number): void {
     const gs = this.gs;
     const d = this.d;
@@ -494,17 +508,8 @@ export class UiScene extends Phaser.Scene {
         g.fillStyle(0xffffff, 0.8).fillCircle(x0 * d, y0 * d, 6 * d);
       }
       if (alpha > 0.02) I.hand(g, hx * d, hy * d, 64 * d, pressed, alpha);
-      return;
     }
-    // lancer 3 avec Battements : la main tapote une fois en vol
-    const lo = loadoutOf(gs.run);
-    if (gs.phase === 'flight' && gs.run.launches === 2 && lo.flapsMax > 0) {
-      const tt = time - gs.launchAt - 450;
-      if (tt < 0 || tt > 900) return;
-      const pressed = tt > 300 && tt < 480;
-      const a = tt < 150 ? tt / 150 : tt > 700 ? (900 - tt) / 200 : 1;
-      I.hand(g, L.cssW * 0.5 * d, L.cssH * 0.55 * d, 64 * d, pressed, 0.92 * a);
-    }
+    // le battement est enseigné en vol, au bon moment, par GameScene (indice et main près de la graine)
   }
 
   // ---------- panneaux ----------
@@ -512,11 +517,8 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const LP = this.L.panel;
-    const rows = this.gs.run.levels.flaps === 0 ? 1 : this.L.portrait ? 2 : 1;
-    const want =
-      this.modal === 'shop' ? 66 + rows * ((this.L.portrait ? 170 : 220) + 12) + 8 : this.modal === 'door' ? 390 : LP.h;
-    const h = Math.min(LP.h, want);
-    this.panel = { ...LP, y: LP.y + (LP.h - h) / 2, h };
+    const h = Math.min(LP.h, this.modal === 'door' ? 390 : LP.h);
+    this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
     g.fillStyle(PAL.outline, 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
     g.fillStyle(0xfffaf0, 0.97).fillRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
@@ -543,96 +545,359 @@ export class UiScene extends Phaser.Scene {
     I.close(this.g, (r.x + 24) * this.d, (r.y + 24) * this.d, 30 * this.d);
   }
 
+  /** Panneau de la boutique : liste des cartes et aperçu (à droite en paysage, au-dessus en portrait). */
+  private shopGeom(): { P: Rect; rows: Rect[]; prev: Rect } {
+    const L = this.L;
+    const port = L.portrait;
+    const avail = L.cssH - 2 * Math.max(Math.round(L.cssH * 0.08), 12);
+    const head = 58;
+    const gap = 8;
+    const prevH = port ? 150 : 0;
+    const fixed = head + (port ? prevH + 10 : 0) + 3 * gap + 14;
+    const rowH = Math.max(84, Math.min(SHOP_ROW, (avail - fixed) / 4));
+    const w = Math.min(port ? 420 : 860, L.safe.w);
+    const h = Math.min(avail, fixed + 4 * rowH);
+    const P = { x: (L.cssW - w) / 2, y: (L.cssH - h) / 2, w, h };
+    const prevW = port ? P.w - 24 : Math.min(300, P.w * 0.36);
+    const top = P.y + head + (port ? prevH + 10 : 0);
+    const rw = port ? P.w - 24 : P.w - 36 - prevW;
+    const rows = UPGRADE_ORDER.map((_, i) => ({ x: P.x + 12, y: top + i * (rowH + gap), w: rw, h: rowH }));
+    const prev = port
+      ? { x: P.x + 12, y: P.y + head, w: prevW, h: prevH }
+      : { x: P.x + 24 + rw, y: top, w: prevW, h: 4 * rowH + 3 * gap };
+    return { P, rows, prev };
+  }
+
+  /** Texte réduit si besoin pour tenir dans `maxW` (px CSS). */
+  private fit(o: Phaser.GameObjects.Text | null, maxW: number): void {
+    if (o && o.width > maxW * this.d) o.setScale((maxW * this.d) / o.width);
+  }
+
+  private upName(id: UpgradeId): string {
+    return t(`upgrade.${id}.name` as StringKey);
+  }
+
+  /** Valeur de jeu au niveau `lv` (nombre affiché, déjà formaté). */
+  private upValue(id: UpgradeId, lv: number): string {
+    const loc = i18n.lang === 'fr' ? 'fr-FR' : 'en-US';
+    if (id === 'flaps') return String(lv);
+    if (id === 'tempo')
+      return (TUNING.perfectWindow + TUNING.perfectWindowPerTempo * lv).toLocaleString(loc, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    if (id === 'spring') return i18n.formatInt(TUNING.springPerLevel * lv);
+    return i18n.formatInt(Math.round(TUNING.wideCapPerLevel * lv * 100));
+  }
+
+  /** « 1 → 2 », ou la seule valeur au niveau maximal. */
+  private upEffect(id: UpgradeId, lv: number): string {
+    if (lv >= maxLevel(id)) return t(`shop.${id}.one` as StringKey, { a: this.upValue(id, lv) });
+    return t(`shop.${id}.value` as StringKey, { a: this.upValue(id, lv), b: this.upValue(id, lv + 1) });
+  }
+
   private drawShop(time: number): void {
     const gs = this.gs;
     const r = gs.run;
-    const P = this.panel;
     const d = this.d;
     const g = this.g;
-    I.spore(g, (P.x + 30) * d, (P.y + 32) * d, 28 * d);
-    this.txt(i18n.formatInt(r.spores), P.x + 50, P.y + 32, 24);
-    // tant que Battements n'est pas acheté, c'est la seule carte (GDD 6.2)
-    const ids: readonly UpgradeId[] = r.levels.flaps === 0 ? ['flaps'] : UPGRADE_ORDER;
-    const cols = this.L.portrait ? 2 : 4;
-    const gap = 12;
-    const top = P.y + 66;
-    const cw = Math.min(150, (P.w - 24 - gap * (cols - 1)) / cols);
-    const rows = Math.ceil(ids.length / cols);
-    const ch = Math.min(this.L.portrait ? 170 : 220, (P.y + P.h - 16 - top - gap * (rows - 1)) / rows);
-    const usedCols = Math.min(cols, ids.length);
-    const left = P.x + (P.w - (usedCols * cw + (usedCols - 1) * gap)) / 2;
-    let tip: { id: UpgradeId; r: Rect } | null = null;
-    for (const [i, id] of ids.entries()) {
-      const cr = { x: left + (i % cols) * (cw + gap), y: top + Math.floor(i / cols) * (ch + gap), w: cw, h: ch };
+    const { P, rows, prev } = this.shopGeom();
+    I.spore(g, (P.x + 30) * d, (P.y + 30) * d, 28 * d);
+    this.txt(i18n.formatInt(r.spores), P.x + 50, P.y + 30, 26);
+    // tant que les Ailes ne sont pas achetées, seule leur carte est proposée (GDD 6.2) : les autres
+    // restent visibles, verrouillées, pour montrer la suite
+    const locked0 = r.levels.flaps === 0;
+    if (locked0 || !UPGRADE_ORDER.includes(this.shopSel)) this.shopSel = 'flaps';
+    for (const [i, id] of UPGRADE_ORDER.entries()) {
+      const rr = rows[i];
       const lv = r.levels[id];
-      const max = maxLevel(id);
+      const locked = locked0 && id !== 'flaps';
       const price = nextPrice(r.levels, id);
-      const afford = price !== null && price <= r.spores;
+      const afford = !locked && price !== null && price <= r.spores;
+      const sel = !locked && this.shopSel === id;
       const fx = this.cardFx?.id === id ? time - this.cardFx.at : 1e9;
       const shake = this.cardFx && !this.cardFx.ok && fx < 300 ? Math.sin(fx / 25) * 5 : 0;
-      const bump = this.cardFx?.ok && fx < 300 ? 1 + 0.08 * Math.sin((Math.PI * fx) / 300) : 1;
-      const rr = { ...cr, x: cr.x + shake };
-      const zi = this.zones.length;
-      this.zone(`card:${id}`, cr, () => this.buy(id));
-      this.button(rr, false, afford ? 0xfff3a0 : 0xffffff, 1, bump);
-      if (afford) {
-        const a = 0.5 + 0.5 * Math.sin(time / 140);
-        g.lineStyle(3 * d, PAL.gold, a).strokeRoundedRect(
-          (rr.x - 4) * d,
-          (rr.y - 4) * d,
-          (rr.w + 8) * d,
-          (rr.h + 8) * d,
+      const bump = this.cardFx?.ok && fx < 300 ? 1 + 0.04 * Math.sin((Math.PI * fx) / 300) : 1;
+      const cr = { ...rr, x: rr.x + shake };
+      if (!locked) this.zone(`card:${id}`, rr, () => this.selectCard(id));
+      // à la souris, survoler une carte montre son aperçu
+      if (!locked && this.hover && inside(rr, this.hover.x, this.hover.y) && this.shopSel !== id) {
+        this.shopSel = id;
+        this.shopSelAt = time;
+      }
+      this.button(cr, false, locked ? 0xece6dc : sel ? 0xfff6d0 : 0xffffff, 1, bump);
+      if (sel)
+        g.lineStyle(4 * d, PAL.gold).strokeRoundedRect(
+          (cr.x - 3) * d,
+          (cr.y - 3) * d,
+          (cr.w + 6) * d,
+          (cr.h + 6) * d,
           16 * d,
         );
+      const ix = cr.x + 30;
+      const iy = cr.y + Math.min(34, cr.h * 0.36);
+      I.upgrade(g, id, ix * d, iy * d, 44 * d);
+      if (locked) {
+        g.fillStyle(0xece6dc, 0.55).fillCircle(ix * d, iy * d, 26 * d);
+        I.lock(g, (ix + 12) * d, (iy + 12) * d, 24 * d);
       }
-      I.upgrade(g, id, (rr.x + rr.w / 2) * d, (rr.y + ch * 0.3) * d, Math.min(56, ch * 0.34) * d);
-      // pastilles de niveaux (8 par ligne)
-      const per = 8;
-      const pr = 4.2;
-      const lines = Math.ceil(max / per);
-      for (let k = 0; k < max; k++) {
-        const row = Math.floor(k / per);
-        const inRow = Math.min(per, max - row * per);
-        const px = rr.x + rr.w / 2 + ((k % per) - (inRow - 1) / 2) * (pr * 2 + 3);
-        const py = rr.y + ch * 0.58 + row * (pr * 2 + 3) - ((lines - 1) * (pr * 2 + 3)) / 2;
-        g.fillStyle(k < lv ? PAL.tiers[0] : 0xffffff).fillCircle(px * d, py * d, pr * d);
-        g.lineStyle(1.5 * d, PAL.outline).strokeCircle(px * d, py * d, pr * d);
+      const tx = cr.x + 60;
+      // bouton d'achat : prix bien visible, ou « Max »
+      const bw = this.L.portrait ? 122 : 150;
+      const b = { x: cr.x + cr.w - 8 - bw, y: cr.y + 6, w: bw, h: 52 };
+      const ink = locked ? '#8a8078' : INK;
+      const nameO = this.txt(this.upName(id), tx, cr.y + 24, 19, 0, 0.5, ink);
+      this.fit(nameO, b.x - 8 - tx);
+      const line2 = cr.y + cr.h - 38;
+      const line3 = cr.y + cr.h - 14;
+      if (locked) {
+        const o = this.txt(t('shop.locked'), tx, line2 + 4, 17, 0, 0.5, '#7a6a5a');
+        this.fit(o, cr.x + cr.w - 10 - tx);
+        continue;
       }
-      const py = rr.y + ch * 0.84;
-      if (price === null) I.star(g, (rr.x + rr.w / 2) * d, py * d, 24 * d);
-      else {
-        I.spore(g, (rr.x + rr.w / 2 - 26) * d, py * d, 22 * d);
-        this.txt(i18n.formatInt(price), rr.x + rr.w / 2 - 12, py, 24, 0, 0.5, afford ? INK : '#9a5050');
+      if (price === null) {
+        this.button(b, false, 0xd8f5c8, 1);
+        I.star(g, (b.x + 26) * d, (b.y + b.h / 2) * d, 26 * d);
+        this.txt(t('shop.max'), b.x + 46, b.y + b.h / 2, 24);
+      } else {
+        this.zone(`buy:${id}`, b, () => this.buy(id));
+        const pulse = afford ? 1 + 0.03 * Math.sin(time / 160) : 1;
+        this.button(b, false, afford ? 0xffe27a : 0xe4e0da, 1, pulse);
+        I.spore(g, (b.x + 24) * d, (b.y + b.h / 2) * d, 26 * d);
+        const po = this.txt(i18n.formatInt(price), b.x + 42, b.y + b.h / 2, 26, 0, 0.5, afford ? INK : '#8a8078');
+        this.fit(po, b.w - 48);
       }
-      const hov = this.hover && inside(cr, this.hover.x, this.hover.y);
-      if (hov || this.focus === zi || (this.cardFx?.id === id && fx < 1400)) tip = { id, r: cr };
+      // effet chiffré : niveau actuel → suivant
+      const missW = !afford && price !== null ? 96 : 0;
+      const vo = this.txt(this.upEffect(id, lv), tx, line2, 24);
+      this.fit(vo, cr.x + cr.w - 10 - missW - tx);
+      if (missW && price !== null) {
+        const mo = this.txt(
+          t('shop.missing', { n: i18n.formatInt(price - r.spores) }),
+          cr.x + cr.w - 10,
+          line2,
+          24,
+          1,
+          0.5,
+          '#b03a3a',
+        );
+        this.fit(mo, missW);
+      }
+      const unknown = id === 'tempo' && !gs.perfectKnown;
+      let ux = tx;
+      if (unknown) {
+        // Tempo ne sert qu'au rebond parfait : on le signale tant qu'il n'a jamais été réussi
+        g.fillStyle(PAL.gold).fillCircle((tx + 8) * d, line3 * d, 8 * d);
+        g.lineStyle(2 * d, PAL.outline).strokeCircle((tx + 8) * d, line3 * d, 8 * d);
+        ux += 22;
+      }
+      const uo = this.txt(
+        t(unknown ? 'shop.tempo.unitNew' : (`shop.${id}.unit` as StringKey)),
+        ux,
+        line3,
+        15,
+        0,
+        0.5,
+        '#5a4a68',
+      );
+      this.fit(uo, cr.x + cr.w - 10 - ux);
     }
-    // nom en info-bulle (survol, focus clavier ou juste après un toucher)
-    if (tip) {
-      const { id } = tip;
-      const name = `${t(`upgrade.${id}.name` as 'upgrade.flaps.name')} — ${t(`upgrade.${id}.tip` as 'upgrade.flaps.tip')}`;
-      // sur la ligne du titre, entre le compteur de spores et la croix ; sinon sous le panneau
-      let ty = P.y + 32;
-      const o = this.txt(name, P.x + P.w / 2, ty, 15, 0.5, 0.5);
-      if (o) {
-        const w = o.width / d + 16;
-        const lo = P.x + 130 + w / 2;
-        const hi = P.x + P.w - 64 - w / 2;
-        if (lo <= hi) o.setX(Math.min(Math.max(P.x + P.w / 2, lo), hi) * d);
-        else {
-          ty = P.y + P.h + 22;
-          o.setPosition((P.x + P.w / 2) * d, ty * d);
-        }
-        g.fillStyle(0xffffff, 0.98).fillRoundedRect((o.x / d - w / 2) * d, (ty - 13) * d, w * d, 26 * d, 8 * d);
-        g.lineStyle(2 * d, PAL.outline).strokeRoundedRect((o.x / d - w / 2) * d, (ty - 13) * d, w * d, 26 * d, 8 * d);
-      }
-    }
+    this.drawPreview(prev, this.shopSel, time);
     this.closeButton();
+  }
+
+  private selectCard(id: UpgradeId): void {
+    if (this.shopSel !== id) audio.play('uiTap');
+    this.shopSel = id;
+    this.shopSelAt = this.time.now;
+  }
+
+  /** Carte choisie à l'ouverture : la première qu'on peut payer, sinon la première proposée. */
+  private defaultCard(): UpgradeId {
+    const r = this.gs.run;
+    const offered = offeredUpgrades(r.levels);
+    return offered.find((id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores) ?? offered[0] ?? 'flaps';
+  }
+
+  /** Aperçu animé avant / après de la carte choisie (exagéré : le chiffre donne l'échelle réelle). */
+  private drawPreview(R: Rect, id: UpgradeId, time: number): void {
+    const d = this.d;
+    const g = this.g;
+    const gs = this.gs;
+    const lv = gs.run.levels[id];
+    const max = maxLevel(id);
+    g.fillStyle(0xe9f6ff, 1).fillRoundedRect(R.x * d, R.y * d, R.w * d, R.h * d, 14 * d);
+    g.lineStyle(2.5 * d, PAL.outline, 0.6).strokeRoundedRect(R.x * d, R.y * d, R.w * d, R.h * d, 14 * d);
+    const port = this.L.portrait;
+    const nameH = port ? 0 : 34;
+    if (!port) {
+      const o = this.txt(this.upName(id), R.x + R.w / 2, R.y + 20, 20, 0.5, 0.5);
+      this.fit(o, R.w - 16);
+    }
+    const capH = 34;
+    const area = { x: R.x + 8, y: R.y + nameH + 24, w: R.w - 16, h: R.h - nameH - 24 - capH };
+    const unknown = id === 'tempo' && !gs.perfectKnown;
+    const cap = this.txt(
+      t(unknown ? 'shop.perfectHow' : (`upgrade.${id}.tip` as StringKey)),
+      R.x + R.w / 2,
+      R.y + R.h - capH / 2 - 2,
+      15,
+      0.5,
+      0.5,
+      '#3a2a4a',
+    );
+    this.fit(cap, R.w - 16);
+    const cyc = ((time - this.shopSelAt) % 1800) / 1800;
+    if (lv >= max) {
+      this.txt(t('shop.max'), R.x + 12, R.y + nameH + 12, 16, 0, 0.5, '#3a7a3a');
+      this.drawScene(id, lv, lv, area, cyc, false);
+      return;
+    }
+    const dark = '#5a4a68';
+    const green = '#2f7a2f';
+    if (port) {
+      // avant | après, côte à côte
+      const hw = (area.w - 20) / 2;
+      const left = { x: area.x, y: area.y, w: hw, h: area.h };
+      const right = { x: area.x + hw + 20, y: area.y, w: hw, h: area.h };
+      this.txt(t('shop.before'), left.x + hw / 2, area.y - 10, 15, 0.5, 0.5, dark);
+      this.txt(t('shop.after'), right.x + hw / 2, area.y - 10, 15, 0.5, 0.5, green);
+      const ax = area.x + hw + 10;
+      const ay = area.y + area.h / 2;
+      g.fillStyle(PAL.outline).fillTriangle(
+        (ax - 6) * d,
+        (ay - 8) * d,
+        (ax - 6) * d,
+        (ay + 8) * d,
+        (ax + 6) * d,
+        ay * d,
+      );
+      this.drawScene(id, lv, lv, left, cyc, false);
+      this.drawScene(id, lv + 1, lv, right, cyc, true);
+      return;
+    }
+    // paysage : avant au-dessus, après en dessous
+    const hh = (area.h - 24) / 2;
+    const top = { x: area.x, y: area.y + 4, w: area.w, h: hh - 4 };
+    const bot = { x: area.x, y: area.y + hh + 28, w: area.w, h: hh - 4 };
+    this.txt(t('shop.before'), area.x + 4, area.y - 6, 16, 0, 0.5, dark);
+    this.txt(t('shop.after'), area.x + 4, bot.y - 10, 16, 0, 0.5, green);
+    const ax = area.x + area.w / 2;
+    const ay = area.y + hh + 12;
+    g.fillStyle(PAL.outline).fillTriangle((ax - 8) * d, (ay - 6) * d, (ax + 8) * d, (ay - 6) * d, ax * d, (ay + 6) * d);
+    this.drawScene(id, lv, lv, top, cyc, false);
+    this.drawScene(id, lv + 1, lv, bot, cyc, true);
+  }
+
+  /** Petite scène dessinée par code pour un niveau `lv` (`from` : niveau d'avant, pour les fantômes). */
+  private drawScene(id: UpgradeId, lv: number, from: number, A: Rect, u: number, after: boolean): void {
+    const d = this.d;
+    const g = this.g;
+    const cx = A.x + A.w / 2;
+    const ground = A.y + A.h - 4;
+    // échelle de la scène : l'aperçu est plus grand en paysage
+    const k = Math.max(0.8, Math.min(1.8, Math.min(A.w / 130, A.h / 90)));
+    g.lineStyle(2 * d, PAL.grass).lineBetween((A.x + 6) * d, ground * d, (A.x + A.w - 6) * d, ground * d);
+    const ease = (k: number) => 1 - (1 - k) * (1 - k);
+    if (id === 'flaps') {
+      // la graine et ses ailes ; l'aile ajoutée arrive en sautant
+      const sy = A.y + A.h * 0.42 - Math.abs(Math.sin(u * Math.PI * 2)) * 6 * k;
+      I.seed(g, cx * d, sy * d, 30 * k * d);
+      const n = Math.max(lv, 0);
+      const s = Math.min(22 * k, (A.w - 8) / Math.max(n, 1));
+      for (let j = 0; j < n; j++) {
+        const isNew = after && j === n - 1;
+        const pop = isNew ? Math.min(1, Math.max(0, (u - 0.15) / 0.3)) : 1;
+        if (pop <= 0) continue;
+        const wx = cx + (j - (n - 1) / 2) * s;
+        const wy = sy + 30 * k;
+        if (isNew) g.fillStyle(PAL.gold, 0.5 * pop).fillCircle(wx * d, wy * d, s * 0.6 * d);
+        I.wing(g, wx * d, wy * d, s * 0.95 * pop * d);
+      }
+      return;
+    }
+    if (id === 'spring') {
+      // la graine rebondit : plus haut après (hauteur exagérée) ; repère pointillé de l'ancienne hauteur
+      const my = ground - 16 * k;
+      const capY = my - 17 * k;
+      I.mushroom(g, cx * d, my * d, 40 * k * d, PAL.tiers[0], 1);
+      const span = capY - 10 * k - (A.y + 8);
+      const hOf = (l: number) => Math.min(1, 0.3 + 0.14 * l) * span;
+      const hgt = hOf(lv);
+      const q = Math.abs(Math.sin(u * Math.PI * 2));
+      const sy = capY - 10 * k - hgt * (1 - (1 - q) * (1 - q));
+      I.seed(g, cx * d, sy * d, 22 * k * d);
+      const mark = (y: number, color: number, dashed: boolean) => {
+        const x0 = cx - 34 * k;
+        const x1 = cx + 34 * k;
+        const n = dashed ? 8 : 1;
+        for (let j = 0; j < n; j += dashed ? 2 : 1) {
+          const a = x0 + ((x1 - x0) * j) / n;
+          const b = x0 + ((x1 - x0) * (j + 1)) / n;
+          g.lineStyle(3 * d, color, 0.85).lineBetween(a * d, y * d, b * d, y * d);
+        }
+      };
+      if (after) mark(capY - 10 * k - hOf(from), PAL.outline, true);
+      mark(capY - 10 * k - hgt, after ? 0x2f9a2f : PAL.outline, false);
+      return;
+    }
+    if (id === 'wideCap') {
+      // chapeau élargi (exagéré ×4) et contour fantôme de l'ancien
+      const base = Math.min(A.w * 0.22, A.h * 0.45);
+      const rad = (l: number) => Math.min(A.w * 0.48, base * (1 + TUNING.wideCapPerLevel * 4 * l));
+      const r1 = after ? rad(from) + (rad(lv) - rad(from)) * ease(Math.min(1, u * 2.5)) : rad(lv);
+      const y0 = ground - 16 * k;
+      g.fillStyle(PAL.stem).fillRect((cx - 5 * k) * d, y0 * d, 10 * k * d, 16 * k * d);
+      g.fillStyle(PAL.tiers[0])
+        .slice(cx * d, y0 * d, r1 * d, Math.PI, 0, false)
+        .fillPath();
+      g.lineStyle(3 * d, PAL.outline)
+        .beginPath()
+        .arc(cx * d, y0 * d, r1 * d, Math.PI, 0, false)
+        .closePath();
+      g.strokePath();
+      if (after) {
+        const r0 = rad(from);
+        for (let k = 0; k < 14; k += 2) {
+          const t0 = Math.PI * (1 + k / 14);
+          const t1 = Math.PI * (1 + (k + 1) / 14);
+          g.lineStyle(3 * d, 0xffffff).lineBetween(
+            (cx + Math.cos(t0) * r0) * d,
+            (y0 + Math.sin(t0) * r0) * d,
+            (cx + Math.cos(t1) * r0) * d,
+            (y0 + Math.sin(t1) * r0) * d,
+          );
+        }
+      }
+      return;
+    }
+    // tempo : un anneau se resserre sur le chapeau ; la bande dorée (fenêtre du rebond parfait) s'élargit
+    const py = A.y + A.h * 0.5;
+    const ring = Math.min(A.h * 0.42, A.w * 0.4);
+    const bandOf = (l: number) => Math.min(ring * 0.8, (3 + 5 * l) * k);
+    const band = bandOf(lv);
+    const mid = ring * 0.55;
+    g.fillStyle(PAL.gold, 0.55).fillCircle(cx * d, py * d, (mid + band / 2) * d);
+    g.fillStyle(0xe9f6ff, 1).fillCircle(cx * d, py * d, Math.max(0, mid - band / 2) * d);
+    g.lineStyle(2 * d, PAL.outline, 0.5).strokeCircle(cx * d, py * d, (mid + band / 2) * d);
+    g.strokeCircle(cx * d, py * d, Math.max(0, mid - band / 2) * d);
+    const rr = ring * (1 - u);
+    const hit = Math.abs(rr - mid) <= band / 2;
+    g.lineStyle(3 * d, hit ? 0x2f9a2f : PAL.outline).strokeCircle(cx * d, py * d, Math.max(1, rr) * d);
+    I.mushroom(g, cx * d, (py + 6 * k) * d, 26 * k * d, PAL.tiers[0], 1);
+    if (hit) I.star(g, (cx + mid * 0.8) * d, (py - mid * 0.8) * d, 16 * k * d);
+    if (after) {
+      // ancienne bande : bords en blanc
+      const b0 = bandOf(from);
+      g.lineStyle(2 * d, 0xffffff).strokeCircle(cx * d, py * d, (mid + b0 / 2) * d);
+      g.strokeCircle(cx * d, py * d, Math.max(0, mid - b0 / 2) * d);
+    }
   }
 
   private buy(id: UpgradeId): void {
     const o = this.gs.buyUpgrade(id);
     this.cardFx = { id, ok: o.ok, at: this.time.now };
+    this.shopSel = id;
   }
 
   private drawPause(time: number): void {

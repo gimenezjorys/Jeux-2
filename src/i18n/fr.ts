@@ -5,14 +5,34 @@ export const fr = {
 
   'unit.m': '{n} m',
 
-  'upgrade.flaps.name': 'Battements',
-  'upgrade.flaps.tip': '+1 battement par lancer',
+  'upgrade.flaps.name': 'Ailes',
+  'upgrade.flaps.tip': 'En vol, touche l’écran pour remonter',
   'upgrade.wideCap.name': 'Chapeau large',
-  'upgrade.wideCap.tip': 'Tous les chapeaux un peu plus larges',
+  'upgrade.wideCap.tip': 'Tous tes chapeaux s’élargissent',
   'upgrade.tempo.name': 'Tempo',
   'upgrade.tempo.tip': 'Rebond parfait plus facile à réussir',
   'upgrade.spring.name': 'Ressort',
-  'upgrade.spring.tip': 'Tous les champignons rebondissent plus fort',
+  'upgrade.spring.tip': 'Tous les champignons renvoient plus haut',
+
+  'shop.flaps.value': '{a} → {b}',
+  'shop.flaps.one': '{a}',
+  'shop.flaps.unit': 'coups d’ailes par lancer',
+  'shop.tempo.value': '{a} → {b} s',
+  'shop.tempo.one': '{a} s',
+  'shop.tempo.unit': 'fenêtre du rebond parfait',
+  'shop.tempo.unitNew': 'rebond parfait plus facile',
+  'shop.spring.value': '+{a} → +{b} m/s',
+  'shop.spring.one': '+{a} m/s',
+  'shop.spring.unit': 'rebonds plus forts',
+  'shop.wideCap.value': '+{a} % → +{b} %',
+  'shop.wideCap.one': '+{a} %',
+  'shop.wideCap.unit': 'chapeaux plus larges',
+  'shop.max': 'Max',
+  'shop.missing': '−{n}',
+  'shop.locked': 'Achète d’abord les Ailes',
+  'shop.before': 'Avant',
+  'shop.after': 'Après',
+  'shop.perfectHow': 'Rebond parfait : touche juste avant un chapeau',
 
   'biome.meadow': 'Le Pré',
 
@@ -44,7 +64,12 @@ export const fr = {
   'event.relayLit': 'Relais allumé',
   'event.record': 'Record !',
   'event.perfect': 'Parfait !',
-  'event.flap': 'Battement',
+  'event.flap': 'Coup d’ailes',
+
+  'tip.tapOnContact': 'Touche au contact !',
+  'tip.flap': 'Touche en l’air : coup d’ailes !',
+  'tip.waitGold': 'Attends l’anneau doré',
+  'tip.perfectBoost': '×{k}',
 
   // Libellés provisoires de la scène grise (J0), à retirer avec le HUD définitif.
   'test.result': '{distance} m   +{gain} spores',
