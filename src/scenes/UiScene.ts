@@ -1393,7 +1393,7 @@ export class UiScene extends Phaser.Scene {
     if (!a) return;
     if (a.at < 0) {
       a.at = time;
-      audio.play('goalDone');
+      audio.play('achievement');
     }
     const age = time - a.at;
     if (age > 2400) {
@@ -1403,7 +1403,7 @@ export class UiScene extends Phaser.Scene {
     const k = Math.min(1, age / 250) * Math.min(1, (2400 - age) / 400);
     const L = this.L;
     const cx = L.cssW / 2;
-    const y = L.track.y + L.track.h + (L.portrait ? 120 : 70) + (1 - k) * -14;
+    const y = this.toastY() + (1 - k) * -14;
     const quiet = this.gs.playMs < 60_000;
     const w = quiet ? 140 : Math.min(360, L.cssW - 24);
     this.chunky(
@@ -1651,6 +1651,15 @@ export class UiScene extends Phaser.Scene {
     }
   }
 
+  /** Hauteur des bandeaux d'annonce : sous le bandeau de résultat quand il est affiché, sinon sous la piste. */
+  private toastY(): number {
+    const L = this.L;
+    const top = L.track.y + L.track.h + (L.portrait ? 120 : 70);
+    if (this.gs.phase !== 'result') return top;
+    const B = L.banner;
+    return top + 40 > B.y ? B.y + B.h + 48 : top;
+  }
+
   /** Arrivée dans un biome : nom et multiplicateur de spores, 2,6 s en haut de l'écran. */
   private drawArrival(time: number): void {
     const a = this.arrival;
@@ -1663,7 +1672,7 @@ export class UiScene extends Phaser.Scene {
     const k = Math.min(1, age / 250) * Math.min(1, (2600 - age) / 400);
     const L = this.L;
     const cx = L.cssW / 2;
-    const y = L.track.y + L.track.h + (L.portrait ? 120 : 70);
+    const y = this.toastY();
     const w = Math.min(380, L.cssW - 24);
     this.chunky({ x: cx - w / 2, y: y - 36 + (1 - k) * -14, w, h: 76 }, CREAM, CREAM_EDGE, 0.85 + 0.15 * k, 20, false);
     if (a.daily) I.daily(this.g, (cx - w / 2 + 40) * this.d, (y + 8 + (1 - k) * -14) * this.d, 52 * this.d, false);

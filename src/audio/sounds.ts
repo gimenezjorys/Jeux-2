@@ -294,6 +294,13 @@ export const SOUNDS = {
     chime(s, note(5), 0.1);
     chime(s, note(7), 0.08, 0.07);
   },
+  // Succès : trois clochettes montantes puis une étincelle, plus court que la fanfare du record
+  achievement: (s) => {
+    chime(s, note(3), 0.09);
+    chime(s, note(5), 0.08, 0.09);
+    chime(s, note(8), 0.08, 0.18);
+    s.noise({ dur: 0.25, gain: 0.025, band: [6000, 9000], q: 2, attack: 0.01, delay: 0.27 });
+  },
   goalReplaced: (s) => {
     s.noise({ dur: 0.3, gain: 0.05, band: [1500, 600], q: 1, attack: 0.08 });
   },
