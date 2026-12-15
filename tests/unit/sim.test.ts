@@ -133,3 +133,21 @@ describe('partie', () => {
     expect(r.garden.mushrooms.filter((m) => m.wild).length).toBeGreaterThanOrEqual(7);
   });
 });
+
+import { deserialize, loadRun, SAVE_KEY, serialize } from '../../src/state/save';
+
+describe('sauvegarde', () => {
+  it('aller-retour et refus des données corrompues', () => {
+    const r = newRun(BIOME_1);
+    endLaunch(r, 25, false, 2);
+    const back = deserialize(serialize(r));
+    expect(back?.garden.mushrooms).toEqual(r.garden.mushrooms);
+    expect(back?.spores).toBe(r.spores);
+    expect(deserialize('{')).toBeNull();
+    expect(deserialize(JSON.stringify({ format: 1, mushrooms: [{ x: -5 }] }))).toBeNull();
+    const mem = new Map<string, string>([[SAVE_KEY, 'xx']]);
+    const st = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    expect(loadRun(st).launches).toBe(0);
+    expect(mem.get('boingarden:corrupt')).toBe('xx');
+  });
+});
