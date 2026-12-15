@@ -1,6 +1,9 @@
-# GDD — Ça Repousse (EN : Bounce Garden)
+# GDD — Boingarden
 
-Version 1.2 — 15/12/2026. Document de conception complet, à valider avant la maquette jouable (phase 5). La version 1.2 applique les décisions de direction D1 à D12 et remplace tous les nombres d'équilibrage par ceux réglés avec `tools/sim_equilibrage.py` (section 16). `ARCHITECTURE.md` et `PLAN_PRODUCTION.md` n'ont pas encore été alignés sur cette version : en cas d'écart, ce document fait foi.
+Titre : **Boingarden**, en un mot, le même partout dans le monde (choisi par l'utilisateur le 15/12/2026, `ETUDE_TITRE.md`). Slogan français : « Ça repousse ! ». Slogan anglais : « Every fail grows your path. »
+Titre de travail précédent : Ça Repousse.
+
+Version 1.2 — 15/12/2026. Document de conception complet, à valider avant la maquette jouable (phase 5). La version 1.2 applique les décisions de direction D1 à D12 et remplace tous les nombres d'équilibrage par ceux réglés avec `tools/sim_equilibrage.py` (section 16). `ARCHITECTURE.md` et `PLAN_PRODUCTION.md` sont alignés sur cette version (v1.2 tous les deux) ; en cas d'écart, ce document fait foi. Les écarts assumés sont listés dans `PLAN_PRODUCTION.md`, section 2.
 
 **Journal des changements, version 1.1 → 1.2**
 
@@ -473,7 +476,7 @@ Principe : icônes et nombres ; un mot seulement là où une icône serait ambig
 
 Règles : zones tactiles ≥ 48 px, marges de sécurité pour les encoches, aucune information utile dans les 8 % du bord. La mise en page se recalcule au changement d'orientation, y compris en plein vol. Les boutons n'interceptent pas le toucher pendant le vol (sauf pause).
 
-**Sauvegarde** : `localStorage`, clé versionnée, derrière un **adaptateur de plateforme** (itch.io aujourd'hui, SDK CrazyGames plus tard). Contenu : spores, niveaux, par biome la liste `[x, masse, type, sauvage]`, relais allumés, records, objectifs en cours et leur âge, succès, options, historique du lancer du jour, **lancer en cours**.
+**Sauvegarde** : `localStorage`, clés préfixées `boingarden:` (la version est dans les données, `ARCHITECTURE.md` 7.1), derrière un **adaptateur de plateforme** (itch.io aujourd'hui, SDK CrazyGames plus tard). Contenu : spores, niveaux, par biome la liste `[x, masse, type, sauvage]`, relais allumés, records, objectifs en cours et leur âge, succès, options, historique du lancer du jour, **lancer en cours**.
 
 **Essai consommé au lâcher** (aventure et lancer du jour, D9). Au lâcher, la sauvegarde écrit le numéro du lancer, l'angle et la puissance ; pendant le vol, chaque toucher y est ajouté avec son numéro de pas. Si la page est rechargée en plein vol, le lancer est **rejoué à l'identique** (la simulation est déterministe) jusqu'au dernier toucher enregistré, puis se termine sans autre toucher ; son résultat est appliqué (plantation, gains, essai du jour décompté). Fermer l'onglet n'annule donc jamais un vol. La fin du lancer et chaque achat écrivent aussi la sauvegarde.
 
@@ -604,7 +607,7 @@ Déjà hors périmètre :
 | 13 | Rechargement en plein vol : le lancer se termine sans autre toucher. Acceptable, ou faut-il rendre la main au joueur à l'instant de la coupure ? | Test ; la règle « un essai lâché est consommé » ne change pas |
 | 14 | Toucher « n'importe où » en vol : risque de battement involontaire en visant la pause, ou de battement à la place d'un rebond parfait tapé trop tôt. | Test tactile |
 | 15 | Objectif Bulles : rempli dans 88 à 91 % des parties, 80 % pour le tir fixe, juste à la limite de D5. | Baisser les bulles de 0,5 m si un test humain passe sous 80 % |
-| 16 | Titre : « Boingarden » a été choisi le 15/12/2026 (`ETUDE_TITRE.md`, slogan « Ça repousse ! »). L'en-tête de ce document garde l'ancien nom de travail. | Renommer les documents en une passe, hors de cette révision |
+| 16 | **Tranché (15/12/2026)** : titre « Boingarden » (`ETUDE_TITRE.md`), documents renommés. Reste : les marques déposées n'ont pas été contrôlées. | Décision de l'utilisateur avant la publication (`PLAN_PRODUCTION.md`, J9) |
 
 ---
 
