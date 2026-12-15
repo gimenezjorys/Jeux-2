@@ -1,0 +1,268 @@
+import { cosDeg, sinDeg } from '../core/detmath';
+import { fnv1a32 } from '../core/hash';
+import type { BiomeConfig } from '../data/biomes';
+import type { Tuning } from '../data/tuning';
+import { bounceOnCaps } from './bounce';
+import { DT } from './constants';
+import type { GardenView } from './gardenView';
+import type { DerivedLoadout } from './loadout';
+
+export interface LaunchInput {
+  angleDeciDeg: number; // 200..700
+  powerPermille: number; // 300..1000
+}
+
+export interface FlightContext {
+  readonly tuning: Tuning;
+  readonly biome: BiomeConfig;
+  readonly view: GardenView;
+  readonly loadout: DerivedLoadout;
+  readonly slingX: number;
+  readonly scratch: FlightState;
+  readonly scratchEvents: SimEvent[];
+}
+
+export type FlightPhase = 'flying' | 'crashed' | 'door';
+
+export type SimEvent =
+  | { t: 'flap' }
+  | { t: 'perfectArmed' }
+  | { t: 'tapIgnored' }
+  | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean }
+  | { t: 'bubble'; index: number }
+  | { t: 'crash'; x: number }
+  | { t: 'door' };
+
+export class FlightState {
+  tick = 0;
+  x = 0;
+  y = 0;
+  vx = 0;
+  vy = 0;
+  flapsLeft = 0;
+  flapCap = 1;
+  flapUsedSinceBounce = false;
+  perfectArmed = false;
+  bounces = 0;
+  perfects = 0;
+  flapsUsed = 0;
+  bubblesMask = 0;
+  phase: FlightPhase = 'flying';
+
+  copyFrom(o: FlightState): void {
+    this.tick = o.tick;
+    this.x = o.x;
+    this.y = o.y;
+    this.vx = o.vx;
+    this.vy = o.vy;
+    this.flapsLeft = o.flapsLeft;
+    this.flapCap = o.flapCap;
+    this.flapUsedSinceBounce = o.flapUsedSinceBounce;
+    this.perfectArmed = o.perfectArmed;
+    this.bounces = o.bounces;
+    this.perfects = o.perfects;
+    this.flapsUsed = o.flapsUsed;
+    this.bubblesMask = o.bubblesMask;
+    this.phase = o.phase;
+  }
+}
+
+export function makeContext(
+  tuning: Tuning,
+  biome: BiomeConfig,
+  view: GardenView,
+  loadout: DerivedLoadout,
+  slingX: number,
+): FlightContext {
+  return { tuning, biome, view, loadout, slingX, scratch: new FlightState(), scratchEvents: [] };
+}
+
+export function createFlight(ctx: FlightContext, input: LaunchInput, into = new FlightState()): FlightState {
+  const T = ctx.tuning;
+  const deg = input.angleDeciDeg / 10;
+  const v0 = ctx.loadout.vMax * (input.powerPermille / 1000);
+  const s = into;
+  s.tick = 0;
+  s.x = ctx.slingX;
+  s.y = T.startY;
+  s.vx = Math.min(v0 * cosDeg(deg), T.vxMax);
+  s.vy = v0 * sinDeg(deg);
+  s.flapsLeft = ctx.loadout.flapsMax;
+  s.flapCap = ctx.loadout.flapsMax + 1;
+  s.flapUsedSinceBounce = false;
+  s.perfectArmed = false;
+  s.bounces = 0;
+  s.perfects = 0;
+  s.flapsUsed = 0;
+  s.bubblesMask = 0;
+  s.phase = 'flying';
+  return s;
+}
+
+/** Pas physique sans toucher (étapes 2 à 9 du GDD 4.2). */
+function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
+  const T = ctx.tuning;
+  const g = T.g;
+  // 3. intégration exacte (pas de vent au biome 1)
+  s.x += s.vx * DT;
+  s.y += s.vy * DT - 0.5 * g * DT * DT;
+  s.vy -= g * DT;
+  s.tick++;
+  // 5. bulles
+  const bub = ctx.biome.bubbles;
+  if (bub.length) {
+    const rr = (T.bubbleR + T.seedR) * (T.bubbleR + T.seedR);
+    for (let i = 0; i < bub.length; i++) {
+      if ((s.bubblesMask >> i) & 1) continue;
+      const dx = s.x - bub[i].x;
+      if (dx > 2 || dx < -2) continue;
+      const dy = s.y - bub[i].y;
+      if (dx * dx + dy * dy < rr) {
+        s.bubblesMask |= 1 << i;
+        if (s.flapsLeft < s.flapCap) s.flapsLeft++;
+        out?.push({ t: 'bubble', index: i });
+      }
+    }
+  }
+  // 7. chapeaux
+  bounceOnCaps(s, ctx, out);
+  // 8. porte
+  if (s.x >= ctx.biome.length) {
+    s.phase = 'door';
+    out?.push({ t: 'door' });
+    return;
+  }
+  // 9. sol
+  if (s.y <= T.seedR) {
+    s.phase = 'crashed';
+    out?.push({ t: 'crash', x: s.x });
+    return;
+  }
+  if (s.tick >= T.maxTicks) {
+    s.phase = 'crashed';
+    out?.push({ t: 'crash', x: s.x });
+  }
+}
+
+/** Un rebond sur chapeau a-t-il lieu dans les `n` prochains pas sans toucher ? */
+function bounceWithin(s: FlightState, ctx: FlightContext, n: number): boolean {
+  const w = ctx.scratch;
+  w.copyFrom(s);
+  const b0 = w.bounces;
+  for (let i = 0; i < n && w.phase === 'flying'; i++) {
+    physicsStep(w, ctx, null);
+    if (w.bounces > b0) return true;
+  }
+  return false;
+}
+
+export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]): void {
+  if (s.perfectArmed) {
+    out.push({ t: 'tapIgnored' });
+    return;
+  }
+  if (bounceWithin(s, ctx, ctx.loadout.perfectWindowTicks)) {
+    s.perfectArmed = true;
+    out.push({ t: 'perfectArmed' });
+    return;
+  }
+  if (s.flapsLeft > 0 && !s.flapUsedSinceBounce) {
+    s.vy = Math.max(s.vy, 0) + ctx.tuning.flapVy;
+    s.flapsLeft--;
+    s.flapsUsed++;
+    s.flapUsedSinceBounce = true;
+    out.push({ t: 'flap' });
+    return;
+  }
+  out.push({ t: 'tapIgnored' });
+}
+
+export function stepFlight(s: FlightState, ctx: FlightContext, touch: boolean, out: SimEvent[]): void {
+  if (s.phase !== 'flying') return;
+  if (touch) applyTouch(s, ctx, out);
+  physicsStep(s, ctx, out);
+}
+
+export interface FlightOutcome {
+  phase: 'crashed' | 'door';
+  x: number;
+  ticks: number;
+  bounces: number;
+  perfects: number;
+  flapsUsed: number;
+  bubbles: number;
+  stateHash: number;
+}
+
+function popcount(n: number): number {
+  let c = 0;
+  for (let v = n >>> 0; v; v &= v - 1) c++;
+  return c;
+}
+
+export function simulateFlight(ctx: FlightContext, input: LaunchInput, touchTicks: readonly number[]): FlightOutcome {
+  const s = createFlight(ctx, input);
+  const ev: SimEvent[] = [];
+  let k = 0;
+  while (s.phase === 'flying') {
+    let touch = false;
+    while (k < touchTicks.length && touchTicks[k] < s.tick) k++;
+    if (k < touchTicks.length && touchTicks[k] === s.tick) {
+      touch = true;
+      k++;
+    }
+    stepFlight(s, ctx, touch, ev);
+    ev.length = 0;
+  }
+  return {
+    phase: s.phase === 'door' ? 'door' : 'crashed',
+    x: s.x,
+    ticks: s.tick,
+    bounces: s.bounces,
+    perfects: s.perfects,
+    flapsUsed: s.flapsUsed,
+    bubbles: popcount(s.bubblesMask),
+    stateHash: fnv1a32(`${s.tick}|${s.x.toFixed(6)}|${s.y.toFixed(6)}|${s.bounces}|${s.phase}`),
+  };
+}
+
+export interface PathResult {
+  points: number;
+  hitMushroomId: number | null;
+  landX: number;
+  landTick: number;
+  hitBubble: boolean;
+}
+
+/** Prévision : avance une copie sans toucher ; écrit (x, y) tous les `everyTicks`. */
+export function predictPath(
+  ctx: FlightContext,
+  from: FlightState,
+  stopAfterContacts: number,
+  everyTicks: number,
+  out: Float32Array,
+): PathResult {
+  const w = new FlightState();
+  w.copyFrom(from);
+  const maxPts = out.length >> 1;
+  let pts = 0;
+  let hit: number | null = null;
+  let hitBubble = false;
+  const ev: SimEvent[] = [];
+  const b0 = w.bounces;
+  while (w.phase === 'flying') {
+    physicsStep(w, ctx, ev);
+    for (const e of ev) {
+      if (e.t === 'bounce' && hit === null) hit = e.mushroomId;
+      if (e.t === 'bubble') hitBubble = true;
+    }
+    ev.length = 0;
+    if (w.tick % everyTicks === 0 && pts < maxPts) {
+      out[pts * 2] = w.x;
+      out[pts * 2 + 1] = w.y;
+      pts++;
+    }
+    if (w.bounces - b0 >= stopAfterContacts) break;
+  }
+  return { points: pts, hitMushroomId: hit, landX: w.x, landTick: w.tick, hitBubble };
+}

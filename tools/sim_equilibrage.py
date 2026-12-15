@@ -358,9 +358,9 @@ def advance(P, S, V, B, stop):
             if kind == 0:
                 top = y + (vy * vy / (2 * G) if vy > 0 else 0.0)
                 if top > B.blow and B.bx:
-                    i = bisect.bisect_left(B.bx, x - 1.4)
+                    i = bisect.bisect_left(B.bx, x - 1.9)
                     if i < len(B.bx):
-                        d = B.bx[i] - 1.4 - x
+                        d = B.bx[i] - 1.9 - x
                         n = min(n, int(d / (vx * DT))) if d > 0 else 0
             elif wind:
                 nbx = wb[bisect.bisect_right(wb, x)]
@@ -403,7 +403,7 @@ def advance(P, S, V, B, stop):
                 vx = VXW
         elif kind == 0:
             if y > B.blow and B.bx:
-                i = bisect.bisect_left(B.bx, x - 1.4)
+                i = bisect.bisect_left(B.bx, x - 1.9)
                 if i < len(B.bx) and not (mask >> i) & 1:
                     bx_, by_ = B.bub[i]
                     if (x - bx_) ** 2 + (y - by_) ** 2 < (P['BUL_R'] + RG) ** 2:

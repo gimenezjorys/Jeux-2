@@ -1,0 +1,177 @@
+import type { BiomeId, MushroomTypeId } from '../core/types';
+import { MAX_MASS } from '../data/tiers';
+import { TUNING } from '../data/tuning';
+import { baseR, isFull, type Mushroom, tierIndex } from './mushroom';
+
+export interface Garden {
+  biome: BiomeId;
+  mushrooms: Mushroom[];
+  nextId: number;
+}
+
+export interface PlantContext {
+  slingX: number;
+  relayX: number | null;
+  inPond: boolean;
+  forceFusion: boolean;
+}
+
+export interface PlantResult {
+  kind: 'planted' | 'grew';
+  x: number;
+  mushroomId: number;
+  besideFull: boolean;
+  adoptedWild: boolean;
+  forced: boolean;
+  tierUp: boolean;
+  merges: Array<{ absorbedId: number; intoId: number }>;
+  capMerge: boolean;
+}
+
+export function createGarden(biome: BiomeId): Garden {
+  return { biome, mushrooms: [], nextId: 1 };
+}
+
+function sortGarden(g: Garden): void {
+  g.mushrooms.sort((a, b) => a.x - b.x || a.id - b.id);
+}
+
+/** Abscisse retenue (GDD 4.2 règle 7). */
+export function plantX(xCrash: number, slingX: number, relayX: number | null): number {
+  let x = Math.max(xCrash, slingX + TUNING.plantMin);
+  if (relayX !== null) {
+    if (x >= relayX) x = Math.max(x, relayX + TUNING.plantMin);
+    else if (x > relayX - TUNING.relayBefore) x = relayX - TUNING.relayBefore;
+  }
+  return x;
+}
+
+/** Plante un champignon au crash (règles 7 à 10). Modifie le jardin. */
+export function plantAt(g: Garden, xCrash: number, ctx: PlantContext): PlantResult {
+  let x = plantX(xCrash, ctx.slingX, ctx.relayX);
+  const floor = ctx.slingX + TUNING.plantMin;
+  const reach = TUNING.mergeReach;
+  const ms = g.mushrooms;
+  let best: Mushroom | null = null;
+  let bd = Number.POSITIVE_INFINITY;
+  let full: Mushroom | null = null;
+  let fd = Number.POSITIVE_INFINITY;
+  let forced = false;
+  for (const m of ms) {
+    const d = Math.abs(x - m.x);
+    const inReach = d < baseR(m) + reach;
+    if (ctx.forceFusion || inReach) {
+      if (isFull(m) && !ctx.forceFusion) {
+        if (d < fd) {
+          full = m;
+          fd = d;
+        }
+      } else if (d < bd) {
+        best = m;
+        bd = d;
+      }
+    }
+  }
+  if (ctx.forceFusion && best && !(bd < baseR(best) + reach)) forced = true;
+  let besideFull = false;
+  if (!best && full) {
+    besideFull = true;
+    const r = baseR(full) + reach;
+    x = x >= full.x || full.x - r < floor ? full.x + r : full.x - r;
+    for (const m of ms) {
+      const d = Math.abs(x - m.x);
+      if (!isFull(m) && d < baseR(m) + reach && d < bd) {
+        best = m;
+        bd = d;
+      }
+    }
+  }
+  const res: PlantResult = {
+    kind: 'planted',
+    x,
+    mushroomId: 0,
+    besideFull,
+    adoptedWild: false,
+    forced,
+    tierUp: false,
+    merges: [],
+    capMerge: false,
+  };
+  if (!best) {
+    const type: MushroomTypeId = ctx.inPond ? 'lily' : 'common';
+    const m: Mushroom = { id: g.nextId++, x, mass: 1, type, wild: false };
+    ms.push(m);
+    sortGarden(g);
+    res.mushroomId = m.id;
+  } else {
+    res.kind = 'grew';
+    res.mushroomId = best.id;
+    res.adoptedWild = best.wild;
+    best.wild = false;
+    if (best.mass < MAX_MASS) {
+      const t0 = tierIndex(best.mass);
+      best.mass += 1;
+      res.tierUp = tierIndex(best.mass) > t0;
+    }
+  }
+  if (chainMerge(g, res)) res.tierUp = true;
+  return res;
+}
+
+/** Fusion en chaîne puis plafond de 60. Retourne vrai si un palier a été gagné. */
+export function chainMerge(g: Garden, res?: PlantResult): boolean {
+  const ms = g.mushrooms;
+  let up = false;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < ms.length - 1; i++) {
+      const a = ms[i];
+      const b = ms[i + 1];
+      if (b.x - a.x < baseR(a) + baseR(b)) {
+        const [big, sm] = a.mass >= b.mass ? [a, b] : [b, a];
+        const t0 = tierIndex(big.mass);
+        big.mass = Math.min(big.mass + sm.mass, MAX_MASS);
+        big.wild = big.wild && sm.wild;
+        if (tierIndex(big.mass) > t0) up = true;
+        ms.splice(ms.indexOf(sm), 1);
+        if (res) {
+          res.merges.push({ absorbedId: sm.id, intoId: big.id });
+          if (res.mushroomId === sm.id) res.mushroomId = big.id;
+        }
+        changed = true;
+        break;
+      }
+    }
+  }
+  while (ms.length > TUNING.maxMushrooms) {
+    let k = 0;
+    for (let j = 1; j < ms.length - 1; j++) if (ms[j + 1].x - ms[j].x < ms[k + 1].x - ms[k].x) k = j;
+    const a = ms[k];
+    const b = ms[k + 1];
+    const [big, sm] = a.mass >= b.mass ? [a, b] : [b, a];
+    big.mass = Math.min(big.mass + sm.mass, MAX_MASS);
+    big.wild = big.wild && sm.wild;
+    ms.splice(ms.indexOf(sm), 1);
+    if (res) {
+      res.capMerge = true;
+      res.merges.push({ absorbedId: sm.id, intoId: big.id });
+      if (res.mushroomId === sm.id) res.mushroomId = big.id;
+    }
+  }
+  return up;
+}
+
+/** Pousse de sauvages ; sautée si la place est prise. Retourne les ids poussés. */
+export function growWilds(g: Garden, wilds: ReadonlyArray<{ x: number; mass: number }>): number[] {
+  const ids: number[] = [];
+  for (const w of wilds) {
+    const wr = baseR({ mass: w.mass, type: 'common' });
+    if (g.mushrooms.some((m) => Math.abs(w.x - m.x) < baseR(m) + wr + 0.5)) continue;
+    const m: Mushroom = { id: g.nextId++, x: w.x, mass: w.mass, type: 'common', wild: true };
+    g.mushrooms.push(m);
+    sortGarden(g);
+    ids.push(m.id);
+  }
+  return ids;
+}

@@ -1,0 +1,58 @@
+import { cosDeg, sinDeg } from '../core/detmath';
+import type { FlightContext, FlightState, SimEvent } from './flight';
+import { lowerBound } from './gardenView';
+
+/** Rebond sur un chapeau (GDD 4.2 point 5). Centre le plus proche si deux contacts au même pas. */
+export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
+  if (s.vy >= 0) return;
+  const v = ctx.view;
+  const n = v.x.length;
+  if (n === 0) return;
+  const T = ctx.tuning;
+  const rg = T.seedR;
+  let i = lowerBound(v.x, s.x - v.maxR - rg);
+  let hit = -1;
+  let hd = Number.POSITIVE_INFINITY;
+  for (; i < n && v.x[i] <= s.x + v.maxR + rg; i++) {
+    const dy = s.y - v.h[i];
+    if (dy < 0) continue;
+    const dx = s.x - v.x[i];
+    const d2 = dx * dx + dy * dy;
+    const R = v.r[i] + rg;
+    if (d2 < R * R && d2 < hd) {
+      hit = i;
+      hd = d2;
+    }
+  }
+  if (hit < 0) return;
+  const r = v.r[hit];
+  const dx = s.x - v.x[hit];
+  const dy = s.y - v.h[hit];
+  let sOff = dx / r;
+  if (sOff < -1) sOff = -1;
+  else if (sOff > 1) sOff = 1;
+  const phi = sOff * T.phiMax;
+  const sn = sinDeg(phi);
+  const cs = cosDeg(phi);
+  const vn = s.vx * sn + s.vy * cs;
+  let vt = s.vx * cs - s.vy * sn;
+  let vn2 = Math.max(T.restN * Math.abs(vn), v.vMin[hit]);
+  const perfect = s.perfectArmed;
+  if (perfect) {
+    vn2 *= T.perfectGain;
+    s.perfectArmed = false;
+    s.perfects++;
+    if (s.flapsLeft < s.flapCap) s.flapsLeft++;
+  }
+  if (vn2 > T.vOutCap) vn2 = T.vOutCap;
+  vt *= T.restT;
+  s.vx = Math.min(T.vxMax, Math.max(T.vxMin, vt * cs + vn2 * sn));
+  s.vy = -vt * sn + vn2 * cs;
+  const d = Math.sqrt(hd) || 1;
+  const R = r + rg;
+  s.x = v.x[hit] + (dx / d) * R;
+  s.y = v.h[hit] + (dy / d) * R;
+  s.bounces++;
+  s.flapUsedSinceBounce = false;
+  out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect });
+}
