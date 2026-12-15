@@ -48,10 +48,18 @@ Tire le lance-pierre, lâche, et fais rebondir ta petite graine sur les chapeaux
 
 Gratuit, sans pub, sans compte.
 
-## Images à préparer
-- Vignette 630×500 : la graine en plein vol au-dessus d'un champignon géant, titre lisible en petit (mission image à prévoir, à partir des assets du jeu).
-- 3 à 5 captures 1280×720 : Pré en vol, rebond parfait (éclair doré), Marais, carte, lancer du jour.
-- GIF court (3 à 5 s) d'un lancer complet : capture par Playwright possible.
+## Images (prêtes dans `itch/`, 15/12/2026)
+- Captures 1280×720 : `1-pre.png` (vol dans le Pré), `2-marais.png`, `3-cretes.png`, `4-grotte.png`, `5-carte.png`, `6-jour.png` (bilan du lancer du jour).
+- GIF 400 px, 9 s, 3 Mo : `lancer.gif` (un vrai lancer avec 4 rebonds parfaits ; refait par `node tools/itch_gif.cjs`).
+- Vignette 630×500 : mission M29 (ChatGPT), titre posé ensuite par Claude avec la police Baloo 2.
+- Jeu : `npm run itch` crée `itch/boingarden-web.zip` (index.html à la racine, 89 fichiers, 5 Mo ; non commité, refait à chaque fois).
+
+## Mise en ligne (à faire par l'utilisateur, compte itch.io gratuit)
+1. itch.io → « Upload new project » ; « Kind of project » : HTML.
+2. Envoyer `boingarden-web.zip`, cocher « This file will be played in the browser ».
+3. Taille 960 × 600, cocher « Mobile friendly » et « Fullscreen button ».
+4. Coller la description, les tags, la vignette, les captures et le GIF ci-dessus.
+5. Laisser en « Draft » ou « Restricted » d'abord, tester sur téléphone et ordinateur, puis passer en « Public ».
 
 ## À vérifier avant publication
 - Les textes « sans pub » et « sans compte » restent vrais (CrazyGames impose des pubs : adapter la page là-bas).

@@ -26,7 +26,7 @@ Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, 
 - Aucun.
 
 ## Missions en attente
-- Aucune.
+- M29 : vignette 630×500 de la page itch.io (ChatGPT).
 
 ## Règle de travail ajoutée par l'utilisateur (15/12/2026)
 Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer et garder le plus de joueurs : sources, alternatives, critique adverse, mesure quand c'est possible, puis le meilleur choix. S'applique à : titre, vignette, description, tags, première minute, récompenses, équilibrage, sons, textes. Dans le respect des contraintes du projet (gratuit, licences, pas de mécanique de jeu d'argent, 12+).
@@ -125,3 +125,11 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   - Bilan du jour : date en toutes lettres, légende des barres (« tes derniers jours (m) »), bouton vert « Retour », soleil qui ne cache plus le titre.
 - Écarté de M28 après vérification : l'explication des contrôles existe déjà (main animée à la visée, la capture était prise en vol) ; les noms des succès s'affichent déjà au toucher.
 - **Prévu** : légende du panneau de résultat (champignon +N) si un joueur bute dessus.
+
+## Revue M28 + préparation itch.io (15/12/2026, soir)
+- **Testé** (`npm run check` complet : unitaires 140, e2e 40/40 ; captures regardées en 355×770, 740×360 et 1280×720) :
+  - Revue indépendante des changements M28 (workflow, 2 angles + vérification adverse) : 5 problèmes confirmés, tous corrigés — indices et « Parfait ! » placés sous le vrai HUD agrandi, épaisseur du contour de texte suivant l'échelle, récompenses d'objectif qui ne se chevauchent plus (« +160 » + spore), bilan du jour resserré sur téléphone en paysage (sans historique).
+  - Récompense d'objectif suivie de l'icône spore.
+  - Bandeau d'arrivée dans un biome et bandeau de succès : glissent ensemble au lieu de laisser une boîte vide un instant.
+  - Dossier `itch/` : 6 captures, GIF d'un vrai lancer, `npm run itch` (zip prêt à envoyer), marche à suivre dans ITCH_PAGE.md. Crochet de test `autoPerfect` (rebonds parfaits et battements automatiques, pour les captures seulement).
+- **Prévu** : vignette (M29), puis mise en ligne en brouillon sur itch.io par l'utilisateur.

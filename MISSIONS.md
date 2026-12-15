@@ -44,3 +44,8 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M26 Planche des 20 icônes de succès | ChatGPT (image), conversation de M16 | intégrée |
 | M27 Critique à froid de 16 captures (`_external/captures_M27/`) | ChatGPT avec images (ou Gemini) | abandonnée (planches envoyées au lieu des captures ; retours utiles notés dans _external/M27_critiques_planches_recues.md) |
 | M28 Critique à froid, refaite avec les vraies captures (`_external/captures_M28/`), en 2 messages (10 + 7 images) | ChatGPT avec images | intégrée |
+
+## Lot 6 — 15/12/2026 (publication itch.io)
+| Mission | IA | Statut |
+|---|---|---|
+| M29 Vignette de la page itch.io (630×500, sans texte ; le titre est ajouté par Claude avec la police du jeu) | ChatGPT (image), conversation de M16, 2 messages | envoyée |

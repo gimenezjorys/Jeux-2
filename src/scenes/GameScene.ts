@@ -199,6 +199,8 @@ export class GameScene extends Phaser.Scene {
   private landCapId: number | null = null;
   /** pas du contact prévu (sans toucher à venir) */
   private landTick = 0;
+  /** crochet de test : rebonds parfaits automatiques */
+  private autoPerfect = false;
   /** marqueur de chute qui glisse vers sa nouvelle place après un battement */
   private markerFrom: { x: number; y: number; at: number } | null = null;
   /** indices du vol en cours (rebond parfait, battement, toucher manqué) */
@@ -1144,7 +1146,12 @@ export class GameScene extends Phaser.Scene {
       const stepEnd = time - (this.acc - DT_MS) / scale;
       let touch = false;
       if (this.scriptedTicks) touch = this.scriptedTicks.includes(this.flight.tick);
-      else if (this.touchQueue.length && this.touchQueue[0] <= stepEnd) {
+      // crochet de test (captures de la page itch.io) : toucher juste avant chaque contact prévu
+      else if (this.autoPerfect) {
+        const f0 = this.flight;
+        if (this.landCapId !== null) touch = this.landTick - f0.tick === 3;
+        else touch = f0.vy < 0 && f0.y < 1.6 && f0.flapsLeft > 0 && f0.tick % 6 === 0;
+      } else if (this.touchQueue.length && this.touchQueue[0] <= stepEnd) {
         this.touchQueue.shift();
         touch = true;
       }
@@ -1585,7 +1592,7 @@ export class GameScene extends Phaser.Scene {
       const half = (this.tipText.width * this.tipText.scaleX) / 2 + 8 * d;
       const x = Math.min(Math.max(tipPos.x, half), W - half);
       // trop haut, l'indice chevaucherait le HUD : il passe sous la graine (et sous la main)
-      const y = tipPos.y < 175 * d ? tipPos.y + rPx * 2 + 150 * d : tipPos.y;
+      const y = tipPos.y < (this.ui.hudBottoms().flight + 30) * d ? tipPos.y + rPx * 2 + 150 * d : tipPos.y;
       this.tipText.setVisible(true).setText(label).setPosition(x, y);
     } else this.tipText.setVisible(false);
     // rebond parfait réussi : « Parfait ! » et les gains (×1,15 de rebond, +1 battement)
@@ -1603,7 +1610,7 @@ export class GameScene extends Phaser.Scene {
       // jamais coupé par le bord de l'écran
       const half = (this.perfectText.width * d * pop) / 2 + 10 * d;
       const cx = Math.min(Math.max(p.x, half), W - half);
-      const ty = Math.max(p.y - 90 * d - rise, 110 * d);
+      const ty = Math.max(p.y - 90 * d - rise, (this.ui.hudBottoms().track + 18) * d);
       this.perfectText.setPosition(cx, ty);
       const k = TUNING.perfectGain.toLocaleString(i18n.lang === 'fr' ? 'fr-FR' : 'en-US');
       const gain = `${t('tip.perfectBoost', { k })}${this.coach.perfectWing ? '   +1' : ''}`;
@@ -1881,6 +1888,9 @@ export class GameScene extends Phaser.Scene {
         this.flight.phase = door ? 'door' : 'crashed';
       },
       tap: () => this.touchQueue.push(performance.now()),
+      autoPerfect: (on: boolean) => {
+        this.autoPerfect = on;
+      },
       next: () => {
         if (this.phase === 'result') this.enterAim(false);
       },

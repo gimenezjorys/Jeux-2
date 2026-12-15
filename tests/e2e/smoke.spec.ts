@@ -55,6 +55,7 @@ type Hook = {
   openMap(): void;
   setClock(ms: number): void;
   setPlayMs(ms: number): void;
+  autoPerfect(on: boolean): void;
   saveCode(): string;
   applySaveCode(code: string): string;
 };

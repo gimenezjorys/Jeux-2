@@ -235,6 +235,12 @@ export class UiScene extends Phaser.Scene {
     }
   }
 
+  /** Bas de la piste et de la ligne de vol en px CSS (GameScene place ses indices dessous). */
+  hudBottoms(): { track: number; flight: number } {
+    const L = this.L;
+    return { track: (L.track.y + L.track.h) * this.k, flight: (L.flight.y + L.flight.h) * this.k };
+  }
+
   /** Zones actives en px CSS (crochet de test : cibles ≥ 48 px). */
   zonesCss(): Array<{ id: string } & Rect> {
     const k = this.k;
@@ -288,9 +294,11 @@ export class UiScene extends Phaser.Scene {
       o.setColor(color);
       slot.color = color;
     }
-    if (slot.stroke !== stroke) {
-      o.setStroke(INK, stroke * this.d);
-      slot.stroke = stroke;
+    // épaisseur gardée en px du jeu : d change avec l'échelle de l'interface
+    const spx = stroke * this.d;
+    if (slot.stroke !== spx) {
+      o.setStroke(INK, spx);
+      slot.stroke = spx;
     }
     o.setText(s)
       .setScale(1)
@@ -737,11 +745,18 @@ export class UiScene extends Phaser.Scene {
       if (daily.left <= 0) return;
     } else if (res.completed.length) {
       const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
-      res.completed.slice(0, fitN).forEach((c, i) => {
-        const x = B.x + 24 + i * 96;
+      // récompense en spores (critique M28 : « +20 » seul ne disait pas ce qu'on gagne) ;
+      // colonnes à la largeur réelle pour que « +160 » et sa spore ne touchent pas l'objectif suivant
+      let x = B.x + 24;
+      const xMax = B.x + B.w - bw - 24;
+      for (const c of res.completed.slice(0, fitN)) {
+        if (x + 70 > xMax) break;
         this.objIcon(c.type, x, row2, 22);
-        this.txt(`+${c.reward}`, x + 16, row2, 24);
-      });
+        const o = this.txt(`+${c.reward}`, x + 16, row2, 24);
+        const sx = x + 16 + (o ? o.width / d : 36) + 10;
+        this.spore(sx, row2, 16);
+        x = sx + 26;
+      }
     } else if (!res.door) this.drawNearMiss(B.x + 20, row2, B.w - bw - 44, res.x, res.record);
     // relancer : vrai bouton (critique M13) ; toucher le bandeau relance aussi
     const p = 1 + 0.03 * Math.sin(time / 180);
@@ -1610,28 +1625,20 @@ export class UiScene extends Phaser.Scene {
     const k = Math.min(1, age / 250) * Math.min(1, (2400 - age) / 400);
     const L = this.L;
     const cx = L.cssW / 2;
-    const y = this.toastY() + (1 - k) * -14;
+    // glisse depuis le haut, textes compris (voir drawArrival)
+    const y = this.toastY() - (1 - k) * (this.toastY() + 60);
     const quiet = this.gs.playMs < 60_000;
     const w = quiet ? 140 : Math.min(360, L.cssW - 24);
-    this.chunky(
-      { x: cx - w / 2, y: y - 36, w, h: 76 },
-      0xfff3a0,
-      mix(0xfff3a0, PAL.outline, 0.25),
-      0.85 + 0.15 * k,
-      20,
-      false,
-    );
+    this.chunky({ x: cx - w / 2, y: y - 36, w, h: 76 }, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.25), 1, 20, false);
     this.achIcon(a.id, cx - w / 2 + 40, y, 52, true);
     // première minute : aucun mot (GDD 2), l'icône et une étoile suffisent
     if (quiet) {
       I.star(this.g, (cx + 30) * this.d, y * this.d, 40 * this.d);
       return;
     }
-    const t1 = this.txt(t('rec.got'), cx - w / 2 + 76, y - 12, 15, 0, 0.5, '#8a5a10');
-    t1?.setAlpha(k);
+    this.txt(t('rec.got'), cx - w / 2 + 76, y - 12, 15, 0, 0.5, '#8a5a10');
     const t2 = this.txt(t(`ach.${a.id}` as StringKey), cx - w / 2 + 76, y + 12, 22);
     this.fit(t2, w - 92);
-    t2?.setAlpha(k);
   }
 
   /** Records (GDD 9.2) : chiffres en haut, grille des 20 succès en bas ; toucher un succès montre son titre. */
@@ -1750,16 +1757,18 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const age = time - this.openedAt;
     const cx = P.x + P.w / 2;
+    // écran bas (téléphone en paysage) : en-tête resserré, pas d'historique, tout tient dans le panneau
+    const short = P.h < 440;
     g.fillGradientStyle(0xffd27a, 0xffd27a, 0xfff3c8, 0xfff3c8, 1).fillRoundedRect(
       (P.x + 6) * d,
       (P.y + 6) * d,
       (P.w - 12) * d,
-      150 * d,
+      (short ? 118 : 150) * d,
       18 * d,
     );
     const k = Math.min(1, age / 600);
-    this.sunIc(cx, P.y + 52, 70 * (0.6 + 0.4 * k));
-    this.txt(t('daily.title'), cx, P.y + 98, 24, 0.5, 0.5);
+    this.sunIc(cx, P.y + (short ? 38 : 52), (short ? 50 : 70) * (0.6 + 0.4 * k));
+    this.txt(t('daily.title'), cx, P.y + (short ? 74 : 98), 24, 0.5, 0.5);
     const dk = di.dateKey;
     this.txt(
       new Date(Math.floor(dk / 10000), (Math.floor(dk / 100) % 100) - 1, dk % 100).toLocaleDateString(i18n.lang, {
@@ -1768,7 +1777,7 @@ export class UiScene extends Phaser.Scene {
         month: 'long',
       }),
       cx,
-      P.y + 126,
+      P.y + (short ? 98 : 126),
       16,
       0.5,
       0.5,
@@ -1776,11 +1785,11 @@ export class UiScene extends Phaser.Scene {
     );
     this.closeButton();
     // meilleure distance du jour, en grand
-    const by = P.y + 184;
+    const by = P.y + (short ? 144 : 184);
     this.ic('flag', cx - 70, by, 40, () => I.flag(g, (cx - 70) * d, by * d, 36 * d, PAL.gold));
     this.txt(`${(di.best * Math.min(1, age / 700)).toFixed(1)} m`, cx - 42, by, 38, 0, 0.5);
     // récompense et série
-    const ry = by + 52;
+    const ry = by + (short ? 44 : 52);
     if (di.gotReward > 0) {
       this.spore(cx - 80, ry, 30);
       this.txt(`+${i18n.formatInt(di.gotReward)}`, cx - 60, ry, 24);
@@ -1794,8 +1803,8 @@ export class UiScene extends Phaser.Scene {
       0.5,
     );
     // derniers jours : barres
-    const hist = di.history.slice(-7);
-    const hy = ry + 92;
+    const hist = short ? [] : di.history.slice(-7);
+    const hy = short ? ry - 16 : ry + 92;
     const max = Math.max(1, ...hist.map((h) => h.best));
     const bw = Math.min(36, (P.w - 60) / 7);
     const x0 = cx - (hist.length * (bw + 6)) / 2;
@@ -1808,7 +1817,7 @@ export class UiScene extends Phaser.Scene {
       this.txt(String(h.dateKey % 100), x + bw / 2, hy + 12, 12, 0.5, 0.5, '#5a4a60');
       this.txt(String(Math.round(h.best)), x + bw / 2, hy - hh - 10, 12, 0.5, 0.5, '#5a4a60');
     });
-    this.txt(t('daily.history'), cx, hy + 28, 12, 0.5, 0.5, '#8a7a90');
+    if (!short) this.txt(t('daily.history'), cx, hy + 28, 12, 0.5, 0.5, '#8a7a90');
     const ms = di.msLeft;
     this.fit(
       this.txt(
@@ -1883,20 +1892,21 @@ export class UiScene extends Phaser.Scene {
       this.arrival = null;
       return;
     }
+    // entrée et sortie par glissement vers le haut : boîte, icône et textes bougent ensemble
+    // (avant, les textes s'effaçaient seuls et laissaient une boîte vide un instant)
     const k = Math.min(1, age / 250) * Math.min(1, (2600 - age) / 400);
     const L = this.L;
     const cx = L.cssW / 2;
-    const y = this.toastY();
+    const y = this.toastY() - (1 - k) * (this.toastY() + 60);
     const w = Math.min(380, L.cssW - 24);
-    this.chunky({ x: cx - w / 2, y: y - 36 + (1 - k) * -14, w, h: 76 }, CREAM, CREAM_EDGE, 0.85 + 0.15 * k, 20, false);
-    if (a.daily) this.sunIc(cx - w / 2 + 40, y + (1 - k) * -14, 52, false, 8);
-    else this.biomeIc(a.id, cx - w / 2 + 40, y + (1 - k) * -14, 52);
+    this.chunky({ x: cx - w / 2, y: y - 36, w, h: 76 }, CREAM, CREAM_EDGE, 1, 20, false);
+    if (a.daily) this.sunIc(cx - w / 2 + 40, y, 52, false, 8);
+    else this.biomeIc(a.id, cx - w / 2 + 40, y, 52);
     const title = a.daily
       ? `${t('daily.title')} · ${t(`biome.${a.id}` as StringKey)}`
       : t(`biome.${a.id}` as StringKey);
-    const name = this.txt(title, cx - w / 2 + 76, y - 10 + (1 - k) * -14, 24);
+    const name = this.txt(title, cx - w / 2 + 76, y - 10, 24);
     this.fit(name, w - 96);
-    name?.setAlpha(k);
     const b = this.txt(
       a.daily
         ? // biome pas encore ouvert : sa règle d'abord ; jamais le multiplicateur (le jour ne paie pas de spores)
@@ -1905,7 +1915,7 @@ export class UiScene extends Phaser.Scene {
           : t('daily.rules')
         : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
-      y + 16 + (1 - k) * -14,
+      y + 16,
       14,
       0,
       0.5,
