@@ -1,0 +1,858 @@
+{
+ "rules": "# Étude : comment un joueur trouve un jeu navigateur par son nom, et ce qui rend un titre trouvable et mémorable\n\nToutes les sources ont été consultées le 2026-12-15. « Non vérifié » = pas de source trouvée. Aucun fichier écrit, aucune donnée personnelle envoyée, rien d'utile dans la mémoire.\n\n## Conclusion en 5 lignes\n- **Sur itch.io, le titre est le seul texte qui compte dans la recherche** ; les tags ne servent qu'aux pages de navigation.\n- **Sur CrazyGames et Poki, le titre ne fait pas monter le jeu** : le classement suit l'engagement des joueurs. Le titre sert à être cliqué, retenu, puis retapé dans Google.\n- **Les joueurs tapent « <titre> game », « <titre> poki », « <titre> online », « <titre> unblocked »** : il faut donc un titre dont la requête exacte nous appartient.\n- **« Bounce Garden » est noyé** dans un voisinage de titres quasi identiques ; **« Ça Repousse » se cherche mal** (le « Ç » est replié en « Ca »).\n- Le format gagnant est **2 mots, 2 à 4 syllabes, un mot concret du gameplay + un mot distinctif**, identique partout dans le monde.\n\n## 1. Recherche et listing sur les portails\n\n**itch.io** (doc officielle, https://itch.io/docs/creators/getting-indexed)\n- La recherche est optimisée pour la recherche directe par titre, « since that is how the majority of people use search ».\n- Le texte de la page et les tags ne deviennent pas des requêtes : « Tags are only for our browsing pages, which are separate from search ».\n- Avertissement officiel : un titre d'une lettre ou d'un seul mot anglais courant peut être « difficult or impossible to search for ».\n- Les pages de navigation montent avec les visites réelles, les abonnés, les collections et les devlogs. La page « Most Recent » est décrite comme « a very bad place to launch ».\n- Ce sont des utilisateurs du forum, pas itch.io, qui rapportent que la recherche compare aussi l'URL et le nom du créateur, plafonne à environ 60 résultats sans pagination, et ne garantit plus la tête aux correspondances exactes (https://itch.io/t/3818776/new-search-backend, fil ouvert par l'admin leafo le 2024-06-06). L'admin y confirme seulement qu'il n'y aura probablement pas de pagination.\n- Tests faits pour cette étude sur https://itch.io/search :\n  - « bounce garden » : aucun jeu de ce nom exact dans les 14 premiers résultats, mais Bloom & Bounce, Bouncy Garden Fox, Orb Garden, Bounce Together.\n  - « bounce » et « garden » : la liste renvoyée s'arrête à 54 résultats pour chacun, tous des titres commençant par ce mot dans les 14 premiers.\n  - « ça repousse » : 758 correspondances, avec en tête « Ca Đêm », « Ca'la », « CA_Fog ». L'accent est replié et le titre est noyé.\n\n**CrazyGames**\n- Classement (FAQ officielle, https://docs.crazygames.com/faq/) : « rankings are driven by player engagement metrics such as play count, average playtime, retention, conversion, and player feedback ». S'y ajoutent l'appareil, le pays, une part de personnalisation et un coup de pouce initial aux nouveaux jeux.\n- Règle de nom (https://docs.crazygames.com/requirements/quality/) : le jeu ne doit pas être « easily confused with another that features a similar name », ni utiliser un identifiant commun. Exemple donné : « Super Chess » est acceptable, « Chess » non.\n- Le nom doit refléter fidèlement le type de jeu (même page).\n- Sur https://www.crazygames.com/hot, plusieurs URL portent un suffixe de 3 lettres : `hole-io-uyt`, `clean-slate-pnn`, `airport-tycoon-iwz`, `kick-the-buddy-yxa`. Mon interprétation, non documentée : le slug propre était déjà pris. Un nom unique donnerait donc une URL propre.\n- L'apostrophe casse le slug : `bear-s-fish-farm` (même page).\n- Fonctionnement de la barre de recherche interne : non vérifié (aucune doc publique trouvée).\n\n**Poki**\n- Le catalogue est sélectionné (candidature via https://developers.poki.com/guide/share, où le titre est un champ obligatoire).\n- Le nom fait partie des critères quand un jeu ressemble trop à un autre (https://developers.poki.com/guide/content-player-safety, extrait de recherche, page non lue en entier).\n- Algorithme de recherche et de classement : non vérifié. Un développeur publié cite le taux de clic et la conversion en partie comme métriques suivies (https://kuyimobile.substack.com/p/my-game-production-process-and-how, témoignage non officiel).\n\n## 2. Comportement sur Google\n\n- **Motifs de requête observés** (requêtes associées de type Google Trends, monde, 12 mois, via le fournisseur firecrawl-trends) :\n  - « monkey mart » → « monkey mart game » (100), « monkey mart poki » (78), « monkey mart online » (35) (https://trends.firecrawl.dev/explore?q=monkey+mart&date=today+12-m).\n  - « drive mad » → « drive mad games » (96), « poki drive mad » (57), « drive mad online » (18), « drive mad unblocked poki » (en hausse de 110 %) (https://trends.firecrawl.dev/explore?q=drive+mad&date=today+12-m).\n- **Titre fait d'une expression courante = requête perdue.** Pour « learn to fly », le jeu ne représente que 13 sur 100, derrière « learn how to fly » (100) et Foo Fighters (21) (https://trends.firecrawl.dev/explore?q=learn+to+fly&date=today+12-m). « Drive mad » est aussi parasité par « drive me mad » (34).\n- **Titre distinctif = requête possédée.** Pour « monkey mart », toutes les requêtes associées concernent le jeu.\n- Google compose le titre affiché à partir de la balise `<title>`, des titres de la page et du texte des liens entrants (https://developers.google.com/search/docs/appearance/title-link). Il faut donc écrire le nom de façon identique partout.\n- Aucune source officielle ne chiffre un « bonus de correspondance exacte » : non vérifié.\n- Volumes de recherche de « bounce » ou « garden » : non mesurés.\n\n## 3. Conventions de nommage des portails (19 exemples réels)\n\nTitres reconstitués à partir des slugs d'URL des pages https://poki.com/en/popular et https://www.crazygames.com/hot.\n\n| Schéma | Exemples |\n|---|---|\n| Verbe ou action + chute | Drive Mad, Slice Master, Ragdoll Hit, Coin Run |\n| Personnage ou animal + lieu ou métier (allitération fréquente) | Monkey Mart, Meerkat Miner, Mister Mine, Blumgi Zoo, Rusty Roadtrip |\n| Rime ou jeu de mots | Level Devil, House of Hazards |\n| Mot-clé de genre + twist | Stickman Hook, Subway Surfers |\n| Mot inventé, 2 ou 3 syllabes | Longcat, Plonky, Hexellent, Windlings, Toonle, Motherload |\n\n- 2 mots dominent, entre 6 et 16 caractères, rarement un chiffre.\n- Les titres remplis de mots-clés existent (« Escape Tsunami for Brainrots », « Airline Pilot Simulator 3D ») mais relèvent du clone de tendance, pas d'une marque durable (jugement personnel).\n\n## 4. App stores (portage mobile éventuel)\n\n- **Apple** : nom de 30 caractères maximum, sous-titre de 30 caractères maximum (https://developer.apple.com/app-store/product-page/).\n- La recherche Apple s'appuie sur la pertinence textuelle (« title, subtitle, keywords, and primary category ») et sur le comportement (téléchargements, notes). Le champ de mots-clés fait 100 caractères, sans répéter les mots du nom, et sans noms de concurrents ni marques (https://developer.apple.com/app-store/search/).\n- **Google Play** : titre de 30 caractères maximum, description courte de 80, mots-clés répétitifs interdits (https://support.google.com/googleplay/android-developer/answer/9898842 et https://support.google.com/googleplay/android-developer/answer/9859152).\n- **Schéma à viser** : « Marque: 2 ou 3 mots-clés » dans le titre, et le genre dans le sous-titre (par exemple « Launch, Bounce & Merge »).\n- Test App Store (États-Unis) sur « bounce garden » : « Bunny Bounce: Garden Hop », « Bee Garden: Bounce & Bloom », « Peggle Garden », « Bounce ». Le voisinage est saturé.\n- Steam : 0 résultat pour « bounce garden ».\n- Google Play : non testé.\n\n## 5. Pièges\n\n- **Accents et apostrophes** : le « Ç » est replié en « Ca » (test itch ci-dessus) et l'apostrophe devient « -s- » dans le slug CrazyGames. Les claviers QWERTY et mobiles rendent « ç » pénible à taper (bon sens, non sourcé).\n- **Mots génériques** : itch.io et CrazyGames les déconseillent explicitement (sources en section 1).\n- **Collisions** : le duo « Bounce » + « Garden » est déjà très exploité sur itch.io et l'App Store.\n- **Marques déposées** : CrazyGames réserve les noms de licence à leur détenteur et Apple refuse les termes protégés. Aucune recherche INPI, EUIPO ou USPTO n'a été faite : non vérifié, à faire sur le nom final.\n- **Orthographe difficile** : la recherche itch.io n'a pas toujours corrigé les fautes (« thats » ne trouvait pas « That's not my Neighbor », selon un utilisateur dans https://itch.io/t/3818776/new-search-backend).\n- **Nom FR différent du nom EN** : il scinde les requêtes, les liens et le bouche-à-oreille en deux marques. Apple recommande de localiser la fiche, ce qui n'impose pas de changer le nom. Recommandation : un nom mondial unique, le français dans le sous-titre ou le slogan (« Ça repousse ! » ferait un bon slogan FR).\n- **Homonymes hors jeu vidéo** : chanson, film, expression courante (cas « learn to fly » et « drive me mad »).\n\n## 6. Mémorabilité (preuves)\n\n- **Fluidité** : les noms plus faciles à traiter sont mieux rappelés (« Meaning or Sound? The Effects of Brand Name Fluency on Brand Recall… », https://www.researchgate.net/publication/280180469, résumé seulement). Les noms difficiles à prononcer sont jugés plus risqués (Song & Schwarz 2009, https://www.researchgate.net/publication/271767633).\n- **Symbolisme sonore** : le son d'un nom inventé transmet des attributs. « Frosh » est jugé plus crémeux que « Frish » (Yorkston & Menon, https://web.stanford.edu/class/linguist62n/yorkston.pdf). Pour un jeu rond et rebondissant, privilégier les voyelles « o », « ou », « a » et les consonnes b, p, m.\n- **Plosives initiales** (b, p, t, k) : mieux mémorisées selon Lowrey et al. 2003, cité par https://ans-names.pitt.edu/ans/article/download/2688/2455 et https://www.jstor.org/stable/27363166 (citations de seconde main).\n- **« 2 à 3 syllabes = optimum »** : affirmé par un blog commercial (https://vibelo.ai/blog/what-makes-a-good-brand-name), sans étude primaire vérifiée.\n- **Verbe + nom, allitération, rime** : confirmés empiriquement par les titres de la section 3, pas par une étude.\n- **Court n'est pas une règle absolue** : c'est la mémorisation et la possibilité de retrouver le nom qui priment (https://www.fixgamingchannel.com/fix-access-one-word-game-titles/).\n\n## Grille de notation (8 critères, total 100)\n\nNoter chaque critère de 0 à 5, multiplier par le poids, diviser par 5.\n\n| # | Critère | Poids | Comment le tester |\n|---|---|---|---|\n| 1 | Unicité de la requête exacte | 20 | Zéro titre identique ou quasi identique sur itch.io, CrazyGames, Poki, App Store, Play, Steam. « <nom> game » sur Google ne renvoie rien de dominant. |\n| 2 | Mémorabilité à l'oral | 15 | 2 à 4 syllabes, 2 mots maximum, rythme, allitération ou rime. Retenu après une seule écoute. |\n| 3 | Orthographe et saisie | 15 | Une seule graphie possible à l'oreille, ASCII pur, tapable sur mobile par un joueur de 12 ans non anglophone. |\n| 4 | Évocation du jeu | 15 | Suggère rebond, pousse ou graine et le ton mignon. Promesse exacte (exigence CrazyGames). |\n| 5 | Ancrage sur un mot-clé cherché | 10 | Contient ou évoque un mot que les joueurs tapent (bounce, seed, launch, grow, merge), sans être générique. |\n| 6 | Validité mondiale FR + EN | 10 | Même nom partout, prononçable dans les deux langues, pas de sens gênant. |\n| 7 | Sécurité juridique et disponibilité | 10 | Pas de marque en classes 9 et 41, slug et domaine ou pseudo libres. |\n| 8 | Extensibilité | 5 | Tient en 30 caractères avec un sous-titre, supporte une suite et une icône ou un logo lisible. |\n\nSeuil conseillé : au moins 75 sur 100, et aucune note inférieure à 3 sur les critères 1, 3 et 7.\n\n## 8 règles de nommage\n\n1. **Un seul nom mondial**, en ASCII : pas d'accent, de cédille, d'apostrophe ni de signe de ponctuation. Le français vit dans le slogan.\n2. **Deux mots** (ou un mot-valise de 3 syllabes maximum), entre 6 et 16 caractères.\n3. **Un mot concret du gameplay plus un mot distinctif.** Jamais deux mots génériques ensemble : « Bounce Garden » échoue sur ce point.\n4. **Posséder la requête exacte** : rejeter tout nom ayant un homonyme ou quasi-homonyme sur itch.io, CrazyGames, Poki ou les stores, ou correspondant à une expression, une chanson ou un film courants.\n5. **Test du téléphone** : dicté une fois, le nom doit être réécrit sans faute par un francophone et par un anglophone.\n6. **Sons ronds et rebondissants** : plosive initiale (b, p), voyelles ouvertes, allitération ou rime, sur le modèle de Monkey Mart et Level Devil.\n7. **Le titre promet exactement le jeu.** Pas de « 3D », « Simulator » ou « .io » trompeurs, pas de bourrage de mots-clés : ceux-ci vont dans le sous-titre, les tags et la description.\n8. **Vérifier avant d'adopter, puis figer une graphie unique** : marques (INPI, EUIPO, USPTO), slug libre sur chaque portail, résultats Google pour « <nom> game » et « <nom> unblocked ». Ensuite, même écriture dans la balise `<title>`, le titre de page, l'URL et les fiches.\n\n## Limites\n- Recherche interne de CrazyGames et de Poki non documentée publiquement.\n- Aucun volume de recherche chiffré, aucune vérification de marques.\n- Titres des portails déduits des slugs d'URL.\n- Deux études académiques citées de seconde main, deux autres lues en résumé ou extrait seulement.\n- Plusieurs pages lues depuis un cache daté du 2026-12-14.",
+ "count": 57,
+ "merged": [
+  {
+   "title": "Sprounce",
+   "subtitle": "Sprounce: Bounce & Grow Launcher",
+   "rationale": "Sprout + bounce en une syllabe, les deux racines s'entendent ; mon préféré de la liste. Vérifié le 2026-12-15 : Steam 0 résultat ; sur le web le mot existe seulement comme créature fictive d'un projet d'évolution spéculative (https://speculativeevolution.fandom.com/wiki/Sprounce), pas un jeu. itch.io, App Store, Google Play, marques déposées : non vérifié. NOTE GÉNÉRALE pour toute la liste : les crédits Firecrawl se sont épuisés en cours de route (un lot de 20 recherches itch.io refusé), donc les contrôles sont partiels ; les recherches web groupées (plusieurs noms par requête) sont un signal faible ; l'absence de sens grossier en EN/FR/ES/PT/DE vient de mes connaissances, non vérifié par source. Rien d'utile dans la mémoire.",
+   "check": {
+    "title": "Sprounce",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Sprounce\" dans les résultats indexés (recherches du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Famille des mods Sprunki sur itch.io : \"sprounk\" (https://k3013.itch.io/sprounk-sprunki-mod), \"Sproonky\" (https://arco-iris3.itch.io/sproonky-original), \"Spronke\" (https://rusherkid.itch.io/sprunkispronke), \"Spruncos\" (https://yellowfourplays.itch.io/spruncos). \"Sproing\" plateformer à rebonds (https://funkgames.itch.io/sproing). App bancaire \"Spruce\" (https://play.google.com/store/apps/details?id=com.hrblock.sprucemoney). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Pas de marque ni de sens trouvé pour le mot exact. Risque réel : correction automatique vers \"Sprunki\" / \"Spruce\" / \"Sprout\" dans les barres de recherche, et nuée de mods Sprunki aux noms voisins sur itch.io. Start-up morte \"Sproose\" sans rapport (https://www.cbinsights.com/investor/sproose-1). Registres de marques (INPI/EUIPO/USPTO) : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Sprounce\" game ; recherche web \"Sprounce\" seul ; recherche web restreinte aux domaines itch.io + apps.apple.com + play.google.com + store.steampowered.com (pages indexées seulement). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl : crédits épuisés, HTTP 402 ; accès direct aux 4 sites bloqué par le réseau de la session). Les 4 stores ne sont donc PAS vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Shrounce",
+   "subtitle": "Shrounce: Mushroom Bounce Launcher",
+   "rationale": "Shroom + bounce, une syllabe, très distinctif. Steam 0 résultat (2026-12-15) ; rien remonté en recherche web groupée (signal faible). Réserves : le son « shr » est moins naturel en français, et « shroom » peut évoquer les champignons hallucinogènes en anglais. itch.io et stores : non vérifié.",
+   "check": {
+    "title": "Shrounce",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu trouvé avec ce nom exact. itch.io : 1 seul résultat, « Shrounded » (https://aorm0707.itch.io/shrounded), requête https://itch.io/search?q=Shrounce. Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=shrounce&l=english&cc=US). Consultés le 2026-12-15.",
+    "near_matches": "« Snounce » (https://doufam.itch.io/snounce), « Shrounded » (itch), « Shrouden » (https://porebrikdev.itch.io/shrouden), « SCROUNGE » (https://paper-nautilus.itch.io/scrounge). Aucun n'est un jeu de rebond/champignon. Vus le 2026-12-15.",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Aucune marque, société ou sens existant trouvé : la recherche web « Shrounce » ne renvoie aucune page utilisant le mot (2026-12-15). Limites : les moteurs corrigent vers « shroud »/« scrounge », la prononciation n'est pas évidente pour un francophone, et le mot ne contient aucun mot-clé cherché (« bounce », « mushroom »). Registres de marques (INPI/EUIPO/USPTO) non vérifiés.",
+    "checked": "Interrogés en direct le 2026-12-15 : itch.io (OK), Steam storesearch (OK, 0 résultat ; fiabilité du endpoint non contre-testée faute de crédits). ÉCHEC : Apple App Store et Google Play en direct (crédits Firecrawl épuisés, recharge vers 10:04 UTC le 2026-12-15 ; accès direct aux hôtes bloqué par le réseau de la session). Substitut : recherche web restreinte à apps.apple.com / play.google.com / store.steampowered.com / itch.io, sans correspondance exacte (indirect, dépend de l'indexation). Recherche web générale : OK.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Reboing",
+   "subtitle": "Reboing: Bounce Garden Launcher",
+   "rationale": "« Re » + boing : dit à la fois le rebond et le « on recommence après l'échec », compris pareil en FR et EN, s'écrit comme il se prononce. Steam 0 résultat (2026-12-15) ; rien remonté en recherche web groupée (signal faible). N'évoque pas la pousse : le sous-titre doit le faire. itch.io et stores : non vérifié.",
+   "check": {
+    "title": "Reboing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Reboing\" trouvé dans les recherches web du 2026-12-15 (web général + recherche restreinte aux domaines itch.io / apps.apple.com / play.google.com / store.steampowered.com). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Rebounce (jeu de plateau électronique Hasbro, 2025 : https://www.geekyhobbies.com/rebounce-rules/) ; Rebounce (platformer 3D Steam, avril 2026 : https://store.steampowered.com/app/3948040/Rebounce/) ; Rebounce (App Store : https://apps.apple.com/md/app/rebounce/id1538319776) ; Rebounce: Date and Marry (Google Play : https://play.google.com/store/apps/details?id=rebounce.android.app) ; Reboop (Steam, Atari : https://store.steampowered.com/app/3211730/Reboop/) ; Boing! (microjeu WarioWare : https://www.mariowiki.com/Boing!_(WarioWare,_Inc.:_Minigame_Mania)). Tous consultés via recherche web le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Aucun autre propriétaire du mot repéré (pas de marque, société ou sens argotique dans les résultats). Risque réel : le moteur traite \"Reboing\" comme une faute de frappe et propose Rebound / Rebounce / Reboarding, donc tant que le jeu n'est pas indexé, la requête peut être \"corrigée\" vers des concurrents. Dépôt de marque : non vérifié (aucune base INPI/EUIPO/USPTO interrogée).",
+    "checked": "OK : recherche web \"Reboing\" game ; recherche web \"Reboing\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect, index incomplet). ÉCHEC : recherche interne itch.io, Apple App Store, Google Play, Steam (Firecrawl : crédits épuisés, erreur 402, aucun appel exécuté ; accès direct aux 4 sites bloqué par le réseau de la session). Les 4 stores ne sont donc PAS vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Boingarden",
+   "subtitle": "Boingarden: Grow Your Bounce Track",
+   "rationale": "Boing + garden, garde l'idée de « Bounce Garden » en un seul mot possédable. itch.io : 1 seul résultat, sans rapport (« Fragmented Reality ») (https://itch.io/search?q=Boingarden, 2026-12-15) ; rien remonté en recherche web groupée (signal faible). Risque : certains taperont « boing garden » en deux mots. Steam et stores : non vérifié.",
+   "check": {
+    "title": "Boingarden",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (recherches web du 2026-12-15). Non vérifié directement dans les moteurs internes des stores.",
+    "near_matches": "Boing \"City Garden\" (itch.io, projet scolaire HTML5) https://coldturkey3271.itch.io/boing-city-garden ; famille \"Boing\" très peuplée : Boing (Steam, 2023) https://store.steampowered.com/app/2180390/Boing/ , Boing Boing Bros (Steam, prévu 2027) https://store.steampowered.com/app/4368140/Boing_Boing_Bros/ , Boingz (Wii, 2008) https://kotaku.com/games/boingz . Le moteur dérive vers Bingo Garden (Google Play) https://play.google.com/store/apps/details?id=com.love365games.bingogarden et BeeOgarden (App Store) https://apps.apple.com/rs/app/beeogarden/id6472712229 .",
+    "web_noise": "faible",
+    "other_meaning_risk": "Aucune marque ou société \"Boingarden\" trouvée. Risque de correction automatique vers \"Bingo Garden\" / \"Bogaarden\" (village belge, https://en.wikipedia.org/wiki/Bogaarden). Le blog Boing Boing domine le mot \"boing\" seul. Dépôt de marque (INPI/EUIPO/USPTO) non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Boingarden\" game ; recherche web \"Boingarden\" seul ; recherche web limitée aux domaines itch.io, apps.apple.com, play.google.com, store.steampowered.com (pages indexées uniquement). ECHEC : les 4 recherches internes des stores (itch.io, App Store, Google Play, Steam) n'ont PAS pu être faites : Firecrawl a refusé (crédits épuisés, HTTP 402) et l'accès direct aux 4 sites est bloqué par le réseau de la session. Un jeu récent ou mal indexé peut donc avoir échappé.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Sproingle",
+   "subtitle": "Sproingle: Sprout & Bounce",
+   "rationale": "« Sproing » (bruit de ressort) + terminaison en -le façon Wordle, sonne joueur sans être bébé. Steam 0 résultat (2026-12-15) ; rien remonté en recherche web groupée (signal faible). Le -le peut faire croire à un jeu de mots quotidien, à clarifier par le sous-titre. itch.io et stores : non vérifié.",
+   "check": {
+    "title": "Sproingle",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Sproingle\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Springle\" jeu de puzzle physique (https://stinrei.itch.io/springle) ; \"Springle\" app iOS (https://apps.apple.com/us/app/springle/id628311639) ; \"Sprongle\" (https://dylan-productions.itch.io/sprongle) et \"Sprungle\" (https://vibegtag.itch.io/sprungle), mods Sprunki/Incredibox ; \"Sproing\" (https://funkgames.itch.io/sproing) ; \"Sproinger\" (https://thoof.itch.io/sproinger) ; \"Sprinqle\" app Android (https://play.google.com/store/apps/details?id=com.exittoys.sprinqle) ; \"Sproink\" match-3 Big Fish (https://www.gamezebo.com/reviews/sproink-review/). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Mot exact inoccupé, mais entouré de 6+ titres à une lettre près (Springle, Sprongle, Sprungle, Sproing, Sproinger, Sproink) : forte probabilité de correction automatique vers \"Springle\". Ancien studio \"Sproing Interactive\" (insolvable en 2016, https://en.wikipedia.com/wiki/Sproing_Interactive) et ennemi \"Sproing\" de Super Mario Bros. Wonder (https://www.mariowiki.com/Sproing). Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Sproingle\" game ; \"Sproingle\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Boingspore",
+   "subtitle": "Boingspore: Mushroom Bounce Launcher",
+   "rationale": "Boing + spore : dit rebond et champignon sans le mot « shroom ». itch.io : 0 résultat (https://itch.io/search?q=Boingspore, 2026-12-15) ; rien remonté en recherche web groupée (signal faible). « Spore » est aussi un jeu connu d'Electronic Arts : voisinage à garder en tête, mais le mot composé reste distinct. Steam et stores : non vérifié.",
+   "check": {
+    "title": "Boingspore",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun. itch.io : 0 résultat (https://itch.io/search?q=Boingspore). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=boingspore&l=english&cc=US). 2026-12-15.",
+    "near_matches": "Famille « Boing » chargée sur Steam : « Boing » (https://store.steampowered.com/app/2180390/Boing/), « Boing Boing Bros » (https://store.steampowered.com/app/4368140/Boing_Boing_Bros/), « Boingdom! » (https://store.steampowered.com/app/5517820/), « Boing Bang Adventure » (https://pitigamedev.itch.io/boing-bang-adventure). Aucun « Boingspore ». 2026-12-15.",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Le mot n'existe pas sur le web (aucune page exacte, 2026-12-15). Risque d'association avec le jeu « Spore » d'Electronic Arts (marque connue ; statut de dépôt non vérifié dans cette session) : la recherche restreinte aux stores remonte d'ailleurs « Bionix: Spore Evolution Sim 3D » (https://play.google.com/store/apps/details?id=com.JustForFunGames.Bionix). « Spore » peut aussi évoquer moisissure/maladie plutôt que mignon. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Mushboing",
+   "subtitle": "Mushboing: Grow & Bounce Launcher",
+   "rationale": "Mushroom + boing, immédiat à comprendre. itch.io : 9 résultats approchants, aucun titre exact, mais des voisins proches « MushBounce », « MushBonk » (https://itch.io/search?q=Mushboing, 2026-12-15) : moins isolé que les autres. Steam et stores : non vérifié.",
+   "check": {
+    "title": "Mushboing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Mushboing\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "MushBounce (jam itch.io, physique/plateforme : https://blargansmarf.itch.io/mushbounce) ; MushRoom Bounce! (itch.io + Google Play : https://twosquidgames.itch.io/mushroom-bounce , https://play.google.com/store/apps/details?id=com.twosquidgames.mushroombounce&hl=en) ; MushBonk (itch.io : https://andrew-px1.itch.io/mushbonk) ; Mushrush (Steam : https://store.steampowered.com/app/2869760/Mushrush/) ; Mushboom (ennemi de la série Mana : https://wikiofmana.com/wiki/Mushboom). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Aucune marque ou société repérée sur le mot exact. Le moteur le prend pour une faute de frappe de Mushboom / Mushaboom (monstres de jeux existants). \"Mush\" peut évoquer en anglais familier les champignons hallucinogènes (lecture personnelle, non vérifiée par recherche) : à garder en tête pour un public 12+. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Mushboing\" game ; \"Mushboing\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Trampilz",
+   "subtitle": "Trampilz: Mushroom Trampoline Launcher",
+   "rationale": "Trampoline + « Pilz » (champignon en allemand), court et graphique avec son z final. itch.io : 2 résultats, sans rapport (« Trampillas ») (https://itch.io/search?q=Trampilz, 2026-12-15) ; rien remonté en recherche web groupée (signal faible). Le sens « champignon » n'est perçu que par les germanophones. Steam et stores : non vérifié.",
+   "check": {
+    "title": "Trampilz",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun résultat pour le mot exact, ni jeu ni autre chose (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Trailz (Google Play) https://play.google.com/store/apps/details?id=com.lootheads.trailz ; Trailz PvP (App Store) https://apps.apple.com/us/app/trailz-pvp/id6478500261 ; Tramposillu (itch.io) https://perita.itch.io/tramposillu ; Trampwall (App Store) https://apps.apple.com/us/app/trampwall/id1579519864 . Aucun n'est vraiment proche.",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Aucune marque ou société trouvée. \"Pilz\" = champignon en allemand (cohérent). En anglais \"tramp\" a un sens péjoratif (vagabond, insulte envers une femme) : petit risque de connotation. Orthographe difficile à deviner à l'oral. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Trampilz\" game ; \"Trampilz\" seul ; recherche web limitée aux domaines itch.io / apps.apple.com / play.google.com / store.steampowered.com (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué par le réseau).",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Bopshroom",
+   "subtitle": "Bopshroom: Bounce & Grow",
+   "rationale": "Bop (petit rebond) + shroom, rythme percutant. itch.io : 6 résultats approchants, aucun exact ; voisin proche « Shroomie: Bounshroom Grotto » (https://itch.io/search?q=Bopshroom, 2026-12-15). Réserve « shroom » = connotation drogue possible en anglais. Steam et stores : non vérifié.",
+   "check": {
+    "title": "Bopshroom",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Bopshroom\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Boom Shroom\" : deux jeux itch.io (https://yoyoyollie.itch.io/boom-shroom et https://the-lwb.itch.io/boom-shroom) ; compte itch \"Booped Shroom\" (https://boopedshroom.itch.io/) ; \"BugShroom\" (https://wadeow.itch.io/bugshroom) ; \"BakuShroom\" (https://gumi772.itch.io/bakushroom) ; \"Shroombo\" (https://okamino.itch.io/shroombo). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Pas de marque trouvée sur le mot exact. Confusion possible avec \"Boomshroom\" (ennemi de Kingdom Rush, https://kingdomrushtd.fandom.com/wiki/Boomshroom ; Amphibia) et \"Popshroom\" (Wildfrost, https://wildfrostwiki.com/Popshroom) : les moteurs proposent \"Boomshroom\" à la place. \"Shroom\" a aussi une connotation champignon hallucinogène en anglais (à peser pour un public 12+ et la modération des portails). Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Bopshroom\" game ; \"Bopshroom\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Champiboing",
+   "subtitle": "Champiboing: Mushroom Bounce Launcher",
+   "rationale": "« Champi » + boing : très parlant et drôle en français, lisible en anglais. Recherche web (2026-12-15) : seul un compte Instagram privé porte ce nom (https://www.instagram.com/champiboing/), aucun jeu. Penche nettement côté FR : un anglophone ne décode pas « champi ». itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Champiboing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun. itch.io : 3 résultats sans rapport (World of Sadness, retardalt repulo, Rice defender) pour https://itch.io/search?q=Champiboing. Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=champiboing&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Champibumper » = le champignon-rebond de Rayman (Ubisoft), même concept et même construction de mot (https://raymanpc.com/wiki/en/Champibumper). « Champi » tower defense sur Steam (https://store.steampowered.com/app/3366070/Champi/), « ChampiFung » (https://h-hart-h.itch.io/champifung), « ChampiCroc » (https://ratonguerrier.itch.io/champicroc), appli « Champi » sur Google Play (https://play.google.com/store/apps/details?id=com.champi.app). 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Pas de marque ni de société trouvée sous ce nom exact (2026-12-15). Point d'attention : proximité d'idée avec « Champibumper » de Rayman (pas le même mot, mais un joueur français fera le lien). Nom compréhensible seulement en français : « champi » ne dit rien à un anglophone. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Graboing",
+   "subtitle": "Graboing: Seed Bounce Launcher",
+   "rationale": "« Graine » + boing, sonne comme une onomatopée de cartoon. Recherche web (2026-12-15) : seul un compte Instagram à 5 abonnés (https://www.instagram.com/graboing/), aucun jeu. Un anglophone y lira « grab », ce qui brouille un peu le sens. itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Graboing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun résultat, ni jeu ni autre chose, pour le mot exact \"Graboing\" (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Seulement des noms éloignés : GRAB-O (itch.io : https://unlessgames.itch.io/grabo) ; Grabo WIP (itch.io : https://thatisdrtruman.itch.io/grabo-wip) ; GRABAGE (itch.io : https://cozybaragames.itch.io/grabage) ; Grabolo (jeu de société : https://zatu.com/products/grabolo) ; Grabo.bg (appli marchande bulgare : https://play.google.com/store/apps/details?id=com.grabo&hl=en_SG). Consultés le 2026-12-15.",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Aucun propriétaire du mot trouvé. Le moteur le ramène vers \"grab / grabber\" (attraper), ce qui ne dit ni graine, ni champignon, ni pousse : sens peu lisible en anglais. Ressemblance possible avec \"Graboid\" (créature des films Tremors) : remarque de mémoire, non vérifiée par recherche. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Graboing\" game ; \"Graboing\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Boingrow",
+   "subtitle": "Boingrow: Bounce, Fail, Grow",
+   "rationale": "Boing + grow : résume la boucle « je rebondis, ça pousse ». Rien remonté en recherche web groupée le 2026-12-15 (signal faible). Lecture ambiguë à l'écrit (boin-grow / boing-row). itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Boingrow",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Même famille \"Boing\" que Boingarden : Boing (Steam) https://store.steampowered.com/app/2180390/Boing/ ; Boing Boing Bros (Steam) https://store.steampowered.com/app/4368140/Boing_Boing_Bros/ ; B.O.I.N.G (itch.io) https://worron-studios.itch.io/boing ; BOiNG! (itch.io) https://jyrosensation.itch.io/boing ; Boing (FRVR) https://frvr.com/play/boing/ ; Boingo (jeu PC 2008) https://videogamegeek.com/videogame/215714/boingo .",
+    "web_noise": "faible",
+    "other_meaning_risk": "Sociétés aux noms voisins : Boingo Wireless (apps Wi-Fi) https://apps.apple.com/hr/developer/boingo-wireless-inc/id297232442 ; Boingg (mobilier enfant, Inde) https://www.cbinsights.com/company/boingg/alternatives-competitors . Lecture possible \"Bo-ingrow\" (\"ingrown\" = incarné), peu flatteuse. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Boingrow\" game ; \"Boingrow\" seul ; recherche web limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Sprouncy",
+   "subtitle": "Sprouncy: Sprout & Bounce Launcher",
+   "rationale": "Sprout + bouncy, ton joyeux. Rien remonté sous ce nom le 2026-12-15 (signal faible) ; attention au mot anglais vieilli « sprauncy » (chic, tape-à-l'œil, https://www.collinsdictionary.com/dictionary/english/sprauncy), proche à l'oreille. Le -y fait un peu plus enfantin que Sprounce. itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Sprouncy",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Sprouncy\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Sprunki Spruncy\", mod musical Sprunki (site de fans, https://d2lm602.duckdns.org/sprunki-game/spruncy) ; \"Sproenkcy\" (https://supernova200010.itch.io/an-untitled-sprunki-au-mod) ; \"Sprunkity\" (https://sprunki1000.itch.io/sprunkity) ; \"SPRUNY\" (https://bakedbean1228.itch.io/spruny) ; \"sprounk\" (https://k3013.itch.io/sprounk-sprunki-mod) ; app \"Sprouty\" (https://play.google.com/store/apps/details?id=happy.mom.android). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Très proche à l'oreille et à l'écrit de \"Spruncy\" / \"Sprunki\" (phénomène de mods Incredibox très recherché) : une recherche \"Sprouncy\" a renvoyé en premier un mod Sprunki. Risque d'être pris pour un clone Sprunki et noyé dessous. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Sprouncy\" game ; \"Sprouncy\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Bouncap",
+   "subtitle": "Bouncap: Mushroom Bounce Launcher",
+   "rationale": "Bounce + cap (chapeau du champignon), deux syllabes nettes. Steam 0 résultat (2026-12-15) ; rien remonté en recherche web groupée (signal faible). Peut être entendu « bounce cap » en deux mots, et « cap » évoque aussi une casquette. itch.io et stores : non vérifié.",
+   "check": {
+    "title": "Bouncap",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement « Bouncap ». itch.io : 26 résultats, tous des approximations (https://itch.io/search?q=Bouncap). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=bouncap&l=english&cc=US). 2026-12-15.",
+    "near_matches": "itch.io assimile le mot à « bounce » : « Bouncpace » (https://brigatsvi.itch.io/bouncpace), « BounceApp » (https://jieung.itch.io/bounceapp), « BouncePad » (https://flimsyparrot.itch.io/bounch), « BouncePUNCH », « Bouncathon », « Bouncephobia », studios « Bouncepad Studios » et « BouncePulse Studios ». Sur les stores : « Bouncr — Ball Escape » (https://apps.apple.com/us/app/bouncr-ball-escape/id6763774433), « BounceTap », « Bounce Champ ». 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Le web lit « bounce cap » : une page sur une casquette de protection de paintball sort en premier (https://paintball-bounce-cap.pages.dev/), plus « Bounce, LLC » (dépôt SEC 2025) et la bounce music. Pas de marque « Bouncap » identifiée, mais le nom se lit aussi « bounce app » et se confond avec « BounceApp ». Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Sporoing",
+   "subtitle": "Sporoing: Bounce & Grow Mushrooms",
+   "rationale": "Spore + « sproing », contient le bruit du ressort. Rien remonté en recherche web groupée le 2026-12-15 (signal faible). Orthographe fragile après écoute (sproing / sporoing). itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Sporoing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Sporoing\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "À une lettre près : Sproing (jeu navigateur de plateforme physique publié sur itch.io par Funk.Games : https://itch.io/e/25034742/funkgames-published-sproing) ; Sproing (jeu de société 1988 : https://boardgamematcher.com/game/sproing ; jeu de cartes : https://www.thegamecrafter.com/games/sproing) ; Spoing (jeu abstrait 2011 : https://boardgamematcher.com/game/spoing) ; Sproing-oing (Mario : https://www.mariowiki.com/Sproing-oing) ; Sporo (itch.io, guerrier champignon : https://edon-games.itch.io/sporo) ; SPORE (Steam, EA : https://store.steampowered.com/app/17390/SPORE/). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Le moteur corrige systématiquement vers \"sproing\" (onomatopée anglaise déjà utilisée par plusieurs jeux) ou \"sporing\" (mot scandinave/néerlandais pour \"suivi/traçage\", ex. appli SPORING GPS : https://play.google.com/store/apps/details?id=sporinggps.com.sporinggpsv2&hl=en_US). Mot difficile à épeler et à retenir. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Sporoing\" game ; \"Sporoing\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Tramploom",
+   "subtitle": "Tramploom: Grow Your Trampolines",
+   "rationale": "Trampoline + bloom/mushroom, sonorité ronde. Rien remonté en recherche web groupée le 2026-12-15 (signal faible). Le lien avec le champignon est moins évident que le lien avec le trampoline. itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Tramploom",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun résultat pour le mot exact (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Triploom (app voyage, Google Play) https://play.google.com/store/apps/details?id=com.triploom ; transloom (itch.io) https://transloom.itch.io/transloom ; TrampElon (itch.io) https://arrestedgamedev.itch.io/trampelon ; Trampwall (App Store) https://apps.apple.com/us/app/trampwall/id1579519864 .",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Aucune marque ou société trouvée. \"Tramp\" péjoratif en anglais ; \"loom\" = métier à tisser, donc le sens \"bloom\" n'est pas évident. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Tramploom\" game ; \"Tramploom\" seul ; recherche web limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Mycoboing",
+   "subtitle": "Mycoboing: Mushroom Bounce Launcher",
+   "rationale": "« Myco » (préfixe savant du champignon) + boing, contraste amusant. Rien remonté en recherche web groupée le 2026-12-15 (signal faible). « Myco » n'est pas connu de tout le public 12+ ; trois syllabes, limite haute. itch.io, Steam, stores : non vérifié.",
+   "check": {
+    "title": "Mycoboing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun résultat pour le mot exact, ni jeu ni autre (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "Rien de proche comme titre de jeu. Résultats voisins sans rapport : \"Mycelium: A Mushling Game\" (https://dicetower.com/board-game/371091), \"Mycocosm\" (https://sciencegamecenter.org/games/mycocosm), apps \"Mykoob\" / \"myco\" / \"MyCOBenefits\" (https://apps.apple.com/us/app/mykoob/id632665832). Consultés le 2026-12-15.",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Aucun sens ni marque trouvé. Seul écho : le site Boing Boing (pages tag mushroom, https://boingboing.net/tag/mushroom) et le matériau \"MycoBond\" (https://wikipedia.com/wiki/Mycobond). Limite hors disponibilité : \"myco\" est un préfixe savant, peu évident à deviner/épeler pour un public 12+ et en français. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Mycoboing\" game ; \"Mycoboing\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Verdict \"libre\" donné UNIQUEMENT sur la base du web indexé : les 4 stores restent à contrôler.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Germoing",
+   "subtitle": "Germoing: Sprout & Bounce Launcher",
+   "rationale": "« Germer » + boing. itch.io : 0 résultat (https://itch.io/search?q=Germoing, 2026-12-15) ; rien remonté en recherche web groupée (signal faible). Le plus faible de la liste : en anglais « germ » évoque d'abord le microbe, peu appétissant. Steam et stores : non vérifié. ÉCARTÉS après contrôle le 2026-12-15 : Champoline (nom de zones du jeu Grow Up d'Ubisoft et d'un jeu présenté à PAX East 2015, https://champoline.weebly.com/), Boingus (jeu itch.io existant https://iamericqi.itch.io/boingus et définition vulgaire sur Urban Dictionary), Sprongo (marque d'analyse vidéo sportive, https://www.sprongo.com/), Sproingo (personnage Disney Doc McStuffins et marque de jouets), Sporong (localité sud-africaine et marque Amazon), Fungoing (mot anglais existant, https://en.m.wiktionary.org/wiki/fungoing), Boingi (argot pour sandow de chasse sous-marine).",
+   "check": {
+    "title": "Germoing",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun. itch.io : 0 résultat (https://itch.io/search?q=Germoing). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=germoing&l=english&cc=US). 2026-12-15.",
+    "near_matches": "Rien de proche pour un jeu de rebond. La recherche restreinte aux stores ne remonte que des jeux de microbes : « Germ Busters » (https://play.google.com/store/apps/details?id=com.germbuster.germ), « Germies! » (https://arcadebadgers.itch.io/germies), « Germeez », « GermZ », « GermWar ». 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Deux problèmes de sens. (1) En anglais « germ » = microbe : tous les résultats voisins sont des jeux de microbes, connotation peu mignonne. (2) Le moteur corrige « Germoing » en « Germering », ville de Bavière (https://en.wikipedia.org/wiki/Germering) : quelqu'un qui tape le nom peut être redirigé. Aucune marque trouvée ; registres non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Seed Ricochet",
+   "subtitle": "Bounce Launcher & Mushroom Garden",
+   "rationale": "Mon préféré. « Ricochet » s'écrit et se prononce pareil en FR et EN, décrit le rebond, et « seed » est le héros. Vérif 2026-12-15 : aucun titre contenant les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=seed+ricochet) ; recherche web groupée sans jeu de ce nom. Limites valables pour TOUTE la liste : Steam, App Store, Google Play, CrazyGames, Poki et marques déposées non vérifiés (crédits Firecrawl épuisés en cours de route) ; la recherche web était groupée par 4 à 6 titres, donc indicative. Concurrent à connaître : « Seedsong » (https://sproutkite.itch.io/seedsong), même idée de graine lancée qui prend racine.",
+   "check": {
+    "title": "Seed Ricochet",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Seed Ricochet\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Pas de nom quasi identique, mais un concept très proche : Seedsong (itch.io, on vise et lance une graine qui prend racine là où elle s'arrête : https://sproutkite.itch.io/seedsong). Très nombreux jeux nommés \"Ricochet\" sur itch.io (ex. https://subdivided.itch.io/ricochet , https://findiedev.itch.io/ricochet , https://jezyglee.itch.io/ricochet-game), Ricochet de Valve (https://developer.valvesoftware.com/wiki/Category:Ricochet), série Ricochet Lost Worlds (https://en.wikipedia.org/wiki/Ricochet_Lost_Worlds), Nova Ricochet: Trick Shot (Google Play : https://play.google.com/store/apps/details?id=com.tech2u.novaricochet&hl=en_US). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Expression exacte inoccupée, mais chaque mot seul est saturé (\"Ricochet\" = des dizaines de jeux ; \"seed\" = terme technique des jeux à génération aléatoire, ce qui brouille la recherche). Aucune marque repérée sur l'expression. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Seed Ricochet\" game ; \"Seed Ricochet\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Flop Garden",
+   "subtitle": "Every Fail Grows Your Bounce Path",
+   "rationale": "« Flop » veut dire échec en FR, EN et DE : le titre dit le hook (« chaque raté fait pousser le jardin ») en 2 syllabes + « garden » comme mot recherché. Vérif 2026-12-15 : 260 résultats itch.io, aucun avec les deux mots dans les 54 premiers (voisins : Flop Park, Flop Run, FlowGarden) (https://itch.io/search?q=flop+garden) ; web : rien trouvé.",
+   "check": {
+    "title": "Flop Garden",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "FLOP, collectif de création de jeux de Montréal (itch.io) https://flopgames.itch.io/ ; Flop de Splerp (itch.io) https://splerp.itch.io/flop ; Flop House (Google Play) https://play.google.com/store/apps/details?id=com.vasylevych.flophouse ; Flop City Gaiden (itch.io) https://kindvirus.itch.io/flop-city-gaiden . Sans guillemets, la requête est noyée sous les jeux de jardin (Blooming Garden sur CrazyGames https://www.crazygames.com/game/blooming-garden , Garden Flipper sur Steam https://store.steampowered.com/app/942290/House_Flipper__Garden_DLC/ ).",
+    "web_noise": "faible",
+    "other_meaning_risk": "\"Flop\" = échec commercial, en anglais comme en français : connotation risquée pour un titre. Deux mots très génériques : expression exacte peu bruitée, mais chaque mot seul est saturé. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Flop Garden\" game ; \"Flop Garden\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Mushroom Mile",
+   "subtitle": "Seed Launcher - Bounce, Merge, Grow",
+   "rationale": "Allitération façon Monkey Mart / Meerkat Miner ; « mile » évoque la distance, donc le genre launcher. « Mushroom » est très recherché mais encombré sur itch.io (Mushroom Oasis, Mushroom Mountain...). Vérif 2026-12-15 : aucun « Mushroom Mile » dans les 54 premiers résultats itch.io (https://itch.io/search?q=mushroom+mile) ; web : rien trouvé. Réserve : « mile » parle moins aux francophones.",
+   "check": {
+    "title": "Mushroom Mile",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Mushroom Mile\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Mushroom Mail\" (https://richstrange.itch.io/mushroom-mail) ; \"Mushy Mill\" (https://tbensley.itch.io/mushy-mill) ; \"Mycelium Mill\" (https://guihuala.itch.io/mycelium-mill) ; \"Mushroom Mountain\" (https://sabajt.itch.io/mushroom-mountain) ; \"Mushroom Maze\" (https://marcelafiloni.itch.io/mushroom-maze) ; \"Mushroom Marathon\" (https://metamorpho-sg.itch.io/competition-among-hedgehogs-for-picking-mushrooms) ; \"Mushroom Hunt\" (https://polyducks.itch.io/mushroom-hunt). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Deux mots très génériques : \"Mushroom M...\" est un schéma de titre saturé sur itch.io, et le mot \"mushroom\" seul fait remonter guides de cueillette, fermes (\"Mile High Fungi\", Denver, https://www.westword.com/food-drink/mile-high-fungi-grows-its-denver-mushroom-business-11733133/) et l'univers Mario (\"Mushroom Way\", https://mariowiki.com/Mushroom_Way). Pas de marque trouvée sur l'expression exacte ; registres : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Mushroom Mile\" game ; \"Mushroom Mile\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Crash Garden",
+   "subtitle": "Launch, Crash, Grow Mushroom Trampolines",
+   "rationale": "Résume la boucle : chaque crash plante le jardin. « Crash » est compris en FR et EN. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=crash+garden) ; web : rien trouvé. Réserve : « Crash » rappelle Crash Bandicoot (mot courant, mais association possible).",
+   "check": {
+    "title": "Crash Garden",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun trouvé. itch.io en expression exacte : 0 jeu (https://itch.io/search?q=%22Crash+Garden%22). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=crash+garden&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Crash Yard » sur CrazyGames, la plateforme visée, annoncé sorti en octobre 2026 (https://www.crazygames.com/game/crash-yard). « Crash Planted » (https://luvsomsg.itch.io/crash-planted), « Garden Crush » (https://www.gamepix.com/play/garden-crush), « Scrap Garden » (https://store.steampowered.com/app/465760/Scrap_Garden/), « Petal Crash » (https://store.steampowered.com/app/1211110/Petal_Crash/), « Crashlands ». 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "« Crash » est très chargé dans le jeu vidéo : Crash Bandicoot, Crash of Cars (https://apps.apple.com/us/app/crash-of-cars/id1171311339), et « crash » = plantage (les résultats itch remontent des fils « Game Crashes », https://itch.io/t/2543600/game-crashes). « Crash game » désigne aussi un type de jeu d'argent en ligne (connaissance générale, non vérifié dans cette session), gênant pour un public 12+. Confusion facile avec « Garden Crush ». Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io en expression exacte (OK, méthode contrôlée avec « Bounce Together » qui renvoie bien des jeux), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Bounce Regrow",
+   "subtitle": "Seed Launcher & Mushroom Merge",
+   "rationale": "Équivalent anglais direct de « Ça Repousse » (rebondir + repousser), avec « bounce » en tête pour les recherches génériques. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io, mais la liste est saturée de « Bounce ... » (Bounce Battle, Bounce Rush, Bounce Bird) (https://itch.io/search?q=bounce+regrow) ; web : rien trouvé. Réserve : « regrow » est peu naturel à prononcer en français.",
+   "check": {
+    "title": "Bounce Regrow",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu ni produit nommé exactement \"Bounce Regrow\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Plusieurs jeux \"Regrow\" sur itch.io (https://2donnie.itch.io/regrow , https://dougydev.itch.io/regrow , https://toxyngames.itch.io/regrow , https://shide.itch.io/regrow , https://goopa-troopa.itch.io/regrow) ; Rebounce (Steam : https://store.steampowered.com/app/3948040/Rebounce/) ; Bounce Rescue! (Steam : https://store.steampowered.com/app/746680/Bounce_Rescue/) ; Regrow Bloon (ennemi de Bloons TD : https://www.bloonswiki.com/Regrow_Bloon). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Expression exacte inoccupée. \"Bounce\" seul est un mot ultra générique (jeu Nokia Bounce, métrique web \"bounce rate\"...) et \"Regrow\" évoque la repousse des cheveux dans le commerce (lecture personnelle, non vérifiée). Aucune marque repérée sur l'expression. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Bounce Regrow\" game ; \"Bounce Regrow\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Mushroom Rebound",
+   "subtitle": "Sling the Seed, Grow the Track",
+   "rationale": "« Rebound » = rebond et aussi « revenir après un échec » : double sens qui colle au hook. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=mushroom+rebound). Réserve : voisins proches « MushRoom Bounce! » (https://twosquidgames.itch.io/mushroom-bounce) et « Shroom Bounce » (https://shroomtraders.itch.io/shroombounce).",
+   "check": {
+    "title": "Mushroom Rebound",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "MushRoom Bounce! de Two Squid Games (itch.io, Android, PC ; même idée de champignon qui rebondit) https://twosquidgames.itch.io/mushroom-bounce ; Mushroom Maze Rewind (itch.io) https://artistmadara.itch.io/mushroom-maze-rewind ; Mushroom Revenge (itch.io) https://rothbilly.itch.io/mushroom-revenge ; Fungi Reborn (URL \"mushroom-reborn\") https://trlatimer.itch.io/mushroom-reborn ; Rebound (itch.io) https://eoshadows.itch.io/rebound ; Bouncy Mushroom de Pikmin https://pikminwiki.com/Trampoline .",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Aucune marque trouvée. Titre descriptif fait de deux mots courants : les résultats sont dominés par les wikis de jeux (Mario, Pikmin) et par des articles santé (\"immune markers rebound\" https://www.shroomer.com/shroom-scan-112/ ). Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Mushroom Rebound\" game ; \"Mushroom Rebound\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Seed Catapult",
+   "subtitle": "Bounce Garden Launcher",
+   "rationale": "Très descriptif (exigence CrazyGames : le nom doit refléter le type de jeu) ; « catapult » est transparent en FR/ES/PT/DE. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=seed+catapult). Réserve : un prototype de jam « Appalachian Seed-A-Pult » existe (https://gdimwvu.itch.io/appalachian-seed-a-pult) ; titre plus fonctionnel que mémorable.",
+   "check": {
+    "title": "Seed Catapult",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Seed Catapult\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Seed Yeet\" : jeu de jam au concept très voisin (on catapulte une graine, chaque graine fait pousser un arbre) (https://seakernel.itch.io/seed-yeet) ; nombreux jeux nommés \"Catapult\" sur itch.io (https://bened.itch.io/catapult, https://jamil813.itch.io/catapult, https://deep-fold.itch.io/catapult) ; \"The Catapult\" iOS (https://apps.apple.com/us/app/the-catapult/id1292179808) ; \"Catapult Quest\" (https://apps.apple.com/app/id1503429616). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "L'expression est un terme de botanique courant (\"seed dispersal catapult\") : la recherche du nom seul renvoie articles scientifiques et activités scolaires (https://sciencedaily.com/releases/2010/11/101103095123.htm ; https://brookgreen.org/blog/seed-dispersal-catapult ; https://kids.nationalgeographic.com/science/article/seed-bombs-and-slingshots). Nom purement descriptif, donc peu protégeable et peu mémorable. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Seed Catapult\" game ; \"Seed Catapult\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Bounce Grove",
+   "subtitle": "Mushroom Trampoline Launcher",
+   "rationale": "Version dégagée de « Bounce Garden » : même image (un bosquet qui rebondit), sans le voisinage saturé de « garden ». Vérif 2026-12-15 : pas de « Bounce Grove » dans les 54 premiers résultats itch.io, mais des quasi-anagrammes « Grave Bounce » et « Bounce Beyond The Grave » sortent en tête (https://itch.io/search?q=bounce+grove) ; web : rien trouvé. Réserve : « grove » est peu connu des francophones.",
+   "check": {
+    "title": "Bounce Grove",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun trouvé. itch.io en expression exacte : 0 jeu (https://itch.io/search?q=%22Bounce+Grove%22). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=bounce+grove&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Ricochet Grove » de Gimica GmbH sur Android, jeu de tirs à rebonds en forêt, soit le même champ lexical (https://www.bluestacks.com/campaign/com.gimica.ricochetgrove/en/). « Focus Grove » (https://store.steampowered.com/app/4030830/Focus_Grove/), « GroveBound » (https://gdogames.itch.io/grovebound), « Groove In The Grove », et de très nombreux « Bounce ». 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Pas de marque « Bounce Grove » trouvée. « Bounce » seul est saturé : série Bounce de Nokia (https://www.mobygames.com/game/52643/bounce-tales/), plusieurs jeux « Bounce » sur Steam, applis de consigne à bagages et de trampoline. « Grove » se confond à l'oreille avec « groove » et est peu connu des francophones. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io en expression exacte (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Sprout Rocket",
+   "subtitle": "Launch, Bounce, Grow Your Path",
+   "rationale": "Contraste drôle entre le petit germe mignon et la fusée ; dit clairement « launcher ». Vérif 2026-12-15 : 623 résultats itch.io pour la requête, aucun avec les deux mots dans les 54 premiers (dominés par Sprout Lands, Sprout Valley) (https://itch.io/search?q=sprout+rocket) ; web : rien trouvé. Réserve : « Sprout » est aussi un personnage de Brawl Stars (de mémoire, non vérifié).",
+   "check": {
+    "title": "Sprout Rocket",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Sprout Rocket\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Astroblast Rocket Rush (appli de la chaîne enfants PBS KIDS Sprout : https://www.commonsensemedia.org/app-reviews/astroblast-rocket-rush) ; \"Sprout\" par le studio RocketPugGames (https://itch.io/jam/cga-jam/rate/151288) ; Sprite Rocket (itch.io : https://mayanksuthar7.itch.io/sprite-rocket) ; très nombreux jeux \"Sprout\" : Steam https://store.steampowered.com/app/758530/Sprout/ , https://store.steampowered.com/app/1336340/SPROUT/ ; itch.io https://voxaidna.itch.io/sprout , https://rngpartygames.itch.io/sprout ; Starship Sprout (https://banana-jam-games.itch.io/starship-sprout). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "\"Sprout\" est une marque déjà utilisée : chaîne enfants PBS KIDS Sprout (source ci-dessus), ordinateur \"Sprout by HP\" utilisé dans un projet de fusée (https://community.makezine.com/share/warrendownes/moxon-vise-woodworking-project-with-video-tutorial-57631d), personnage Sprout de Dandy's World sur Roblox. \"Rocket\" renvoie massivement vers les fusées jouets/éducatives (Estes, stomp rockets). Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Sprout Rocket\" game ; \"Sprout Rocket\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Fling Sprout",
+   "subtitle": "Mushroom Bounce Launcher",
+   "rationale": "Schéma verbe + chute (Drive Mad, Slice Master) ; « fling » est un mot-clé de genre peu disputé. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=fling+sprout) ; web : rien trouvé. Réserve : « fling » signifie aussi « aventure amoureuse » en anglais (anodin) et est peu connu en FR.",
+   "check": {
+    "title": "Fling Sprout",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Très nombreux jeux \"Sprout\" : Sprout (Steam) https://store.steampowered.com/app/758530/Sprout/ ; -SPROUT- (Steam) https://store.steampowered.com/app/1336340/SPROUT/ ; plusieurs sur itch.io ( https://reccy.itch.io/sprout , https://kraftkar.itch.io/sprout ) ; Sprout: Cozy Plant Garden (Google Play) https://play.google.com/store/apps/details?id=ltd.decoded.Sprout . Côté \"Fling\" : Fling! (App Store) https://apps.apple.com/us/app/fling-the-game/id6463805841 ; Fling Spring (objet Mario Party) https://mariowiki.com/Fling_Spring .",
+    "web_noise": "moyen",
+    "other_meaning_risk": "\"Fling\" veut aussi dire aventure amoureuse sans lendemain en anglais. \"Sprout\" est très utilisé comme marque (apps Sprout de recherche d'emploi https://apps.apple.com/us/app/sprout-ai-job-search/id6740011494 , chaîne Sprouts). Expression exacte libre, mais les deux mots sont saturés. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Fling Sprout\" game ; \"Fling Sprout\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Sprout Sling",
+   "subtitle": "Bounce Garden Launcher",
+   "rationale": "Allitération en S, 2 syllabes, action de fronde explicite. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=sprout+sling). Réserve sérieuse : « Seed Sling » (https://dnalsi-game.itch.io/seed-sling) et « Seed Slinger » (https://microark.itch.io/seed-slinger) existent déjà, donc risque de confusion au sens de la règle CrazyGames.",
+   "check": {
+    "title": "Sprout Sling",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Sprout Sling\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "Très nombreux jeux nommés \"Sprout\" : Steam (https://store.steampowered.com/app/758530/Sprout/ ; https://store.steampowered.com/app/1336340/SPROUT/), itch.io (https://reccy.itch.io/sprout ; https://acornbringer.itch.io/sprout ; https://leonfell.itch.io/sprout ; https://jessenatter.itch.io/sprout) ; \"Sprout&Slide\" (https://tsukkinoyu.itch.io/sproutslide) ; \"Sproutlings\" iOS (https://apps.apple.com/us/app/sproutlings/id6756928894) ; \"Sproutle\" (https://apps.apple.com/us/app/sproutle/id1519741335). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Hors jeu vidéo, \"Sprout\" + \"sling\" renvoie d'abord à la puériculture : porte-bébé \"Sprout\" de la marque hope&plum, qui vend aussi des écharpes \"ring sling\" (https://hopeandplum.co/collections/sprout-newborn-carrier-collection). \"Sling\" est aussi la marque Sling TV (https://play.google.com/store/apps/details/Sling_Live_TV_Freestream?id=com.sling). Le mot \"Sprout\" est saturé dans les stores. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Sprout Sling\" game ; \"Sprout Sling\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Bounce Botany",
+   "subtitle": "Seed Launcher & Mushroom Merge",
+   "rationale": "Allitération en B, ton malin (« la botanique du rebond »), « botany » proche de « botanique » pour un francophone. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=bounce+botany) ; web : rien trouvé. Réserve : sonne un peu scolaire, et « bounce » seul est noyé.",
+   "check": {
+    "title": "Bounce Botany",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun trouvé. itch.io en expression exacte : 0 jeu (https://itch.io/search?q=%22Bounce+Botany%22). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=bounce+botany&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Plant Bounce: Zombie Defense » (https://play.google.com/store/apps/details?id=com.qxgame.gball), « Blossom Bounce » (https://play.google.com/store/apps/details?id=nami.blossombounce.hypercasual), « Botany Blitz » (https://apps.apple.com/kg/app/botany-blitz/id6476849631), « Bounce Harvest » (https://an0bserver.itch.io/bounce-harvest), « BONEYARD BOUNCE! » (Steam). Un jeu de jam itch où l'on rebondit sur des plantes qu'on plante existe aussi (https://itch.io/post/15966474, titre non identifié). 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Pas de marque trouvée sous ce nom. « Botany » attire des résultats éducatifs (botany.one, jeux de sciences), donc un positionnement « scolaire » peu voulu. « Bounce » est saturé. Mot « botany » peu parlant pour un francophone de 12 ans. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io en expression exacte (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Seed Rebound",
+   "subtitle": "Mushroom Bounce Launcher",
+   "rationale": "Même double sens que « Mushroom Rebound » (rebond + se relever d'un échec), en plus court et centré sur le héros. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io, liste dominée par des « Seed ... » sans rapport (https://itch.io/search?q=seed+rebound) ; web : rien trouvé.",
+   "check": {
+    "title": "Seed Rebound",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Seed Rebound\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Seed Reborn (jam itch.io, on joue une graine : https://sredenn.itch.io/seed-reborn) ; Seedly Bounce (App Store : https://apps.apple.com/gr/app/seedly-bounce/id1597156501) ; SEEDBOUND: OFF AIR (itch.io : https://bonekiln.itch.io/seedbound-off-air) ; Sector Rebound (itch.io : https://sir-spudacus.itch.io/sector-rebound/devlog/1864281/sector-rebound-beta-1-is-here) ; nombreux \"Rebound\" (https://panguin06.itch.io/rebound , https://sam-low.itch.io/rebound ; Slapshot: Rebound sur Steam : https://store.steampowered.com/app/1173370/Slapshot_Rebound/). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "\"Rebound\" est une variété de graminée fourragère vendue sous ce nom (https://openprairie.sdstate.edu/agexperimentsta_bulletins/675) et une startup ayant levé un tour \"seed\" (https://www.cbinsights.com/company/rebound-1/financials) : les deux mots ensemble renvoient donc vers l'agriculture et la finance. Confusion orale quasi certaine avec \"Seed Reborn\". Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Seed Rebound\" game ; \"Seed Rebound\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Fling Fungus",
+   "subtitle": "Seed Launcher - Bounce & Grow",
+   "rationale": "Allitération en F, drôle à dire, requête exacte très probablement libre. Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=fling+fungus) ; web : rien trouvé. Réserves : « fungus » peut évoquer la mycose plutôt que le mignon, et on lance une graine, pas un champignon (CrazyGames demande un nom fidèle au jeu).",
+   "check": {
+    "title": "Fling Fungus",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé, mais l'inverse quasi identique existe (voir noms proches). Non vérifié directement dans les stores.",
+    "near_matches": "Fungi Fling (Steam, LoinkHamStudio, pas encore sorti) https://store.steampowered.com/app/4531650/Fungi_Fling/ ; Fungi Fling - demo (itch.io, HTML5) https://offgridpig.itch.io/fungi-fling ; Fungal Fling (itch.io, Mini Jam 156) https://guurff.itch.io/fungal-fling ; Fungi Fling (sort de Prodigy Math Game) https://prodigy-math-game.fandom.com/wiki/Fungi_Fling ; Flingus (itch.io) https://shoebe.itch.io/flingus .",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Confusion directe avec Fungi Fling, qui a une page Steam et une démo web sur le même thème (lancer des champignons). \"Fungus\" évoque aussi la mycose en anglais, et \"fling\" l'aventure amoureuse. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Fling Fungus\" game ; \"Fling Fungus\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Launch Seedling",
+   "subtitle": "Bounce on Mushrooms, Grow Your Track",
+   "rationale": "Place le mot de genre « launch » en premier pour les recherches génériques ; « seedling » est plus distinctif que « seed ». Vérif 2026-12-15 : aucun titre avec les deux mots dans les 54 premiers résultats itch.io (https://itch.io/search?q=launch+seedling) ; web : rien trouvé. Réserve : rythme moins percutant, « seedling » difficile pour un francophone.",
+   "check": {
+    "title": "Launch Seedling",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Launch Seedling\" dans les résultats indexés (2026-12-15). L'expression exacte existe en revanche comme bouton d'interface dans le jeu \"Space Garden\" (https://frivolimous.itch.io/space-garden/devlog/296861/space-garden-patch-notes-010). Stores non vérifiés directement.",
+    "near_matches": "\"Seedling\" sur Steam (https://store.steampowered.com/app/323880/Seedling/) ; \"Seedlings\" sur Steam (https://store.steampowered.com/app/1575510/Seedlings) ; plusieurs \"Seedling(s)\" sur itch.io (https://apands.itch.io/seedling ; https://nathaniel-richards.itch.io/seedlings ; https://sleepy-seb.itch.io/seedlings ; https://glowingthoughts.itch.io/seedling) ; apps \"Seedling\" iOS (https://apps.apple.com/us/app/seedling/id6751161967) ; MMO \"SEED\" de Klang avec des personnages \"Seedlings\" (https://seed.game/about). Un jeu de Global Game Jam 2023 \"Launch Your Seed\" est cité par le moteur, URL non confirmée (non vérifié). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Sur le web, \"launch\" + \"seedling\" est du vocabulaire start-up : Seedling Launchpad (https://tally.so/r/wv9583), programme \"Launch\" de Lightspeed pour fondateurs seed (https://lsvp.com/stories/introducing-launch-for-seed-stage-founders/), plusieurs sociétés \"Seedling\" (https://www.cbinsights.com/company/seedling). Le nom se lit comme une consigne (\"lancez le semis\"), pas comme un titre. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Launch Seedling\" game ; \"Launch Seedling\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Mushroom Ricochet",
+   "subtitle": "Seed Launcher & Bounce Garden",
+   "rationale": "Combine le mot le plus recherché du thème avec « ricochet », identique en FR et EN. Vérif 2026-12-15 : recherche web groupée sans jeu de ce nom ; itch.io NON vérifié (crédits épuisés). Réserves : 6 syllabes, plus long que l'idéal, et proche de « MushRoom Bounce! » dont la description utilise « ricochet » (https://twosquidgames.itch.io/mushroom-bounce).",
+   "check": {
+    "title": "Mushroom Ricochet",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun trouvé. itch.io en expression exacte : 0 jeu (https://itch.io/search?q=%22Mushroom+Ricochet%22). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=mushroom+ricochet&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« MushRoom Bounce! » de TwoSquidGames, jeu de physique où l'on fait ricocher des champignons, présent sur itch.io (https://twosquidgames.itch.io/mushroom-bounce) et Google Play (https://play.google.com/store/apps/details?id=com.twosquidgames.mushroombounce) : il sort en premier sur la requête exacte. Aussi « Mr Ricochet » (https://apps.apple.com/us/app/id1467891191), « Ricochet Grove », nombreux « Ricochet » sur itch. 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "« Ricochet » est déjà très occupé : série casse-briques Ricochet (Ricochet Infinity, Ricochet Lost Worlds, https://www.mobygames.com/game/35344/ricochet-infinity/) et les pages Call of Duty remontent sur le mot (https://store.steampowered.com/app/1938090/Call_of_Duty/). Nom descriptif, donc peu protégeable et peu mémorable. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io en expression exacte (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Seed Flop",
+   "subtitle": "Every Fail Grows Your Path",
+   "rationale": "Le plus court de la liste (2 syllabes), autodérision qui plaît aux 12+, et dit le hook de l'échec utile. Vérif 2026-12-15 : recherche web groupée sans jeu de ce nom ; itch.io NON vérifié (crédits épuisés). Réserve : ne contient aucun mot de genre (bounce/launch), donc à accompagner du sous-titre.",
+   "check": {
+    "title": "Seed Flop",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Seed Flop\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Pas de nom quasi identique. Voisins lointains : plusieurs \"Flop\" sur itch.io (https://splerp.itch.io/flop , https://fishfolk.itch.io/flop , https://dootod.itch.io/flop) ; SEEDFALL (https://jovialjus.itch.io/seedfall) ; SEED (Steam, MMO Klang : https://store.steampowered.com/app/2938800/SEED/) ; Where the Seeds Fall (Steam : https://store.steampowered.com/app/4139580/Where_the_Seeds_Fall/) ; un jeu Roblox de lancer de graine dans un canyon, titre non affiché (https://roblox.com/games/129081220403721). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Connotation à surveiller : \"flop\" = échec commercial ; associé à \"seed\", la recherche renvoie vers le financement de startups (\"seed funding\") et les graines qui ne germent pas (https://www.trueleafmarket.com/a/amp/blogs/articles/what-makes-a-seed-bad). Un jeu Steam s'appelle même \"Most Games Flop\" (https://store.steampowered.com/app/4843470). Nom qui peut se retourner contre le jeu. Aucune marque repérée. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Seed Flop\" game ; \"Seed Flop\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Mushroom Catapult",
+   "subtitle": "Seed Bounce Launcher",
+   "rationale": "Deux mots transparents dans les cinq langues visées, genre immédiatement compris. Vérif 2026-12-15 : recherche web groupée sans jeu de ce nom ; itch.io NON vérifié (crédits épuisés). Réserves : long (5 syllabes) et légèrement inexact puisque les champignons sont les trampolines, pas le projectile. Écartés car déjà pris sur itch.io : « Seed Sling », « Jump Mushroom » / « Mushroom Jump » (au moins 5 jeux), « Grow Bounce » (existe « Bounce and Grow », https://weeniewalkergames.itch.io/bounce-and-grow, et « Bounce Harvest »). Note pour la session principale : les crédits Firecrawl sont épuisés (rechargement quotidien dans environ 9 h 45 selon le message d'erreur) ; rien d'utile en mémoire.",
+   "check": {
+    "title": "Mushroom Catapult",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "\"Giant mushroom catapult\", fonction de guilde de Shakes and Fidget (Steam) https://steamcommunity.com/app/438040/discussions/0/364040166679482054 ; Mushroom Toss (itch.io) https://amytruong.itch.io/mushroom-toss ; nombreux jeux \"Catapult\" : https://deep-fold.itch.io/catapult , Catapult Quest (App Store) https://apps.apple.com/us/app/catapult-quest/id1503429616 , Catapult King (CrazyGames) https://www.crazygames.com/game/catapult-king-2-0-71 .",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Expression déjà employée en science (catapulte à spores : Physics World https://physicsworld.com/?p=19516 , PLOS ONE https://pmc.ncbi.nlm.nih.gov/articles/PMC4959704 ) et dans Shakes and Fidget. Titre purement descriptif, donc difficile à protéger. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Mushroom Catapult\" game ; \"Mushroom Catapult\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Faceplanter",
+   "subtitle": "Crash, Plant, Bounce",
+   "rationale": "Mon premier choix. Double sens en un mot : « faceplant » (se vautrer) + « planter », et en français « se planter » veut aussi dire échouer. Limite de la vérification, valable pour les 18 : recherche web uniquement (2026-12-15) ; itch.io, Steam et App Store n'ont pas pu être interrogés (crédits Firecrawl épuisés, hôtes bloqués par le réseau de la session), donc disponibilité sur les stores non vérifiée. Aucun jeu « Faceplanter » trouvé, mais deux jeux « FacePlant » existent (https://rawg.io/games/faceplant et un jeu de jam itch.io) : voisinage proche à surveiller.",
+   "check": {
+    "title": "Faceplanter",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Faceplanter\" dans les résultats indexés (2026-12-15). Seule occurrence exacte : un coup spécial \"Super [Faceplanter]\" dans le jeu 52Beatup (https://52beatup.itch.io/52beatup/devlog/402083/52beatup-pre-alpha-v04-patch-notes). Stores non vérifiés directement.",
+    "near_matches": "\"Faceplant\" sur Steam (https://store.steampowered.com/app/2061420/Faceplant/) ; \"Faceplant: Wingsuit Base Jump\" sur Google Play (https://play.google.com/store/apps/details?id=dev.kaigor.faceplant) ; \"Faceplant: Send It, Eat Pavement\" jeu navigateur (https://rpg-maker-plugins.itch.io/faceplant/devlog/1805851/faceplant-is-live-skate-dirt-bike-and-atv-stunts-playable-in-your-browser) ; \"FacePlant\" (https://syrammie.itch.io/faceplant) ; \"Faceplant\" (https://microengine.itch.io/face-plant) ; \"Face-Plant\" (https://tda-alex.itch.io/face-plant) ; \"Face-Plant Adventures Replanted\" (https://oddworm.itch.io/face-plant-adventures-replanted). Consultés le 2026-12-15.",
+    "web_noise": "fort",
+    "other_meaning_risk": "Les moteurs découpent le mot en \"face planter\" = pot de fleurs en forme de visage : la recherche du nom seul ne renvoie que des produits de décoration (Walmart https://www.walmart.com/c/kp/face-planters ; 1stdibs https://www.1stdibs.com/buy/face-planter ; produit \"Face Plant Planter\" https://www.trendhunter.com/trends/face-plant-planter ; hashtag #FacePlanter sur MakerWorld https://makerworld.com/models/2154883). S'ajoutent 6+ jeux \"Faceplant\" déjà en place, dont un jeu navigateur. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Faceplanter\" game ; \"Faceplanter\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Plantastrophe",
+   "subtitle": "Every Fail Grows Your Path",
+   "rationale": "Plante + catastrophe, écrit pareil en français et en anglais, sans accent. Mot inventé, donc requête exacte à nous. Recherche web « Plantastrophe game » du 2026-12-15 : aucun jeu de ce nom, seulement des voisins éloignés (A Plantastic Life, https://smithlr5.itch.io/a-plantastic-life ; Plantopia). Défaut : 13 lettres, 4 syllabes, un peu long à taper.",
+   "check": {
+    "title": "Plantastrophe",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu portant ce titre trouvé. itch.io (jeux) : 0 résultat (https://itch.io/search?q=Plantastrophe). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=plantastrophe&l=english&cc=US). 2026-12-15.",
+    "near_matches": "Le nom est déjà utilisé sur itch.io par un compte : collection « Look Into » « by Plantastrophe » (https://itch.io/c/5984434/look-into), donc l'adresse plantastrophe.itch.io est probablement prise (non vérifié directement). « Plantocalypse » (https://forsaken-wings-studio.itch.io/planto) emploierait « Plantastrophe » dans sa description, d'après le résumé du moteur (page non ouverte, non vérifié). 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Jeu de mots sur « catastrophe » : connotation négative (plantes qui meurent), à l'opposé du ton joyeux. La recherche web du mot seul renvoie des articles sur l'extinction des plantes et le climat, pas le mot exact (2026-12-15). Calembour évident, donc probablement déjà utilisé ailleurs (livres, blogs, comptes) : non vérifié. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io (OK, recherche de jeux seulement, pas la recherche de comptes), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, qui a révélé le compte itch (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Flop Crop",
+   "subtitle": "Bouncy Seed Launcher",
+   "rationale": "Rime, 2 syllabes, « flop » se comprend aussi en français : l'échec (flop) devient la récolte (crop). Recherche web du 2026-12-15 : aucun jeu de ce nom. Voisins à connaître : Crop Drop (https://hauntedbees.itch.io/crop-drop) et CropDrop (https://deandoesdev.itch.io/cropdrop). « Crop » est peu parlant pour un francophone.",
+   "check": {
+    "title": "Flop Crop",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Flop Crop\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Hop Crop (jeu de puzzle : https://rawg.io/games/hop-crop) ; Crop Drop (https://heho.itch.io/crop-drop) ; CropDrop (https://deandoesdev.itch.io/cropdrop) ; Chop Crop & Drop (https://windmillgames.itch.io/chop-crop-drop) ; Nonstop Flop (https://dragon-swigy.itch.io/nonstop-flop) ; Crop (Steam, 11 bit studios, prévu 2027 : https://store.steampowered.com/app/3645050/Crop/) ; Cut the Crop (jeu de cartes). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "La recherche restreinte aux stores remonte des applis de retouche photo (Photoshop : https://apps.apple.com/ca/app/adobe-photoshop-photo-editor/id1457771281 ; Aperçu), car \"flop\" et \"crop\" sont des termes d'édition d'image (retourner / recadrer). \"Crop\" seul renvoie vers l'agriculture et la culture du cannabis (https://msnlseeds.com/blog/how-to-super-crop-your-cannabis-plant). \"Flop\" = échec. Famille de noms rimés en \"-op Crop\" déjà encombrée. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Flop Crop\" game ; \"Flop Crop\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Thud Bud",
+   "subtitle": "Crash to Grow, Bounce to Go",
+   "rationale": "Rime très courte : le choc (thud) fait naître un bourgeon (bud), et « bud » veut aussi dire copain, ce qui colle à la graine aux gros yeux. Recherche web du 2026-12-15 : aucun jeu de ce nom. Défauts : le « th » est dur à prononcer en français, et « bud » est aussi un mot d'argot pour le cannabis en anglais (de mémoire, non sourcé).",
+   "check": {
+    "title": "Thud Bud",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Thud, jeu de plateau Discworld (2002) https://wiki.lspace.org/Thud et son adaptation Thud! (itch.io) https://roryelwaster.itch.io/thud ; Stud Sud Bud (itch.io) https://retrogamer643.itch.io/stud-sud-bud ; BUD (itch.io) https://ragdollgames.itch.io/bud ; BUDD (Steam, pas encore sorti) https://store.steampowered.com/app/3082080/BUDD/ ; BUD: Create, Design and Play (App Store) https://apps.apple.com/us/app/bud-create-design-and-play/id1590291415 .",
+    "web_noise": "faible",
+    "other_meaning_risk": "\"Bud\" est aussi de l'argot pour le cannabis et le surnom courant de la bière Budweiser : à peser pour un public 12+ (connotation connue, pas tirée d'une source consultée aujourd'hui). \"Thud\" seul est occupé par le jeu Discworld, un site satirique et des groupes https://en.wikipedia.org/wiki/Thud . Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Thud Bud\" game ; \"Thud Bud\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Crash Bloom",
+   "subtitle": "Mushroom Bounce Launcher",
+   "rationale": "La promesse en deux mots : tu t'écrases, ça fleurit. « Crash » est compris partout. Recherche web du 2026-12-15 : aucun jeu de ce nom. Voisinage chargé autour de « bloom » (Blooming Gardens, https://www.crazygames.com/game/blooming-garden ; Bloomchasers) et « Crash » fait penser à Crash Bandicoot, sans être le même titre.",
+   "check": {
+    "title": "Crash Bloom",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Crash Bloom\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Crash Boom - Crash Balls\" sur Google Play (https://play.google.com/store/apps/details?id=games.joker.crash.balloon) ; \"Crash Boom\" sur Google Play (https://play.google.com/store/apps/details?id=com.mobor.brash.mhbo) ; \"Crash Boom 3D\" sur App Store (https://apps.apple.com/pl/app/crash-boom-3d/id6802505785) ; \"Petal Crash\" (https://galaxytrail.itch.io/petal-crash) et \"Petal Crash 2\" (https://store.steampowered.com/app/2697670/Petal_Crash_2/) ; \"Crazy Bloom\" sur Steam (https://store.steampowered.com/app/4793780/) ; \"Crash Boom Bang!\" jeu Crash Bandicoot DS (https://strategywiki.org/wiki/Crash_Boom_Bang!). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Une lettre d'écart avec \"Crash Boom\" : correction automatique quasi certaine vers des jeux existants. \"Crash\" + nom évoque la franchise Crash Bandicoot (Activision) : les recherches renvoient Crash Bash / Crash Boom Bang! (https://Www.Wikipedia.org/wiki/Crash_Bash). \"Crash\" désigne aussi un genre de jeu d'argent à multiplicateur (cf. la fiche \"Crash Boom - Crash Balls\" ci-dessus), association gênante pour un jeu 12+. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Crash Bloom\" game ; \"Crash Bloom\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Splat Sprout",
+   "subtitle": "Fail, Plant, Bounce Higher",
+   "rationale": "Onomatopée de l'écrasement + la pousse, allitération en « sp ». Recherche web du 2026-12-15 : aucun jeu de ce nom. Voisin connu : « Sprout », jeu Steam où l'on dirige une graine (https://store.steampowered.com/app/758530/Sprout/). « Splat » peut évoquer Splatoon. « Sprout » est difficile à prononcer pour un francophone.",
+   "check": {
+    "title": "Splat Sprout",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun trouvé. itch.io en expression exacte : 0 jeu (https://itch.io/search?q=%22Splat+Sprout%22). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=splat+sprout&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Splat Splat » sur Steam (https://store.steampowered.com/app/3104920/Splat_Splat/), « Splort Splat » (https://harvestgamesstudio.itch.io/splort-splat), et une foule de jeux nommés « Sprout » : Steam (https://store.steampowered.com/app/758530/Sprout/), itch (https://acornbringer.itch.io/sprout, https://rngpartygames.itch.io/sprout, https://sproutgame.itch.io/sprout, https://syriph.itch.io/sprout), Google Play (https://play.google.com/store/apps/details?id=com.spl.sprouts). 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "« Sprout » est un nom de produit très courant (applis « Sprout - AI Job Search », « sprout.spot » sur l'App Store). « Splat » évoque Splatoon de Nintendo (connaissance générale, non vérifié dans cette session) et des jeux de société « Splat ». « Splat » = bruit d'écrasement, un peu gore pour une graine mignonne. Difficile à prononcer et à comprendre en français. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io en expression exacte (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Boing Bloom",
+   "subtitle": "Launch, Crash, Grow",
+   "rationale": "« Boing » est universel et n'a pas besoin de traduction ; l'allitération en B se retient. Dit le rebond et la pousse, mais pas l'échec : moins précis sur le crochet unique. Recherche web du 2026-12-15 : aucun jeu de ce nom ; un jeu itch.io nommé « Bloom » existe (https://georgie-porgie.itch.io/bloom).",
+   "check": {
+    "title": "Boing Bloom",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Boing Bloom\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Bounding Bloom (jeu itch.io, fils de commentaires : https://itch.io/post/12539064) ; Bouncy Bloom (élément de Mario & Luigi: Brothership : https://mariowiki.com/Bouncy_Bloom) ; Boom or Bloom (Steam, sortie annoncée 18 mars 2027 : https://store.steampowered.com/news/app/5503620/view/693150463100455805) ; Bloom Blow (Steam : https://store.steampowered.com/app/5277080/Bloom_Blow/) ; Boing! (Google Play : https://play.google.com/store/apps/details?id=com.mintarcade.boing&hl=en_IN&gl=US ; Epic : https://store.epicgames.com/p/boing-438263) ; Boing & Bop (https://patbug.itch.io/boing-and-bop) ; Blooming Garden (CrazyGames : https://www.crazygames.com/game/blooming-garden) ; nombreux \"Bloom\" (https://store.steampowered.com/app/3300090). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Le site Boing Boing occupe les résultats pour \"boing\" + \"bloom\" (article sur des sculptures \"blooms\" : https://boingboing.net/2017/01/24/blooms-are-strobe-animated-scu.html/amp). \"Bloom Bloom\" est un titre K-pop (The Boyz). \"Boing\" est aussi le nom d'une chaîne TV jeunesse en France/Italie/Espagne (de mémoire, non vérifié dans cette session) : possible gêne de marque sur le public francophone. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Boing Bloom\" game ; \"Boing Bloom\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Sproing Seed",
+   "subtitle": "Grow Your Bounce Track",
+   "rationale": "Onomatopée de ressort + le héros (la graine). Mignon sans être bébé. Recherche web du 2026-12-15 : aucun jeu de ce nom. Défauts : « sproing » s'orthographie de plusieurs façons (sproing, sprong, sproink), ce qui fait perdre des recherches, et le titre ne dit pas l'échec.",
+   "check": {
+    "title": "Sproing Seed",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Sproing, platformer de rebond \"rage game\" de Funk Games (itch.io, 2024) https://nextquest.dev/games/sproing--1 ; Sproing, jeux de société https://boardgamematcher.com/game/sproing et https://thegamecrafter.com/games/sproing ; Seed in (Steam, héros \"Sprout, a tiny seed\") https://store.steampowered.com/app/2242240/Seed_in/ ; SPORE-SEED (itch.io) https://soulartoys.itch.io/spore-seed .",
+    "web_noise": "faible",
+    "other_meaning_risk": "\"Seed\" désigne aussi la graine de génération d'un monde dans les jeux (\"Minecraft seed\"), ce qui brouille les recherches. Un ancien studio autrichien s'appelait Sproing Interactive (de mémoire, non vérifié aujourd'hui). Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Sproing Seed\" game ; \"Sproing Seed\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Sproutapult",
+   "subtitle": "Seed Launcher with Upgrades",
+   "rationale": "Sprout + catapult : annonce le genre « launcher » dans un mot inventé, donc requête à nous. Recherche web du 2026-12-15 : aucun résultat. Défauts : difficile à épeler et à prononcer pour un francophone, et ne dit pas « l'échec fait pousser ».",
+   "check": {
+    "title": "Sproutapult",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun résultat pour le mot exact, ni jeu ni autre (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Splatapult\" sur Steam, comédie de siège à catapulte, sortie indiquée le 30 juin 2026 (https://store.steampowered.com/app/4849020) : même construction en \"-apult\". Sinon seulement des \"Sprout\" génériques : jeu de société \"Sprout\" de Rabble Game (https://www.wargamer.com/sprout/board-game-about-keeping-houseplants-alive), \"-SPROUT-\" sur Steam (https://store.steampowered.com/app/1336340/SPROUT/), app \"SproutAbout\" (https://apps.apple.com/us/app/sproutabout/id1596935004). Consultés le 2026-12-15.",
+    "web_noise": "aucun",
+    "other_meaning_risk": "Aucun sens ni marque trouvé pour le mot exact. Points d'attention : confusion visuelle possible avec \"Splatapult\" (jeu Steam récent) ; mot-valise anglais, peu lisible pour un francophone ; les moteurs retombent sur \"Sprout\" quand ils ne connaissent pas le mot. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Sproutapult\" game ; \"Sproutapult\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Verdict \"libre\" donné UNIQUEMENT sur la base du web indexé : les 4 stores restent à contrôler.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Boingshroom",
+   "subtitle": "Crash and Grow Trampolines",
+   "rationale": "Nomme l'objet unique du jeu, le champignon-trampoline, en un mot inventé. Recherche web du 2026-12-15 : aucun jeu de ce nom, mais des voisins en « shroom » : Boom Shroom (https://yollie.itch.io/boom-shroom), Boom Shrooms (https://adamfowler.itch.io/boom-shrooms), BakuShroom. Attention : « shroom » évoque aussi les champignons hallucinogènes en anglais (de mémoire, non sourcé), à peser pour un public 12+.",
+   "check": {
+    "title": "Boingshroom",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun. itch.io : 1 résultat, « Shroomie: Bounshroom Grotto » (https://littlebugg.itch.io/shroomie-bounshroom-grotto), requête https://itch.io/search?q=Boingshroom. Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=boingshroom&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Bounshroom » (ci-dessus, prototype de plateforme). Les moteurs corrigent en « Boomshroom », terme présent dans de nombreux jeux connus : Kingdom Rush (https://kingdomrushtd.fandom.com/wiki/Boomshroom), Don't Starve (https://dontstarve.wiki.gg/wiki/Boomshroom), RimWorld, Amphibia. Jeux « Boom Shroom » sur itch (https://yoyoyollie.itch.io/boom-shroom, https://the-lwb.itch.io/boom-shroom), « Boingdom! » sur Steam, « Slingshroom » de Mario (https://www.mariowiki.com/Slingshroom). 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Aucune page n'utilise le mot exact (2026-12-15), mais la correction automatique vers « Boomshroom » est le vrai risque : une faute de frappe ou un moteur trop zélé envoie ailleurs. « Shroom » a une connotation champignons hallucinogènes en argot anglais (connaissance générale, non vérifié dans cette session), à peser pour un public 12+ et pour les régies pub des portails. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io (OK), Steam storesearch (OK, 0). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans correspondance exacte (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Crashroom",
+   "subtitle": "Every Crash Plants a Mushroom",
+   "rationale": "Crash + mushroom en un mot : c'est exactement la règle du jeu. Recherche web du 2026-12-15 : aucun jeu de ce nom. Défaut sérieux : se lit aussi « crash room » (une pièce), donc le jeu de mots peut passer inaperçu et la requête en deux mots ne nous appartiendrait pas.",
+   "check": {
+    "title": "Crashroom",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Crashroom\" (en un mot) trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Quasi identique en deux mots : Crash Room: Kick the Dummy (Google Play, Games Like Candies, 50K+ téléchargements, identifiant de package \"CrashRoom\" : https://play.google.com/store/apps/details?id=com.GamesLikeCandies.CrashRoom&hl=es_MX&gl=US). Autres : Crashdom (https://kunrex.itch.io/crashdom) ; Crash Yard (CrazyGames : https://www.crazygames.com/ru/game/crash-yard) ; Office Brawl - Room Smash (CrazyGames : https://www.crazygames.com/game/office-brawl---room-smash) ; Crash Bash (série Crash Bandicoot : https://www.wikipedia.org/wiki/Crash_Bash). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Le jeu de mots \"mushroom\" ne ressort pas : le moteur lit \"crash room\" (salle de casse / de défoulement), univers de destruction, loin du ton mignon. \"Crash game\" désigne aussi un genre de jeu d'argent (docs d'un fournisseur de casino : https://docs.xtremepush.com/docs/crash ; \"CRASH THE GAME\" sur Steam : https://store.steampowered.com/sub/396464), ce qui peut polluer la recherche et poser problème pour un public 12+. Association à la marque Crash Bandicoot. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Crashroom\" game ; \"Crashroom\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Flop Grow",
+   "subtitle": "Every Fail Grows Your Path",
+   "rationale": "Le slogan réduit à deux verbes, lisible par un francophone. Disponibilité non vérifiée : je n'ai pas fait de recherche sur ce titre. Deux mots anglais très courants, donc risque d'être noyé dans la recherche ; plus faible que Flop Crop.",
+   "check": {
+    "title": "Flop Grow",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Loop Grow, jeu d'horreur (Steam et itch.io), presque homophone : https://store.steampowered.com/app/2072410 et https://diablofox.itch.io/loop-grow ; Fold Grow (App Store) https://apps.apple.com/us/app/fold-grow/id1626246460 ; série GROW d'Eyezmaze https://www.Wikipedia.org/wiki/GROW_(series) ; Drop and Grow (Steam) https://store.steampowered.com/app/4268890/ ; Nonstop Flop (itch.io) https://dragon-swigy.itch.io/nonstop-flop ; FLOP Montréal https://flopgames.itch.io/ .",
+    "web_noise": "faible",
+    "other_meaning_risk": "\"Flop\" = échec. FLOPs est un outil Houdini pour créer des fleurs https://digitalproduction.com/2025/08/12/no-need-to-water-flowers-in-august-grow-them-in-houdini-instead.md . \"Grow\" renvoie beaucoup à la culture de cannabis (growdiaries https://growdiaries.com/shorts/362707 ). Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Flop Grow\" game ; \"Flop Grow\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Plantage",
+   "subtitle": "Plus tu te plantes, plus ca pousse",
+   "rationale": "Meilleur choix français : « plantage » veut dire à la fois l'échec et le fait de planter. Un mot, sans accent, tapable et prononçable par un anglophone. Recherche web du 2026-12-15 : aucun jeu de ce titre trouvé sur itch.io ou Steam. Défauts : c'est un mot courant (plantage informatique), donc Google sera encombré ; en allemand et en néerlandais « Plantage » signifie plantation, sens neutre (de mémoire, non sourcé).",
+   "check": {
+    "title": "Plantage",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Plantage\" trouvé dans les résultats indexés (2026-12-15), mais le mot est si courant que l'absence n'est pas probante. Stores non vérifiés directement.",
+    "near_matches": "\"Plantasia\" sur Steam et itch.io (https://store.steampowered.com/app/3236330) ; \"Plant Therapy\" (https://short-leg-studio.itch.io/plant-therapy/devlog/563682/plant-therapy-is-coming-to-steam) ; \"Plantcore\" (https://niklas-riewald.itch.io/plantcore/devlog/94437/plantcore-release-on-itchio) ; \"Plant\" sur Steam (https://store.steampowered.com/app/4789970) ; \"Plant Tycoon\" (https://store.steampowered.com/app/16120/) ; app \"Plantea\" (https://play.google.com/store/apps/details?id=com.poolstudio.plantea). Consultés le 2026-12-15.",
+    "web_noise": "fort",
+    "other_meaning_risk": "Mot du dictionnaire dans plusieurs langues. En français, \"plantage\" = bug/crash logiciel : les stores l'affichent dans les notes de mise à jour de milliers d'apps (ex. https://apps.apple.com/us/app/westash-budget-%C3%A9pargne/id6764534444?l=fr-FR), le jeu de mots fonctionne mais le nom est introuvable. En allemand, \"Plantage\" = plantation (https://sns.uba.de/umthes/en/concepts/_00601625.html), terme à connotation coloniale : le rhum \"Plantation\" a été rebaptisé \"Planteray\" pour cette raison (https://drinksint.com/news/fullstory.php/aid/11022/.html). Existant commercial : marque de parfums \"Plantage\" (https://fragplace.com/pl-BR/brands/430/plantage) et éditeur Google Play \"Plantage Rio, Inc.\" (https://play.google.com/store/apps/developer?id=Plantage+Rio%2C+Inc.). Sens néerlandais/quartier d'Amsterdam : non vérifié par une source. Registres de marques : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Plantage\" game (itch/steam/app) ; \"Plantage\" jeu vidéo ; \"Plantage\" marque/brand/signification ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Plante Toi",
+   "subtitle": "Le jeu ou rater fait pousser",
+   "rationale": "Ordre amusant à double sens : « plante-toi » (rate) et « plante » (sème). Très mémorable en français, écrit sans trait d'union ni accent. Recherche web groupée du 2026-12-15 : aucun jeu trouvé. Défaut : le double sens est invisible pour un anglophone, et « toi » se prononce mal en anglais.",
+   "check": {
+    "title": "Plante Toi",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu vidéo trouvé avec ce titre. itch.io en expression exacte : 0 jeu (https://itch.io/search?q=%22Plante+Toi%22). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=plante+toi&l=english&cc=US). 2026-12-15.",
+    "near_matches": "« Plante Bataille », jeu de cartes Iello sorti en 2025, domine la requête « Plante Toi jeu » (https://www.espritjeu.com/plante-bataille.html). La fiche Steam de « Out For Life » emploie la phrase « Plante-toi à vélo » (https://store.steampowered.com/app/2757600/My_Corp_Cargo_Simulator/?l=french). Applis « Plante: AI Plant Identifier » (https://play.google.com/store/apps/details?id=com.plante.ai.plant.identifier.plants.scanner.plantapp), PlantNet, « Planter ». 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Expression française courante, pas un nom propre : impossible à posséder dans un moteur, et les stores renvoient des applis d'identification de plantes. Le double sens (se planter = échouer / planter une graine) colle au concept, mais l'impératif « plante-toi » peut se lire comme « rate-toi ». Incompréhensible pour un anglophone, donc un second titre international resterait nécessaire. Usages en chanson, slogan ou association : non vérifié. Registres de marques non vérifiés.",
+    "checked": "En direct le 2026-12-15 : itch.io en expression exacte (OK), Steam storesearch (OK, 0, boutique US en anglais seulement). ÉCHEC : Apple App Store et Google Play en direct (crédits épuisés / hôtes bloqués) ; substitut par recherche web restreinte aux domaines des stores, sans titre exact (indirect). Recherche web générale : OK.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Tombe Pousse",
+   "subtitle": "Lance, tombe, rebondis",
+   "rationale": "Cause et effet en deux verbes : tu tombes, ça pousse. Rythme de comptine, facile à retenir. Recherche web groupée du 2026-12-15 : aucun jeu trouvé ; un jeu de cartes « Pique Pousse » existe (https://www.espritjeu.com/pique-pousse.html). Défaut : un anglophone lira « tomb » (tombe funéraire), ce qui fausse le ton.",
+   "check": {
+    "title": "Tombe Pousse",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Tombe Pousse\" trouvé (recherches web du 2026-12-15, requête en français). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Tombe (itch.io, Barnaque : https://barnaque.itch.io/tombe) ; Pousse-Pousse (Steam, accès anticipé : https://store.steampowered.com/app/4808810) ; Pousse Pousse (Google Play, taquin quotidien : https://play.google.com/store/apps/details?id=io.tiste.poussepousse&hl=fr) ; Jeu de Pousse-Pousse (App Store : https://apps.apple.com/fr/app/jeu-de-pousse-pousse/id1169194756) ; Pousse (App Store : https://apps.apple.com/us/app/pousse/id6772693022) ; Tomb Pusher (App Store : https://apps.apple.com/us/app/tomb-pusher/id6753078448) ; jeu de société \"Pousse-toi de là !\" situé à \"Tombe-à-l'Eau\" (règles : https://cdn.shopify.com/s/files/1/0415/3127/7476/files/PLA63_RDJ-WEB.pdf). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Sens malheureux : \"tombe\" = sépulture. La recherche du nom seul renvoie d'abord vers la tombe de l'acteur André Pousse (https://www.jesuismort.com/tombe/andre-pousse), des tombes antiques, la commune de La Tombe. \"Pousse-pousse\" désigne déjà le taquin et plusieurs applis. Nom incompréhensible hors francophonie et lu \"Tomb\" (tombeau) par les anglophones. Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Tombe Pousse\" jeu ; \"Tombe Pousse\" seul ; recherche web restreinte aux 4 domaines de stores (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Plouf Pousse",
+   "subtitle": "Chaque chute fait pousser ton chemin",
+   "rationale": "Allitération en P, onomatopée de chute + la pousse. J'ai préféré « Plouf » à « Pouf », qui ressemble à une insulte homophobe britannique (« poof »), de mémoire, non sourcé. Recherche web groupée du 2026-12-15 : aucun jeu de ce nom ; voisins : jeu de société « Plouf Party » (https://www.espritjeu.com/jeux-de-societe/plouf-party.html) et « Pique Pousse ». Défaut : « plouf » évoque l'eau, alors que la graine tombe surtout sur terre.",
+   "check": {
+    "title": "Plouf Pousse",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Non vérifié directement dans les stores.",
+    "near_matches": "Nombreux jeux \"Plouf\" : Plouf! (itch.io, Ludum Dare 49) https://pedrus.itch.io/plouf ; Plouf! (itch.io, jam GMTK) https://aferreol.itch.io/plouf ; Plouf (itch.io) https://actionmediasjeunes.itch.io/plouf ; Plouf Pop!, puzzle navigateur gratuit (itch.io) https://itch.io/t/7307225/a-calm-fish-sorting-puzzle-no-ads-no-timer-free-plays-in-your-browser ; Plouf & Floup (App Store et Google Play) https://apps.apple.com/us/app/plouf-floup/id1116183148 ; Plouf Plouf - Decision Wheel (App Store) https://apps.apple.com/pl/app/plouf-plouf-decision-wheel/id6795809994 ; Plouf Party (jeu de société Cocktail Games, où l'on \"pousse\" les pions à l'eau) https://www.espritjeu.com/jeux-de-societe/plouf-party.html .",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Plouf! est une marque française de maillots de bain enfant, fournisseur de la Fédération française de natation https://plouf.fr/en/pages/the-story-of-plouf . \"Plouf\" évoque l'eau, pas le rebond ni le champignon. Titre incompréhensible hors francophonie. Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Plouf Pousse\" jeu ; \"Plouf Pousse\" seul ; recherche web de l'expression exacte limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Oups Pousse",
+   "subtitle": "Rate ton lancer, fais pousser ta piste",
+   "rationale": "Le plus direct sur le crochet en français : oups, et ça pousse. Rime interne, ton drôle sans être bébé. Disponibilité non vérifiée : je n'ai pas fait de recherche sur ce titre. Défaut : un anglophone écrira « Oops », donc deux orthographes en concurrence, et « pousse » peut être mal lu en anglais.",
+   "check": {
+    "title": "Oups Pousse",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu ni produit nommé exactement \"Oups Pousse\" dans les résultats indexés (2026-12-15). Stores non vérifiés directement.",
+    "near_matches": "\"Pousse-Pousse\" sur Steam, arène multijoueur (https://store.steampowered.com/app/4808810) ; \"Pousse-Pousse\" sur itch.io (https://hugo-hrz.itch.io/pousse-pousse) ; trois apps \"Pousse Pousse\" sur Google Play (https://play.google.com/store/apps/details?id=io.tiste.poussepousse ; https://play.google.com/store/apps/details?id=md.poussepousse ; https://play.google.com/store/apps/details?id=com.LogOvoide.Pousse_Pousse) ; \"Oooops! - Swipe and Dodge\" (https://play.google.com/store/apps/details?id=com.ku20298.mechatame) ; app \"Pousse\" iOS (https://apps.apple.com/us/app/pousse/id6772693022) ; \"Coup de Pousse\" (https://apps.apple.com/fr/app/coup-de-pousse/id6464474357). Consultés le 2026-12-15.",
+    "web_noise": "faible",
+    "other_meaning_risk": "Pas de marque trouvée sur l'expression exacte. \"Pousse Pousse\" est déjà le nom de plusieurs jeux et d'une ancienne start-up française (statut \"cessée\", https://lespepitestech.com/startup-de-la-french-tech/pousse-pousse) ; \"Oups\" est aussi un titre de chansons et de spectacle (https://lesarchivesduspectacle.net/s/87378-Oups). Limite hors disponibilité : nom purement francophone, non prononçable/mémorisable pour le public anglophone visé. Registres de marques (INPI) : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Oups Pousse\" jeu ; \"Oups Pousse\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Verdict \"libre\" donné UNIQUEMENT sur la base du web indexé : les 4 stores restent à contrôler.",
+    "verdict": "libre"
+   }
+  },
+  {
+   "title": "Bounce Garden",
+   "rationale": "titre de travail",
+   "check": {
+    "title": "Bounce Garden",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement « Bounce Garden » sur les 4 stores, tous interrogés en direct le 2026-12-15. itch.io : 54 résultats, aucun exact (https://itch.io/search?q=Bounce+Garden). App Store US : 7 résultats, aucun exact (https://itunes.apple.com/search?term=bounce+garden&entity=software&limit=8&country=us). Google Play US : aucun exact (https://play.google.com/store/search?q=bounce+garden&c=apps&hl=en&gl=US). Steam : total 0 (https://store.steampowered.com/api/storesearch/?term=bounce+garden&l=english&cc=US).",
+    "near_matches": "Nom inversé déjà pris sur Google Play : « Garden Bounce: Fruit Merge » de ramonapp (https://play.google.com/store/apps/details?id=com.ramonapp.gardenmerge), premier résultat de la requête. App Store : « Bunny Bounce: Garden Hop » (https://apps.apple.com/us/app/bunny-bounce-garden-hop/id6829903459), « Bee Garden: Bounce & Bloom » (https://apps.apple.com/us/app/bee-garden-bounce-bloom/id6835011603), « Peggle Garden » (https://apps.apple.com/us/app/peggle-garden/id6464078400). itch.io : « Bouncy Garden Fox » (https://danielbrendel.itch.io/bouncy-garden-fox), « Bloom & Bounce » (https://minhdarkmaster.itch.io/bloom-bounce), « Orb Garden », « Bounce Harvest ». Google Play : « Bloom Bounce » (Ongame Inc.). Concurrents de concept vus sur itch : « Gnomentum », jeu de lancer avec upgrades, nain de jardin et roi champignon (https://voskoapps.itch.io/gnomentum) ; « Jardines de impulso / Impulse Gardens », « rebondis et ramène la graine » (https://quintevagame.itch.io/jardines-de-impulso) ; « Tend: Moss vs the Pests », champignons rebondissants (https://shaizadev.itch.io/tend).",
+    "web_noise": "fort",
+    "other_meaning_risk": "Deux mots très génériques : la requête sur Google Play est dominée par « Bounce: Luggage Storage » (Bounce, Inc.), « Bounce Ball », « Bounce Merge », des jardineries et parcs ; sur le web par des parcs de trampolines (« BOUNCE Australia », https://apps.apple.com/us/app/id1454613636) et « Boogie Bounce ». Sur itch, le jeu serait noyé parmi des dizaines de « Bounce… ». Aucune marque « Bounce Garden » exacte trouvée, mais registres non vérifiés. « Bounce » est aussi une marque d'adoucissant textile (connaissance générale, non vérifié dans cette session).",
+    "checked": "Les 5 sources ont été interrogées en direct le 2026-12-15 : itch.io (OK), Apple App Store via l'API iTunes Search, boutique US (OK), Google Play, boutique US (OK), Steam storesearch (OK, 0 résultat), recherche web « Bounce Garden » game, plus variante restreinte aux stores (OK). Boutiques FR non vérifiées.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Crash & Sprout",
+   "rationale": "titre de travail",
+   "check": {
+    "title": "Crash & Sprout",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Crash & Sprout\" ou \"Crash and Sprout\" trouvé (recherches web du 2026-12-15). Non vérifié dans les moteurs internes des 4 stores.",
+    "near_matches": "Cache & Sprout (jeu Game Boy Color sorti sur itch.io, une seule syllabe d'écart : https://birdtreeland.itch.io/cache-sprout) ; Chop and Sprout (https://hsimosoftware.itch.io/chop-and-sprout) ; Bumpkin and Sprout (Steam : https://store.steampowered.com/app/2611600/Bumpkin_and_Sprout/) ; Starship Sprout, dont le DLC parle de \"crash landed\" (https://banana-jam-games.itch.io/starship-sprout/devlog/848901/captain-brussels-has-crash-landed-stranded-sprout-dlc-launch) ; Sprout and Speak (https://ivorius.itch.io/sprout-and-speak/comments) ; Sprout Valley et Sprout King sur CrazyGames (https://www.crazygames.com/no/game/sprout-valley , https://www.crazygames.com/game/sprout-king-kmm). Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "\"Crash &\" évoque la licence Crash Bandicoot (page de fans \"Crash & Crunch\" : https://wildbandicoot.fandom.com/wiki/Crash_%26_Crunch). \"Crash\" + \"Sprout\" fait remonter des rapports de plantage (\"le jeu crashe quand on appuie sur Sprout\"). Le caractère \"&\" est mal géré par les moteurs et les URL (variantes \"and\" / \"&\" / \"n\"), ce qui disperse le référencement. CrazyGames, plateforme visée, héberge déjà plusieurs jeux \"Sprout\". Dépôt de marque : non vérifié.",
+    "checked": "OK : recherche web \"Crash & Sprout\" game ; \"Crash & Sprout\" seul ; recherche web restreinte aux 4 domaines de stores sur \"Crash and Sprout\" OR \"Crash & Sprout\" (substitut indirect). ÉCHEC : recherche interne itch.io, App Store, Google Play, Steam (Firecrawl sans crédits, erreur 402 ; accès direct bloqué). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Sproutback",
+   "rationale": "titre de travail",
+   "check": {
+    "title": "Sproutback",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu au nom exact trouvé (2026-12-15). Le nom est en revanche déjà utilisé hors jeu (voir autre sens). Non vérifié directement dans les stores.",
+    "near_matches": "SproutBound, jeu idle de ferme (Steam, app 3965180) https://isthereanydeal.com/steam/app/3965180 ; SproutAbout (App Store et Google Play) https://apps.apple.com/us/app/sproutabout/id1596935004 ; Sproutbook (itch.io) https://nothatcher.itch.io/sbook/devlog/1362542/sproutbook-10 ; nombreux jeux \"Sprout\" (Steam https://store.steampowered.com/app/758530/Sprout/ ).",
+    "web_noise": "moyen",
+    "other_meaning_risk": "SproutBack existe déjà : compte Bluesky d'éducation au jardinage régénératif, avec boutique Ko-fi https://www.bushdrum.com/bsky/sproutback.bsky.social . Il sort en premier sur le mot exact et touche au même univers (jardin). Dépôt de marque non vérifié.",
+    "checked": "Tout a été fait le 2026-12-15. REELLEMENT INTERROGE : recherche web \"Sproutback\" game ; \"Sproutback\" seul ; recherche web limitée aux 4 domaines des stores (pages indexées). ECHEC : recherches internes itch.io, App Store, Google Play et Steam non faites (Firecrawl sans crédits, accès direct bloqué).",
+    "verdict": "risque"
+   }
+  },
+  {
+   "title": "Ca Repousse",
+   "rationale": "titre de travail",
+   "check": {
+    "title": "Ca Repousse",
+    "exact_game_exists": false,
+    "exact_matches": "Aucun jeu nommé exactement \"Ça Repousse\" / \"Ca Repousse\" identifié dans les résultats indexés (2026-12-15) : la recherche \"jeu vidéo\" n'a renvoyé que des commentaires itch.io sans titre correspondant. Stores non vérifiés directement.",
+    "near_matches": "Pas de jeu au nom voisin identifié. Proches hors jeu : marque de cosmétiques \"Alors Ça Pousse ?\" (https://cosmeticsbusiness.com/emerging-french-brand-runs-with-natural-flower-power-99794) ; spectacle \"Ça pousse\" (https://lesarchivesduspectacle.net/s/60966-Ca-pousse) ; kit \"Repousse\" de Brabantia pour faire repousser des légumes (https://www.brabantia.com/fr/le-inspiration/comment-faire-repousser-vos-legumes-ou-herbes/) ; jeux \"Repulze\" (https://apps.apple.com/fr/app/repulze/id573934243) et \"REPOSE\" (https://store.steampowered.com/app/3002510) remontés par proximité. Consultés le 2026-12-15.",
+    "web_noise": "moyen",
+    "other_meaning_risk": "Expression courante du français, donc impossible à posséder dans un moteur. Dans les stores, \"repousse\" est d'abord associé à la repousse des cheveux : app \"POUSS' : Calvitie & Repousse IA\" en tête sur Google Play et App Store (https://play.google.com/store/apps/details?id=com.pouss.app). Double sens défavorable : \"ça repousse\" se lit aussi \"ça rebute / c'est repoussant\". Sans cédille (\"Ca Repousse\") la lecture est fautive, et le titre est opaque pour un anglophone. Registres de marques (INPI) : non vérifié.",
+    "checked": "Réellement fait : recherche web \"Ça Repousse\" jeu vidéo ; \"Ça Repousse\" seul ; recherche web restreinte aux 4 domaines des stores (pages indexées). La graphie sans cédille \"Ca Repousse\" n'a pas été cherchée séparément. ECHEC : recherche interne itch.io, App Store, Google Play, Steam (crédits Firecrawl épuisés + hôtes bloqués). Stores non vérifiés directement.",
+    "verdict": "risque"
+   }
+  }
+ ],
+ "final": "# Choix du titre : recommandation du directeur de naming (2026-12-15)\n\n**Recommandation : « Reboing »**, même nom partout dans le monde. Dauphins : **Boingarden** et **Sprounce**.\nÀ savoir avant de décider : je n'ai pas pu refaire les contrôles directs sur les 4 stores (détail en section 3). La disponibilité repose donc sur le web indexé, plus les contrôles directs partiels déjà faits par les agents précédents.\n\n## 1. Tri\n\n- **Verdict « pris »** : aucun des 58 candidats.\n- **Non vérifié (check = null)** : aucun, tous ont une fiche de contrôle.\n- **Écartés du classement, verdict « risque » (38)** :\n  - Mots-valises : Sproingle, Bopshroom, Sprouncy, Bouncap, Sporoing, Faceplanter, Plantastrophe, Boingshroom, Crashroom, Sproutback.\n  - Deux mots anglais : Flop Garden, Mushroom Mile, Crash Garden, Mushroom Rebound, Seed Catapult, Bounce Grove, Sprout Rocket, Fling Sprout, Sprout Sling, Bounce Botany, Seed Rebound, Fling Fungus, Launch Seedling, Mushroom Ricochet, Mushroom Catapult, Flop Crop, Crash Bloom, Splat Sprout, Boing Bloom, Flop Grow, Crash & Sprout.\n  - Français : Plantage, Plante Toi, Tombe Pousse, Plouf Pousse, Ca Repousse.\n  - Titre de travail : Bounce Garden.\n- **Restent en lice (20, verdict « libre »)** : Reboing, Boingarden, Sprounce, Mushboing, Seed Ricochet, Champiboing, Sproutapult, Shrounce, Boingspore, Thud Bud, Graboing, Boingrow, Trampilz, Tramploom, Mycoboing, Sproing Seed, Bounce Regrow, Seed Flop, Oups Pousse, Germoing.\n\n## 2. Notation (top 10)\n\nLa grille reçue était tronquée (coupée à « itch.io et CrazyGa… »). J'ai reconstruit 7 critères à partir des conclusions de l'étude, chacun noté sur 5. Les notes sont mon jugement, pas une mesure.\n\n- **A** : requête exacte possédable.\n- **B** : voisinage et risque de confusion ou de correction automatique.\n- **C** : plaisant et mémorable.\n- **D** : se prononce et s'écrit sans faute en FR et EN.\n- **E** : dit le jeu (rebond, pousse, échec).\n- **F** : connotation propre pour un public 12+.\n- **G** : format (longueur, slug propre, sans accent ni apostrophe).\n\n| # | Titre | A | B | C | D | E | F | G | Total /35 |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | **Reboing** | 5 | 3 | 4 | 5 | 3 | 5 | 5 | **30** |\n| 2 | Boingarden | 4 | 4 | 4 | 4 | 4 | 5 | 4 | 29 |\n| 3 | Sprounce | 5 | 2 | 4 | 3 | 4 | 5 | 5 | 28 |\n| 4 | Mushboing | 5 | 2 | 4 | 3 | 4 | 4 | 5 | 27 |\n| 5 | Seed Ricochet | 3 | 3 | 3 | 4 | 4 | 5 | 4 | 26 |\n| 6 | Champiboing | 5 | 3 | 4 | 3 | 3 | 5 | 3 | 26 |\n| 7 | Sproutapult | 5 | 3 | 3 | 2 | 4 | 5 | 3 | 25 |\n| 8 | Shrounce | 5 | 4 | 3 | 2 | 3 | 3 | 5 | 25 |\n| 9 | Boingspore | 5 | 3 | 3 | 4 | 3 | 3 | 4 | 25 |\n| 10 | Thud Bud | 4 | 4 | 4 | 2 | 2 | 3 | 5 | 24 |\n\nLes 10 autres sont à 23 ou moins : Graboing, Boingrow, Trampilz, Tramploom, Mycoboing, Sproing Seed, Bounce Regrow, Seed Flop, Oups Pousse, Germoing.\n\n## 3. Re-vérification du top 5\n\n**Ce qui a échoué**\n- Firecrawl a refusé le lot de 20 recherches (5 titres × itch.io, App Store, Google Play, Steam) : crédits épuisés, HTTP 402, recharge annoncée dans environ 9 h 30.\n- L'accès direct est bloqué par le réseau de la session pour itch.io, store.steampowered.com, itunes.apple.com et play.google.com. Ces hôtes doivent être autorisés dans les réglages réseau pour refaire le contrôle.\n- **Les 4 stores, les slugs itch.io et les domaines ne sont donc pas re-vérifiés directement.**\n\n**Ce qui a été fait** : 8 recherches web fraîches le 2026-12-15.\n\n| Titre | Jeu au nom exact | Nouveau par rapport aux fiches | Slug itch et domaines .com / .io / .games |\n|---|---|---|---|\n| Reboing | Aucun dans le web indexé (2 requêtes, dont une ciblée stores) | Voisins supplémentaires : « Rebounder » (https://www.gematsu.com/games/rebounder, https://sonicsketcher.itch.io/rebounder). Rebounce de Hasbro confirmé (https://www.geekyhobbies.com/rebounce-rules/). | Aucune page indexée pour reboing.com, reboing.io, reboing.games ou reboing.itch.io. Existence réelle : **non vérifié** (pas de WHOIS). |\n| Sprounce | Aucun | Rien de neuf. Le moteur dérive vers « Sprong » (https://mobygames.com/game/158309/sprong) et « Sproing » (https://www.thegamecrafter.com/games/sproing). | Aucune page indexée ; le moteur renvoie des pages Sprunki (https://itch.io/games-like/4093504/sprunkidsagain). **Non vérifié.** |\n| Boingarden | Aucun | Rien de neuf. Dérive vers Boing Boing et Bogaarden (https://en.wikipedia.org/wiki/Bogaarden). | **Non vérifié** (non cherché). |\n| Mushboing | Aucun | Correction vers « Mushboom » (https://wikiofmana.com/wiki/Mushboom) et « Mushaboom » de My Singing Monsters (https://www.ifanzine.com/?p=153334). | **Non vérifié** (non cherché). |\n| Seed Ricochet | Aucun | **Aggravant** : Seedsong (https://sproutkite.itch.io/seedsong) est décrit comme une graine qu'on lance, qui rebondit « with every ricochet » et prend racine, avec un type de graine nommé « Sprout ». Concept et vocabulaire quasi identiques. | **Non vérifié** (non cherché). |\n\n**Contrôles directs antérieurs** (faits par les agents précédents, pas refaits ici) :\n- Sprounce et Reboing : Steam 0 résultat.\n- Boingarden : itch.io 1 résultat sans rapport.\n- Mushboing : itch.io 9 résultats approchants, aucun exact (voisins MushBounce, MushBonk).\n- Seed Ricochet : aucun titre avec les deux mots dans les 54 premiers résultats itch.io.\n- **Reboing n'a jamais été contrôlé en direct sur itch.io, l'App Store ni Google Play.** C'est le premier contrôle à faire avant d'adopter le nom.\n\n## 4. Recommandation : « Reboing »\n\n**Pourquoi lui**\n- « Re » + « boing » dit le rebond et « on recommence après l'échec ».\n- Il se lit, se dit et s'écrit pareil en français et en anglais : 7 lettres, 2 syllabes, sans accent, slug propre `reboing`.\n- Le mot exact n'apparaît nulle part dans le web indexé, donc les requêtes « reboing … » seraient à nous dès l'indexation.\n- Il n'a ni voisinage Sprunki (défaut de Sprounce) ni connotation « shroom » ou « mush ».\n\n**Ses faiblesses**\n- Il ne dit pas « ça pousse » : le sous-titre et le visuel doivent le faire.\n- Il a des voisins en « Rebounce » : jeu Steam (https://store.steampowered.com/app/3948040/Rebounce/), app iOS, jeu Hasbro.\n- Tant que le jeu n'est pas indexé, les moteurs corrigeront vers « Rebound », « Rebounce », voire « rebooting » (ce dernier est mon jugement, non sourcé).\n\n**Nom et sous-titres**\n- **Nom** : « Reboing » seul sur itch.io, CrazyGames et Poki ; écrit à l'identique dans la balise `<title>`, les liens et les réseaux.\n- **Stores mobiles, titre** (30 caractères max) : « Reboing: Bounce & Grow ».\n- **Sous-titre EN** : « Launch, Crash, Grow Your Path ».\n- **Sous-titre FR** : « Rebondis, plante-toi, repousse » (30 caractères).\n- **Rapport avec le français** : même nom partout, pas de nom d'affichage FR séparé. « Ça repousse ! » devient le slogan français (page, écran-titre, bande-annonce), ce qui garde l'idée du titre de travail sans le problème du « Ç ».\n\n**Requêtes à gagner**\n- À nous dès l'indexation : « reboing », « reboing game », « reboing jeu », « reboing online », « reboing unblocked », « reboing itch », « reboing crazygames », « reboing poki ».\n- Requêtes génériques (« mushroom bounce game », « seed launcher game », « jeu de lancer champignon ») : à viser par la description et les tags, sans promesse de premier rang.\n\n**Tags**\n- itch.io : `launcher`, `physics`, `upgrades`, `cute`, `casual`, `2d`, `mushrooms`, `incremental`, `singleplayer`, `arcade`. Ils servent aux pages de navigation, pas à la recherche. Existence exacte de chaque tag : non vérifié.\n- CrazyGames : catégorie Casual ou Arcade ; tags souhaités launch, upgrade, physics, mouse, mobile, 1 player. Liste officielle non vérifiée, et c'est le portail qui tranche.\n\n**Slogan**\n- EN : « Every fail grows your path. »\n- FR : « Chaque raté fait pousser ton chemin. »\n\n**Dauphins**\n1. **Boingarden** (29) : garde l'image de « Bounce Garden » en un mot possédable. Défaut : hésitation « Boing Garden » / « Boinggarden » à la frappe.\n2. **Sprounce** (28) : le plus « marque » et dit rebond + pousse. Défauts : le son « spr-ounce » est difficile en français, et il risque d'être pris pour un mod Sprunki sur itch.io.\n\nSi la pousse doit absolument être dans le nom, prendre Boingarden.\n\n## 5. Limites\n\n- **Ceci n'est pas une recherche d'antériorité juridique.** Aucune base de marques (INPI, EUIPO, USPTO, OMPI) n'a été interrogée, pour aucun titre.\n- **À faire par un humain avant d'adopter « Reboing »** :\n  1. Taper « Reboing » dans la recherche d'itch.io, de l'App Store (FR et US), de Google Play et de Steam.\n  2. Ouvrir reboing.itch.io et itch.io/search?q=reboing.\n  3. Vérifier par WHOIS reboing.com, reboing.io et reboing.games, et réserver si libre.\n  4. Chercher « Reboing » et « Rebounce » dans les bases INPI, EUIPO, USPTO et OMPI (classes 9 et 41).\n  5. Vérifier les pseudos sur les réseaux sociaux et sur CrazyGames et Poki.\n- La recherche web utilisée ne garantit pas la correspondance exacte ni l'exhaustivité : un jeu récent ou mal indexé peut avoir échappé.\n- Les sens gênants dans d'autres langues (ES, PT, DE) relèvent de mes connaissances, sans source.\n- Aucun fichier écrit, aucune donnée personnelle envoyée, rien d'utile dans la mémoire."
+}

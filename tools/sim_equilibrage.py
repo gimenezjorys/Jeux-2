@@ -45,8 +45,9 @@ P = dict(
     PMIN=0.30, AMIN=20.0, AMAX=70.0,
     VPLAF=30.0, VXMIN=5.0, VXMAX=10.0, VXVENT=13.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
+    BATT0=1,                         # battements en stock sans amélioration
     FJ=8.0, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
-    PARF_W=0.15, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
+    PARF_W=0.15, PARF_DW=1.0 / 60, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     RIC_E=0.6, RIC_VMIN=8.0, RIC_F=1.0,       # D4 : ricochet de Coque retravaillé
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
@@ -56,7 +57,7 @@ P = dict(
     X_PLANT_MIN=6.0,                 # D11 : abscisse de plantation minimale, comptée depuis le lance-pierre
     NEN_R=1.4, NEN_V=-3.0,           # nénuphar
     CAPN=60,                         # plafond de champignons par biome
-    LEN=[320.0, 400.0, 440.0, 360.0],
+    LEN=[320.0, 400.0, 440.0, 400.0],
     RELAIS=0.5,                      # D3 : relais à cette fraction de la longueur
     MB=[1, 2, 3, 4],
     PORTE=200,
@@ -88,7 +89,7 @@ P = dict(
 
 # Robots. Bruits tronqués à ±2,5 sigma. hors_vol / boutique : secondes (hypothèses).
 BOTS = dict(
-    moyen=dict(sig_ang=1.5, sig_pow=0.025, sig_flap=0.10, sig_tap=0.07, p_inatt=0.30, p_parf=0.5, K=0, reuse=0.6,
+    moyen=dict(sig_ang=1.5, sig_pow=0.025, sig_flap=0.10, sig_tap=0.07, p_inatt=0.30, p_parf=0.6, K=0, reuse=0.6,
                hors_vol=8.0, boutique=6.0, achat='naif', visee='libre', plante=True),
     bon=dict(sig_ang=0.7, sig_pow=0.012, sig_flap=0.05, sig_tap=0.035, p_inatt=0.08, p_parf=0.9, K=6, reuse=1.0,
              hors_vol=6.0, boutique=4.0, achat='glouton', visee='libre', plante=True),
@@ -97,6 +98,7 @@ BOTS['dernier_moment'] = dict(BOTS['bon'], p_inatt=1.0, p_parf=0.0)
 BOTS['tir_fixe'] = dict(BOTS['moyen'], visee='fixe')
 BOTS['sans_plantation'] = dict(BOTS['moyen'], plante=False)
 BOTS['moyen_glouton'] = dict(BOTS['moyen'], achat='glouton')
+BOTS['moyen_sans_achat'] = dict(BOTS['moyen'], achat='aucun')
 BOTS['debutant'] = dict(BOTS['moyen'], sig_ang=3.0, sig_pow=0.05, sig_flap=0.18, sig_tap=0.12, p_inatt=0.6, p_parf=0.3,
                         reuse=0.3, hors_vol=10.0, boutique=8.0)
 
@@ -122,8 +124,8 @@ BULLES = [(33.5, 7.0), (60.0, 6.5), (86.0, 6.5), (127.5, 8.0), (157.0, 7.5), (20
 MARES = [(27.0, 35.0), (47.0, 65.0), (90.0, 105.0), (122.5, 141.0), (165.5, 185.0), (217.5, 231.0),
          (247.0, 255.0), (265.5, 278.5), (301.0, 310.0), (325.0, 342.0), (371.5, 391.0)]   # (début, fin)
 # D8 : plus de zones de vent arrière que de face, aucune zone de face de plus de 30 m
-VENT = [(30.0, 70.0, 1), (90.0, 115.0, -1), (135.0, 175.0, 1), (200.0, 240.0, 1), (262.0, 290.0, -1),
-        (310.0, 350.0, 1), (375.0, 400.0, -1), (420.0, 460.0, 1)]        # (début, fin, +1 arrière / -1 face)
+VENT = [(30.0, 52.0, 1), (75.0, 93.0, -1), (112.0, 134.0, 1), (160.0, 182.0, 1), (205.0, 223.0, -1),
+        (245.0, 267.0, 1), (290.0, 312.0, 1), (335.0, 353.0, -1), (375.0, 397.0, 1)]   # (début, fin, +1 arrière / -1 face)
 PASSAGES = [(45.0, 70.0), (120.0, 142.0), (190.0, 212.0), (255.0, 278.0), (330.0, 352.0)]   # passages bas (début, fin)
 
 
@@ -288,7 +290,7 @@ def view(P, g, lv):
 def new_state(P, lv, x0, ang, pw):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
-    f0 = 1 + lv['battements']
+    f0 = P['BATT0'] + lv['battements']
     return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, lv['coque'], 0, 0, -1, 0.0, 0, 0,
             0, 0, x0, f0 + 1, 0, 0]
 
@@ -651,9 +653,9 @@ def obj_seuil(P, typ, st):
             return None
         return min(st['L'], 5.0 * math.ceil((max(st['dist'], 20.0) + 10.0) / 5.0))
     if typ == 'reb':
-        return max(2, st['reb'] + 1)
+        return max(3, int(round(0.75 * st['reb'])))
     if typ == 'parf':
-        return st['parf'] + 1
+        return max(1, int(round(0.75 * st['parf'])))
     if typ == 'nb':
         return st['nb'] + 3
     if typ == 'pal':
@@ -665,12 +667,13 @@ def obj_seuil(P, typ, st):
 
 
 def obj_tire(P, bi, st, active, ptr):
-    """Tire le prochain objectif applicable. Retourne ([type, seuil, âge], nouveau pointeur)."""
+    """Tire le prochain objectif applicable. Retourne ([type, seuil, âge], nouveau pointeur).
+    Un type remplacé pour blocage (st['exclus']) ne revient pas avant le biome suivant."""
     for k in range(len(ORDRE)):
         typ = ORDRE[(ptr + k) % len(ORDRE)]
         if typ == 'biome':
             typ = OBJ_BIOME[bi]
-        if any(a and a[0] == typ for a in active):
+        if typ in st['exclus'] or any(a and a[0] == typ for a in active):
             continue
         th = obj_seuil(P, typ, st)
         if th is not None:
@@ -707,7 +710,7 @@ def play(args):
         best = 0.0; mem = None; n = 0; earned = 0; t_b0 = tgame; stuck = False
         sans_rec = 0; serie = 0; serie_max = 0; t_relais = None
         st = dict(L=L, dist=0.0, reb=0, parf=0, nb=0, pal=0, bul=0, nen=0, vent=0, voute=0,
-                  nbul=len(B.bub), narr=B.narr, nlow=len(B.low))
+                  nbul=len(B.bub), narr=B.narr, nlow=len(B.low), exclus=set())
         active = [None, None, None]
         for j in range(3):
             active[j], optr = obj_tire(P, bi, st, active, optr)
@@ -793,11 +796,10 @@ def play(args):
                         a[2] += 1
                         if a[2] >= P['OBJ_BLOQUE']:            # D5 : bloqué 10 lancers -> remplacé
                             obj_bloq[a[0]] += 1
+                            if a[0] not in ('dist', 'nb'):     # ces deux-là restent toujours possibles
+                                st['exclus'].add(a[0])
                             active[j] = None
                             active[j], optr = obj_tire(P, bi, st, active, optr)
-                            if active[j] is None:              # rien d'autre à proposer : on reprend le même type
-                                th = obj_seuil(P, a[0], st)
-                                active[j] = [a[0], th, 0] if th is not None else None
             gain += og; obj_tot += og
             spores += gain; earned += gain
             if rec or door:
@@ -817,6 +819,9 @@ def play(args):
                 achats.append((tgame, k, bi)); tgame += bot['boutique']
                 if k == 'puissance':
                     aide_next = True          # D7 : un lancer aidé après chaque achat de Puissance
+                    if mem:                   # le robot retrouve son tir habituel (même vitesse, tirage plus court)
+                        v_new = P['V0'] + P['DV'] * lv[k]
+                        mem[1] = max(P['PMIN'], mem[1] * (v_new - P['DV']) / v_new)
             if door:
                 tgame += 10.0
                 break
@@ -1020,8 +1025,8 @@ def rapport(P, botname, res, detail=True):
                      b['sans_achat'][0], b['sans_achat'][1], b['sans_achat'][2]))
             print('            champignons %.0f (max %d) ; paliers 1/2/3/4 : %s %% ; relais atteint %.0f %% ; gain %.0f ; vol moyen %.1f s (médian %.1f, p5 %.1f, max %.0f) ; '
                   'niveaux %s ; chevauchements au niveau max sans la borne : %.1f par jardin ; sauts > 32 m : 1er arc %.1f %%, sans battement %.1f %%, 1 battement %.1f %%, 2 ou plus %.1f %%'
-                  % (b['champ'][0], b['champ'][1], ' / '.join('%.0f' % (100 * t) for t in b['tiers']), 100 * b['relais'], b['gain'],
-                     b['vol'][0], b['vol'][1], b['vol'][2], b['vol'][3], b['lv'], b['ov_sans']) + tuple(100 * v for v in b['longs']))
+                  % ((b['champ'][0], b['champ'][1], ' / '.join('%.0f' % (100 * t) for t in b['tiers']), 100 * b['relais'], b['gain'],
+                      b['vol'][0], b['vol'][1], b['vol'][2], b['vol'][3], b['lv'], b['ov_sans']) + tuple(100 * v for v in b['longs'])))
     s = a['sans_rp']; q = a['sans_achat']
     print('  temps sans record ni achat (min) : médiane %.2f, p90 %.2f, max %.1f ; pire intervalle d\'une partie : médiane %.1f, p90 %.1f' % s)
     print('  temps sans achat (min) : médiane %.2f, p90 %.2f, max %.1f ; pire intervalle d\'une partie : médiane %.1f, p90 %.1f ; %.1f achats par partie' % (q + (a['nachats'],)))
@@ -1142,6 +1147,7 @@ def main():
     ap.add_argument('--bref', action='store_true')
     ap.add_argument('--ligne', action='store_true', help='une ligne par robot (réglage)')
     ap.add_argument('--sans-valeur', action='store_true', help='ne pas mesurer la valeur de chaque amélioration')
+    ap.add_argument('--valeur', default=','.join(UPS), help='améliorations dont mesurer la valeur')
     a = ap.parse_args()
     Q = dict(P)
     for s in a.set:
@@ -1165,7 +1171,7 @@ def main():
     if not a.sans_valeur and 'moyen' in R:
         base, _ = temps_moyen(R['moyen'][:a.n2])
         items = {}
-        for k in UPS:
+        for k in a.valeur.split(','):
             if not Q['COUTS'][k]:
                 continue
             items[k] = temps_moyen(run(dict(Q, INTERDIT=k), 'moyen', a.n2, procs=a.procs))
