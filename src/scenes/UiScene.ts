@@ -4,7 +4,7 @@ import type { UpgradeId } from '../core/types';
 import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
 import { i18n, type StringKey, t } from '../i18n/i18n';
-import { PAL } from '../render/palette';
+import { mix, PAL } from '../render/palette';
 import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { loadoutOf, slingX } from '../sim/run';
@@ -34,6 +34,9 @@ interface TextSlot {
 const FONT = '"Baloo 2", Fredoka, "Trebuchet MS", system-ui, sans-serif';
 const INK = '#2b1b3a';
 const TEXT_POOL = 64;
+/** crème des cartes « en relief » (maquette M15) */
+const CREAM = 0xfff6e2;
+const CREAM_EDGE = 0xd8c9a8;
 const IMG_POOL = 16;
 
 interface ImgSlot {
@@ -294,8 +297,12 @@ export class UiScene extends Phaser.Scene {
     const cy = (r.y + r.h / 2) * d;
     const w = r.w * d * scale;
     const h = r.h * d * scale;
-    this.g.fillStyle(fill, alpha).fillRoundedRect(cx - w / 2, cy - h / 2, w, h, 14 * d);
-    this.g.lineStyle(3 * d, PAL.outline).strokeRoundedRect(cx - w / 2, cy - h / 2, w, h, 14 * d);
+    // style « en relief » de la boutique (M15) : le blanc devient crème
+    const face = fill === 0xffffff ? CREAM : fill;
+    if (alpha < 0.8) {
+      this.g.fillStyle(face, alpha).fillRoundedRect(cx - w / 2, cy - h / 2, w, h, 14 * d);
+      this.g.lineStyle(3 * d, PAL.outline, 0.7).strokeRoundedRect(cx - w / 2, cy - h / 2, w, h, 14 * d);
+    } else this.chunky(r, face, mix(face, PAL.outline, 0.22), scale, 16);
     if (focused)
       this.g
         .lineStyle(4 * d, PAL.tiers[3])
@@ -346,8 +353,7 @@ export class UiScene extends Phaser.Scene {
     const iw = T.w - 16 - edgeW;
     const gy = T.y + T.h * 0.72;
     const toX = (u: number) => (ix + u * iw) * d;
-    g.fillStyle(0xffffff, 0.75).fillRoundedRect(T.x * d, T.y * d, T.w * d, T.h * d, 10 * d);
-    g.lineStyle(2.5 * d, PAL.outline).strokeRoundedRect(T.x * d, T.y * d, T.w * d, T.h * d, 10 * d);
+    this.chunky(T, CREAM, CREAM_EDGE, 1, 12, false);
     g.lineStyle(2 * d, PAL.grass).lineBetween(toX(0), gy * d, toX(1), gy * d);
     for (let m = Math.ceil(x0 / 10) * 10; m <= x0 + span; m += 10) {
       if (m < 0 || m > r.biome.length) continue;
@@ -401,14 +407,17 @@ export class UiScene extends Phaser.Scene {
   // ---------- HUD ----------
   private drawSpores(): void {
     const S = this.L.spores;
+    const o = this.txt(i18n.formatInt(this.gs.run.spores), S.x + 38, S.y + S.h / 2, 24);
+    const w = Math.min(S.w + 8, 50 + (o ? o.width / this.d : 40));
+    this.chunky({ x: S.x - 4, y: S.y + 3, w, h: S.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
     this.spore(S.x + 16, S.y + S.h / 2, 28);
-    this.txt(i18n.formatInt(this.gs.run.spores), S.x + 36, S.y + S.h / 2, 24);
   }
 
   private drawFlightStats(): void {
     const F = this.L.flight;
     const d = this.d;
     const f = this.gs.flight;
+    this.chunky({ x: F.x - 10, y: F.y + 3, w: 200, h: F.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
     this.txt(`${Math.min(f.x, this.gs.run.biome.length).toFixed(1)} m`, F.x, F.y + F.h / 2, 26);
     I.bounces(this.g, (F.x + 140) * d, (F.y + F.h / 2) * d, 26 * d);
     this.txt(String(f.bounces), F.x + 160, F.y + F.h / 2, 24);
@@ -420,14 +429,11 @@ export class UiScene extends Phaser.Scene {
     const act = this.gs.run.objectives.active.filter((o) => !!o);
     const R0 = this.L.objectives[0];
     if (act.length && R0 && !this.L.portrait && this.gs.run.launches >= 2)
-      this.txt(t('hud.objectives'), R0.x + 2, R0.y - 8, 13, 0, 0.5, '#3a2c48');
+      this.txt(t('hud.objectives'), R0.x - 8, R0.y + R0.h / 2 - 3, 15, 1, 0.5, '#3a2c48');
     this.L.objectives.forEach((R, i) => {
       const o = act[i];
       if (!o) return;
-      this.g.fillStyle(0xffffff, 0.75).fillRoundedRect(R.x * d, (R.y + 2) * d, R.w * d, (R.h - 4) * d, 10 * d);
-      this.g
-        .lineStyle(2 * d, PAL.outline, 0.7)
-        .strokeRoundedRect(R.x * d, (R.y + 2) * d, R.w * d, (R.h - 4) * d, 10 * d);
+      this.chunky({ x: R.x, y: R.y + 2, w: R.w, h: R.h - 8 }, CREAM, CREAM_EDGE, 1, 12, false);
       const narrow = R.w < 80;
       I.objective(this.g, o.type, (R.x + (narrow ? 13 : 20)) * d, (R.y + R.h / 2) * d, (narrow ? 20 : 26) * d);
       const n = o.type === 'distance' ? `${o.target} m` : String(o.target);
@@ -483,7 +489,7 @@ export class UiScene extends Phaser.Scene {
     const r = this.gs.run;
     const canBuy = offeredUpgrades(r.levels).some((id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores);
     const pulse = canBuy ? 1 + 0.08 * Math.sin(time / 140) : 1;
-    this.button(L.shop, false, canBuy ? 0xfff3a0 : 0xffffff, 0.95, pulse);
+    this.button(L.shop, false, canBuy ? 0xffd84a : 0xffffff, 0.95, pulse);
     if (canBuy) {
       const a = 0.5 + 0.5 * Math.sin(time / 140);
       g.lineStyle(4 * d, PAL.gold, a).strokeRoundedRect(
@@ -498,7 +504,7 @@ export class UiScene extends Phaser.Scene {
     this.zone('shop', L.shop, () => this.openShop());
     // lancer du jour : visible et cadenassé dès le début (GDD 2, 8.2)
     const sh = time - this.dailyShakeAt < 300 ? Math.sin((time - this.dailyShakeAt) / 25) * 4 : 0;
-    this.button({ ...L.daily, x: L.daily.x + sh }, false, 0xeeeeee, 0.85);
+    this.button({ ...L.daily, x: L.daily.x + sh }, false, 0xe6dfd4, 0.85);
     I.daily(g, (L.daily.x + sh + L.daily.w / 2) * d, (L.daily.y + L.daily.h / 2 + 4) * d, 38 * d, true);
     this.zone('daily', L.daily, () => {
       this.dailyShakeAt = this.time.now;
@@ -516,8 +522,7 @@ export class UiScene extends Phaser.Scene {
     const age = time - this.gs.resultAt - 350;
     const k = Math.min(1, age / 200);
     const y = B.y - (1 - k) * 20;
-    g.fillStyle(0xffffff, 0.9 * k).fillRoundedRect(B.x * d, y * d, B.w * d, B.h * d, 18 * d);
-    g.lineStyle(3 * d, PAL.outline, k).strokeRoundedRect(B.x * d, y * d, B.w * d, B.h * d, 18 * d);
+    this.chunky({ x: B.x, y, w: B.w, h: B.h - 4 }, CREAM, CREAM_EDGE, 0.9 + 0.1 * k, 22, false);
     const row = y + 40;
     // colonnes : la distance (« 123.4 m ») est le nombre le plus large
     const c2 = B.w * 0.4;
@@ -597,8 +602,7 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     g.fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
     if (this.modal !== 'shop') {
-      g.fillStyle(0xfffaf0, 0.97).fillRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
-      g.lineStyle(4 * d, PAL.outline).strokeRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
+      this.chunky({ ...P, h: P.h - 4 }, CREAM, CREAM_EDGE, 1, 24, false);
     }
     if (this.modal === 'shop') this.drawShop(time);
     else if (this.modal === 'pause') this.drawPause(time);
@@ -961,7 +965,7 @@ export class UiScene extends Phaser.Scene {
     y += rowH;
     const rr = { x: P.x + P.w / 2 - 100, y: Math.min(y + 8, P.y + P.h - 60), w: 200, h: 52 };
     this.zone('resume', rr, () => this.closeModal());
-    this.button(rr, false, 0xd8f5c8, 1);
+    this.button(rr, false, 0x7fd36a, 1);
     I.play(g, (rr.x + 30) * d, (rr.y + rr.h / 2) * d, 28 * d);
     this.txt(t('ui.resume'), rr.x + 52, rr.y + rr.h / 2, 20);
   }
@@ -990,7 +994,7 @@ export class UiScene extends Phaser.Scene {
     }
     const rr = { x: cx - 60, y: Math.min(y + 4, P.y + P.h - 64), w: 120, h: 56 };
     this.zone('continue', rr, () => this.closeModal());
-    this.button(rr, false, 0xd8f5c8, 1, pulse);
+    this.button(rr, false, 0x7fd36a, 1, pulse);
     I.play(g, (rr.x + rr.w / 2) * d, (rr.y + rr.h / 2) * d, 34 * d);
   }
 }

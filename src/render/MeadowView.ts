@@ -65,6 +65,19 @@ export class MeadowView {
     const px = 1 / v.ppm;
     const w = v.right - v.left;
     g.fillStyle(PAL.soil).fillRect(v.left - 1, 0, w + 2, -v.bottom + 2);
+    // terre en couches : bande plus foncée en profondeur, cailloux clairs (positions fixes)
+    g.fillStyle(PAL.soilDark, 0.55).fillRect(v.left - 1, 60 * px, w + 2, Math.max(0, -v.bottom + 2 - 60 * px));
+    const j0 = Math.floor(v.left / 1.7) - 1;
+    for (let j = j0; j <= Math.ceil(v.right / 1.7) + 1; j++) {
+      const q = hash01(j * 13 + 5);
+      if (q > 0.55) continue;
+      const cx = j * 1.7 + hash01(j * 17) * 1.7;
+      const cy = (26 + 70 * hash01(j * 19)) * px;
+      if (cy > -v.bottom) continue;
+      const rr = (3 + 4 * q) * px;
+      g.fillStyle(PAL.soilLight).fillEllipse(cx, cy, rr * 2.4, rr * 1.6);
+      g.lineStyle(2 * px, PAL.outline, 0.6).strokeEllipse(cx, cy, rr * 2.4, rr * 1.6);
+    }
     // repères tous les 10 m, discrets dans la terre
     const k0 = Math.max(0, Math.ceil(v.left / 10));
     for (let k = k0; k * 10 <= Math.min(v.right, length); k++) {

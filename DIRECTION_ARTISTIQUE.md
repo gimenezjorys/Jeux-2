@@ -48,3 +48,11 @@ Paliers de champignon : #ff4d4d, #ff9a2e, #ffd23f, #ff5fa2 (4 paliers).
 - Boutiques mobiles (plus tard) : « Boingarden: Bounce & Grow ».
 - Point de vigilance : hésitation de frappe « Boing Garden » → écrire le nom à l'identique partout (balise title, page, vignette) et citer la variante en deux mots dans la description.
 - Disponibilité : aucun jeu de ce nom dans le web indexé ; itch.io contrôlé en direct (1 résultat sans rapport) ; contrôle manuel des boutiques par l'utilisateur le 15/12/2026 : rien signalé (M10). Marques déposées : non contrôlées.
+
+## 7. Atelier graphique multi-IA (décidé le 15/12/2026)
+But : tout le jeu au niveau de la boutique (maquette M15, icônes M16).
+- **Une seule source d'images finales : ChatGPT (image)**, toujours dans la même conversation que M16, avec la planche M16 jointe comme référence. Une seule IA = un seul style ; licence déjà vérifiée (ASSETS.md). Les autres IA (Gemini, Grok…) servent aux critiques à froid et aux études, pas aux images finales, sauf vérification de licence au cas par cas.
+- **Planches, pas d'images isolées** : grille de 3×2 ou 3×3, fond transparent (sinon uni magenta #FF00FF), un objet par case, marges, sans texte ni ombre au sol. Je découpe (tools/decoupe_icones.py), je refais le contour, je garde le dessin par code en repli.
+- **Ce que le code garde** : tout ce qui bouge ou se lit en jeu (taille des chapeaux = collision, pois de palier, trajectoire, marqueur, jauges, textes). Les images habillent ; elles ne changent jamais la physique.
+- **Banques libres** : seulement sur besoin précis (sons, particules), licence CC0 ou équivalent vérifiée avant usage. Police : Baloo 2 (OFL, npm @fontsource).
+- **Boucle** : je rédige la mission → l'utilisateur génère et me renvoie l'image → je découpe, intègre, capture à 355×770 et 1280×720 → critique à froid par une autre IA si le doute persiste.

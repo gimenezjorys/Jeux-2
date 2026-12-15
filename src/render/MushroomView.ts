@@ -168,6 +168,10 @@ export class MushroomViews {
     g.fillStyle(fill);
     capPath();
     g.fillPath();
+    // relief (maquette M15) : ombre en bas du chapeau, reflet brillant en haut à gauche
+    g.fillStyle(mix(fill, PAL.outline, 0.16)).fillEllipse(m.x, -H - capH * 0.08, R * 1.9, capH * 0.32);
+    g.fillStyle(0xffffff, 0.42).fillEllipse(m.x - R * 0.38, -H - capH * 0.66, R * 0.52, capH * 0.24);
+    g.fillStyle(0xffffff, 0.55).fillCircle(m.x - R * 0.62, -H - capH * 0.4, Math.max(R * 0.07, 1.5 * px));
     // dessous du chapeau
     g.fillStyle(mix(fill, PAL.outline, 0.22)).fillRect(m.x - R * 0.92, -H - 3 * px, R * 1.84, 3 * px);
     if (targeted) {
