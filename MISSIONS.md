@@ -14,3 +14,12 @@ Statuts : préparée · envoyée · reçue · intégrée · abandonnée. Répons
 | M08 | Gemini (mode normal) | Comité de lecture, même prompt | 2 | intégrée (14/12/2026) — sans recherche web, fiabilité moyenne ; classement C, H, A, B, D, F, E, G |
 | M09 | DeepSeek (DeepThink + recherche) | Comité de lecture, même prompt | 2 | intégrée (14/12/2026) — 3 antériorités vérifiées (Switch Off the World, Sandcastle, Marble Switchyard) ; classement A, C, E, D, H, G, F, B |
 | M10 | Aucune IA (l'utilisateur, à la main) | Contrôle direct du nom « Boingarden » sur Google Play, App Store, Steam, itch.io | 3 | intégrée (15/12/2026) — l'utilisateur rapporte « tout bon » : aucun homonyme signalé (détail par site non fourni) |
+
+## Lot 3 — 15/12/2026 (élargir la perspective)
+| Mission | IA | Statut |
+|---|---|---|
+| M11 Étude boutique d'améliorations | ChatGPT (Deep Research) | envoyée |
+| M12 Même étude, triangulation | Gemini (Deep Research) | envoyée |
+| M13 Critique à froid de 8 captures | Gemini (ou ChatGPT) avec images | envoyée |
+| M14 Rétention et méta des jeux web à lancers | Grok (DeepSearch) | envoyée |
+| M15 Maquette visuelle de la boutique (maquette seulement, jamais dans le jeu) | ChatGPT (image) | envoyée |
