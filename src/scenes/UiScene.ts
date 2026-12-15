@@ -682,14 +682,14 @@ export class UiScene extends Phaser.Scene {
         B.w - bw - 40,
       );
       if (daily.left <= 0) return;
-    } else {
+    } else if (res.completed.length) {
       const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
       res.completed.slice(0, fitN).forEach((c, i) => {
         const x = B.x + 24 + i * 96;
         this.objIcon(c.type, x, row2, 22);
         this.txt(`+${c.reward}`, x + 16, row2, 24);
       });
-    }
+    } else if (!res.door) this.drawNearMiss(B.x + 20, row2, B.w - bw - 44, res.x, res.record);
     // relancer : vrai bouton (critique M13) ; toucher le bandeau relance aussi
     const p = 1 + 0.03 * Math.sin(time / 180);
     const rb = { x: B.x + B.w - bw - 12, y: row2 - 22, w: bw, h: 44 };
@@ -700,6 +700,32 @@ export class UiScene extends Phaser.Scene {
     if (this.gs.run.launches >= 2) {
       const ro = this.txt(t('shop.relaunch'), rb.x + 34, rb.y + rb.h / 2, 18);
       this.fit(ro, rb.w - 40);
+    }
+  }
+
+  /**
+   * « Presque » (audit rétention n°1, gradient d'objectif) : écart réel au record et barre du biome
+   * avec relais, record, ce lancer et porte. Rien d'inventé : seulement les distances vraies. Chiffres seulement.
+   */
+  private drawNearMiss(x: number, y: number, w: number, xLaunch: number, record: boolean): void {
+    const r = this.gs.run;
+    const L = r.biome.length;
+    const g = this.g;
+    const d = this.d;
+    const by = y + 10;
+    const u = (m: number) => x + (Math.max(0, Math.min(L, m)) / L) * w;
+    g.lineStyle(6 * d, 0xe8dcc8).lineBetween(x * d, by * d, (x + w) * d, by * d);
+    g.lineStyle(6 * d, PAL.grass).lineBetween(x * d, by * d, u(xLaunch) * d, by * d);
+    if (Number.isFinite(r.biome.relayX)) I.sling(g, u(r.biome.relayX) * d, (by - 1) * d, 12 * d, r.relayLit);
+    I.door(g, (x + w) * d, (by - 2) * d, 14 * d, r.doorReached);
+    g.fillStyle(PAL.seed).fillCircle(u(xLaunch) * d, by * d, 5 * d);
+    g.lineStyle(2 * d, PAL.outline).strokeCircle(u(xLaunch) * d, by * d, 5 * d);
+    if (record) return;
+    I.flag(g, (u(r.best) + 4) * d, (by - 8) * d, 14 * d, PAL.gold);
+    const gap = r.best - xLaunch;
+    if (gap > 0.05) {
+      this.ic('flag', x + 8, y - 12, 20, () => I.flag(g, (x + 8) * d, (y - 12) * d, 18 * d, PAL.gold));
+      this.txt(`−${gap.toFixed(1)} m`, x + 22, y - 12, 18, 0, 0.5, '#7a4a20');
     }
   }
 
