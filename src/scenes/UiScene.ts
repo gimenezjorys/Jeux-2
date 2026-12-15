@@ -26,6 +26,7 @@ interface TextSlot {
   o: Phaser.GameObjects.Text;
   size: number;
   color: string;
+  stroke: number;
   used: boolean;
 }
 
@@ -76,7 +77,7 @@ export class UiScene extends Phaser.Scene {
       const o = this.add
         .text(0, 0, '', { fontFamily: FONT, fontSize: '16px', color: INK, fontStyle: 'bold' })
         .setVisible(false);
-      this.texts.push({ o, size: 16, color: INK, used: false });
+      this.texts.push({ o, size: 16, color: INK, stroke: 0, used: false });
     }
     const IE = Phaser.Input.Events;
     this.input.on(IE.POINTER_DOWN, (p: Phaser.Input.Pointer) => this.onDown(p));
@@ -190,6 +191,7 @@ export class UiScene extends Phaser.Scene {
     ox = 0,
     oy = 0.5,
     color = INK,
+    stroke = 0,
   ): Phaser.GameObjects.Text | null {
     const slot = this.texts.find((k) => !k.used);
     if (!slot) return null;
@@ -203,6 +205,10 @@ export class UiScene extends Phaser.Scene {
     if (slot.color !== color) {
       o.setColor(color);
       slot.color = color;
+    }
+    if (slot.stroke !== stroke) {
+      o.setStroke(INK, stroke * this.d);
+      slot.stroke = stroke;
     }
     o.setText(s)
       .setScale(1)
@@ -257,16 +263,27 @@ export class UiScene extends Phaser.Scene {
   }
 
   /** Bouton « en relief » (maquette M15) : tranche plus foncée dessous, face, contour épais. */
-  private chunky(r: Rect, face: number, edge: number, scale = 1): void {
+  private chunky(r: Rect, face: number, edge: number, scale = 1, rad = 14, gloss = true): void {
     const d = this.d;
     const w = r.w * scale;
     const h = r.h * scale;
     const x = (r.x + (r.w - w) / 2) * d;
     const y = (r.y + (r.h - h) / 2) * d;
     const g = this.g;
-    g.fillStyle(edge, 1).fillRoundedRect(x, y + 4 * d, w * d, h * d, 14 * d);
-    g.fillStyle(face, 1).fillRoundedRect(x, y, w * d, (h - 2) * d, 14 * d);
-    g.lineStyle(3 * d, PAL.outline).strokeRoundedRect(x, y, w * d, (h + 4) * d, 14 * d);
+    const R = Math.min(rad, h / 2 - 1) * d;
+    // ombre portée douce, tranche, face, reflet, contour épais
+    g.fillStyle(0x000000, 0.18).fillRoundedRect(x + 2 * d, y + 8 * d, w * d, h * d, R);
+    g.fillStyle(edge, 1).fillRoundedRect(x, y + 4 * d, w * d, h * d, R);
+    g.fillStyle(face, 1).fillRoundedRect(x, y, w * d, (h - 2) * d, R);
+    if (gloss)
+      g.fillStyle(0xffffff, 0.32).fillRoundedRect(
+        x + 6 * d,
+        y + 4 * d,
+        (w - 12) * d,
+        Math.max(4, h * 0.34) * d,
+        Math.max(2, R - 6 * d),
+      );
+    g.lineStyle(3.5 * d, PAL.outline).strokeRoundedRect(x, y, w * d, (h + 4) * d, R);
   }
 
   // ---------- mini-piste ----------
@@ -362,6 +379,9 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     // un emplacement vide (objectif retiré, remplacé au lancer suivant) ne laisse pas de trou
     const act = this.gs.run.objectives.active.filter((o) => !!o);
+    const R0 = this.L.objectives[0];
+    if (act.length && R0 && !this.L.portrait && this.gs.run.launches >= 2)
+      this.txt(t('hud.objectives'), R0.x + 2, R0.y - 8, 13, 0, 0.5, '#3a2c48');
     this.L.objectives.forEach((R, i) => {
       const o = act[i];
       if (!o) return;
@@ -371,8 +391,9 @@ export class UiScene extends Phaser.Scene {
         .strokeRoundedRect(R.x * d, (R.y + 2) * d, R.w * d, (R.h - 4) * d, 10 * d);
       const narrow = R.w < 80;
       I.objective(this.g, o.type, (R.x + (narrow ? 13 : 20)) * d, (R.y + R.h / 2) * d, (narrow ? 20 : 26) * d);
-      const n = o.type === 'distance' ? `${o.target}` : String(o.target);
-      this.txt(n, R.x + (narrow ? 24 : 38), R.y + R.h / 2, 24);
+      const n = o.type === 'distance' ? `${o.target} m` : String(o.target);
+      const no = this.txt(n, R.x + (narrow ? 24 : 38), R.y + R.h / 2, 24);
+      this.fit(no, R.w - (narrow ? 28 : 42));
     });
   }
 
@@ -463,7 +484,7 @@ export class UiScene extends Phaser.Scene {
     const c2 = B.w * 0.4;
     const c3 = B.w * 0.68;
     I.flag(g, (B.x + 22) * d, row * d, 26 * d, res.record ? PAL.gold : PAL.tiers[0]);
-    this.txt(`${res.x.toFixed(1)} m`, B.x + 38, row, 24);
+    this.fit(this.txt(`${res.x.toFixed(1)} m`, B.x + 38, row, 24), c2 - 46);
     if (res.record) I.star(g, (B.x + 14) * d, (row - 22) * d, 18 * d);
     I.bounces(g, (B.x + c2 + 16) * d, row * d, 26 * d);
     this.txt(String(this.gs.flight.bounces), B.x + c2 + 34, row, 24);
@@ -471,14 +492,22 @@ export class UiScene extends Phaser.Scene {
     this.txt(`+${i18n.formatInt(res.gain)}`, B.x + c3 + 30, row, 24);
     // objectifs remplis : icône + récompense
     const row2 = y + 84;
-    res.completed.forEach((c, i) => {
+    const bw = 124;
+    const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
+    res.completed.slice(0, fitN).forEach((c, i) => {
       const x = B.x + 24 + i * 96;
       I.objective(g, c.type, x * d, row2 * d, 22 * d);
       this.txt(`+${c.reward}`, x + 16, row2, 24);
     });
-    // relancer : petit triangle qui palpite
-    const p = 1 + 0.12 * Math.sin(time / 180);
-    I.play(g, (B.x + B.w - 28) * d, row2 * d, 30 * d * p);
+    // relancer : vrai bouton (critique M13) ; toucher le bandeau relance aussi
+    const p = 1 + 0.03 * Math.sin(time / 180);
+    const rb = { x: B.x + B.w - bw - 12, y: row2 - 22, w: bw, h: 44 };
+    this.chunky(rb, 0x7fd36a, 0x3f9a3a, p);
+    I.play(g, (rb.x + 20) * d, (rb.y + rb.h / 2) * d, 20 * d);
+    if (this.gs.run.launches >= 2) {
+      const ro = this.txt(t('shop.relaunch'), rb.x + 34, rb.y + rb.h / 2, 18);
+      this.fit(ro, rb.w - 40);
+    }
   }
 
   /** Main fantôme : « tirer en arrière puis lâcher » avant le premier lâcher. */
@@ -527,9 +556,11 @@ export class UiScene extends Phaser.Scene {
     const h = Math.min(LP.h, this.modal === 'door' ? 390 : LP.h);
     this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
-    g.fillStyle(PAL.outline, 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
-    g.fillStyle(0xfffaf0, 0.97).fillRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
-    g.lineStyle(4 * d, PAL.outline).strokeRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
+    g.fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35).fillRect(0, 0, this.scale.width, this.scale.height);
+    if (this.modal !== 'shop') {
+      g.fillStyle(0xfffaf0, 0.97).fillRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
+      g.lineStyle(4 * d, PAL.outline).strokeRoundedRect(P.x * d, P.y * d, P.w * d, P.h * d, 22 * d);
+    }
     if (this.modal === 'shop') this.drawShop(time);
     else if (this.modal === 'pause') this.drawPause(time);
     else if (this.modal === 'door') this.drawDoorPanel(time);
@@ -551,7 +582,17 @@ export class UiScene extends Phaser.Scene {
     this.zone('close', r, () => this.closeModal());
     this.g.fillStyle(0xf06a5a, 1).fillCircle((r.x + 24) * this.d, (r.y + 24) * this.d, 22 * this.d);
     this.g.lineStyle(3 * this.d, PAL.outline).strokeCircle((r.x + 24) * this.d, (r.y + 24) * this.d, 22 * this.d);
-    I.close(this.g, (r.x + 24) * this.d, (r.y + 24) * this.d, 24 * this.d);
+    const cx = (r.x + 24) * this.d;
+    const cy = (r.y + 24) * this.d;
+    const k = 7 * this.d;
+    this.g
+      .lineStyle(9 * this.d, PAL.outline)
+      .lineBetween(cx - k, cy - k, cx + k, cy + k)
+      .lineBetween(cx + k, cy - k, cx - k, cy + k);
+    this.g
+      .lineStyle(5 * this.d, 0xffffff)
+      .lineBetween(cx - k, cy - k, cx + k, cy + k)
+      .lineBetween(cx + k, cy - k, cx - k, cy + k);
   }
 
   /**
@@ -618,8 +659,11 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const { P, rows, launch } = this.shopGeom();
-    I.spore(g, (P.x + 30) * d, (P.y + 30) * d, 28 * d);
-    this.txt(i18n.formatInt(r.spores), P.x + 50, P.y + 30, 28);
+    const pill = { x: P.x + 12, y: P.y + 6, w: Math.min(200, P.w - 90), h: 44 };
+    this.chunky(pill, 0xfff6e2, 0xd8c9a8, 1, 22);
+    I.spore(g, (pill.x + 28) * d, (pill.y + 22) * d, 30 * d);
+    const so = this.txt(i18n.formatInt(r.spores), pill.x + 52, pill.y + 22, 28, 0, 0.5, INK);
+    this.fit(so, pill.w - 60);
     // tant que les Ailes ne sont pas achetées, seule leur ligne s'achète (GDD 6.2) ; les autres restent visibles
     const locked0 = r.levels.flaps === 0;
     for (const [i, id] of UPGRADE_ORDER.entries()) {
@@ -634,12 +678,14 @@ export class UiScene extends Phaser.Scene {
       const bump = this.cardFx?.ok && fx < 300 ? 1 + 0.04 * Math.sin((Math.PI * fx) / 300) : 1;
       const cr = { ...rr, x: rr.x + shake };
       if (!locked) this.zone(`card:${id}`, rr, () => this.selectCard(id));
-      this.button(cr, false, locked ? 0xece6dc : 0xfffaf0, 1, bump);
+      this.chunky(cr, locked ? 0xe6dfd4 : 0xfff6e2, locked ? 0xbdb3a4 : 0xd8c9a8, bump, 24, false);
       // zone 1 : icône
       const ix = cr.x + 34;
       const iy = cr.y + cr.h / 2;
-      g.fillStyle(locked ? 0xd8d2c8 : 0x9adf6a, 1).fillCircle(ix * d, iy * d, 28 * d);
-      g.lineStyle(3 * d, PAL.outline).strokeCircle(ix * d, iy * d, 28 * d);
+      g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
+      g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
+      g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);
+      g.lineStyle(3.5 * d, PAL.outline).strokeCircle(ix * d, iy * d, 28 * d);
       I.upgrade(g, id, ix * d, iy * d, 40 * d);
       if (locked) {
         g.fillStyle(0xece6dc, 0.55).fillCircle(ix * d, iy * d, 27 * d);
@@ -653,7 +699,7 @@ export class UiScene extends Phaser.Scene {
       const tw = b.x - 10 - tx;
       const ink = locked ? '#8a8078' : INK;
       const top = cr.y + cr.h * 0.22;
-      const nameO = this.txt(this.upName(id), tx, top, 19, 0, 0.5, ink);
+      const nameO = this.txt(this.upName(id), tx, top, 21, 0, 0.5, ink);
       const lvO = this.txt(t('shop.level', { a: lv, b: max }), tx + tw, top, 15, 1, 0.5, '#5a4a68');
       this.fit(nameO, tw - (lvO ? lvO.width / d : 40) - 6);
       // niveau : pastilles jaunes (≤ 8 niveaux) ou barre en segments (Chapeau large, 16)
@@ -663,10 +709,11 @@ export class UiScene extends Phaser.Scene {
         const on = k < lv;
         const col = on ? PAL.gold : 0xe8e1d6;
         if (max <= 8) {
-          const rad = Math.min(7, segW / 2 - 1.5);
+          const rad = Math.min(8.5, segW / 2 - 1.5);
           const cx = tx + k * segW + rad + 1;
           g.fillStyle(col, 1).fillCircle(cx * d, by * d, rad * d);
           g.lineStyle(2 * d, PAL.outline, on ? 1 : 0.35).strokeCircle(cx * d, by * d, rad * d);
+          if (on) g.fillStyle(0xffffff, 0.5).fillCircle((cx - rad * 0.3) * d, (by - rad * 0.3) * d, rad * 0.3 * d);
         } else {
           g.fillStyle(col, 1).fillRoundedRect(
             (tx + k * segW + 1) * d,
@@ -727,7 +774,16 @@ export class UiScene extends Phaser.Scene {
     // relancer : toujours là, même sans achat
     this.zone('launch', launch, () => this.closeModal());
     this.chunky(launch, 0x7fd36a, 0x3f9a3a);
-    const lo = this.txt(t('shop.relaunch'), launch.x + launch.w / 2, launch.y + launch.h / 2, 26, 0.5, 0.5);
+    const lo = this.txt(
+      t('shop.relaunch'),
+      launch.x + launch.w / 2,
+      launch.y + launch.h / 2,
+      30,
+      0.5,
+      0.5,
+      '#ffffff',
+      6,
+    );
     this.fit(lo, launch.w - 20);
     this.closeButton();
   }
@@ -761,10 +817,10 @@ export class UiScene extends Phaser.Scene {
     let y = P.y + 66;
     const lx = P.x + 20;
     const rx = P.x + P.w - 20;
-    const small = (s: string, r: Rect, act: () => void, id: string, on = false) => {
+    const small = (s: string, r: Rect, act: () => void, id: string, on = false, danger = false) => {
       this.zone(id, r, act);
-      this.button(r, false, on ? 0xfff3a0 : 0xffffff, 1);
-      this.txt(s, r.x + r.w / 2, r.y + r.h / 2, 18, 0.5, 0.5);
+      this.button(r, false, danger ? 0xffe4e0 : on ? 0xfff3a0 : 0xffffff, 1);
+      this.txt(s, r.x + r.w / 2, r.y + r.h / 2, danger ? 15 : 18, 0.5, 0.5, danger ? '#a42a2a' : INK);
     };
     const vol = (key: 'music' | 'sfx', label: string) => {
       I.speaker(g, (lx + 14) * d, (y + rowH / 2) * d, 26 * d, key === 'music');
@@ -827,6 +883,8 @@ export class UiScene extends Phaser.Scene {
           this.erase = 1;
         },
         'erase',
+        false,
+        true,
       );
     } else {
       this.txt(

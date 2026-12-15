@@ -33,6 +33,7 @@ export const en: Record<StringKey, string> = {
   'shop.missing': '{n} to go',
   'shop.level': '{a}/{b}',
   'shop.relaunch': 'Launch!',
+  'hud.objectives': 'Goals',
   'shop.locked': 'Buy Wings first',
   'shop.before': 'Before',
   'shop.after': 'After',

@@ -1291,8 +1291,11 @@ export class GameScene extends Phaser.Scene {
       const w = 160 * d;
       const h = 12 * d;
       const x0 = this.scale.width / 2 - w / 2;
-      const y0 = this.scale.height * (this.vp.portrait ? 0.76 : 0.78);
+      // dans la terre, sous le sol, sur une pastille claire (critique M13 : lisible, hors des champignons)
+      const y0 = this.scale.height * (this.vp.portrait ? 0.84 : 0.93);
       const f = (shown.powerPermille - 300) / 700;
+      u.fillStyle(0xfffaf0, 0.95).fillRoundedRect(x0 - 14 * d, y0 - 38 * d, w + 28 * d, 58 * d, 14 * d);
+      u.lineStyle(3 * d, 0x2b1b3a).strokeRoundedRect(x0 - 14 * d, y0 - 38 * d, w + 28 * d, 58 * d, 14 * d);
       u.fillStyle(0x2b1b3a, 0.25).fillRect(x0, y0, w, h);
       u.fillStyle(f >= 1 ? 0xff4d4d : 0xffd23f).fillRect(x0, y0, w * f, h);
       u.lineStyle(2 * d, 0x2b1b3a).strokeRect(x0, y0, w, h);

@@ -28,8 +28,10 @@ export class MeadowView {
     g.fillStyle(PAL.skyBottom);
     // soleil : fixe à l'écran
     const px = 1 / v.ppm;
-    const sx = v.left + w * 0.82;
-    const sy = -(v.top - h * 0.16);
+    // hors des compteurs du HUD (critique M13) : plus bas en portrait, plus à gauche en paysage
+    const portrait = h * v.ppm > w * v.ppm;
+    const sx = v.left + w * (portrait ? 0.8 : 0.68);
+    const sy = -(v.top - h * (portrait ? 0.3 : 0.2));
     g.fillStyle(PAL.sun, 0.55).fillCircle(sx, sy, 46 * px);
     g.fillStyle(PAL.sun).fillCircle(sx, sy, 36 * px);
     // collines en parallaxe (taille constante à l'écran)

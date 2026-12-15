@@ -31,6 +31,7 @@ export const fr = {
   'shop.missing': 'encore {n}',
   'shop.level': '{a}/{b}',
   'shop.relaunch': 'Relancer !',
+  'hud.objectives': 'Objectifs',
   'shop.locked': 'Achète d’abord les Ailes',
   'shop.before': 'Avant',
   'shop.after': 'Après',
