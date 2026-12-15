@@ -25,7 +25,7 @@ import { PAL, THEMES } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
 import { computeViewport, type Viewport } from '../render/viewport';
-import { type AchievementLaunch, checkAchievements } from '../sim/achievements';
+import { ACHIEVEMENTS, type AchievementLaunch, checkAchievements } from '../sim/achievements';
 import { aimAssist } from '../sim/aimAssist';
 import { DT_MS } from '../sim/constants';
 import {
@@ -281,6 +281,11 @@ export class GameScene extends Phaser.Scene {
     for (const k of UI_IMGS) this.load.image(`ui-${k}`, `assets/ui/${k}.png`);
     this.load.image('bg-far', 'assets/bg/hills_far.png');
     this.load.image('bg-near', 'assets/bg/hills_near.png');
+    for (const id of [2, 3, 4]) {
+      this.load.image(`bg-far-${id}`, `assets/bg/b${id}_far.png`);
+      this.load.image(`bg-near-${id}`, `assets/bg/b${id}_near.png`);
+    }
+    for (const id of ACHIEVEMENTS) this.load.image(`ach-${id}`, `assets/ach/${id}.png`);
     for (const k of ['t0', 't1', 't2', 't3', 'wild', 'lily'])
       for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.png`);
     for (const k of ['idle', 'pull', 'flap', 'bounce', 'crash']) this.load.image(`seed-${k}`, `assets/seed/${k}.png`);
@@ -1331,8 +1336,21 @@ export class GameScene extends Phaser.Scene {
     const illustrated = this.hillsFar.length > 0 && this.hillsNear.length > 0;
     this.meadow.drawBack(this.back, v, !illustrated);
     if (illustrated) {
-      this.meadow.placeHills(this.hillsFar, v, 0.12, 0.6, theme.tintFar);
-      this.meadow.placeHills(this.hillsNear, v, 0.3, 0.34, theme.tintNear);
+      // collines illustrées propres au biome (M22-M24), sinon celles du Pré teintées
+      const own = this.textures.exists(`bg-far-${b.id}`);
+      const skin = (imgs: Phaser.GameObjects.Image[], key: string) => {
+        for (const im of imgs) if (im.texture.key !== key) im.setTexture(key);
+      };
+      skin(this.hillsFar, own ? `bg-far-${b.id}` : 'bg-far');
+      skin(this.hillsNear, own ? `bg-near-${b.id}` : 'bg-near');
+      this.meadow.placeHills(this.hillsFar, v, 0.12, own ? 0.5 : 0.6, own ? 0xffffff : theme.tintFar);
+      this.meadow.placeHills(
+        this.hillsNear,
+        v,
+        0.3,
+        own ? 0.3 : 0.34,
+        own ? (theme.artNear ?? 0xffffff) : theme.tintNear,
+      );
     }
     this.mistG.clear();
     this.meadow.drawMist(this.mistG, v);

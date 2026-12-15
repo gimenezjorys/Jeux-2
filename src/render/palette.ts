@@ -45,6 +45,8 @@ export interface Theme {
   /** teinte multipliée sur les collines illustrées (0xffffff = aucune) */
   tintFar: number;
   tintNear: number;
+  /** teinte de la couche proche illustrée du biome (la recule derrière le jeu) */
+  artNear?: number;
   grass: number;
   grassLight: number;
   soil: number;
@@ -119,6 +121,7 @@ export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
     hillNear: 0x2e2450,
     tintFar: 0x5a4c90,
     tintNear: 0x6a5aa0,
+    artNear: 0x9c90c0,
     grass: 0x3e8a6a,
     grassLight: 0x7ad0a0,
     soil: 0x4e3e5a,

@@ -10,10 +10,15 @@ Règle : seul un élément dont la licence autorise l'usage commercial entre dan
 | public/assets/seed/{idle,pull,flap,bounce,crash}.png | M19 : graine en 6 poses (5 utilisées), découpées par tools/decoupe_graine.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M19_graine_poses_chatgpt.png |
 | public/assets/ui/{pause,shop,daily,star,flag,bounces,play,close}.png | M21 : 9 icônes du HUD (8 utilisées), découpées par tools/decoupe_planche.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M21_icones_hud_chatgpt.png |
 | public/assets/props/{sling,stump,cloud,daisy,pinkflower,yellowflower,grass,bush}.png | M20 : accessoires du pré (fond transparent), recadrés par tools/decoupe_transparente.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M20_accessoires_chatgpt.png |
+| public/assets/bg/b2_*.png, b3_*.png, b4_*.png | M22-M24 : couches de collines Marais, Crêtes, Grotte, découpées par tools/decoupe_couches.py | ChatGPT (image) | Comme M16 : sortie possédée par l'utilisateur, usage commercial permis | 15/12/2026 | _external/M22_marais_couches_chatgpt.png, M23_cretes_couches_chatgpt.png, M24_grotte_couches_chatgpt.png |
+| public/assets/ui/{map,sunrise,trophy,biome1..5}.png | M25 : icônes carte, lancer du jour, coupe, 5 médaillons de biome (tools/decoupe_transparente.py) | ChatGPT (image) | Idem | 15/12/2026 | _external/M25_icones_chatgpt.png |
+| public/assets/ach/*.png (20) | M26 : planche des 20 succès, découpée par tools/decoupe_taches.py | ChatGPT (image) | Idem | 15/12/2026 | _external/M26_succes_chatgpt.png |
 | Police « Baloo 2 » (graisse 700, latin), intégrée au build | Ek Type, paquet npm @fontsource/baloo-2 5.3.1 | — | SIL Open Font License 1.1 : usage commercial et intégration permis ; ne pas vendre la police seule | 15/12/2026 | node_modules/@fontsource/baloo-2/LICENSE |
 
 ## Maquettes seulement (jamais dans le jeu)
 - _external/M15_maquette_boutique_chatgpt.png : maquette de la boutique (référence visuelle).
+- _external/M24_voute_non_utilisee.png : roche de voûte illustrée, écartée (ses pointes dépassent la ligne de collision réelle).
+- _external/M22_variante_damier_rejetee.png : faux damier de transparence peint dans l'image, inutilisable.
 
 ## Tout le reste
 Graphismes dessinés par code (Phaser Graphics), sons et musique générés par code (Web Audio) : aucun élément externe. 

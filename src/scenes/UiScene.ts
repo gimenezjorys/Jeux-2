@@ -42,7 +42,7 @@ const TEXT_POOL = 64;
 /** crème des cartes « en relief » (maquette M15) */
 const CREAM = 0xfff6e2;
 const CREAM_EDGE = 0xd8c9a8;
-const IMG_POOL = 32;
+const IMG_POOL = 56;
 
 interface ImgSlot {
   o: Phaser.GameObjects.Image;
@@ -75,7 +75,6 @@ export class UiScene extends Phaser.Scene {
   private cardFx: { id: UpgradeId; ok: boolean; at: number } | null = null;
   /** carte dont l'aperçu est montré */
   private shopSel: UpgradeId = 'flaps';
-  private dailyShakeAt = -1e9;
   private flapsSeen = -1;
   private flapsPopAt = -1e9;
   /** panneau ouvert, ajusté à son contenu (px CSS) */
@@ -293,15 +292,21 @@ export class UiScene extends Phaser.Scene {
 
   /** Icône illustrée centrée en (x, y), côté `size` (px CSS). Faux si l'image manque. */
   private img(key: UiImg, x: number, y: number, size: number, dim = false): boolean {
-    if (!this.textures.exists(`ui-${key}`)) return false;
+    return this.imgT(`ui-${key}`, x, y, size, dim);
+  }
+
+  /** Image de texture `tex` centrée en (x, y), plus grand côté `size` (px CSS), proportions gardées. */
+  private imgT(tex: string, x: number, y: number, size: number, dim = false): boolean {
+    if (!this.textures.exists(tex)) return false;
     const slot = this.imgs.find((k) => !k.used);
     if (!slot) return false;
     slot.used = true;
     const d = this.d;
     const o = slot.o;
-    if (o.texture.key !== `ui-${key}`) o.setTexture(`ui-${key}`);
+    if (o.texture.key !== tex) o.setTexture(tex);
+    const k = (size * d) / Math.max(o.width, o.height);
     o.setPosition(x * d, y * d)
-      .setDisplaySize(size * d, size * d)
+      .setDisplaySize(o.width * k, o.height * k)
       .setAlpha(dim ? 0.75 : 1)
       .setVisible(true);
     if (dim) o.setTint(0xb8b0a8);
@@ -312,6 +317,21 @@ export class UiScene extends Phaser.Scene {
   /** Icône illustrée (px CSS), sinon dessin par code `fb` (px du jeu). */
   private ic(key: UiImg, x: number, y: number, s: number, fb: () => void): void {
     if (!this.img(key, x, y, s)) fb();
+  }
+
+  /** Médaillon de biome (M25), sinon badge dessiné. Coordonnées en px CSS. */
+  private biomeIc(id: number, x: number, y: number, s: number, locked = false): void {
+    if (this.img(`biome${id}` as UiImg, x, y, s * 1.08, locked)) {
+      if (locked) I.lock(this.gTop, (x + s * 0.3) * this.d, (y + s * 0.3) * this.d, s * 0.42 * this.d);
+      return;
+    }
+    I.biomeBadge(this.g, id, x * this.d, y * this.d, s * this.d, locked);
+  }
+
+  /** Soleil levant du lancer du jour (M25), sinon dessin. `dy` : décalage du dessin de secours. */
+  private sunIc(x: number, y: number, s: number, locked = false, dy = 0): void {
+    if (!this.img('sunrise', x, y, s * 1.15, locked))
+      I.daily(this.g, x * this.d, (y + dy) * this.d, s * this.d, locked);
   }
 
   /** Icône d'objectif : illustrée pour distance, rebonds et parfaits. */
@@ -604,14 +624,14 @@ export class UiScene extends Phaser.Scene {
     const mp = fresh ? 1 + 0.08 * Math.sin(time / 140) : 1;
     this.button(L.daily, false, fresh ? 0x9fe0ff : 0xffffff, 0.95, mp);
     const dc = { x: L.daily.x + L.daily.w / 2, y: L.daily.y + L.daily.h / 2 };
-    I.map(g, dc.x * d, dc.y * d, 44 * d * mp);
+    this.ic('map', dc.x, dc.y, 46 * mp, () => I.map(g, dc.x * d, dc.y * d, 44 * d * mp));
     if (dailyWaiting) {
       const bx = L.daily.x + L.daily.w - 6;
       const by = L.daily.y + 6;
       const p = 1 + 0.1 * Math.sin(time / 200);
       g.fillStyle(0xff8a3d, 1).fillCircle(bx * d, by * d, 13 * d * p);
       g.lineStyle(2.5 * d, PAL.outline).strokeCircle(bx * d, by * d, 13 * d * p);
-      I.daily(g, bx * d, (by + 3) * d, 22 * d, false);
+      this.sunIc(bx, by, 22, false, 3);
     }
     this.zone('map', L.daily, () => this.openMap());
   }
@@ -631,7 +651,7 @@ export class UiScene extends Phaser.Scene {
       : { x: a.x, y: a.y + 2, w: a.w, h: 2 * a.h - 4 };
     this.chunky(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.25), 1, 12, false);
     const cy = row ? R.y + R.h / 2 : R.y + R.h / 4 + 2;
-    I.daily(g, (R.x + 20) * d, (cy + 4) * d, 30 * d, false);
+    this.sunIc(R.x + 20, cy, 30, false, 4);
     this.txt(`${di.used}/${DAILY_LAUNCHES}`, R.x + 38, cy, 22);
     const fx = row ? R.x + R.w / 2 + 8 : R.x + 20;
     const fy = row ? cy : R.y + (R.h * 3) / 4 - 2;
@@ -1183,8 +1203,8 @@ export class UiScene extends Phaser.Scene {
       const rr = { x: cx - bw / 2, y: y + 4, w: bw, h: 66 };
       this.zone('next', rr, () => this.travel(next));
       this.button(rr, false, 0x7fd36a, 1, pulse);
-      I.biomeBadge(g, next, (rr.x + 38) * d, (rr.y + rr.h / 2) * d, 50 * d, false);
-      this.fit(this.txt(t(('biome.' + next) as StringKey), rr.x + 70, rr.y + rr.h / 2 - 2, 24), rr.w - 120);
+      this.biomeIc(next, rr.x + 38, rr.y + rr.h / 2, 50);
+      this.fit(this.txt(t(`biome.${next}` as StringKey), rr.x + 70, rr.y + rr.h / 2 - 2, 24), rr.w - 120);
       this.ic('play', rr.x + rr.w - 30, rr.y + rr.h / 2, 32, () =>
         I.play(g, (rr.x + rr.w - 30) * d, (rr.y + rr.h / 2) * d, 30 * d),
       );
@@ -1216,7 +1236,7 @@ export class UiScene extends Phaser.Scene {
     // Records et succès : coupe à côté de la croix
     const tr = { x: P.x + P.w - 112, y: P.y + 8, w: 48, h: 48 };
     this.button(tr, false, 0xfff3a0, 1);
-    I.trophy(g, (tr.x + 24) * d, (tr.y + 24) * d, 38 * d);
+    this.ic('trophy', tr.x + 24, tr.y + 24, 38, () => I.trophy(g, (tr.x + 24) * d, (tr.y + 24) * d, 38 * d));
     const nAch = ACHIEVEMENTS.filter((id) => r.achievements[id] !== undefined).length;
     this.txt(`${nAch}/${ACHIEVEMENTS.length}`, tr.x - 6, tr.y + 24, 16, 1, 0.5, '#5a4a60');
     this.zone('records', tr, () => {
@@ -1237,9 +1257,9 @@ export class UiScene extends Phaser.Scene {
       if (here) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
       else if (open) this.chunky(R, 0xffffff, CREAM_EDGE, 1, 14, false);
       const bs = Math.min(50, R.h - 6);
-      I.biomeBadge(g, id, (R.x + 8 + bs / 2) * d, cy * d, bs * d, !open);
+      this.biomeIc(id, R.x + 8 + bs / 2, cy, bs, !open);
       const tx = R.x + 16 + bs;
-      const name = t(('biome.' + id) as StringKey);
+      const name = t(`biome.${id}` as StringKey);
       const color = open ? INK : '#7a6a80';
       this.fit(this.txt(name, tx, cy - (open ? 10 : 9), 19, 0, 0.5, color), R.w - bs - 90);
       let sub: string;
@@ -1346,6 +1366,13 @@ export class UiScene extends Phaser.Scene {
     g.fillStyle(got ? 0xfff3a0 : 0xe8e0d8, 1).fillCircle(X, Y, S * 0.5);
     g.lineStyle(3 * d, got ? PAL.gold : CREAM_EDGE).strokeCircle(X, Y, S * 0.5);
     const k = S * 0.62;
+    if (this.imgT(`ach-${id}`, x, y, s * 1.04, !got)) {
+      if (!got) {
+        this.gTop.fillStyle(0xf4efe8, 0.5).fillCircle(X, Y, S * 0.5);
+        I.lock(this.gTop, X + S * 0.3, Y - S * 0.3, S * 0.34);
+      }
+      return;
+    }
     const badge = (n: string) => this.txt(n, x + s * 0.3, y + s * 0.32, Math.max(12, s * 0.26), 0.5, 0.5, '#ffffff', 4);
     switch (id) {
       case 'firstMush':
@@ -1484,17 +1511,14 @@ export class UiScene extends Phaser.Scene {
       ...([1, 2, 3, 4] as BiomeId[]).map(
         (id) =>
           [
-            (x: number, y: number) => I.biomeBadge(g, id, x * d, y * d, 30 * d, id > r.unlocked),
+            (x: number, y: number) => this.biomeIc(id, x, y, 30, id > r.unlocked),
             id > r.unlocked ? t('rec.none') : `${Math.round(bestOf(id))} m`,
           ] as [(x: number, y: number) => void, string],
       ),
       [(x, y) => this.ic('bounces', x, y, 30, () => I.bounces(g, x * d, y * d, 26 * d)), String(bounces)],
       [(x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)), String(perfects)],
       [(x, y) => I.wing(g, x * d, y * d, 28 * d), t('unit.s', { n: ((ticks * DT_MS) / 1000).toFixed(1) })],
-      [
-        (x, y) => I.daily(g, x * d, (y + 4) * d, 30 * d, false),
-        dr.best ? `${Math.round(dr.best)} m · 🔥${dr.streak}` : t('rec.none'),
-      ],
+      [(x, y) => this.sunIc(x, y, 30, false, 4), dr.best ? `${Math.round(dr.best)} m · 🔥${dr.streak}` : t('rec.none')],
     ];
     const cols = P.w > 560 ? 4 : 3;
     const colW = (P.w - 28) / cols;
@@ -1508,7 +1532,7 @@ export class UiScene extends Phaser.Scene {
     const f = r.finished;
     let y = P.y + 80 + Math.ceil(cells.length / cols) * rowH;
     if (f) {
-      I.biomeBadge(g, 5, (P.x + 36) * d, y * d, 30 * d, false);
+      this.biomeIc(5, P.x + 36, y, 30);
       this.fit(
         this.txt(`${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}`, P.x + 60, y, 19),
         P.w - 80,
@@ -1551,7 +1575,7 @@ export class UiScene extends Phaser.Scene {
     if (di.active) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
     else if (di.open) this.chunky(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.22), 1, 14, false);
     const bs = Math.min(50, R.h - 6);
-    I.daily(g, (R.x + 8 + bs / 2) * d, (cy + 6) * d, bs * d, !di.open);
+    this.sunIc(R.x + 8 + bs / 2, cy, bs, !di.open, 6);
     const tx = R.x + 16 + bs;
     this.fit(this.txt(t('daily.title'), tx, cy - 10, 19, 0, 0.5, di.open ? INK : '#7a6a80'), R.w - bs - 90);
     const sub = !di.open
@@ -1587,7 +1611,7 @@ export class UiScene extends Phaser.Scene {
       18 * d,
     );
     const k = Math.min(1, age / 600);
-    I.daily(g, cx * d, (P.y + 70) * d, 90 * d * (0.6 + 0.4 * k), false);
+    this.sunIc(cx, P.y + 70, 90 * (0.6 + 0.4 * k));
     this.txt(t('daily.title'), cx, P.y + 98, 24, 0.5, 0.5);
     const dk = di.dateKey;
     this.txt(
@@ -1708,18 +1732,18 @@ export class UiScene extends Phaser.Scene {
     const y = this.toastY();
     const w = Math.min(380, L.cssW - 24);
     this.chunky({ x: cx - w / 2, y: y - 36 + (1 - k) * -14, w, h: 76 }, CREAM, CREAM_EDGE, 0.85 + 0.15 * k, 20, false);
-    if (a.daily) I.daily(this.g, (cx - w / 2 + 40) * this.d, (y + 8 + (1 - k) * -14) * this.d, 52 * this.d, false);
-    else I.biomeBadge(this.g, a.id, (cx - w / 2 + 40) * this.d, (y + (1 - k) * -14) * this.d, 52 * this.d, false);
+    if (a.daily) this.sunIc(cx - w / 2 + 40, y + (1 - k) * -14, 52, false, 8);
+    else this.biomeIc(a.id, cx - w / 2 + 40, y + (1 - k) * -14, 52);
     const title = a.daily
-      ? `${t('daily.title')} · ${t(('biome.' + a.id) as StringKey)}`
-      : t(('biome.' + a.id) as StringKey);
+      ? `${t('daily.title')} · ${t(`biome.${a.id}` as StringKey)}`
+      : t(`biome.${a.id}` as StringKey);
     const name = this.txt(title, cx - w / 2 + 76, y - 10 + (1 - k) * -14, 24);
     this.fit(name, w - 96);
     name?.setAlpha(k);
     const b = this.txt(
       a.daily
         ? t('daily.rules')
-        : `${t(('biome.rule.' + a.id) as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
+        : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16 + (1 - k) * -14,
       14,

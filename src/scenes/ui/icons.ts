@@ -24,6 +24,14 @@ export const UI_IMGS = [
   'bounces',
   'play',
   'close',
+  'map',
+  'sunrise',
+  'trophy',
+  'biome1',
+  'biome2',
+  'biome3',
+  'biome4',
+  'biome5',
 ] as const;
 export type UiImg = (typeof UI_IMGS)[number];
 
