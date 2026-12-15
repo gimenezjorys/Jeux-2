@@ -56,7 +56,7 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 |---|---|---|
 | M30 Catalogue des mécaniques des jeux de lancer / rebond / incrémentaux, adaptées à Boingarden | ChatGPT (Deep Research) | reçue |
 | M31 Sensation, séries, anti-frustration, « directeur » invisible (DDA) | Gemini (Deep Research) | reçue |
-| M32 Économie, progression, coffres, cosmétiques, ce que les joueurs détestent | Grok (DeepSearch) | envoyée |
+| M32 Économie, progression, coffres, cosmétiques, ce que les joueurs détestent | Grok (DeepSearch) | reçue |
 | M33 30 objets en l'air et éléments de terrain, avec règles et ordre de déblocage | Claude (claude.ai) | reçue |
 | M34 Remue-méninges divergent : 50 idées dont des folles, puis auto-critique | DeepSeek | reçue |
 | M35 Kit d'interface au style du jeu (cadres, boutons, piste, pièce, curseur…) en 2 messages | ChatGPT (image), conversation de M16 | reçue |
