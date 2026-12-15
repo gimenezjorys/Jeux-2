@@ -1,0 +1,353 @@
+[
+ {
+  "sources": [
+   {
+    "title": "Material Design 3 - Accessibility designing: structure (target sizes)",
+    "url": "https://m3.material.io/foundations/designing/structure",
+    "date": "page en ligne, consultée 2026-12",
+    "takeaway": "Cibles tactiles d'au moins 48x48 dp (environ 9 mm physiques), avec au moins 8 dp entre deux cibles. Sur 360 px CSS de large, cela donne au maximum environ 6 boutons côte à côte : 4 cartes empilées avec un gros bouton chacune, c'est faisable, mais seulement si les boutons ne couvrent pas le texte."
+   },
+   {
+    "title": "Apple Human Interface Guidelines - Accessibility",
+    "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+    "date": "page en ligne, consultée 2026-12",
+    "takeaway": "Minimum de 44x44 pt pour toute commande, texte qui doit supporter l'agrandissement (Dynamic Type). Il faut donc prévoir une mise en page qui tient encore quand les chiffres s'allongent (\"4 600\", \"0,12 → 0,14 s\")."
+   },
+   {
+    "title": "How Do Users Really Hold Mobile Devices? (Steven Hoober, UXmatters)",
+    "url": "https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php",
+    "date": "2013-02",
+    "takeaway": "Observation de 1 333 personnes : 49 % tiennent le téléphone d'une main et tapent au pouce, 36 % le tiennent dans une main et tapent avec l'autre. Les actions fréquentes (acheter, fermer, rejouer) vont dans le tiers bas et au centre. L'information à lire peut rester en haut."
+   },
+   {
+    "title": "The Thumb Zone: Designing For Mobile Users (Smashing Magazine)",
+    "url": "https://www.smashingmagazine.com/2016/09/the-thumb-zone-designing-for-mobile-users/",
+    "date": "2016-09",
+    "takeaway": "Synthèse de Hoober et de Josh Clark (Designing for Touch) : bas de l'écran facile d'accès, coins du haut difficiles. Le bouton principal se place en bas ; les actions rares ou destructrices vont en haut."
+   },
+   {
+    "title": "The Gamer's Brain: How Neuroscience and UX can impact Design (Celia Hodent, GDC 2015)",
+    "url": "https://celiahodent.com/video-game-ux-psychology/",
+    "date": "2015 (talk GDC15, article sur son site)",
+    "takeaway": "« Form follows function » : une icône doit faire comprendre à la fois ce qu'elle est et ce qu'elle fait. Signes et retours doivent rester cohérents dans tout le jeu. Un « −887 » en rouge échoue sur la fonction : le joueur ne sait pas ce que ce nombre veut dire."
+   },
+   {
+    "title": "Developing UX Practices at Epic Games (Celia Hodent, GDC Europe / MIGS 2014)",
+    "url": "https://celiahodent.com/ux-practices-epic-games/",
+    "date": "2014",
+    "takeaway": "« Pour une forme, une seule fonction. » Le même code couleur ou la même forme ne doit pas désigner deux choses : par exemple le rouge à la fois pour « manque » et pour « prix »."
+   },
+   {
+    "title": "Game Accessibility Guidelines - Ensure no essential information is conveyed by a fixed colour alone",
+    "url": "https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/",
+    "date": "page en ligne, consultée 2026-12",
+    "takeaway": "La couleur ne doit servir qu'en renfort d'un texte, d'un symbole, d'un motif ou d'une forme. Les états achetable / pas assez / max / verrouillé doivent donc se distinguer sans la couleur : icône cadenas, coche MAX, barre de remplissage, libellé."
+   },
+   {
+    "title": "WCAG 2.2 - Understanding SC 1.4.3 Contrast (Minimum) (W3C WAI)",
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum",
+    "date": "WCAG 2.2, 2023 (page Understanding à jour)",
+    "takeaway": "Contraste de 4,5:1 pour le texte normal et de 3:1 pour le gros texte (18 pt, ou 14 pt en gras). Un bouton prix « grisé » avec du texte gris clair sur gris passe souvent sous le seuil : l'état « pas assez » doit rester lisible."
+   },
+   {
+    "title": "Game UI Database 2.0 - catégorie Upgrading & Ranking Up",
+    "url": "https://gameuidatabase.com/index.php?scrn=73",
+    "date": "base mise à jour en continu, consultée 2026-12",
+    "takeaway": "Référence de plus de 55 000 captures (filtres mobile, daltonisme). On y voit le motif dominant des écrans d'amélioration : une icône, un nom, le niveau en pastilles ou en barre, un effet court du type « actuel → suivant », puis le bouton prix à droite ou en bas, sur une zone séparée du texte. À consulter pour les principes ; aucun visuel ne doit être copié."
+   },
+   {
+    "title": "How We Build Clicker Game UI (SEELE blog)",
+    "url": "https://www.seeles.ai/resources/blogs/scratch-clicker-game-ui",
+    "date": "non datée (blog récent, ~2025)",
+    "takeaway": "Erreur classique : une capacité d'achat qui n'est pas claire. Il faut toujours coder par couleur (et par état) les boutons d'amélioration. Repères : boutons d'amélioration d'au moins 60x60 px, prix en 16-20 px. Prévoir un écran « bon retour » positif plutôt que de souligner un manque."
+   },
+   {
+    "title": "GCAP 2017 - Idle By Design: UI/UX for Incremental Games",
+    "url": "https://www.youtube.com/watch?v=17OGShinnQY",
+    "date": "2017",
+    "takeaway": "Talk dédié à l'UI des jeux incrémentaux : lisibilité des grands nombres, montrer la progression vers le prochain achat, réduire la charge de lecture quand les améliorations se multiplient."
+   },
+   {
+    "title": "Juice It or Lose It (Martin Jonasson & Petri Purho, GDC Europe 2012)",
+    "url": "https://www.gdcvault.com/play/1016487/juice-it-or-lose",
+    "date": "2012",
+    "takeaway": "Le « juice » (rebond d'échelle, particules, son, léger tremblement) rend chaque action satisfaisante sans rien changer aux règles. Un achat mérite un rebond du bouton, des spores qui volent vers l'icône, un « +1 niveau » et un son : c'est très peu coûteux pour un gain de ressenti énorme."
+   },
+   {
+    "title": "5 UX tips I learned working in Gamedev (Julia Dzyubina, UX Collective)",
+    "url": "https://uxdesign.cc/5-ux-tips-i-learned-working-in-gamedev-5f68285bf72d",
+    "date": "non datée (~2019-2020)",
+    "takeaway": "« Make rewards look rewarding » : décor, éclat et animation rendent les paliers plus lisibles et plus désirables. Un retour visuel littéral (ce qu'on gagne vole vers sa destination) aide à comprendre ce qui s'est passé."
+   },
+   {
+    "title": "r/gamedesign - « A player did 30 minutes of our demo and never found the upgrade screen »",
+    "url": "https://www.reddit.com/r/gamedesign/comments/1x0jkrf/a_player_did_30_minutes_of_our_demo_and_never/",
+    "date": "2026 (fil récent, d'après l'identifiant ; extrait seulement, page non lisible par l'outil)",
+    "takeaway": "Retour de terrain : un arbre d'amélioration caché derrière un bouton de menu n'est jamais ouvert. La boutique doit apparaître d'elle-même entre deux lancers, ou être signalée (pastille « achat possible »), dans la zone du pouce."
+   },
+   {
+    "title": "r/gamedesign - « How do you make upgrade-heavy incremental UI readable… »",
+    "url": "https://www.reddit.com/r/gamedesign/comments/1vy2yek/how_do_you_make_upgradeheavy_incremental_ui/",
+    "date": "2026 (fil récent ; extrait seulement, page non lisible par l'outil)",
+    "takeaway": "Un développeur indépendant refait une UI d'améliorations après des placeholders et cherche la lisibilité sans surcharge. Cela confirme que le problème est courant : il faut réduire chaque carte au strict nécessaire."
+   },
+   {
+    "title": "MDN - env() CSS function (safe-area-inset-*)",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env",
+    "date": "page en ligne, consultée 2026-12",
+    "takeaway": "Utiliser env(safe-area-inset-bottom) avec une valeur de repli, et dimensionner le jeu sur la zone visible réelle (barre d'adresse de Chrome et barre gestuelle Android : environ 16-34 px), pas sur une hauteur supposée. C'est une cause probable de la 4e carte qui sort en bas sur 355x770 dans l'app."
+   },
+   {
+    "title": "What Is Meta Progression in Games? (Heroic Labs)",
+    "url": "https://heroiclabs.com/blog/what-is-meta-progression-in-games/",
+    "date": "non datée (~2025)",
+    "takeaway": "Améliorations permanentes entre deux runs, à la manière d'un miroir d'améliorations de roguelite : chaque achat doit montrer clairement ce qu'il change au prochain essai. Si les améliorations font tout le travail, la run devient un grind ; l'interface doit donc montrer l'effet en jeu, pas seulement des chiffres."
+   },
+   {
+    "title": "Game Design UX Best Practices (UX Planet)",
+    "url": "https://uxplanet.org/game-design-ux-best-practices-guide-4a3078c32099",
+    "date": "non datée (~2017)",
+    "takeaway": "Utile : fond assombri derrière une fenêtre modale, rangées défilantes dont l'élément suivant reste à moitié visible (le joueur comprend qu'il y a une suite), action positive à droite. À ÉVITER pour nous : boutons boutique activés au toucher initial, animations « respiration » pour pousser à l'achat, rubans « meilleure offre » (techniques pensées pour la monétisation)."
+   }
+  ],
+  "patterns": [
+   {
+    "pattern": "Une rangée compacte par amélioration, en 3 zones fixes qui ne se chevauchent jamais : [icône ronde 48 px + niveau] | [nom + effet « actuel → suivant » sur 2 lignes maximum] | [bouton prix de largeur fixe, au moins 48 px de haut]",
+    "why": "C'est le motif dominant des écrans d'amélioration recensés (Game UI Database). Il règle directement le bug de la capture, où le bouton recouvre « +6 % → +9 % ». Il respecte la cible de 48 dp et l'espacement de 8 dp (Material) et le minimum de 44 pt (Apple).",
+    "seenIn": "Jeux idle/incrémentaux mobiles, écrans d'amélioration de survivors-likes et de roguelites (Game UI Database, catégorie Upgrading)",
+    "fitForUs": "4 rangées d'environ 84 px avec 8 px d'écart font environ 360 px : elles tiennent dans 640 px avec un en-tête de 56 px (solde de spores) et un bouton « Relancer ! » de 64 px en bas. Contours épais et formes rondes du style B ; icônes Ailes / Tempo / Ressort / Chapeau dessinées par code. Mettre en page en colonnes à largeur réservée (le prix ne doit jamais prendre de place sur le texte), et réduire la taille du texte d'effet plutôt que de laisser déborder."
+   },
+   {
+    "pattern": "Remplacer le nombre négatif par une barre de progression vers le prix, avec le libellé « 113 / 1 000 » ou « encore 887 »",
+    "why": "Un « −887 » ne dit pas de quoi c'est le manque (principe « form follows function » de Hodent). Une barre qui se remplit se lit sans calcul, donne un objectif positif et motive à relancer. Les jeux incrémentaux montrent la progression vers le prochain achat (GCAP 2017 Idle by Design).",
+    "seenIn": "Jeux idle et clickers (boutons d'achat qui se remplissent), jauges de cartes à faire monter de niveau dans les jeux mobiles de collection",
+    "fitForUs": "Le bouton prix devient lui-même une jauge : son fond se remplit en vert au fur et à mesure des spores. Quand il est plein, il s'allume et fait un petit rebond une seule fois. Texte sous l'icône de spore : « 1 000 » toujours affiché, plus une petite ligne « encore 887 » en couleur neutre, jamais en rouge. Cela colle au thème jardin : la jauge peut ressembler à une pousse qui grandit."
+   },
+   {
+    "pattern": "4 états visuellement distincts, sans dépendre de la couleur : ACHETABLE (bouton plein, couleur vive, icône de spore), PAS ASSEZ (jauge partielle, texte lisible à au moins 4,5:1), MAX (coche + « MAX », carte dorée, pas de bouton), VERROUILLÉ (cadenas + condition en clair, par exemple « après 3 lancers »)",
+    "why": "Game Accessibility Guidelines : aucune information essentielle par la couleur seule. WCAG 1.4.3 : contraste de 4,5:1. Le gris sur gris de l'état actuel est probablement sous le seuil. Le SEELE blog cite l'affordance d'achat floue comme erreur n°1.",
+    "seenIn": "Arbres et listes d'amélioration de la plupart des jeux mobiles casual récents",
+    "fitForUs": "Formes : bouton rond et bombé = achetable ; bouton plat avec jauge = en cours ; médaille ronde avec coche = max. Vérifier avec un filtre deutéranopie (par exemple le visualiseur de Game UI Database ou les outils de développement de Chrome)."
+   },
+   {
+    "pattern": "Niveau affiché en pastilles (●●●○○) pour les petites échelles, en « Niv 7/16 » + mini barre pour Chapeau large (16 niveaux)",
+    "why": "Le joueur voit d'un coup d'œil où il en est et ce qui reste, sans lire de nombre. C'est un motif répandu dans les écrans d'amélioration.",
+    "seenIn": "Écrans d'amélioration permanente des roguelites / survivors-likes, cartes d'amélioration de jeux de collection",
+    "fitForUs": "Ressort (5) et Ailes / Tempo (8) : pastilles rondes à contour épais sous l'icône. Chapeau large (16) : barre segmentée ou « 7/16 », car 16 pastilles ne tiennent pas en 355 px."
+   },
+   {
+    "pattern": "Effet exprimé en langage du jeu et en un seul couple avant → après, court, avec unité courte ; l'aperçu détaillé (avant/après animé) en option repliable ou au toucher long, pas en grand panneau permanent",
+    "why": "Le grand panneau Avant/Après mange la moitié de l'écran et pousse la 4e carte dehors. Une seule action principale par écran ; le détail à la demande (divulgation progressive) est la pratique standard pour garder la lisibilité.",
+    "seenIn": "Jeux idle (info-bulle sur appui long), jeux de cartes mobiles (fiche détaillée au toucher)",
+    "fitForUs": "Exemples : « Ailes : 2 → 3 coups », « Tempo : fenêtre ×1,2 → ×1,4 », « Ressort : +6 % → +9 % », « Chapeau : 1,10 → 1,15× ». Toucher la carte = elle s'agrandit en place, avec une mini-démo du champignon ou de la graine dessinée par code (l'aperçu actuel, mais petit et à la demande)."
+   },
+   {
+    "pattern": "Bouton principal « Relancer ! » fixe en bas, dans la zone du pouce, avec les marges de zone sûre ; solde de spores en grand en haut",
+    "why": "Hoober : 49 % des gens jouent d'une main au pouce, donc les actions vont dans le bas et au centre. Une seule action principale par écran. MDN : env(safe-area-inset-bottom) pour ne pas passer sous la barre gestuelle.",
+    "seenIn": "Écrans entre deux runs de runners et de roguelites mobiles",
+    "fitForUs": "Le flux du joueur est « je dépense, je relance », donc le bouton « Relancer » toujours visible au même endroit. Le canvas Phaser doit être dimensionné sur window.visualViewport ou innerHeight au chargement et au redimensionnement, et non sur une hauteur fixe. Tester à 355x770 dans l'app Claude et à 360x640."
+   },
+   {
+    "pattern": "Règle de défilement : si ça ne tient pas sur 360x640, défiler proprement : liste seule défilante, en-tête et bouton Relancer fixes, la carte suivante à moitié visible",
+    "why": "UX Planet : un élément qui dépasse doit rester partiellement visible pour signaler qu'il y a une suite. Mieux vaut un défilement voulu qu'un débordement accidentel.",
+    "seenIn": "Boutiques et listes d'amélioration mobiles",
+    "fitForUs": "Avec 4 améliorations, viser zéro défilement : rangées compactes et aperçu replié. Prévoir quand même un défilement vertical de la liste (glisser + molette) pour les petits écrans et l'agrandissement du texte."
+   },
+   {
+    "pattern": "Retour d'achat juteux et court (moins de 0,6 s) : le bouton s'enfonce puis rebondit, les spores volent du compteur vers l'icône, l'icône grossit à 115 % puis revient, « Niv 4 ! » flotte vers le haut, son ascendant, le compteur descend en roulant",
+    "why": "Juice it or lose it (GDC 2012) : le ressenti vient du retour, pas des règles. Dzyubina : rendre les récompenses gratifiantes. Un retour littéral (ce qu'on gagne vole vers sa destination) aide à comprendre ce qui s'est passé.",
+    "seenIn": "Quasi tous les jeux mobiles casual et idle",
+    "fitForUs": "Reprendre l'esthétique des rebonds que le joueur adore déjà : l'icône rebondit comme un champignon, les spores suivent une courbe. Prévoir une option « réduire les animations » (accessibilité). Pas de son ni d'animation insistante sur ce qui n'est pas achetable."
+   },
+   {
+    "pattern": "Signal discret « achat possible » hors de la boutique (pastille sur l'accès boutique ou sur l'écran de fin de lancer) et ouverture automatique de la boutique entre deux lancers quand c'est pertinent",
+    "why": "Fil r/gamedesign 2026 : un joueur a joué 30 minutes sans jamais trouver l'écran d'amélioration. Si l'amélioration est cachée, la boucle ne fonctionne pas.",
+    "seenIn": "Roguelites et jeux idle (pastille sur l'onglet d'amélioration)",
+    "fitForUs": "Une pastille ronde avec icône de spore, sans chiffre anxiogène ni clignotement permanent. C'est une information, pas une pression."
+   },
+   {
+    "pattern": "Nombres lisibles : chiffres en gras de 16-20 px minimum, séparateur d'espace fine (4 600), icône de spore toujours collée au prix, jamais d'abréviation obscure",
+    "why": "SEELE : coûts en 16-20 px. Apple HIG : texte qui supporte l'agrandissement. Le maximum est 4 600, donc pas besoin de notation « k ».",
+    "seenIn": "Jeux idle et clickers",
+    "fitForUs": "Police épaisse et arrondie du style B ; chiffres à chasse fixe (tabular) pour que le compteur ne saute pas pendant l'animation de décompte."
+   }
+  ],
+  "antiPatterns": [
+   "Afficher le manque comme un nombre négatif rouge (−887) par-dessus le prix : on ne sait ni ce que c'est ni d'où ça vient, et le rouge évoque une dette ou une erreur.",
+   "Un bouton prix qui chevauche le texte d'effet : les zones doivent être réservées (colonnes fixes), et c'est le texte qui rétrécit ou passe à la ligne, jamais le bouton qui recouvre.",
+   "Un grand panneau aperçu Avant/Après permanent en haut, qui pousse la dernière carte hors de l'écran : l'aperçu passe au toucher ou en version repliée.",
+   "Une mise en page calculée pour une hauteur fixe au lieu de la zone visible réelle (barre d'adresse de Chrome, barre gestuelle Android, webview de l'app Claude) : la 4e carte sort en bas.",
+   "L'état « pas assez » rendu en gris clair sur gris (contraste sous 4,5:1) : illisible, et pour le joueur cela ressemble à « cassé ».",
+   "Distinguer les états par la couleur seule (vert/rouge) : un joueur daltonien ne voit pas la différence.",
+   "Plusieurs actions qui se disputent l'attention : un seul bouton principal visible par écran (Relancer), les achats étant secondaires mais nets.",
+   "Techniques de monétisation reprises des guides F2P : bouton boutique déclenché au toucher initial, animation « respiration » sur l'achat, rubans « meilleure offre », minuteurs ou fausse urgence, fermeture de boutique uniquement par la croix. Exclues par les règles du projet (pas de dark patterns, 100 % gratuit).",
+   "Boutons d'achat sous 44-48 px ou collés entre eux (moins de 8 px d'écart) : erreurs de toucher, achats involontaires.",
+   "Unités tronquées (« m/s » coupé) ou jargon : préférer des formulations courtes en langage du jeu (« coups d'ailes », « fenêtre ×1,4 »).",
+   "Copier l'interface, les icônes ou les noms d'un jeu existant : on reprend les principes (rangée en 3 zones, jauge vers le prix, états), avec les icônes et le style B propres à Boingarden."
+  ]
+ },
+ {
+  "sources": [
+   {
+    "title": "Learn to Fly (wiki Fandom) — boutique : 3 planeurs, 3 fusées, 4 « upgrade meters » (Altitude, Accélération, Résistance, Carburant)",
+    "url": "https://learntofly.fandom.com/wiki/Learn_to_Fly",
+    "date": "page consultée 2026-12-15 (jeu de 2009)",
+    "takeaway": "La référence du genre tient en très peu d'objets : 4 jauges à niveaux et quelques objets uniques, chacun avec une phrase courte. Après chaque « jour », un bilan d'argent détaillé (distance, altitude, durée) mène tout droit à la boutique. Les captures du wiki montrent une case par objet (icône, nom, prix) et pas de grands paragraphes. Leçon : peu d'éléments, une jauge par stat, un bilan de gain qui ouvre sur la boutique."
+   },
+   {
+    "title": "Learn 2 Fly — Bonus Shop (wiki)",
+    "url": "https://learntofly.fandom.com/wiki/Bonus_Shop_(LtF2)",
+    "date": "page consultée 2026-12-15",
+    "takeaway": "Une 2e boutique avec une autre monnaie (points bonus) n'arrive qu'au 2e épisode. La complexité vient par étapes. Pour Boingarden, rester sur une seule monnaie (les spores)."
+   },
+   {
+    "title": "Hill Climb Racing Wiki — Upgrades",
+    "url": "https://hillclimbracing.fandom.com/wiki/Upgrades",
+    "date": "page consultée 2026-12-15",
+    "takeaway": "Toujours 4 améliorations par véhicule (Moteur, Suspension, Pneus, 4x4), avec 10 à 25 niveaux chacune. D'après ma connaissance générale du jeu (pas vérifié dans la source) : 4 grandes tuiles côte à côte en bas de l'écran, chacune avec une grosse icône, une barre de niveau en segments et le prix sur le bouton ; le bouton Jouer reste visible. C'est le modèle le plus proche du nôtre : 4 stats, des niveaux nombreux, un format portable."
+   },
+   {
+    "title": "Toss the Turtle — Kongregate Wiki",
+    "url": "https://kongregate.fandom.com/wiki/Toss_the_Turtle",
+    "date": "page consultée 2026-12-15 (jeu de 2009)",
+    "takeaway": "Une boutique en étages : chaque canon demande le précédent (« Must have a Super Cannon first ») et chaque objet a une ligne de texte drôle. Une seule prochaine marche par ligne, donc un objectif clair."
+   },
+   {
+    "title": "Toss the Turtle (TV Tropes)",
+    "url": "https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/TossTheTurtle",
+    "date": "page consultée 2026-12-15",
+    "takeaway": "Le cœur du genre : on ramasse de l'argent en vol pour améliorer son équipement. La suite mobile ajoute un « prestige » (+15 % d'argent) une fois tout acheté. Utile pour la fin de partie, mais pas pour l'écran actuel."
+   },
+   {
+    "title": "GameGrin — Burrito Bison: Launcha Libre Review",
+    "url": "https://www.gamegrin.com/mobile/burrito-bison-launcha-libre-review/",
+    "date": "2017-04-02",
+    "takeaway": "« Une envie d'en refaire une, parce qu'on est toujours tout près de pouvoir s'offrir la prochaine amélioration. » L'envie d'acheter vient de l'écart affiché entre ce qu'on a et le prochain prix, pas d'une pression. Le test signale aussi les achats réels et les pubs (à ne pas reprendre)."
+   },
+   {
+    "title": "Francis Bass — Game Review: Burrito Bison; Launcha Libre",
+    "url": "https://francisbass.com/2017/07/14/game-review-burrito-bison-launcha-libre/",
+    "date": "2017-07-14",
+    "takeaway": "Le seul reproche porte sur les améliorations : 35 éléments à améliorer, « il y a presque toujours quelque chose d'abordable », mais « on n'a jamais la sensation d'être plus fort juste après l'achat, l'effet est parfois imperceptible ». Leçon directe : peu d'améliorations, et un effet qu'on voit au lancer suivant."
+   },
+   {
+    "title": "SEELE — How We Build Clicker Game UI",
+    "url": "https://www.seeles.ai/resources/blogs/scratch-clicker-game-ui",
+    "date": "2026-02-07",
+    "takeaway": "Une carte d'amélioration contient : coût, effet en une ligne (« +10 % »), nombre possédé, et un état du bouton (achetable vif, pas assez grisé). Erreurs citées : affordabilité peu claire, cibles tactiles sous 48 px, tout afficher d'un coup. Ils proposent aussi une couleur par écart (vert / jaune 50-99 % / rouge). Il faut le simplifier : le rouge passe pour une erreur, voir les motifs à éviter."
+   },
+   {
+    "title": "Bookstore Incremental (itch.io) — commentaire de joueur",
+    "url": "https://exaeryth.itch.io/bookstore-incremental",
+    "date": "commentaire d'environ avril 2026 (« 236 days ago »)",
+    "takeaway": "« L'arbre d'améliorations ne montre pas tout de suite ce que je peux ou ne peux pas payer ; le contour rouge/jaune ne suffit pas, la plupart des jeux grisent l'amélioration jusqu'à ce qu'on puisse la payer. » Les joueurs attendent un état binaire évident, pas un code couleur subtil."
+   },
+   {
+    "title": "GDevelop — 5 Mobile UX Mistakes That Will Cost You Players",
+    "url": "https://gdevelop.io/blog/mobile-ux-mistakes",
+    "date": "2025 (blog GDevelop, page consultée 2026-12-15)",
+    "takeaway": "Interface encombrée, chevauchements, boutons trop proches, aucun retour au toucher : chaque appui doit rebondir, clignoter ou sonner, et un succès doit se sentir autrement qu'un échec. Testez sur un vrai téléphone, pas seulement en aperçu sur ordinateur. Ça confirme le bug du joueur (texte coupé, carte qui sort de l'écran)."
+   },
+   {
+    "title": "GDevelop — Borrowing Without Copying: How Indie Devs Can Read and Improve Game UI",
+    "url": "https://gdevelop.io/blog/borrowing-without-copying-ui",
+    "date": "2025-11-25",
+    "takeaway": "Méthode : étudier la structure d'interaction (qu'est-ce que l'écran aide à comprendre, décider, éviter) plutôt que le style, puis faire une planche d'ambiance qui guide les décisions. C'est exactement la règle « s'inspirer des principes sans copier »."
+   },
+   {
+    "title": "UX Planet (Amir Dori) — Game Design UX Best Practices",
+    "url": "https://uxplanet.org/game-design-ux-best-practices-guide-4a3078c32099",
+    "date": "2019-04-16",
+    "takeaway": "Bons points : une fenêtre s'ouvre en s'agrandissant depuis le bouton qui l'a lancée, un fond assombri montre que la partie est en pause, les éléments coupés au bord d'un défilement montrent qu'il y a une suite, le bouton de sortie fait partie des choix (« Continuer ») et ne se cache pas dans un petit X. À rejeter : l'article assume du « dark UX » (boutons boutique déclenchés au premier contact pour attirer les clics par erreur). C'est interdit pour nous."
+   },
+   {
+    "title": "UX Collective — Badge notifications: why everyone wants to get rid of them",
+    "url": "https://uxdesign.cc/badge-notifications-why-everyone-wants-to-get-rid-of-them-decedb28b46d",
+    "date": "2022-11-14",
+    "takeaway": "La pastille rouge joue sur l'urgence et fatigue l'utilisateur. Une couleur plus douce suffit à attirer l'œil sans stresser. Pour Boingarden : une pastille douce (verte ou dorée) qui apparaît seulement quand un achat devient possible, jamais un compteur rouge permanent."
+   }
+  ],
+  "patterns": [
+   {
+    "pattern": "Peu de lignes, une par stat, chacune toute la largeur et d'une hauteur fixe qui tient sans défiler",
+    "seenIn": "Learn to Fly (4 jauges), Hill Climb Racing (4 améliorations par véhicule)",
+    "why": "Le joueur voit tout le magasin d'un coup d'œil et compare les 4 choix. Il n'y a rien à faire défiler sur mobile et la 4e carte ne peut plus sortir de l'écran.",
+    "fitForUs": "OUI, en priorité. 4 lignes d'environ 84-96 px en 355×770, sous un en-tête compact (solde de spores plus record ou dernier lancer). Supprimer le grand panneau Avant/Après en haut : c'est lui qui pousse la 4e carte hors de l'écran. Calculer la hauteur des cartes à partir de la hauteur réelle de l'écran."
+   },
+   {
+    "pattern": "Niveau montré par une barre en segments (pastilles pleines ou vides), avec le texte « Niv. 3/8 » ou « MAX »",
+    "seenIn": "Hill Climb Racing (connaissance générale), Learn to Fly (« upgrade meters »)",
+    "why": "On lit la progression sans chiffres et le « presque fini » se voit, ce qui donne envie de compléter la barre.",
+    "fitForUs": "OUI. Ailes 8, Tempo 8 et Ressort 5 donnent des pastilles rondes à contour épais (style B). Chapeau large a 16 niveaux : soit 2 rangées de 8, soit 8 pastilles qui comptent double, soit une barre continue graduée. À la fin, un état MAX doré à la place du bouton prix."
+   },
+   {
+    "pattern": "Effet en une seule ligne lisible : icône dessinée + nom + effet actuel → effet suivant, ou mieux une formulation en mots (« Ailes : 2 → 3 coups »)",
+    "seenIn": "SEELE (« +10 % click power »), Learn to Fly (une phrase par objet)",
+    "why": "Le texte coupé (« +6 % → +9 % », « 0,12 → 0,14 s ») est le défaut principal signalé par le joueur. Des unités techniques comme « s » ou « m/s » ne parlent pas à un joueur de 12 ans.",
+    "fitForUs": "OUI. Réserver une zone de texte qui ne touche jamais le bouton : icône à gauche, texte au milieu, bouton prix à droite avec une largeur fixe. Remplacer les unités par des formulations de jeu (« fenêtre parfaite un peu plus large », « +1 coup d'ailes », « rebond plus fort »), et mettre le chiffre exact en petit ou dans un appui long."
+   },
+   {
+    "pattern": "Bouton prix à deux états évidents : achetable (vif, plein, il rebondit doucement) ou pas encore (plus terne, mais le prix reste lisible)",
+    "seenIn": "SEELE (affordable / grayed), commentaire de joueur sur Bookstore Incremental",
+    "why": "Les joueurs attendent un état binaire immédiat, et un code couleur subtil ou un contour ne suffit pas.",
+    "fitForUs": "OUI. Bouton vert vif « 🌰 450 » quand c'est achetable. Sinon, bouton crème ou gris clair qui garde le prix bien net. Ne plus jamais poser un nombre négatif par-dessus le prix."
+   },
+   {
+    "pattern": "Montrer le manque comme une jauge de remplissage, pas comme une soustraction : le bouton se remplit avec les spores qu'on a, ou bien « Encore 887 » / « 72 % »",
+    "seenIn": "Burrito Bison (« toujours tout près de pouvoir s'offrir la prochaine »), barres de progression vers l'objectif chez SEELE",
+    "why": "Le « −887 » rouge a été lu comme une perte ou une erreur. Un remplissage dit au contraire « tu y es presque » et donne l'envie de relancer, sans pression.",
+    "fitForUs": "OUI, c'est la réponse directe au retour du joueur. Le fond du bouton prix se remplit de vert de gauche à droite (spores/prix). Si on garde un texte, l'écrire « encore 887 » en couleur neutre, jamais en rouge et jamais avec un signe moins."
+   },
+   {
+    "pattern": "Effet de l'achat visible tout de suite : la pastille se remplit en rebondissant, le compteur de spores descend en roulant, un son « pop », une icône qui grossit ou une petite démonstration",
+    "seenIn": "GDevelop (feedback), Francis Bass (le reproche « l'effet est imperceptible »)",
+    "why": "Sans retour immédiat, l'achat semble n'avoir servi à rien. C'est le seul défaut de Burrito Bison cité par le critique.",
+    "fitForUs": "OUI. On a déjà des formes rondes et des rebonds : la pastille qui se remplit avec un « squash », des spores qui volent du compteur vers la carte. Au lancer suivant, un petit rappel en jeu (« Ailes niv. 3 ! » au premier coup d'ailes) relie l'achat à ce qu'il change."
+   },
+   {
+    "pattern": "Parcours court : bilan du lancer (spores gagnés, distance) → boutique sur le même écran → gros bouton « Relancer » toujours visible en bas, à portée de pouce",
+    "seenIn": "Learn to Fly (bilan du jour puis boutique), Hill Climb Racing (bouton Jouer toujours là)",
+    "why": "Les sessions durent 2 à 10 minutes, donc chaque écran de plus coûte un relancer. Le pouce atteint naturellement le bas de l'écran en portrait.",
+    "fitForUs": "OUI. En-tête « +124 spores » qui s'ajoute au solde en animation, puis les 4 lignes, puis un gros bouton Relancer en bas. Si rien n'est achetable, le bouton Relancer est mis en avant. Pas de bouton fermer en X : Relancer suffit."
+   },
+   {
+    "pattern": "Envie d'acheter douce : une pastille ou un scintillement sur la carte qui vient de devenir achetable, et un petit « Nouveau ! » la première fois",
+    "seenIn": "SEELE (« NEW » tag), UX Collective (couleurs moins agressives que le rouge)",
+    "why": "Ça attire l'œil vers l'action utile sans créer d'urgence artificielle.",
+    "fitForUs": "OUI, avec mesure. Scintillement doux ou pastille verte ou dorée sur la ligne achetable, et pas de rouge clignotant. Sur le bouton Relancer ou l'accès boutique en jeu, un petit point seulement quand quelque chose est achetable."
+   },
+   {
+    "pattern": "Dévoiler les améliorations au fil du jeu (une ligne verrouillée montre une silhouette et « bientôt »)",
+    "seenIn": "Toss the Turtle (étages), SEELE (progressive disclosure), Learn 2 Fly (Bonus Shop seulement au 2e jeu)",
+    "why": "Moins de charge au premier écran, et chaque nouvelle ligne arrive comme une récompense.",
+    "fitForUs": "PEUT-ÊTRE. Pertinent si le tutoriel n'utilise pas encore les 4 stats. Sinon, garder les 4 visibles dès le départ : elles sont peu nombreuses et c'est simple."
+   },
+   {
+    "pattern": "Fenêtre qui s'ouvre depuis son bouton, fond assombri, éléments coupés au bord quand il y a une suite à faire défiler",
+    "seenIn": "UX Planet (règles pop-ups et sliders)",
+    "why": "On comprend d'où vient l'écran et qu'on revient au jeu ensuite.",
+    "fitForUs": "OUI pour l'animation d'ouverture et le fond assombri. Sans objet pour le défilement, puisque tout doit tenir à l'écran."
+   },
+   {
+    "pattern": "Recommandation discrète : surligner l'amélioration la moins chère ou la plus utile (« Conseillé »)",
+    "seenIn": "SEELE (« New/recommended highlight »)",
+    "why": "Aide un public de 12 ans à choisir sans lire.",
+    "fitForUs": "OPTIONNEL. Au plus une étiquette « Conseillé » sur la moins chère achetable, et jamais sur une amélioration hors de portée."
+   }
+  ],
+  "antiPatterns": [
+   "Afficher le manque comme un nombre négatif rouge (« −887 ») posé sur le prix : lu comme une perte ou une erreur, c'est exactement la plainte du joueur. Le remplacer par un remplissage ou « encore 887 » en couleur neutre.",
+   "Bouton prix qui chevauche le texte d'effet : il faut des zones fixes (icône | texte | bouton de largeur fixe) et un texte qui rétrécit ou passe à la ligne, jamais une coupure.",
+   "Grand panneau d'aperçu Avant/Après en haut qui fait sortir les cartes de l'écran : l'aperçu doit tenir dans la ligne (« 2 → 3 ») ou dans un petit encart au toucher.",
+   "Unités techniques (s, m/s, %) incompréhensibles pour des 12 ans, sans formulation en mots.",
+   "Trop d'améliorations à faible effet : Burrito Bison est critiqué pour ses 35 éléments dont l'effet est imperceptible. Garder 4 lignes et rendre chaque niveau sensible.",
+   "Affordabilité signalée seulement par un contour ou une couleur subtile, que les joueurs ne remarquent pas. Un code tricolore vert/jaune/rouge est aussi à éviter : le rouge sonne comme une erreur.",
+   "Pastilles rouges de notification permanentes et compteurs anxiogènes (UX Collective).",
+   "Dark patterns assumés par certains guides : boutons boutique déclenchés au premier contact pour les clics accidentels, X caché ou retardé, fausses urgences, minuteries. Interdits pour Boingarden.",
+   "Mécaniques reprises des jeux du genre version free-to-play : pubs récompensées, multiplicateurs payants, piñatas ou coffres aléatoires (Burrito Bison mobile), seconde monnaie premium. Hors cadre : 100 % gratuit, pas de hasard monnayable.",
+   "Petites cibles tactiles (moins de 48 px) et boutons serrés (GDevelop, SEELE).",
+   "Valider l'interface seulement dans l'aperçu ordinateur : tester à 355×770 CSS sur un vrai téléphone, car le bug du joueur n'apparaît qu'en mobile portrait.",
+   "Copier la mise en page, les noms ou les graphismes d'un jeu précis (Hill Climb, Learn to Fly…) : reprendre les principes (4 lignes, pastilles, remplissage), dessinés dans notre style B."
+  ]
+ }
+]
