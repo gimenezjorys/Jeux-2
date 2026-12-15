@@ -41,6 +41,17 @@ type Hook = {
   next(): void;
   reset(): void;
   travel(id: number): boolean;
+  daily(): {
+    open: boolean;
+    active: boolean;
+    used: number;
+    left: number;
+    best: number;
+    streak: number;
+    gotReward: number;
+  };
+  enterDaily(): boolean;
+  setClock(ms: number): void;
 };
 declare global {
   interface Window {
@@ -440,5 +451,69 @@ test('Marais : nénuphar dans une mare, carte, retour au Pré, rechargement', as
   await page.evaluate(() => window.__boingarden.travel(2));
   await expect.poll(async () => (await st(page)).biome).toBe(2);
   expect((await st(page)).mushrooms.some((m) => m.type === 'lily')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Lancer du jour : 5 essais, récompense unique, retour à l’aventure, rien rendu au rechargement', async ({
+  page,
+}, info) => {
+  const errors = await boot(page);
+  const DAY = Date.UTC(2026, 11, 15, 12);
+  await page.evaluate((ms) => window.__boingarden.setClock(ms), DAY);
+  // fermé avant la porte du Pré
+  expect(await page.evaluate(() => window.__boingarden.enterDaily())).toBe(false);
+  await page.evaluate(() => window.__boingarden.travel(2));
+  await expect.poll(async () => (await st(page)).biome).toBe(2);
+  const sporesBefore = (await st(page)).spores;
+  expect(await page.evaluate(() => window.__boingarden.daily().open)).toBe(true);
+  // la carte propose le jour
+  await page.evaluate(() => window.__boingarden.next());
+  const mz = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === 'map');
+  await page.mouse.click((mz?.x ?? 0) + 20, (mz?.y ?? 0) + 20);
+  await expect.poll(async () => (await st(page)).modal).toBe('map');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/carte-jour-${info.project.name}.png` });
+  const dz = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === 'daily');
+  expect(dz).toBeTruthy();
+  await page.mouse.click((dz?.x ?? 0) + 30, (dz?.y ?? 0) + 20);
+  await expect.poll(async () => page.evaluate(() => window.__boingarden.daily().active)).toBe(true);
+  // pas de boutique dans le jardin du jour
+  expect((await page.evaluate(() => window.__boingarden.zones())).some((k) => k.id === 'shop')).toBe(false);
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate((x) => window.__boingarden.finishAt(x, false), 40 + i * 10);
+    await waitPhase(page, 'result');
+  }
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `test-results/jour-${info.project.name}.png` });
+  // rechargement : les essais joués restent joués, le jardin du jour aussi
+  await page.reload();
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  await page.evaluate((ms) => window.__boingarden.setClock(ms), DAY);
+  expect((await st(page)).biome).toBe(2);
+  expect(await page.evaluate(() => window.__boingarden.enterDaily())).toBe(true);
+  const d2 = await page.evaluate(() => window.__boingarden.daily());
+  expect(d2.used).toBe(2);
+  expect(d2.best).toBeCloseTo(50, 0);
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.__boingarden.finishAt(30, false));
+    await waitPhase(page, 'result');
+  }
+  // le bilan s'ouvre 0,7 s (temps du jeu) après le dernier atterrissage
+  await expect.poll(async () => (await st(page)).modal, { timeout: 15000 }).toBe('dailyEnd');
+  const d5 = await page.evaluate(() => window.__boingarden.daily());
+  expect(d5.left).toBe(0);
+  expect(d5.gotReward).toBe(100);
+  expect(d5.streak).toBe(1);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `test-results/jour-bilan-${info.project.name}.png` });
+  const cz = (await page.evaluate(() => window.__boingarden.zones())).find((k) => k.id === 'continue');
+  await page.mouse.click((cz?.x ?? 0) + 30, (cz?.y ?? 0) + 20);
+  await expect.poll(async () => page.evaluate(() => window.__boingarden.daily().active)).toBe(false);
+  expect((await st(page)).biome).toBe(2);
+  expect((await st(page)).spores).toBe(sporesBefore + 100);
+  // une seule récompense par jour
+  expect(await page.evaluate(() => window.__boingarden.enterDaily())).toBe(true);
+  await expect.poll(async () => (await st(page)).modal).toBe('dailyEnd');
+  expect((await page.evaluate(() => window.__boingarden.daily())).gotReward).toBe(0);
   expect(errors).toEqual([]);
 });

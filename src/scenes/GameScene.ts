@@ -27,6 +27,21 @@ import { SpritePool } from '../render/SpritePool';
 import { computeViewport, type Viewport } from '../render/viewport';
 import { aimAssist } from '../sim/aimAssist';
 import { DT_MS } from '../sim/constants';
+import {
+  DAILY_LAUNCHES,
+  type DailyDef,
+  type DailyState,
+  dailyReward,
+  dailyStreak,
+  dateKeyOf,
+  emptyDaily,
+  generateDaily,
+  msToNextDay,
+  packGarden,
+  parseDaily,
+  rollDay,
+  unpackGarden,
+} from '../sim/daily';
 import type { BuyOutcome } from '../sim/economy';
 import {
   createFlight,
@@ -71,6 +86,27 @@ import * as I from './ui/icons';
 import { UI_IMGS } from './ui/icons';
 
 export type Phase = 'aim' | 'flight' | 'door' | 'result';
+
+/** Clé du lancer du jour (séparée de la partie : une erreur ici ne touche jamais l'aventure). */
+export const DAILY_KEY = 'boingarden:jour';
+
+/** Ce que l'interface montre du lancer du jour. */
+export interface DailyInfo {
+  open: boolean;
+  active: boolean;
+  dateKey: number;
+  used: number;
+  left: number;
+  best: number;
+  streak: number;
+  reward: number;
+  rewarded: boolean;
+  /** récompense versée par le dernier lancer (bilan) */
+  gotReward: number;
+  history: Array<{ dateKey: number; best: number }>;
+  msLeft: number;
+  biome: BiomeId;
+}
 
 const PULL_MAX_M = 0.5;
 /** la graine s'enfonce dans la terre avant que le champignon sorte */
@@ -260,6 +296,7 @@ export class GameScene extends Phaser.Scene {
     this.writable = loaded.writable;
     this.playMs = this.run.metrics.lastMs;
     this.session.lastProgressMs = this.playMs;
+    this.loadDaily();
     this.juice = new Juice(audio, this.mviews);
     this.juice.haptic = (ms) => {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
@@ -369,13 +406,142 @@ export class GameScene extends Phaser.Scene {
   }
 
   save(): void {
-    if (this.writable) saveRun(storage(), this.run, this.options);
+    if (!this.writable) return;
+    saveRun(storage(), this.adventure ?? this.run, this.options);
+    this.saveDaily();
+  }
+
+  // ---------- lancer du jour (GDD 8.2) ----------
+  private daily: DailyState = emptyDaily();
+  private dailyDef: DailyDef | null = null;
+  /** la partie d'aventure, mise de côté pendant le lancer du jour (`run` est alors le jardin du jour) */
+  private adventure: RunState | null = null;
+  private dailyGot = 0;
+  /** horloge figée par le crochet de test */
+  private clockMs: number | null = null;
+
+  private now(): number {
+    return this.clockMs ?? Date.now();
+  }
+
+  /** Partie d'aventure (spores, biomes ouverts), même pendant le lancer du jour. */
+  get adv(): RunState {
+    return this.adventure ?? this.run;
+  }
+
+  get dailyState(): DailyState {
+    return this.daily;
+  }
+
+  get inDaily(): boolean {
+    return this.adventure !== null;
+  }
+
+  private loadDaily(): void {
+    let text: string | null = null;
+    try {
+      text = storage()?.getItem(DAILY_KEY) ?? null;
+    } catch {
+      /* stockage refusé */
+    }
+    this.daily = parseDaily(text);
+    rollDay(this.daily, dateKeyOf(this.now()));
+  }
+
+  private saveDaily(): void {
+    if (!this.writable || this.daily.dateKey === 0) return;
+    try {
+      storage()?.setItem(DAILY_KEY, JSON.stringify(this.daily));
+    } catch {
+      /* quota : le jour n'est pas gardé, l'aventure si */
+    }
+  }
+
+  dailyInfo(): DailyInfo {
+    rollDay(this.daily, dateKeyOf(this.now()));
+    const d = this.daily;
+    return {
+      open: this.adv.unlocked >= 2,
+      active: this.inDaily,
+      dateKey: d.dateKey,
+      used: d.used,
+      left: DAILY_LAUNCHES - d.used,
+      best: d.best,
+      streak: dailyStreak(d),
+      reward: dailyReward(this.adv.unlocked),
+      rewarded: d.rewarded,
+      gotReward: this.dailyGot,
+      history: d.history.slice(-6).concat(d.used > 0 ? [{ dateKey: d.dateKey, best: d.best }] : []),
+      msLeft: msToNextDay(this.now()),
+      biome: (this.dailyDef ?? generateDaily(d.dateKey)).biome.id,
+    };
+  }
+
+  /** Entre dans le jardin du jour ; si les 5 essais sont faits, montre le bilan. */
+  enterDaily(): boolean {
+    if (this.phase === 'flight' || this.phase === 'door' || this.adv.unlocked < 2) return false;
+    rollDay(this.daily, dateKeyOf(this.now()));
+    this.dailyGot = 0;
+    if (this.daily.used >= DAILY_LAUNCHES) {
+      // 5e essai interrompu (onglet fermé en vol) : la récompense est versée quand même
+      if (!this.daily.rewarded) {
+        this.daily.rewarded = true;
+        this.dailyGot = dailyReward(this.adv.unlocked);
+        this.adv.spores += this.dailyGot;
+        this.save();
+      }
+      this.ui.openDailyEnd();
+      return true;
+    }
+    if (this.inDaily) return true;
+    const def = generateDaily(this.daily.dateKey);
+    this.dailyDef = def;
+    this.adventure = this.run;
+    const r = newRun(def.biome);
+    r.levels = { ...def.levels };
+    // ni aide à la visée, ni fusion forcée, ni visite guidée : le jour est une épreuve d'adresse
+    r.launches = 1000;
+    r.firstFusionAt = 0;
+    r.spores = this.adventure.spores;
+    r.best = this.daily.best;
+    if (this.daily.garden.length) r.garden = unpackGarden(def.biome.id, this.daily.garden);
+    this.run = r;
+    this.resetTransient();
+    audio.play('relay');
+    this.enterAim(true);
+    this.ui.showArrival(def.biome.id, true);
+    return true;
+  }
+
+  /** Retour à l'aventure, là où le joueur l'avait laissée. */
+  exitDaily(): void {
+    if (!this.adventure || this.phase === 'flight' || this.phase === 'door') return;
+    this.run = this.adventure;
+    this.adventure = null;
+    this.dailyDef = null;
+    this.resetTransient();
+    this.save();
+    this.enterAim(true);
+    this.ui.showArrival(this.run.biome.id);
+  }
+
+  private resetTransient(): void {
+    this.last = null;
+    this.tour = null;
+    this.relayRise = null;
+    this.capGhost = null;
+    this.mviews.prune(new Set());
+    this.juice.clear();
   }
 
   /** Effacer la sauvegarde (après double confirmation) : partie neuve, options gardées en mémoire. */
   eraseSave(): void {
     const st = storage();
-    for (const k of [SAVE_KEY, FLIGHT_KEY, CORRUPT_KEY]) {
+    this.adventure = null;
+    this.dailyDef = null;
+    this.daily = emptyDaily();
+    rollDay(this.daily, dateKeyOf(this.now()));
+    for (const k of [SAVE_KEY, FLIGHT_KEY, CORRUPT_KEY, DAILY_KEY]) {
       try {
         st?.removeItem(k);
       } catch {
@@ -399,13 +565,12 @@ export class GameScene extends Phaser.Scene {
   /** Voyage vers un biome ouvert (porte franchie ou carte) : jardin du biome, lance-pierre, objectifs. */
   travel(id: BiomeId): boolean {
     if (this.phase === 'flight' || this.phase === 'door') return false;
+    if (this.inDaily) {
+      this.exitDaily();
+      if (id === this.run.biome.id) return true;
+    }
     if (!switchBiome(this.run, id)) return false;
-    this.last = null;
-    this.tour = null;
-    this.relayRise = null;
-    this.capGhost = null;
-    this.mviews.prune(new Set());
-    this.juice.clear();
+    this.resetTransient();
     audio.play('relay');
     this.save();
     this.enterAim(true);
@@ -424,6 +589,11 @@ export class GameScene extends Phaser.Scene {
     const before = new Map<number, number>();
     const v = this.ctx.view;
     for (let i = 0; i < v.ids.length; i++) before.set(v.ids[i], v.r[i]);
+    // jardin du jour : équipement imposé
+    if (this.inDaily) {
+      audio.play('deny');
+      return { ok: false, id, reason: 'locked' };
+    }
     const o = buy(this.run, id, this.playMs);
     if (!o.ok) {
       audio.play('deny');
@@ -617,6 +787,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Relance depuis le bandeau de résultat ou l'écran de fin de biome. */
   relaunch(): void {
+    if (this.inDaily && this.daily.used >= DAILY_LAUNCHES) return;
     if (this.phase === 'result') this.enterAim(false);
   }
 
@@ -678,7 +849,12 @@ export class GameScene extends Phaser.Scene {
     const input = raw ? a : this.effectiveAim(a);
     createFlight(this.ctx, input, this.flight);
     this.prev.copyFrom(this.flight);
-    this.pending = this.writable ? startPendingFlight(storage(), this.run, input) : null;
+    if (this.inDaily) {
+      // l'essai du jour est consommé au lâcher (recharger ne le rend pas)
+      this.pending = null;
+      this.daily.used++;
+      this.saveDaily();
+    } else this.pending = this.writable ? startPendingFlight(storage(), this.run, input) : null;
     this.acc = 0;
     this.touchQueue.length = 0;
     this.touchTicks = [];
@@ -730,6 +906,7 @@ export class GameScene extends Phaser.Scene {
       ticks: f.tick,
       nowMs: this.playMs,
     });
+    if (this.inDaily) this.dailyLanded();
     this.save();
     this.pending = null;
     if (this.last.record || this.last.completed.length) this.session.lastProgressMs = this.playMs;
@@ -748,9 +925,30 @@ export class GameScene extends Phaser.Scene {
     } else this.enterResult(now);
   }
 
+  /** Fin d'un essai du jour : meilleur, jardin, récompense unique au dernier essai. */
+  private dailyLanded(): void {
+    const d = this.daily;
+    const adv = this.adventure;
+    if (!adv || !this.last) return;
+    d.best = Math.max(d.best, this.last.x);
+    d.garden = packGarden(this.run.garden);
+    // les spores du jardin du jour ne comptent pas : seule la récompense du 5e essai va à l'aventure
+    this.run.spores = adv.spores;
+    if (d.used >= DAILY_LAUNCHES && !d.rewarded) {
+      d.rewarded = true;
+      this.dailyGot = dailyReward(adv.unlocked);
+      adv.spores += this.dailyGot;
+      this.run.spores = adv.spores;
+    }
+  }
+
   private enterResult(now: number): void {
     this.phase = 'result';
     this.resultAt = now;
+    if (this.inDaily) {
+      if (this.daily.used >= DAILY_LAUNCHES) this.time.delayedCall(700, () => this.ui.openDailyEnd());
+      return;
+    }
     if (this.last?.finishedNow) this.ui.openEnd();
     else if (this.last?.door && this.last.doorGain > 0) this.ui.openDoor();
   }
@@ -1116,7 +1314,9 @@ export class GameScene extends Phaser.Scene {
     const sx = slingX(this.run);
     this.meadow.drawSling(g, 0, px, sx === 0 ? pouch : null);
     const rise = this.relayRise === null ? 1 : Math.min(1, Math.max(0, (time - this.relayRise) / RELAY_RISE_MS));
-    if (this.run.relayLit && rise >= 1) this.meadow.drawSling(g, b.relayX, px, sx === b.relayX ? pouch : null);
+    if (!Number.isFinite(b.relayX)) {
+      /* jardin du jour : pas de relais */
+    } else if (this.run.relayLit && rise >= 1) this.meadow.drawSling(g, b.relayX, px, sx === b.relayX ? pouch : null);
     else if (this.run.relayLit) {
       // le second lance-pierre sort de terre (dessiné derrière le sol, qui le cache en partie)
       this.relayG.y = 2.4 * (1 - rise) * (1 - rise);
@@ -1456,6 +1656,13 @@ export class GameScene extends Phaser.Scene {
         return stateHash(r);
       },
       buy: (id: UpgradeId) => this.buyUpgrade(id),
+      daily: () => this.dailyInfo(),
+      enterDaily: () => this.enterDaily(),
+      exitDaily: () => this.exitDaily(),
+      /** fige l'horloge du lancer du jour (ms depuis 1970) */
+      setClock: (ms: number) => {
+        this.clockMs = ms;
+      },
       /** anneau de timing, indice affiché, ralenti d'apprentissage et compteurs d'indices */
       coach: () => ({
         ring: this.ring.visible,

@@ -7,6 +7,7 @@ import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
 import { i18n, type StringKey, t } from '../i18n/i18n';
 import { mix, PAL } from '../render/palette';
+import { DAILY_LAUNCHES, dailyShareKey } from '../sim/daily';
 import { nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
@@ -16,7 +17,7 @@ import * as I from './ui/icons';
 import { type HudLayout, hudLayout, inside, type Rect } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | null;
+export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | null;
 
 interface Zone {
   id: string;
@@ -143,9 +144,24 @@ export class UiScene extends Phaser.Scene {
   private copiedAt = -1e9;
 
   /** Titre du biome à l'arrivée (porte franchie ou carte). */
-  private arrival: { id: BiomeId; at: number } | null = null;
-  showArrival(id: BiomeId): void {
-    this.arrival = { id, at: this.time.now };
+  private arrival: { id: BiomeId; at: number; daily: boolean } | null = null;
+  showArrival(id: BiomeId, daily = false): void {
+    this.arrival = { id, at: this.time.now, daily };
+  }
+
+  /** Bilan du lancer du jour (5 essais faits). */
+  openDailyEnd(): void {
+    this.copiedAt = -1e9;
+    this.openModal('dailyEnd');
+    audio.play('record');
+  }
+
+  /** Lancer du jour depuis la carte. */
+  private goDaily(): void {
+    this.modal = null;
+    this.focus = -1;
+    this.blockUntil = this.time.now + 250;
+    this.gs.enterDaily();
   }
 
   /** Voyage depuis la carte ou l'écran de porte : ferme le panneau sans relancer. */
@@ -160,11 +176,13 @@ export class UiScene extends Phaser.Scene {
     if (!this.modal) return;
     if (this.modal === 'pause') this.gs.save();
     const wasDoor = this.modal === 'door' || this.modal === 'end';
+    const wasDaily = this.modal === 'dailyEnd';
     this.modal = null;
     this.focus = -1;
     this.blockUntil = this.time.now + 150;
     audio.play('close');
     if (wasDoor) this.gs.relaunch();
+    if (wasDaily) this.gs.exitDaily();
   }
 
   private openModal(m: Modal): void {
@@ -449,7 +467,7 @@ export class UiScene extends Phaser.Scene {
   // ---------- HUD ----------
   private drawSpores(): void {
     const S = this.L.spores;
-    const o = this.txt(i18n.formatInt(this.gs.run.spores), S.x + 38, S.y + S.h / 2, 24);
+    const o = this.txt(i18n.formatInt(this.gs.adv.spores), S.x + 38, S.y + S.h / 2, 24);
     const w = Math.min(S.w + 8, 50 + (o ? o.width / this.d : 40));
     this.chunky({ x: S.x - 4, y: S.y + 3, w, h: S.h - 6 }, CREAM, CREAM_EDGE, 1, 18, false);
     this.spore(S.x + 16, S.y + S.h / 2, 28);
@@ -468,6 +486,10 @@ export class UiScene extends Phaser.Scene {
   }
 
   private drawObjectives(): void {
+    if (this.gs.inDaily) {
+      this.drawDailyChip();
+      return;
+    }
     // un emplacement vide (objectif retiré, remplacé au lancer suivant) ne laisse pas de trou
     const act = this.gs.run.objectives.active.filter((o) => !!o);
     const R0 = this.L.objectives[0];
@@ -530,7 +552,15 @@ export class UiScene extends Phaser.Scene {
     this.ic('pause', pc.x, pc.y - 2, 30, () => I.pause(g, pc.x * d, pc.y * d, 30 * d));
     this.zone('pause', L.pause, () => this.openPause());
     if (inFlight) return;
-    const r = this.gs.run;
+    const r = this.gs.adv;
+    const di = this.gs.dailyInfo();
+    this.drawMapButton(
+      time,
+      r.unlocked > 1 && !doorDone(r, 2) && r.biome.id === 1 && !di.active,
+      di.open && di.used === 0,
+    );
+    // jardin du jour : équipement imposé, pas de boutique
+    if (di.active) return;
     const canBuy = offeredUpgrades(r.levels).some((id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores);
     const pulse = canBuy ? 1 + 0.08 * Math.sin(time / 140) : 1;
     this.button(L.shop, false, canBuy ? 0xffd84a : 0xffffff, 0.95, pulse);
@@ -547,13 +577,49 @@ export class UiScene extends Phaser.Scene {
     const sc = { x: L.shop.x + L.shop.w / 2, y: L.shop.y + L.shop.h / 2 };
     this.ic('shop', sc.x, sc.y - 2, 42 * pulse, () => I.shop(g, sc.x * d, sc.y * d, 36 * d * pulse));
     this.zone('shop', L.shop, () => this.openShop());
-    // carte des biomes (GDD 11) : le Marais cadenassé se voit dès le début ; le lancer du jour y sera
-    const fresh = r.unlocked > 1 && !doorDone(r, 2) && r.biome.id === 1;
+  }
+
+  /** Carte (GDD 11) : bleue quand le Marais vient d'ouvrir ; pastille soleil quand le lancer du jour attend. */
+  private drawMapButton(time: number, fresh: boolean, dailyWaiting: boolean): void {
+    const L = this.L;
+    const d = this.d;
+    const g = this.g;
     const mp = fresh ? 1 + 0.08 * Math.sin(time / 140) : 1;
     this.button(L.daily, false, fresh ? 0x9fe0ff : 0xffffff, 0.95, mp);
     const dc = { x: L.daily.x + L.daily.w / 2, y: L.daily.y + L.daily.h / 2 };
     I.map(g, dc.x * d, dc.y * d, 44 * d * mp);
+    if (dailyWaiting) {
+      const bx = L.daily.x + L.daily.w - 6;
+      const by = L.daily.y + 6;
+      const p = 1 + 0.1 * Math.sin(time / 200);
+      g.fillStyle(0xff8a3d, 1).fillCircle(bx * d, by * d, 13 * d * p);
+      g.lineStyle(2.5 * d, PAL.outline).strokeCircle(bx * d, by * d, 13 * d * p);
+      I.daily(g, bx * d, (by + 3) * d, 22 * d, false);
+    }
     this.zone('map', L.daily, () => this.openMap());
+  }
+
+  /** HUD du jour (à la place des objectifs) : essais faits et meilleure distance. */
+  private drawDailyChip(): void {
+    const O = this.L.objectives;
+    const a = O[0];
+    const b = O[O.length - 1];
+    if (!a || !b) return;
+    const di = this.gs.dailyInfo();
+    const g = this.g;
+    const d = this.d;
+    const row = b.x > a.x;
+    const R = row
+      ? { x: a.x, y: a.y + 2, w: b.x + b.w - a.x, h: a.h - 8 }
+      : { x: a.x, y: a.y + 2, w: a.w, h: 2 * a.h - 4 };
+    this.chunky(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.25), 1, 12, false);
+    const cy = row ? R.y + R.h / 2 : R.y + R.h / 4 + 2;
+    I.daily(g, (R.x + 20) * d, (cy + 4) * d, 30 * d, false);
+    this.txt(`${di.used}/${DAILY_LAUNCHES}`, R.x + 38, cy, 22);
+    const fx = row ? R.x + R.w / 2 + 8 : R.x + 20;
+    const fy = row ? cy : R.y + (R.h * 3) / 4 - 2;
+    this.ic('flag', fx, fy, 24, () => I.flag(g, fx * d, fy * d, 22 * d, PAL.gold));
+    this.fit(this.txt(`${Math.round(di.best)} m`, fx + 16, fy, 20), R.x + R.w - fx - 20);
   }
 
   /** Bandeau de résultat : distance, rebonds, spores gagnées ; un toucher relance. */
@@ -578,17 +644,35 @@ export class UiScene extends Phaser.Scene {
     if (res.record) this.ic('star', B.x + 10, row - 24, 22, () => I.star(g, (B.x + 14) * d, (row - 22) * d, 18 * d));
     this.ic('bounces', B.x + c2 + 16, row, 30, () => I.bounces(g, (B.x + c2 + 16) * d, row * d, 26 * d));
     this.txt(String(this.gs.flight.bounces), B.x + c2 + 34, row, 24);
-    this.spore(B.x + c3 + 14, row, 26);
-    this.txt(`+${i18n.formatInt(res.gain)}`, B.x + c3 + 30, row, 24);
+    const daily = this.gs.inDaily ? this.gs.dailyInfo() : null;
+    if (daily) {
+      // essais du jour : soleils pleins (joués) et vides (restants)
+      for (let i = 0; i < DAILY_LAUNCHES; i++) {
+        const x = B.x + c3 + 8 + i * 15;
+        g.fillStyle(i < daily.used ? PAL.sun : 0xffffff, 1).fillCircle(x * d, row * d, 6 * d);
+        g.lineStyle(2 * d, PAL.outline).strokeCircle(x * d, row * d, 6 * d);
+      }
+    } else {
+      this.spore(B.x + c3 + 14, row, 26);
+      this.txt(`+${i18n.formatInt(res.gain)}`, B.x + c3 + 30, row, 24);
+    }
     // objectifs remplis : icône + récompense
     const row2 = y + 84;
     const bw = 124;
-    const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
-    res.completed.slice(0, fitN).forEach((c, i) => {
-      const x = B.x + 24 + i * 96;
-      this.objIcon(c.type, x, row2, 22);
-      this.txt(`+${c.reward}`, x + 16, row2, 24);
-    });
+    if (daily) {
+      this.fit(
+        this.txt(t('daily.sub', { n: daily.left, d: Math.round(daily.best) }), B.x + 20, row2, 18),
+        B.w - bw - 40,
+      );
+      if (daily.left <= 0) return;
+    } else {
+      const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
+      res.completed.slice(0, fitN).forEach((c, i) => {
+        const x = B.x + 24 + i * 96;
+        this.objIcon(c.type, x, row2, 22);
+        this.txt(`+${c.reward}`, x + 16, row2, 24);
+      });
+    }
     // relancer : vrai bouton (critique M13) ; toucher le bandeau relance aussi
     const p = 1 + 0.03 * Math.sin(time / 180);
     const rb = { x: B.x + B.w - bw - 12, y: row2 - 22, w: bw, h: 44 };
@@ -645,10 +729,10 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const LP = this.L.panel;
-    const h = Math.min(LP.h, this.modal === 'door' ? 400 : this.modal === 'map' ? 420 : LP.h);
-    if (this.modal === 'end') {
-      const ew = Math.min(this.L.cssW - 20, 460);
-      const eh = Math.min(this.L.cssH - 20, 520);
+    const h = Math.min(LP.h, this.modal === 'door' ? 400 : this.modal === 'map' ? 480 : LP.h);
+    if (this.modal === 'end' || this.modal === 'dailyEnd') {
+      const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? 460 : 420);
+      const eh = Math.min(this.L.cssH - 20, this.modal === 'end' ? 520 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
     } else this.panel = this.modal === 'shop' ? this.shopGeom().P : { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
@@ -661,6 +745,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'door') this.drawDoorPanel(time);
     else if (this.modal === 'map') this.drawMap(time);
     else if (this.modal === 'end') this.drawEnd(time);
+    else if (this.modal === 'dailyEnd') this.drawDailyEnd(time);
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f)
@@ -1077,7 +1162,8 @@ export class UiScene extends Phaser.Scene {
   /** Carte (GDD 11) : les biomes en frise verticale, cadenas, record et porte ; toucher un biome ouvert = y aller. */
   private drawMap(_time: number): void {
     const gs = this.gs;
-    const r = gs.run;
+    const r = gs.adv;
+    const di = gs.dailyInfo();
     const P = this.panel;
     const d = this.d;
     const g = this.g;
@@ -1085,13 +1171,14 @@ export class UiScene extends Phaser.Scene {
     this.closeButton();
     const ids = [1, 2, 3, 4, 5];
     const top = P.y + 66;
-    const rowH = Math.min(68, (P.h - 66 - 16) / ids.length);
+    const rowH = Math.min(68, (P.h - 66 - 16) / (ids.length + 1));
+    this.drawDailyRow({ x: P.x + 14, y: top + ids.length * rowH + 4, w: P.w - 28, h: rowH - 8 }, di);
     ids.forEach((id, i) => {
       const y = top + i * rowH;
       const R = { x: P.x + 14, y, w: P.w - 28, h: rowH - 8 };
       const exists = id <= LAST_BIOME || id === 5;
       const open = id === 5 ? !!r.finished : exists && id <= r.unlocked;
-      const here = id === r.biome.id;
+      const here = id === r.biome.id && !di.active;
       const cy = R.y + R.h / 2;
       if (here) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
       else if (open) this.chunky(R, 0xffffff, CREAM_EDGE, 1, 14, false);
@@ -1106,7 +1193,10 @@ export class UiScene extends Phaser.Scene {
       else if (!open) sub = t('map.locked');
       else if (id === 5) sub = t('end.phrase');
       else if (here) sub = t('map.here');
-      else sub = `${Math.round(r.others[id as BiomeId]?.best ?? 0)} / ${biomeOf(id as BiomeId).length} m`;
+      else {
+        const best = id === r.biome.id ? r.best : (r.others[id as BiomeId]?.best ?? 0);
+        sub = `${Math.round(best)} / ${biomeOf(id as BiomeId).length} m`;
+      }
       this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
       if (open && id === 5) {
         const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
@@ -1192,10 +1282,135 @@ export class UiScene extends Phaser.Scene {
     );
   }
 
+  /** Ligne « Lancer du jour » de la carte : fermée avant la porte du Pré, sinon essais restants et meilleur. */
+  private drawDailyRow(R: Rect, di: ReturnType<GameScene['dailyInfo']>): void {
+    const d = this.d;
+    const g = this.g;
+    const cy = R.y + R.h / 2;
+    const done = di.left <= 0;
+    if (di.active) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
+    else if (di.open) this.chunky(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.22), 1, 14, false);
+    const bs = Math.min(50, R.h - 6);
+    I.daily(g, (R.x + 8 + bs / 2) * d, (cy + 6) * d, bs * d, !di.open);
+    const tx = R.x + 16 + bs;
+    this.fit(this.txt(t('daily.title'), tx, cy - 10, 19, 0, 0.5, di.open ? INK : '#7a6a80'), R.w - bs - 90);
+    const sub = !di.open
+      ? t('daily.locked')
+      : di.active
+        ? t('map.here')
+        : done
+          ? t('daily.done')
+          : t('daily.sub', { n: di.left, d: Math.round(di.best) });
+    this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, di.open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
+    if (!di.open || di.active) return;
+    if (di.streak > 0) this.txt(`🔥${di.streak}`, R.x + R.w - 74, cy, 16, 0.5, 0.5, '#5a4a60');
+    const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
+    this.button(br, false, done ? PAL.gold : 0xff9a4a, 1);
+    if (done) this.ic('star', br.x + 22, br.y + 22, 28, () => I.star(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
+    else this.ic('play', br.x + 22, br.y + 22, 26, () => I.play(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
+    this.zone('daily', R, () => this.goDaily());
+  }
+
+  /** Bilan du jour : meilleure distance, récompense, série, 7 derniers jours, compte à rebours, partager. */
+  private drawDailyEnd(time: number): void {
+    const di = this.gs.dailyInfo();
+    const P = this.panel;
+    const d = this.d;
+    const g = this.g;
+    const age = time - this.openedAt;
+    const cx = P.x + P.w / 2;
+    g.fillGradientStyle(0xffd27a, 0xffd27a, 0xfff3c8, 0xfff3c8, 1).fillRoundedRect(
+      (P.x + 6) * d,
+      (P.y + 6) * d,
+      (P.w - 12) * d,
+      150 * d,
+      18 * d,
+    );
+    const k = Math.min(1, age / 600);
+    I.daily(g, cx * d, (P.y + 70) * d, 90 * d * (0.6 + 0.4 * k), false);
+    this.txt(t('daily.title'), cx, P.y + 98, 24, 0.5, 0.5);
+    const dk = di.dateKey;
+    this.txt(
+      `${String(dk % 100).padStart(2, '0')}/${String(Math.floor(dk / 100) % 100).padStart(2, '0')}`,
+      cx,
+      P.y + 126,
+      16,
+      0.5,
+      0.5,
+      '#5a4a60',
+    );
+    this.closeButton();
+    // meilleure distance du jour, en grand
+    const by = P.y + 184;
+    this.ic('flag', cx - 70, by, 40, () => I.flag(g, (cx - 70) * d, by * d, 36 * d, PAL.gold));
+    this.txt(`${(di.best * Math.min(1, age / 700)).toFixed(1)} m`, cx - 42, by, 38, 0, 0.5);
+    // récompense et série
+    const ry = by + 52;
+    if (di.gotReward > 0) {
+      this.spore(cx - 80, ry, 30);
+      this.txt(`+${i18n.formatInt(di.gotReward)}`, cx - 60, ry, 24);
+    }
+    this.txt(
+      `🔥 ${t('daily.streak', { n: di.streak })}`,
+      di.gotReward > 0 ? cx + 20 : cx,
+      ry,
+      20,
+      di.gotReward > 0 ? 0 : 0.5,
+      0.5,
+    );
+    // derniers jours : barres
+    const hist = di.history.slice(-7);
+    const hy = ry + 92;
+    const max = Math.max(1, ...hist.map((h) => h.best));
+    const bw = Math.min(36, (P.w - 60) / 7);
+    const x0 = cx - (hist.length * (bw + 6)) / 2;
+    hist.forEach((h, i) => {
+      const hh = 8 + 52 * (h.best / max);
+      const x = x0 + i * (bw + 6);
+      const today = h.dateKey === di.dateKey;
+      g.fillStyle(today ? PAL.sun : 0x9fd88a, 1).fillRoundedRect(x * d, (hy - hh) * d, bw * d, hh * d, 5 * d);
+      g.lineStyle(2 * d, PAL.outline).strokeRoundedRect(x * d, (hy - hh) * d, bw * d, hh * d, 5 * d);
+      this.txt(String(h.dateKey % 100), x + bw / 2, hy + 12, 12, 0.5, 0.5, '#5a4a60');
+      this.txt(String(Math.round(h.best)), x + bw / 2, hy - hh - 10, 12, 0.5, 0.5, '#5a4a60');
+    });
+    const ms = di.msLeft;
+    this.fit(
+      this.txt(
+        t('daily.next', { h: Math.floor(ms / 3_600_000), m: Math.floor(ms / 60_000) % 60 }),
+        cx,
+        hy + 38,
+        16,
+        0.5,
+        0.5,
+        '#5a4a60',
+      ),
+      P.w - 30,
+    );
+    const btY = Math.min(P.y + P.h - 70, hy + 60);
+    const w2 = Math.min(170, (P.w - 50) / 2);
+    const share = { x: cx - w2 - 6, y: btY, w: w2, h: 56 };
+    const cont = { x: cx + 6, y: btY, w: w2, h: 56 };
+    this.zone('share', share, () => this.shareText(t('daily.shareText', { k: dailyShareKey(this.gs.dailyState) })));
+    this.button(share, false, 0x9fe0ff, 1);
+    const copied = time - this.copiedAt < 1800;
+    this.fit(
+      this.txt(copied ? t('end.copied') : t('end.share'), share.x + share.w / 2, share.y + share.h / 2, 19, 0.5, 0.5),
+      w2 - 16,
+    );
+    this.zone('continue', cont, () => this.closeModal());
+    this.button(cont, false, 0x7fd36a, 1, 1 + 0.05 * Math.sin(time / 200));
+    this.ic('play', cont.x + cont.w / 2, cont.y + cont.h / 2, 34, () =>
+      I.play(g, (cont.x + cont.w / 2) * d, (cont.y + cont.h / 2) * d, 32 * d),
+    );
+  }
+
   /** Texte court copié dans le presse-papiers (GDD 8.1). « Copié ! » seulement si la copie a réussi. */
   private share(): void {
     const st = endStats(this.gs.run);
-    const text = t('end.shareText', { n: st.launches, t: Math.max(1, Math.round(st.ms / 60000)) });
+    this.shareText(t('end.shareText', { n: st.launches, t: Math.max(1, Math.round(st.ms / 60000)) }));
+  }
+
+  private shareText(text: string): void {
     audio.play('uiTap');
     try {
       void navigator.clipboard
@@ -1224,12 +1439,18 @@ export class UiScene extends Phaser.Scene {
     const y = L.track.y + L.track.h + (L.portrait ? 120 : 70);
     const w = Math.min(380, L.cssW - 24);
     this.chunky({ x: cx - w / 2, y: y - 36 + (1 - k) * -14, w, h: 76 }, CREAM, CREAM_EDGE, 0.85 + 0.15 * k, 20, false);
-    I.biomeBadge(this.g, a.id, (cx - w / 2 + 40) * this.d, (y + (1 - k) * -14) * this.d, 52 * this.d, false);
-    const name = this.txt(t(('biome.' + a.id) as StringKey), cx - w / 2 + 76, y - 10 + (1 - k) * -14, 24);
+    if (a.daily) I.daily(this.g, (cx - w / 2 + 40) * this.d, (y + 8 + (1 - k) * -14) * this.d, 52 * this.d, false);
+    else I.biomeBadge(this.g, a.id, (cx - w / 2 + 40) * this.d, (y + (1 - k) * -14) * this.d, 52 * this.d, false);
+    const title = a.daily
+      ? `${t('daily.title')} · ${t(('biome.' + a.id) as StringKey)}`
+      : t(('biome.' + a.id) as StringKey);
+    const name = this.txt(title, cx - w / 2 + 76, y - 10 + (1 - k) * -14, 24);
     this.fit(name, w - 96);
     name?.setAlpha(k);
     const b = this.txt(
-      `${t(('biome.rule.' + a.id) as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
+      a.daily
+        ? `${t(('biome.rule.' + a.id) as StringKey)} · ${t('daily.rules')}`
+        : `${t(('biome.rule.' + a.id) as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16 + (1 - k) * -14,
       14,
