@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 — Phase 5 : jeu complet de A à Z (4 biomes + fin, lancer du jour, 20 succès, Records) codé et testé automatiquement ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. Art des biomes 2 à 4 : provisoire (teintes et dessin par code), lot 5 de missions envoyé.
+Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. Mission M28 (critique des vraies captures) envoyée.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -26,7 +26,7 @@ Dernière mise à jour : 15/12/2026 — Phase 5 : jeu complet de A à Z (4 biome
 - Aucun.
 
 ## Missions en attente
-- Aucune. Comité de lecture complet (M07, M08, M09 intégrées). Recommandation : Ça Repousse (82/110). En attente de la validation n°1 de l'utilisateur.
+- M28 : critique à froid des 17 vraies captures (`_external/captures_M28/`), en 2 messages (10 + 7 images).
 
 ## Règle de travail ajoutée par l'utilisateur (15/12/2026)
 Chaque aspect du jeu, jusqu'au détail, est étudié et optimisé pour attirer et garder le plus de joueurs : sources, alternatives, critique adverse, mesure quand c'est possible, puis le meilleur choix. S'applique à : titre, vignette, description, tags, première minute, récompenses, équilibrage, sons, textes. Dans le respect des contraintes du projet (gratuit, licences, pas de mécanique de jeu d'argent, 12+).
@@ -103,3 +103,15 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - Vérification complète (`npm run check`) passée le 15/12/2026 ; seuls 2 tests avaient cassé (bandeau de succès avec des mots dans la première minute), corrigés et repassés.
 - **Codé non testé en vrai** : la sensation du vent et de la voûte au doigt ; le lancer du jour sur deux appareils (même date → même jardin vérifié par tests unitaires seulement) ; le partage sur téléphone (presse-papiers refusé dans certaines iframes : rien n'est alors affiché comme copié).
 - **Prévu** : art final des biomes 2 à 4, icônes de succès et de carte (lot 5, MISSIONS.md) ; page itch.io.
+
+## Images du lot 5 + rétention (15/12/2026, soir)
+- **Testé** (unitaires 138, e2e ciblés, captures 355×770 et 1280×720 regardées) :
+  - M22-M26 intégrées : collines propres au Marais, aux Crêtes et à la Grotte (couche proche teintée pour rester derrière le jeu), médaillons de biome, carte, soleil du jour, coupe, 20 icônes de succès (voile + cadenas si non obtenu). Roche de voûte M24 écartée (pointes sous la ligne de collision).
+  - Bandeau « raté de peu » : barre du biome, relais, porte, record, écart en mètres quand le lancer n'est pas un record.
+  - Spores en vol : « +2×M » au point de chaque rebond, gain du lancer en direct dans la pastille de vol, tintement montant (une octave au plus, 80 ms d'écart minimum) ; rien de tout ça au lancer du jour (il ne paie pas de spores).
+  - Lancer du jour ouvert dès le relais du Pré (avant : porte du Pré) ; un biome pas encore ouvert y est un aperçu avec sa règle.
+  - Série du jour : un jour manqué isolé pardonné, au plus un tous les 7 jours joués, affiché (« jours pardonnés : n ») ; calculé depuis l'historique, rien de stocké. Partage : clé du jour + barre de 10 cases emoji (🚪 si porte) + série.
+  - Code de sauvegarde (pause) : « Copier mon code » / « Coller un code » (presse-papiers, sinon boîte de saisie), confirmation avant de remplacer, alerte si le navigateur ne garde rien. Code `BG1.` + base64url de la sauvegarde (somme FNV) et du jour.
+  - Revue indépendante (workflow, 3 angles + vérification adverse) : 3 bogues confirmés, corrigés.
+- **Codé non testé en vrai** : coller un code sur téléphone (lecture du presse-papiers selon le navigateur) ; tintement en vol à l'oreille.
+- **Critiques M27** reçues sur les planches et non sur le jeu : retenu ce qui était vérifiable (`_external/M27_critiques_planches_recues.md`).
