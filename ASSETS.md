@@ -24,3 +24,6 @@ Règle : seul un élément dont la licence autorise l'usage commercial entre dan
 ## Tout le reste
 Graphismes dessinés par code (Phaser Graphics), sons et musique générés par code (Web Audio) : aucun élément externe. 
 | Kit d'interface (panneau bois, lignes, boutons, pastilles, piste, spore, interrupteurs, croix, ruban) — `public/assets/kit/` | ChatGPT image (M35), conversation de M16 | Même conditions que M16 : usage commercial permis par les conditions d'OpenAI (sorties appartenant à l'utilisateur) | Planches d'origine dans `_external/M35_kit_interface_*` ; découpe `tools/decoupe_magenta.py` |
+| Objets du ciel (bouffée, spore dorée, rosée, plume en bulle, pissenlit, pétale) — `public/assets/fx/` | ChatGPT image (M36), conversation de M16 | Mêmes conditions que M16 | Planche `_external/M36_objets_ciel_chatgpt.png` ; halos recolorés en or |
+| Marguerite trampoline, polypore sur souche — `public/assets/props/daisy_tramp.png`, `shelf.png` | ChatGPT image (M37, variante B) | Mêmes conditions que M16 | Planches `_external/M37_speciaux_*` ; champignon sauvage neuf en réserve |
+| Chapeaux et traînées de la graine — `public/assets/cosm/` | ChatGPT image (M38) | Mêmes conditions que M16 | Planche `_external/M38_tenues_chatgpt.png` |
