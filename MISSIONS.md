@@ -102,5 +102,5 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M59 Refonte des améliorations « qui se sentent » (lot 12, MISSIONS_LOT12.md) | Claude (claude.ai, réflexion étendue) + ChatGPT (Réfléchis) | reçue (16/12/2026) — _external/M59_*.md, synthèse ETUDE_AMELIORATIONS.md |
 | M60 Traînée « herbes folles » (récompense des 25 pétales, lot 12) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/cosm/trail_wild.webp |
 | M61 Icône de la Foulée (lot 12) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/ui/stride.webp |
-| M62 Hiver : critique et règle centrale (lot 13, MISSIONS_LOT13.md) | Claude (claude.ai, réflexion étendue) | envoyée (16/12/2026) |
-| M63 Hiver : ce que font les jeux du genre pour un acte 2 (lot 13) | ChatGPT (Réfléchis + recherche web) | envoyée (16/12/2026) |
+| M62 Hiver : critique et règle centrale (lot 13, MISSIONS_LOT13.md) | Claude (claude.ai, réflexion étendue) | préparée (16/12/2026) |
+| M63 Hiver : ce que font les jeux du genre pour un acte 2 (lot 13) | ChatGPT (Réfléchis + recherche web) | préparée (16/12/2026) |
