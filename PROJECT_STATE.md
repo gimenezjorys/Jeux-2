@@ -144,3 +144,19 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - **Équilibrage** : fin du jeu 43,5 min (moyen) / 29,2 min (bon), un peu sous les cibles : à recaler avec la vague 3.
 - **Prévu** : vague 3 (arcs de spores, spore dorée, goutte de rosée), puis 4, 5, 6 (GDD 17). Petits restes : curseur de volume du kit,
   rubans de titre, ligne « ici » de la carte au style du kit, Pause trop serrée sous 640×360 (revue).
+
+## Vagues 3, 5, interface, fantôme + décisions des études M40-M51 (16/12/2026) — branche `integ`, pas encore publiée
+- **Testé** (219 unitaires, e2e ciblés pause/porte/pétales ; captures 355×770, 1280×720 et 740×360 regardées) :
+  - Fusion de la vague 3 (arcs de spores, spore dorée, goutte de rosée), de la vague 5 (pétales, Herbier, tenues),
+    de l'interface (curseur de volume du kit, rubans, lignes de carte) et du fantôme (lancer précédent en pointillés,
+    gamme des parfaits, arrêt sur image de 45 ms).
+  - Décision 2 : « jours joués » (compteur qui ne baisse jamais) + série, dans les Records et le bilan du jour.
+  - Décision 3 : ligne 🔒 dans la Pause et écran « Tes données » (ce qui est gardé, rien d'envoyé, règles du site).
+  - Décision 7 : images en WebP (`tools/en_webp.py`) : build 8,5 → 3,4 Mo ; atlas inutiles pour l'instant.
+  - M39 : cadre de sélection doré, barre continue du Chapeau large, Effacer en terracotta, textes ≥ 13 px.
+  - Revues adverses : interface (fin en portrait court, ruban de la Carte, Records sur écran bas, glissé collé) et
+    vague 3 (ciel décalé pendant le résultat) corrigés ; porte en deux colonnes quand la hauteur manque.
+- **Prévu** : fusion de la vague 4 (marguerites, polypores, pissenlit) ; corrections sim de la revue vague 3 (goutte + « bon »
+  en retard, ≤ 2 dorées par 100 m, version du générateur dans le jour) ; décision 4 (toucher < 150 ms avant un contact
+  sans dépenser d'aile, testé par robots) ; réglage « Rythme & confort » ; équilibrage (cibles 45-60 / 30-45 min).
+- **Limite connue** : sur téléphone en paysage (740×360), la ligne 🔒 est masquée, donc pas d'accès à « Tes données ».
