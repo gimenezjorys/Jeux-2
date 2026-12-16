@@ -1063,13 +1063,8 @@ export class UiScene extends Phaser.Scene {
 
   // ---------- panneaux ----------
   private drawModal(time: number): void {
-    const d = this.d;
-    const g = this.g;
     const LP = this.L.panel;
-    const h = Math.min(
-      LP.h,
-      this.modal === 'door' ? 500 : this.modal === 'map' ? 480 : this.modal === 'data' ? 520 : LP.h,
-    );
+    const h = Math.min(LP.h, this.modal === 'door' ? 500 : this.modal === 'map' ? 480 : LP.h);
     // écran bas en paysage : panneaux plus larges, à toute la hauteur (le bois reste à l'écran)
     const low = !this.L.portrait && this.L.cssH < 480;
     const fullH = this.L.cssH - 2 * PANEL_MV;
