@@ -93,8 +93,8 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | Mission | IA | Statut |
 |---|---|---|
 | M52 Plan pour un jeu 3 à 5 fois plus long (leviers, 3 plans, livrables) | Claude (claude.ai, réflexion étendue) | préparée |
-| M53 Durée et progression des jeux de lancer / rebond / incrémentaux : étude sourcée | Gemini (Deep Research) | préparée |
-| M54 Moteur de niveaux toujours différents + aide discrète honnête au joueur bloqué | ChatGPT (Réfléchis + recherche web) | préparée |
-| M55 Ce que disent les joueurs (X, Reddit) : rester des heures, aide automatique, après la fin | Grok | préparée |
+| M53 Durée et progression des jeux de lancer / rebond / incrémentaux : étude sourcée | Gemini (Deep Research) | reçue |
+| M54 Moteur de niveaux toujours différents + aide discrète honnête au joueur bloqué | ChatGPT (Réfléchis + recherche web) | reçue |
+| M55 Ce que disent les joueurs (X, Reddit) : rester des heures, aide automatique, après la fin | Grok | reçue |
 | M56 Économie et progression pour un jeu 3 à 5 fois plus long | Claude (claude.ai) | préparée |
-| M57 Icônes : spore, 6 objectifs, relais, record | ChatGPT (image), conversation de M16 | préparée |
+| M57 Icônes : spore, 6 objectifs, relais, record | ChatGPT (image), conversation de M16 | intégrée |

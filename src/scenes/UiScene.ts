@@ -412,16 +412,16 @@ export class UiScene extends Phaser.Scene {
     if (locked) I.lock(this.gTop, (x + s * 0.3) * this.d, (y + s * 0.3) * this.d, s * 0.42 * this.d);
   }
 
-  /** Icône d'objectif : illustrée pour distance, rebonds et parfaits. */
+  /** Icône d'objectif illustrée (M21, M57), sinon dessinée. */
   private objIcon(type: ObjectiveType, x: number, y: number, s: number): void {
-    const key: UiImg | null =
-      type === 'distance' ? 'flag' : type === 'bounces' ? 'bounces' : type === 'perfects' ? 'star' : null;
-    if (!key || !this.img(key, x, y, s * 1.1)) I.objective(this.g, type, x * this.d, y * this.d, s * this.d);
+    const key: UiImg =
+      type === 'distance' ? 'flag' : type === 'bounces' ? 'bounces' : type === 'perfects' ? 'star' : `obj_${type}`;
+    if (!this.img(key, x, y, s * 1.1)) I.objective(this.g, type, x * this.d, y * this.d, s * this.d);
   }
 
   /** Spore : image si chargée, sinon dessin (px CSS). */
   private spore(x: number, y: number, s: number): void {
-    if (!this.imgT('kit-spore', x, y, s * 1.15) && !this.img('spore', x, y, s * 1.05))
+    if (!this.img('coin', x, y, s * 1.12) && !this.imgT('kit-spore', x, y, s * 1.15))
       I.spore(this.g, x * this.d, y * this.d, s * this.d);
   }
 
@@ -606,14 +606,16 @@ export class UiScene extends Phaser.Scene {
     const sx = inFlight || gs.phase === 'result' ? Math.min(gs.flight.x, L) : slingX(r);
     if (inFlight && sx > r.best) fill(sx, PAL.gold, 0xfff4c0);
     g.lineStyle(2.5 * d, PAL.outline, 1).strokeRoundedRect(ix * d, (cy - gh / 2) * d, iw * d, gh * d, (gh / 2) * d);
-    // relais : encoche ; pleine et dorée une fois allumé
+    // relais : petit lance-pierre (M57), grisé tant qu'il n'est pas allumé
     const rx = toX(r.biome.relayX);
-    g.fillStyle(r.relayLit ? PAL.gold : 0xf3e6cc, 1).fillCircle(rx * d, cy * d, 5 * d);
-    g.lineStyle(2 * d, PAL.outline, 1).strokeCircle(rx * d, cy * d, 5 * d);
-    // record : drapeau planté sur la rainure (masqué quand la graine est dessus)
+    if (!this.img('relay', rx, cy - 4, 22, !r.relayLit)) {
+      g.fillStyle(r.relayLit ? PAL.gold : 0xf3e6cc, 1).fillCircle(rx * d, cy * d, 5 * d);
+      g.lineStyle(2 * d, PAL.outline, 1).strokeCircle(rx * d, cy * d, 5 * d);
+    }
+    // record : fanion à étoile planté sur la rainure (masqué quand la graine est dessus)
     const fx = toX(r.best);
     if (r.best > 0 && Math.abs(fx - toX(sx)) > 10)
-      this.ic('flag', fx + 5, cy - 9, 22, () => I.flag(g, (fx + 4) * d, (cy - 9) * d, 16 * d, PAL.gold));
+      this.ic('record', fx + 5, cy - 9, 24, () => I.flag(g, (fx + 4) * d, (cy - 9) * d, 16 * d, PAL.gold));
     // graine
     const gx = toX(sx);
     this.ic('seed', gx, cy - 1, 26, () => I.seed(g, gx * d, (cy - 1) * d, 13 * d));

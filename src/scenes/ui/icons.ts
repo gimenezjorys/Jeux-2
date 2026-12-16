@@ -32,6 +32,15 @@ export const UI_IMGS = [
   'biome3',
   'biome4',
   'biome5',
+  'coin',
+  'obj_garden',
+  'obj_tier',
+  'obj_bubbles',
+  'obj_lilies',
+  'obj_wind',
+  'obj_vault',
+  'relay',
+  'record',
 ] as const;
 export type UiImg = (typeof UI_IMGS)[number];
 
