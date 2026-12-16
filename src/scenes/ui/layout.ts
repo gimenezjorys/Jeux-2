@@ -133,6 +133,8 @@ export interface PauseLayout {
   compact: boolean;
   /** ligne « tout reste sur cet appareil » au-dessus de Reprendre, s'il y a la place (sinon null) */
   privacy: Rect | null;
+  /** écran bas : bouton 🔒 « Tes données » à gauche du titre (la ligne n'a pas la place) ; sinon null */
+  lock: Rect | null;
 }
 
 /** Hauteur d'un bouton de ligne (zone tactile) ; son relief déborde de 4 px dessous. */
@@ -194,10 +196,12 @@ export function pauseLayout(
   let resume: Rect;
   let title: Rect;
   let privacy: Rect | null = null;
+  let lock: Rect | null = null;
   if (compact) {
     const rw = Math.min(200, colW);
     resume = { x: P.x + w - pad - rw, y: P.y + 2, w: rw, h: 48 };
-    title = { x: P.x + pad, y: P.y, w: resume.x - 12 - (P.x + pad), h: 50 };
+    lock = { x: P.x + pad, y: P.y + 2, w: 48, h: 48 };
+    title = { x: lock.x + 56, y: P.y, w: resume.x - 12 - (lock.x + 56), h: 50 };
   } else {
     const rw = Math.min(240, w - 2 * pad);
     const bottom = Math.max(yc[0], yc[1]);
@@ -206,5 +210,5 @@ export function pauseLayout(
     resume = { x: P.x + (w - rw) / 2, y: ry, w: rw, h: 52 };
     title = { x: P.x + pad, y: P.y, w: w - 2 * pad, h: 52 };
   }
-  return { panel: P, titleY: title.y + title.h / 2, title, rows, warn, resume, cols, compact, privacy };
+  return { panel: P, titleY: title.y + title.h / 2, title, rows, warn, resume, cols, compact, privacy, lock };
 }

@@ -1548,6 +1548,13 @@ export class UiScene extends Phaser.Scene {
       this.zone('privacy', pr, () => this.openModal('data'));
       this.fit(this.txt(t('options.privacy'), pr.x + pr.w / 2, pr.y + pr.h / 2, 15, 0.5, 0.5, '#5a4a60'), pr.w);
     }
+    // écran bas : la ligne n'a pas la place, un bouton cadenas dans l'en-tête y mène
+    if (G.lock) {
+      const lk = G.lock;
+      this.zone('privacy', lk, () => this.openModal('data'));
+      this.button(lk, false, 0xffffff, 1);
+      I.lock(this.gTop, (lk.x + lk.w / 2) * d, (lk.y + lk.h / 2 - 1) * d, 26 * d);
+    }
     const rr = G.resume;
     this.zone('resume', rr, () => this.closeModal());
     this.button(rr, false, 0x7fd36a, 1);

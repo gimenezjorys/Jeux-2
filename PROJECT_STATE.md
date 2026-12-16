@@ -151,7 +151,7 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
     de l'interface (curseur de volume du kit, rubans, lignes de carte) et du fantôme (lancer précédent en pointillés,
     gamme des parfaits, arrêt sur image de 45 ms).
   - Décision 2 : « jours joués » (compteur qui ne baisse jamais) + série, dans les Records et le bilan du jour.
-  - Décision 3 : ligne 🔒 dans la Pause et écran « Tes données » (ce qui est gardé, rien d'envoyé, règles du site).
+  - Décision 3 : ligne 🔒 dans la Pause (bouton cadenas dans l'en-tête sur écran bas) et écran « Tes données ».
   - Décision 7 : images en WebP (`tools/en_webp.py`) : build 8,5 → 3,4 Mo ; atlas inutiles pour l'instant.
   - M39 : cadre de sélection doré, barre continue du Chapeau large, Effacer en terracotta, textes ≥ 13 px.
   - Revues adverses : interface (fin en portrait court, ruban de la Carte, Records sur écran bas, glissé collé) et
@@ -159,4 +159,3 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - **Prévu** : fusion de la vague 4 (marguerites, polypores, pissenlit) ; corrections sim de la revue vague 3 (goutte + « bon »
   en retard, ≤ 2 dorées par 100 m, version du générateur dans le jour) ; décision 4 (toucher < 150 ms avant un contact
   sans dépenser d'aile, testé par robots) ; réglage « Rythme & confort » ; équilibrage (cibles 45-60 / 30-45 min).
-- **Limite connue** : sur téléphone en paysage (740×360), la ligne 🔒 est masquée, donc pas d'accès à « Tes données ».
