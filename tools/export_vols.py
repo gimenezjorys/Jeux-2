@@ -33,7 +33,7 @@ def run(g, lv, deci, permille, touches):
             if S.advance(P, T, V, B, st[4] + W) == S.BOUNCE:
                 st[13] = 1
                 ev.append([st[4], 'perfectArmed'])
-            elif st[19] > 0 and not st[20] and S.advance(P, st[:], V, B, st[4] + W + Gt) == S.BOUNCE:
+            elif not st[20] and S.advance(P, st[:], V, B, st[4] + W + Gt) == S.BOUNCE:
                 st[20] = 1
                 ev.append([st[4], 'good', 0, st[19]])
             elif st[21] > 0 and st[4] - st[22] <= Gt:

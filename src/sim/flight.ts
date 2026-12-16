@@ -248,7 +248,9 @@ export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]):
     return;
   }
   const L = ctx.loadout;
-  if (s.streak > 0 && !s.goodArmed && bounceWithin(s, ctx, L.perfectWindowTicks + L.goodTicks)) {
+  // un peu trop tôt (fenêtre du parfait + goodTicks, ≥ 150 ms) : « bon », jamais un battement perdu,
+  // même sans série (décision 4 des études M43/M48)
+  if (!s.goodArmed && bounceWithin(s, ctx, L.perfectWindowTicks + L.goodTicks)) {
     s.goodArmed = true;
     out.push({ t: 'good', late: false, streak: s.streak });
     return;

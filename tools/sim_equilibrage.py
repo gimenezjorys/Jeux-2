@@ -609,12 +609,12 @@ def advance(P, S, V, B, stop):
                             flaps += 1
                         if S[19] % P['ROSEE'] == 0 and not S[23]:
                             S[23] = 1                 # goutte de rosée gagnée
-                    elif S[20]:                       # « bon » armé : la série reste, sans monter
+                    elif S[20] and S[19] > 0:         # « bon » armé : la série reste, sans monter
                         S[20] = 0
                     elif S[23] and S[19] > 0:         # goutte de rosée : la série est gardée, sans monter
                         S[23] = 0
                     else:
-                        S[21] = S[19]; S[19] = 0; S[22] = tick
+                        S[20] = 0; S[21] = S[19]; S[19] = 0; S[22] = tick
                     if vn2 > P['VPLAF']:
                         vn2 = P['VPLAF']
                     vt *= P['KT']
@@ -718,8 +718,8 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
                             forced = tp           # trop tard
                     elif max(tp, S[4] + 1) >= tc - Wt:
                         S[13] = 1                 # dans la fenêtre : rebond parfait
-                    elif S[19] > 0 and max(tp, S[4] + 1) >= tc - Wt - Gt:
-                        S[20] = 1                 # un peu trop tôt : « bon »
+                    elif max(tp, S[4] + 1) >= tc - Wt - Gt:
+                        S[20] = 1                 # un peu trop tôt : « bon », jamais un battement (décision 4)
                     elif S[5] > 0 and tp >= max(S[4] + 1, S[11]):
                         ft = tp                   # trop tôt : battement involontaire
             elif ev0 != DOOR:

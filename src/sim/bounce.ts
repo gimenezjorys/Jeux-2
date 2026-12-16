@@ -54,12 +54,13 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
       s.dew = 1;
       gotDew = true;
     }
-  } else if (s.goodArmed) {
+  } else if (s.goodArmed && s.streak > 0) {
     s.goodArmed = false; // « bon » : la série reste, sans monter
   } else if (s.dew > 0 && s.streak > 0) {
     s.dew = 0; // goutte de rosée : la série est gardée, sans monter
     savedByDew = true;
   } else {
+    s.goodArmed = false;
     s.lostStreak = s.streak;
     s.streak = 0;
     s.lastBounceTick = s.tick;

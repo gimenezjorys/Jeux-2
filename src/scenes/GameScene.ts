@@ -1263,6 +1263,7 @@ export class GameScene extends Phaser.Scene {
           const gy = e.late ? f.y : this.landY;
           this.juice.ring(gx, gy, 10, 30, 220, PAL.air, 4);
           audio.play('good', { streak: e.streak });
+          this.comfortTry(false); // parfait manqué de peu
           if (e.late) {
             this.chain.n = e.streak;
             this.chain.at = time;
