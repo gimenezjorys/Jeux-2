@@ -43,6 +43,7 @@ P = dict(
     G=16.0,
     V0=18.0, DV=2.0,                 # vitesse de lancer max, + par niveau de Puissance
     PMIN=0.30, AMIN=20.0, AMAX=70.0,
+    ICE=None, ICE_E=0.55, ICE_KT=1.08, ICE_CAP=1.15, ICE_W=0.8, ICE_RAD=4.0,   # étude Hiver (tools/etude_hiver.py), inactive ici
     VPLAF=30.0, VXMIN=5.0, VXMAX=9.0, VXVENT=10.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
     BATT0=0,                         # battements en stock sans amélioration
@@ -603,6 +604,7 @@ def new_state(P, lv, x0, ang, pw, sky=None):
          0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000, 0, sky, 0, 0, 0]
     S.extend([0] * (43 - len(S)))       # vague 4 : S[40] poussée, S[41] pissenlit pris, S[42] dernier spécial
     S[36] = {}                          # 16/12 : bouffées prises par arc ; S[35] masque des arcs aimantés
+    S[37] = 0                           # étude Hiver (tools/etude_hiver.py) : dégels pendant ce vol
     lp = lv.get('plongeon', 0)          # livraison 3 : S[31] plongeon pris dans ce saut, S[32] plongeons, S[33] vitesse (0 : aucun)
     S[33] = P['PL_V0'] + P['PL_DV'] * lp if lp > 0 else 0.0
     S[34] = -1000                       # tick du dernier contact (pas de plongeon juste après : toucher de rythme en retard)
@@ -861,6 +863,11 @@ def advance(P, S, V, B, stop):
                     sn = math.sin(ph); cs = math.cos(ph)
                     vn = vx * sn + vy * cs; vt = vx * cs - vy * sn
                     parf = S[13]
+                    ice = V[8][i] if len(V) > 8 else 0         # étude Hiver : chapeau gelé (tools/etude_hiver.py)
+                    if len(V) > 8:
+                        ICE_STATS[0] += ice; ICE_STATS[1] += 1
+                    if ice and parf and P['ICE'] == 'R2':
+                        parf = 0; S[13] = 0                     # R2 : pas de parfait sur la glace
                     vn2 = max(P['E'] * abs(vn), V[7][i] if parf else vm[i])   # livraison 2 : nénuphar en fleur
                     if parf and V[7][i] != vm[i]:
                         S[30] += 1                    # nénuphars en fleur pendant ce vol (mesure)
@@ -881,8 +888,17 @@ def advance(P, S, V, B, stop):
                         S[20] = 0; S[21] = S[19]; S[19] = 0; S[22] = tick
                     if vn2 > P['VPLAF']:
                         vn2 = P['VPLAF']
-                    vt *= P['KT']
                     cap = VXMAX + P['PARF_DCAP'] * min(S[19], P['PARF_NMAX'])   # étude M59 : la série relève le plafond
+                    if ice and not parf:                        # étude Hiver : on glisse, on rebondit moins haut
+                        vn2 *= P['ICE_E']; vt *= P['ICE_KT']; cap = max(cap, VXMAX * P['ICE_CAP'])
+                    else:
+                        vt *= P['KT']
+                    if ice and parf and P['ICE'] == 'R1':       # R1 : un parfait dégèle ce chapeau
+                        V[8][i] = 0; S[37] += 1
+                    elif len(V) > 8 and not ice and P['ICE'] == 'R2':   # R2 : un chapeau chaud dégèle ses 2 gelés les plus proches
+                        near = sorted((abs(xs[j] - xs[i]), j) for j in range(len(xs)) if V[8][j] and abs(xs[j] - xs[i]) <= P['ICE_RAD'])
+                        for _, j in near[:2]:
+                            V[8][j] = 0; S[37] += 1
                     vx = min(cap, max(P['VXMIN'], vt * cs + vn2 * sn)); vy = -vt * sn + vn2 * cs
                     if parf and s >= P['PARF_VXDE']:  # poussée vers l'avant : un parfait au centre avance aussi
                         vx = min(cap, max(vx, P['PARF_VX'] + P['PARF_DVX'] * ks))
@@ -995,6 +1011,7 @@ def plan_flap(P, S, V, B, bot, rng, noisy, tc):
 
 # études (tools/etude_trainees.py) : appelé à la fin de chaque vol avec (ciel, masque des ramassages, disposition)
 ARC_HOOK = None
+ICE_STATS = [0, 0]        # étude Hiver : contacts sur glace, contacts sur un chapeau
 LAUNCH_HOOK = None      # étude des améliorations (16/12) : (biome, t, x0, x, rebonds, parfaits, sauts, niveaux) par lancer
 
 
@@ -1002,7 +1019,7 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
     """Un lancer complet depuis x0. J : liste où ranger les longueurs de saut (entre deux contacts).
     Retourne (x, durée s, rebonds, porte, contacts plafond, rebonds parfaits, bulles, zones de vent arrière prises)."""
     S = new_state(P, lv, x0, ang, pw, sky)
-    Wt = int(round((P['PARF_W'] + P['PARF_DW'] * lv['tempo']) / DT))
+    Wt0 = Wt = int(round((P['PARF_W'] + P['PARF_DW'] * lv['tempo']) / DT))
     p_parf = bot['p_parf']
     Gt = int(round(P['BON_W'] / DT))
     forced = -1
@@ -1010,7 +1027,7 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
     lastc = -1000                         # tick du dernier contact (le plongeon n'est pas tenté juste après)
     while True:
         T = S[:]; T[24] = None
-        ev0 = advance(P, T, V, B, BIG)
+        ev0 = advance(P, T, V if len(V) <= 8 else V[:8] + (V[8][:],), B, BIG)   # la prévision ne dégèle rien
         tc = T[4]
         ft = BIG
         act = 0
@@ -1020,7 +1037,11 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
             forced = -1
         if ft == BIG:
             if ev0 == BOUNCE:
-                if p_parf > 0.0 and ((rng.random() < p_parf) if noisy else p_parf >= 0.5):
+                Wt = Wt0
+                iceT = len(V) > 8 and T[9] >= 0 and V[8][T[9]]
+                if iceT and P['ICE'] == 'R1':
+                    Wt = int(round(Wt0 * P['ICE_W']))
+                if p_parf > 0.0 and not (iceT and P['ICE'] == 'R2') and ((rng.random() < p_parf) if noisy else p_parf >= 0.5):
                     tp = tc - Wt // 2 + (int(tgauss(rng, bot['sig_tap']) / DT) if noisy else 0)
                     if tp >= tc:
                         if S[19] > 0 and tp - tc <= Gt:
@@ -1371,7 +1392,7 @@ def play(args):
                               lv='/'.join(str(lv[k]) for k in UPS), stuck=stuck, sans_rec=sans_rec, serie=serie_max,
                               tiers=[tier(P, m[1]) for m in g], xs=xs_, nen=sum(1 for m in g if m[2]),
                               sauvages=sum(1 for m in g if m[3]), t_relais=t_relais,
-                              ov_sans=overlaps(P, g, maxlv['chapeau'], borne=False)))
+                              ov_sans=overlaps(P, g, maxlv['chapeau'], borne=False), g=[m[:] for m in g]))
         if stuck:
             break
     return dict(bot=botname, seed=seed, log=log, biomes=per_biome, minutes=tgame / 60.0, tfin=tgame,
