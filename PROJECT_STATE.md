@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 16/12/2026 — livraison 4 (Friche) faite. Avant : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
+Dernière mise à jour : 16/12/2026 (soir) — retours du 16/12 traités : souche, cran de visée, traînées aimantées, pétales de la Friche ; étude M59 des améliorations envoyée aux IA. Avant : livraison 4 (Friche) faite. Avant : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -224,7 +224,17 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   e2e (entrée, porte → parcelle suivante, rechargement en cours de partie, bilan, record, retour sans spores) ; captures
   355×770 et 1280×720 regardées, 3 défauts corrigés (texte sous le bouton de la carte, sous-titre d'arrivée trop long,
   « 1 doors »). Check complet vert (351 unitaires, 46 e2e) ; page jouable republiée avec l'icône M58 (1797425267-e932).
+- **Testé (16/12, soir) — retours du joueur** : (1) **souche** posée au sol avec une vraie collision (dessus plat, rebond
+  compté), SIM_VERSION 7, références Python régénérées, robots inchangés (moyen 76,1 min, bon 52,0, débutant 107,2) ;
+  (2) **cran de visée** : en tirant près du tir précédent, la visée s'y accroche (déclic, vibration, élastique et pastille
+  dorés), on s'en dégage en tirant plus loin (pas pendant l'aide des 3 premiers lancers ni au lancer du jour) ;
+  (3) **traînées dorées** : un parfait sur le chapeau de départ d'un arc l'aimante, ses bouffées viennent à la graine ;
+  arc complet = +8 bouffées, arpège et étoile. Arcs finis 2,6 % → 28,7 % (robot moyen), 2,1 % → 9,4 % (débutant), durée
+  inchangée ; (4) **pétales de la Friche** (accord donné) : 5 pétales hauts aux parcelles 2/4/6/8/10, rangée Friche dans
+  l'Herbier, traînée « herbes folles » à 25 (image provisoire, M60). Captures 355×770 et 1280×720 regardées. Check complet
+  vert (358 unitaires, 46 e2e, après mise à jour du test qui comptait 4 traînées).
+- **Prévu** : M59 (améliorations « qui se sentent », Claude + ChatGPT) puis prototype dans les robots ; M60 (image).
 - **Codé, non testé par un humain** : la Friche au doigt (durée réelle d'une partie, envie de rejouer).
 - **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
 - **Prévu** : 3 essais par de vrais joueurs sur les variantes et le Plongeon ; livraisons 4 à 6 de PLAN_ALLONGEMENT.md
-  (aide seulement si prouvée, Hiver) ; pétales de la Friche à valider par l'utilisateur ; coupes M43 et ordre de publication à trancher.
+  (aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.

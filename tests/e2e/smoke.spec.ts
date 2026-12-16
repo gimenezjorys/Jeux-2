@@ -692,7 +692,7 @@ test('Pétales et tenues : ramassage en vol sans mot, Herbier, équiper, porte, 
     expect(z.h).toBeGreaterThanOrEqual(48);
   }
   expect(zs.filter((z) => z.id.startsWith('hat:'))).toHaveLength(6);
-  expect(zs.filter((z) => z.id.startsWith('trail:'))).toHaveLength(4);
+  expect(zs.filter((z) => z.id.startsWith('trail:'))).toHaveLength(5);
   await click(page, 'hat:acorn');
   expect((await page.evaluate(() => window.__boingarden.petals())).hat).toBe('acorn');
   await click(page, 'hat:wizard'); // verrouillé (20 pétales) : rien ne change
