@@ -36,12 +36,12 @@ const ctxFor = (g: Garden, levels: Levels, biome = { ...BIOME_1, bubbles: [] as 
 describe('économie (GDD 6.1, 6.2)', () => {
   it('prix niveau par niveau et totaux', () => {
     const table: Record<UpgradeId, number[]> = {
-      flaps: [60, 300, 600, 900, 1300, 1800, 2600, 3600],
-      tempo: [200, 450, 750, 1050, 1400, 1900, 2700, 3700],
-      spring: [90, 200, 400, 700, 1100],
-      wideCap: [150, 300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900, 2200, 2600, 3000, 3500, 4000, 4600],
+      flaps: [60, 300, 600, 900, 1550, 2150, 3100, 4300],
+      tempo: [200, 450, 750, 1050, 1700, 2300, 3250, 4450],
+      spring: [90, 200, 500, 850, 1300],
+      wideCap: [150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
     };
-    const totals: Record<UpgradeId, number> = { flaps: 11160, tempo: 12150, spring: 2490, wideCap: 29950 };
+    const totals: Record<UpgradeId, number> = { flaps: 12960, tempo: 14150, spring: 2940, wideCap: 34650 };
     let sum = 0;
     let levels = 0;
     for (const id of Object.keys(table) as UpgradeId[]) {
@@ -52,10 +52,10 @@ describe('économie (GDD 6.1, 6.2)', () => {
       for (let k = 0; k < table[id].length; k++) expect(nextPrice(lv({ [id]: k }), id)).toBe(table[id][k]);
       expect(nextPrice(lv({ [id]: maxLevel(id) }), id)).toBeNull();
     }
-    expect(sum).toBe(55750);
+    expect(sum).toBe(64700);
     expect(levels).toBe(37);
   });
-  it('tout acheter coûte 55 750 spores', () => {
+  it('tout acheter coûte 64 700 spores', () => {
     const r = newRun(BIOME_1);
     r.spores = 100000;
     let spent = 0;
@@ -69,8 +69,8 @@ describe('économie (GDD 6.1, 6.2)', () => {
         spent += o.price;
       }
     }
-    expect(spent).toBe(55750);
-    expect(r.spores).toBe(100000 - 55750);
+    expect(spent).toBe(64700);
+    expect(r.spores).toBe(100000 - 64700);
     expect(r.levels).toEqual({ flaps: 8, tempo: 8, spring: 5, wideCap: 16 });
   });
   it('gain d’un lancer', () => {

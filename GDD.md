@@ -258,7 +258,7 @@ Une seule monnaie : les **spores**. Pas de monnaie payante, pas d'attente, pas d
 
 ### 6.2 Améliorations permanentes
 
-Quatre améliorations, 37 niveaux, 55 750 spores au total (**v1.2b, 15/12/2026** : Puissance retirée, prix lissés). Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**. La vitesse de lancer est fixe (18 m/s).
+Quatre améliorations, 37 niveaux, 64 700 spores au total (**v1.2b, 15/12/2026** : Puissance retirée, prix lissés ; **16/12/2026** : moitié haute de chaque amélioration ×1,2 après la vague 4). Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**. La vitesse de lancer est fixe (18 m/s).
 
 | Amélioration (icône) | Effet par niveau | Niveaux | Valeur mesurée [SIM] |
 |---|---|---|---|
@@ -275,14 +275,16 @@ Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inach
 |---|---|---|---|---|
 | 1 | 60 | 200 | 90 | 150 |
 | 2 | 300 | 450 | 200 | 300 |
-| 3 | 600 | 750 | 400 | 500 |
-| 4 | 900 | 1 050 | 700 | 700 |
-| 5 | 1 300 | 1 400 | 1 100 | 900 |
-| 6 | 1 800 | 1 900 | — | 1 100 |
-| 7 | 2 600 | 2 700 | — | 1 300 |
-| 8 | 3 600 | 3 700 | — | 1 500 |
-| 9 à 16 | — | — | — | 1 700, 1 900, 2 200, 2 600, 3 000, 3 500, 4 000, 4 600 |
-| **Total** | 11 160 | 12 150 | 2 490 | 29 950 |
+| 3 | 600 | 750 | 500 | 500 |
+| 4 | 900 | 1 050 | 850 | 700 |
+| 5 | 1 550 | 1 700 | 1 300 | 900 |
+| 6 | 2 150 | 2 300 | — | 1 100 |
+| 7 | 3 100 | 3 250 | — | 1 300 |
+| 8 | 4 300 | 4 450 | — | 1 500 |
+| 9 à 16 | — | — | — | 2 050, 2 300, 2 650, 3 100, 3 600, 4 200, 4 800, 5 500 |
+| **Total** | 12 960 | 14 150 | 2 940 | 34 650 |
+
+**Bilan après les vagues 3 à 5 [SIM, 16/12/2026, 120 parties]** : fin en 46,3 min (moyen, cible 45-60 atteinte) et 29,6 min (bon, cible 30-45 : 2 % en dessous, dans le bruit) ; plus long temps sans achat, 9e décile : 3,5 min (moyen ; 5,6 min avec les anciens prix) et 2,1 min (bon) ; premier crash au 9e décile : 6,1 / 6,6 s (la marguerite à 28 m allonge le premier vol ; cible 6 s). Ciel : 6 à 7 % du gain.
 
 **Rythme d'achat [SIM v1.2b], mesuré partie par partie** (plus long temps sans achat d'une partie, fin comprise) : 9e décile 3,3 min (robot moyen), 2,3 min (robot bon). **Cible de 2 min non atteinte.** Cause : le robot moyen vide la boutique avant la fin du biome 4. À régler sur la maquette avec des joueurs réels (question ouverte 1).
 

@@ -72,10 +72,11 @@ P = dict(
     # améliorations : effet par niveau
     CHAPEAU=0.01, RESSORT=0.5,                  # vague 4 (16/12/2026) : 0,03 et 1,0 avant ; Tempo 0,02 avant
     COUTS=dict(puissance=[],      # v1.2b : Puissance retirée (valeur mesurée nulle une fois la vitesse horizontale plafonnée)
-               battements=[60, 300, 600, 900, 1300, 1800, 2600, 3600],
-               ressort=[90, 200, 400, 700, 1100],
-               chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900, 2200, 2600, 3000, 3500, 4000, 4600],
-               tempo=[200, 450, 750, 1050, 1400, 1900, 2700, 3700]),
+               # 16/12/2026 : moitié haute ×1,2 (moins de temps sans achat en fin de partie, D4)
+               battements=[60, 300, 600, 900, 1550, 2150, 3100, 4300],
+               ressort=[90, 200, 500, 850, 1300],
+               chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
+               tempo=[200, 450, 750, 1050, 1700, 2300, 3250, 4450]),
     INTERDIT=None,                   # amélioration rendue inachetable (mesure de sa valeur)
     OBJ_R=dict(dist=20, reb=20, nb=20, parf=20, pal=40, bul=30, nen=30, vent=30, voute=30),
     OBJ_BLOQUE=10,                   # D5 : un objectif non rempli après 10 lancers est remplacé
