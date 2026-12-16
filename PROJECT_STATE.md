@@ -189,4 +189,5 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   (rainure remplie, relais, record, médaillon du biome suivant), icônes de la boutique dans leur carte. Lot 11 de missions
   (MISSIONS_LOT11.md) : allonger le jeu 3 à 5 fois (niveaux à plusieurs checkpoints, moteur de niveaux, aide discrète honnête
   au joueur bloqué, économie), et icônes (spore, objectifs) — ces icônes attendent M57.
-- **Prévu** : intégrer les réponses du lot 11, puis décider du plan pour allonger ; coupes M43 et ordre de publication à trancher.
+- **Testé (16/12, d709f61)** : icônes M57 intégrées (spore-pièce dans tout le HUD et la boutique, 6 objectifs illustrés, relais lance-pierre grisé tant qu'éteint, record fanion étoilé) ; check complet vert (44 e2e) ; page jouable republiée (1797412329-ad8b). M53, M54, M55 reçus, résumés dans _external/M53-M55_synthese.md.
+- **Prévu** : M52 et M56 (Claude) attendus, puis plan final pour allonger ; coupes M43 et ordre de publication à trancher.
