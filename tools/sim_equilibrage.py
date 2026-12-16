@@ -50,7 +50,7 @@ P = dict(
     PARF_W=0.10, PARF_DW=0.01, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
     BON_W=0.08,                      # palier « bon » : marge après la fenêtre du parfait, et après le contact
-    PARF_VX=6.5, PARF_DVX=0.25, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
+    PARF_VX=6.5, PARF_DVX=0.25, PARF_DCAP=0.0, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
     H=[1.0, 1.4, 1.8, 2.2],
@@ -867,9 +867,10 @@ def advance(P, S, V, B, stop):
                     if vn2 > P['VPLAF']:
                         vn2 = P['VPLAF']
                     vt *= P['KT']
-                    vx = min(VXMAX, max(P['VXMIN'], vt * cs + vn2 * sn)); vy = -vt * sn + vn2 * cs
+                    cap = VXMAX + P['PARF_DCAP'] * min(S[19], P['PARF_NMAX'])   # étude M59 : la série relève le plafond
+                    vx = min(cap, max(P['VXMIN'], vt * cs + vn2 * sn)); vy = -vt * sn + vn2 * cs
                     if parf and s >= P['PARF_VXDE']:  # poussée vers l'avant : un parfait au centre avance aussi
-                        vx = min(VXMAX, max(vx, P['PARF_VX'] + P['PARF_DVX'] * ks))
+                        vx = min(cap, max(vx, P['PARF_VX'] + P['PARF_DVX'] * ks))
                     d = sqrt(hd) or 1.0; R = r + RG
                     x = xs[i] + dx / d * R; y = hs[i] + dy / d * R
                     nb += 1; S[9] = i; S[10] = s; S[11] = 0; S[31] = 0; S[34] = tick

@@ -80,3 +80,26 @@ Leçons :
 - « Tout au maximum » donne des sauts de 55 m et 42 min de jeu : la marge « bonds de fou » existe, il faudra la payer avec des prix et des biomes plus longs.
 
 Suite : prototype B = Foulée forte (plafond 9→15 m/s sur 6 niveaux) + le parfait relève le plafond pendant une série (pour garder l'intérêt du timing) + battement un peu plus fort ; puis recalage des prix et des longueurs de biome à ≈ 80 min.
+
+## Prototype B (16/12, robots, 6 parties par robot)
+
+Réglages retenus (« B4 + biomes ×1,15 ») :
+- Foulée : 6 niveaux, plafond horizontal +1,5 m/s par niveau (9 → 18), prix 250 / 600 / 1100 / 1800 / 2700 / 3800.
+- Série de parfaits : le plafond monte de +2 m/s par cran (au plus 4 crans, donc +8).
+- Battement : poussée 6,5 → 8.
+- Longueur des biomes ×1,15 : 540 / 667 / 690 / 563 m.
+
+| Robot | Durée avant | Durée B | Grands sauts (p95, 30-60 min) avant → B |
+|---|---|---|---|
+| moyen | 76,9 min | 75,2 min | 29,5 → 42,7 m |
+| dernier_moment (jamais de parfait) | 83,0 | 90,2 | → 39,7 m |
+| bon | 50,5 | 49,3 | → 40,1 m (47 m à 10-30) |
+| débutant | 108,4 | 104,6 | → 36,7 m |
+
+- Rapport sans parfait / moyen : 1,08 → 1,20 (cible 1,25–1,6 : presque). Le timing compte plus, sans bloquer personne.
+- Grands sauts +45 % pour la même durée : c'est l'effet « bonds de fou » recherché.
+- La distance d'un lancer reste ×1,3–1,45 sur la partie : elle est bornée par la structure (relais, jardin planté), pas par la physique. La cible « ×2,5 » des IA ne s'applique pas à ce jeu.
+- Allonger les biomes est un levier très raide : ×1,3 donne 100 min au robot moyen et 142 au débutant. Ne pas dépasser ×1,15.
+- Essais intermédiaires : Foulée +1/niveau seule → moyen 68 min, sauts +20 % ; +2/niveau et série +2,5 → trop court (bon 34 min).
+
+Suite : passer B dans le jeu (miroir TS, boutique, icône Foulée à demander), puis vérification complète des critères avec `sim_equilibrage.py --n 40`.
