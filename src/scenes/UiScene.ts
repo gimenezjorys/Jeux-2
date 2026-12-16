@@ -13,7 +13,6 @@ import { DT_MS } from '../sim/constants';
 import { DAILY_LAUNCHES, dailyRecords, dailyShareKey, dailyShareLines, generateDaily } from '../sim/daily';
 import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
 import { COMFORT_STEPS } from '../sim/loadout';
-import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import { skyGain } from '../sim/sky';
 import { SPEED_STEPS } from '../state/save';
@@ -33,7 +32,6 @@ import {
   type Rect,
   uiScale,
 } from './ui/layout';
-import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
 export type Modal =
   'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | 'data' | 'comfort' | null;
@@ -104,7 +102,6 @@ export class UiScene extends Phaser.Scene {
   private zones: Zone[] = [];
   private focus = -1;
   private blockUntil = 0;
-  private trackX0 = 0;
   private erase = 0;
   private erasedAt = -1e9;
   /** code de sauvegarde collé, en attente de confirmation */
@@ -566,84 +563,72 @@ export class UiScene extends Phaser.Scene {
   }
 
   // ---------- mini-piste ----------
+  /**
+   * Barre de progression du biome (retour du 16/12 : l'ancienne mini-carte à points était illisible).
+   * Rainure en bois, remplie jusqu'au record ; graine à sa place, drapeau au record, encoche au relais ;
+   * au bout, le médaillon du biome suivant et la longueur du biome.
+   */
   private drawTrack(time: number): void {
     const gs = this.gs;
     const r = gs.run;
-    const L = this.L;
+    const T = this.L.track;
     const d = this.d;
     const g = this.g;
-    const T = L.track;
-    const span = trackSpan(L.portrait);
-    const sling = slingX(r);
+    const L = r.biome.length;
     const inFlight = gs.phase === 'flight' || gs.phase === 'door';
-    const seedX = inFlight || gs.phase === 'result' ? gs.flight.x : null;
-    const target = trackStart(span, sling, seedX, r.biome.length);
-    this.trackX0 += (target - this.trackX0) * (Math.abs(target - this.trackX0) > span ? 1 : 0.2);
-    const x0 = this.trackX0;
-    // bord droit (porte + distance) : largeur selon le texte, pour qu'il ne touche plus le cadre
-    const dist = `${Math.round(r.biome.length)} m`;
-    const edgeW = Math.min(120, 12 + 20 + 4 + this.textW(dist, 21) + 12);
-    const ix = T.x + 10;
-    const iw = T.w - 20 - edgeW;
-    // ligne de sol placée pour que graine, points et repères soient centrés sur la face du bandeau
-    const gy = T.y + T.h * 0.66;
-    const toX = (u: number) => (ix + u * iw) * d;
     // cadre en bois à feuilles du kit ; ses feuilles débordent sur les côtés
     if (!this.skin('rail', { x: T.x - 14, y: T.y - 5, w: T.w + 28, h: T.h + 10 }))
       this.chunky(T, CREAM, CREAM_EDGE, 1, 12, false);
-    g.lineStyle(2 * d, PAL.grass).lineBetween(toX(0), gy * d, toX(1), gy * d);
-    for (let m = Math.ceil(x0 / 10) * 10; m <= x0 + span; m += 10) {
-      if (m < 0 || m > r.biome.length) continue;
-      const u = (m - x0) / span;
-      g.lineStyle(1.5 * d, PAL.outline, m % 50 === 0 ? 0.6 : 0.25).lineBetween(
-        toX(u),
-        gy * d,
-        toX(u),
-        (gy + (m % 50 === 0 ? 6 : 3)) * d,
-      );
-    }
-    // relais (allumé ou non)
-    const rel = placeMark(r.biome.relayX, x0, span);
-    if (!rel.edge) I.sling(g, toX(rel.u), (gy - 7) * d, 14 * d, r.relayLit);
-    // champignons : point de taille fixe selon le palier, pâle pour un sauvage
-    for (const m of r.garden.mushrooms) {
-      const pm = placeMark(m.x, x0, span);
-      if (pm.edge) continue;
-      const s = dotSize(tierIndex(m.mass)) * d;
-      g.fillStyle(m.wild ? PAL.wild : PAL.tiers[tierIndex(m.mass)]).fillCircle(toX(pm.u), gy * d - s / 2, s / 2);
-      g.lineStyle(1.5 * d, PAL.outline, m.wild ? 0.5 : 1).strokeCircle(toX(pm.u), gy * d - s / 2, s / 2);
-    }
-    // record
-    if (r.best > 0) {
-      const pm = placeMark(r.best, x0, span);
-      if (!pm.edge) I.flag(g, toX(pm.u) + 4 * d, (gy - 9) * d, 16 * d, PAL.gold);
-      else {
-        // rappel dans le bandeau, contre le bord : sous la piste il chevauchait spores et objectifs
-        const pw = 86;
-        const px = pm.edge < 0 ? T.x + 4 : T.x + T.w - edgeW - 4 - pw;
-        const cy = T.y + T.h / 2;
-        g.fillStyle(0xffffff, 0.95).fillRoundedRect(px * d, (T.y + 4) * d, pw * d, (T.h - 8) * d, 8 * d);
-        I.flag(g, (px + 10) * d, cy * d, 14 * d, PAL.gold);
-        this.txt(`${Math.round(r.best)} m`, px + 20, cy, 24, 0, 0.5);
-      }
-    }
+    const dist = `${Math.round(L)} m`;
+    const medal = 26;
+    const edgeW = Math.min(132, medal + 6 + this.textW(dist, 20) + 26);
+    const cy = T.y + T.h / 2;
+    const ix = T.x + 16;
+    const iw = T.w - 16 - edgeW - 12;
+    const gh = 12;
+    const toX = (m: number) => ix + (Math.max(0, Math.min(L, m)) / L) * iw;
+    // rainure : fond sombre, ombre intérieure
+    g.fillStyle(0x6b4524, 1).fillRoundedRect(ix * d, (cy - gh / 2) * d, iw * d, gh * d, (gh / 2) * d);
+    g.fillStyle(0x4a2e16, 0.55).fillRoundedRect(ix * d, (cy - gh / 2) * d, iw * d, gh * 0.45 * d, {
+      tl: (gh / 2) * d,
+      tr: (gh / 2) * d,
+      bl: 0,
+      br: 0,
+    });
+    // remplissage jusqu'au record (vert prairie), puis jusqu'à la graine en vol (or, par-dessus)
+    const fill = (to: number, col: number, hi: number) => {
+      const w = toX(to) - ix;
+      if (w < gh * 0.6) return;
+      g.fillStyle(col, 1).fillRoundedRect(ix * d, (cy - gh / 2) * d, w * d, gh * d, (gh / 2) * d);
+      g.fillStyle(hi, 0.6).fillRoundedRect((ix + 3) * d, (cy - gh / 2 + 2) * d, (w - 6) * d, 3 * d, 1.5 * d);
+    };
+    fill(r.best, 0x5cc246, 0xc8f5a0);
+    const sx = inFlight || gs.phase === 'result' ? Math.min(gs.flight.x, L) : slingX(r);
+    if (inFlight && sx > r.best) fill(sx, PAL.gold, 0xfff4c0);
+    g.lineStyle(2.5 * d, PAL.outline, 1).strokeRoundedRect(ix * d, (cy - gh / 2) * d, iw * d, gh * d, (gh / 2) * d);
+    // relais : encoche ; pleine et dorée une fois allumé
+    const rx = toX(r.biome.relayX);
+    g.fillStyle(r.relayLit ? PAL.gold : 0xf3e6cc, 1).fillCircle(rx * d, cy * d, 5 * d);
+    g.lineStyle(2 * d, PAL.outline, 1).strokeCircle(rx * d, cy * d, 5 * d);
+    // record : drapeau planté sur la rainure (masqué quand la graine est dessus)
+    const fx = toX(r.best);
+    if (r.best > 0 && Math.abs(fx - toX(sx)) > 10)
+      this.ic('flag', fx + 5, cy - 9, 22, () => I.flag(g, (fx + 4) * d, (cy - 9) * d, 16 * d, PAL.gold));
     // graine
-    const sx = inFlight ? gs.flight.x : sling;
-    const ps = placeMark(sx, x0, span);
-    I.seed(g, toX(ps.u), (gy - 9) * d, 13 * d);
-    // porte : dans la fenêtre, ou rappelée au bord droit avec sa distance
-    const pd = placeMark(r.biome.length, x0, span);
-    if (!pd.edge) I.door(g, toX(pd.u), (gy - 9) * d, 16 * d, r.doorReached);
+    const gx = toX(sx);
+    this.ic('seed', gx, cy - 1, 26, () => I.seed(g, gx * d, (cy - 1) * d, 13 * d));
+    // bout : médaillon du biome suivant (la porte y mène) et longueur du biome
     const ex = T.x + T.w - edgeW;
-    g.lineStyle(1.5 * d, PAL.outline, 0.4).lineBetween(ex * d, (T.y + 5) * d, ex * d, (T.y + T.h - 5) * d);
+    g.lineStyle(1.5 * d, PAL.outline, 0.35).lineBetween(ex * d, (T.y + 6) * d, ex * d, (T.y + T.h - 6) * d);
+    const next = Math.min(5, r.biome.id + 1);
     this.iconText(
       ex + edgeW / 2,
-      T.y + T.h / 2 - 1,
-      edgeW - 12,
-      16,
-      (x, y) => I.door(g, x * d, y * d, 18 * d, r.doorReached),
+      cy - 1,
+      edgeW - 10,
+      medal,
+      (x, y) => this.biomeIc(next, x, y, medal, !gs.inDaily && next > r.unlocked),
       dist,
-      21,
+      20,
     );
     void time;
   }
@@ -1240,9 +1225,10 @@ export class UiScene extends Phaser.Scene {
       if (!locked) this.zone(`card:${id}`, rr, () => this.selectCard(id));
       this.chunky(cr, locked ? 0xe6dfd4 : 0xfff6e2, locked ? 0xbdb3a4 : 0xd8c9a8, bump, 24, false);
       // zone 1 : icône
-      const ix = cr.x + 34;
+      // l'icône reste dans le cadre de la carte (elle dépassait à gauche : retour du 16/12)
+      const ix = cr.x + 41;
       const iy = cr.y + cr.h / 2;
-      if (!this.img(id, ix, iy, 62, locked)) {
+      if (!this.img(id, ix, iy, 58, locked)) {
         g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
         g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
         g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);
@@ -1255,7 +1241,7 @@ export class UiScene extends Phaser.Scene {
       const bw = 104;
       const b = { x: cr.x + cr.w - 10 - bw, y: cr.y + (cr.h - 62) / 2, w: bw, h: 62 };
       // zone 2 : textes, bornés par l'icône et le bouton
-      const tx = cr.x + 68;
+      const tx = cr.x + 76;
       const tw = b.x - 10 - tx;
       const ink = locked ? '#8a8078' : INK;
       const top = cr.y + cr.h * 0.22;
