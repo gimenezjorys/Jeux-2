@@ -90,7 +90,7 @@ P = dict(
     CIEL=True,
     CIEL_RP=0.6, CIEL_RD=0.6, CIEL_VP=1, CIEL_VD=25,
     CIEL_DE=2.0, CIEL_DXMIN=4.0, CIEL_GAP=18.0, CIEL_PM=500, CIEL_NMIN=6, CIEL_NMAX=10,
-    CIEL_D0=45.0, CIEL_DD=55.0, CIEL_DJ=15,
+    CIEL_D0=45.0, CIEL_DD=58.0, CIEL_DJ=15,
     ROSEE=4,                         # goutte de rosée : gagnée tous les 4 parfaits de suite, sauve la série au prochain raté
 )
 
@@ -520,6 +520,8 @@ def advance(P, S, V, B, stop):
                     if i < len(B.bx):
                         d = B.bx[i] - 1.9 - x
                         n = min(n, int(d / (vx * DT))) if d > 0 else 0
+            elif wind and (vx < VXW or vx > VXV):
+                n = 0                          # vx hors bornes (lancer) : un pas simple le borne, comme le jeu
             elif wind:
                 nbx = wb[bisect.bisect_right(wb, x)]
                 n = min(n, int((nbx - x) / ((VXV if ax > 0 else vx) * DT)))

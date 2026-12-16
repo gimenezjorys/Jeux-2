@@ -194,7 +194,7 @@ def ciel():
                 pass
             got = st[26] + st[27] > 0
             if sum(1 for f in flights if (f[2] + f[3] > 0) == got) < (3 if got else 1):
-                flights.append([deci, permille, st[26], st[27]])
+                flights.append([deci, permille, st[26], st[27], st[0], st[4]])
             if len(flights) >= 4:
                 break
         out.append(dict(biome=kind + 1, x0=x0, garden=[[m[0], m[1], bool(m[3]), m[2]] for m in g], levels=lv,

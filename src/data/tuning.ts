@@ -59,7 +59,8 @@ export const TUNING = {
   skyArcMin: 6,
   skyArcMax: 10,
   skyGoldFirst: 45,
-  skyGoldEvery: 55,
+  /** 2 × écart − variation ≥ 100 : jamais 3 dorées dans 100 m */
+  skyGoldEvery: 58,
   skyGoldJitter: 15,
   /** goutte de rosée : gagnée tous les N parfaits de suite (1 au plus), sauve la série au prochain raté */
   dewEvery: 4,

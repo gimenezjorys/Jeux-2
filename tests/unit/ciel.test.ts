@@ -24,7 +24,7 @@ interface CielRef {
   garden: [number, number, boolean, number][];
   levels: { battements: number; ressort: number; chapeau: number; tempo: number };
   sky: number[][];
-  flights: [number, number, number, number][];
+  flights: [number, number, number, number, number, number][];
 }
 
 const refs: CielRef[] = JSON.parse(readFileSync(new URL('../fixtures/ciel-python.json', import.meta.url), 'utf8'));
@@ -66,9 +66,12 @@ describe('ciel habité : même placement et mêmes ramassages que le simulateur 
         expect(sky.step[i]).toBe(ref.sky[5][i]);
       }
       const ctx = makeContext(TUNING, biome, view, lo, ref.x0, sky);
-      for (const [deci, permille, puffs, golden] of ref.flights) {
+      for (const [deci, permille, puffs, golden, xEnd, ticks] of ref.flights) {
         const o = simulateFlight(ctx, { angleDeciDeg: deci, powerPermille: permille }, []);
         expect([o.puffs, o.golden]).toEqual([puffs, golden]);
+        // même vol, pas à pas, dans les 4 biomes (vent, mares, voûte)
+        expect(o.ticks).toBe(ticks);
+        expect(Math.abs(o.x - xEnd)).toBeLessThan(1e-6);
       }
     });
   });
@@ -87,6 +90,8 @@ describe('ciel habité : règles', () => {
   });
 
   it('arcs de 6 à 10 bouffées ; spores dorées hautes, au plus 2 par 100 m', () => {
+    // quelle que soit la graine : deux écarts moins la variation maximale
+    expect(2 * TUNING.skyGoldEvery - TUNING.skyGoldJitter).toBeGreaterThanOrEqual(100);
     for (const id of [1, 2, 3, 4] as BiomeId[]) {
       const b = biomeOf(id);
       const r = newRun(b);
@@ -116,6 +121,9 @@ describe('ciel habité : règles', () => {
       }
       expect(gold).toBeGreaterThan(0);
       expect(gold).toBeLessThanOrEqual((2 * b.length) / 100);
+      // au plus 2 dans toute fenêtre de 100 m
+      const gx = Array.from({ length: sky.n }, (_, i) => i).filter((i) => sky.kind[i]).map((i) => sky.x[i]);
+      for (let i = 0; i + 2 < gx.length; i++) expect(gx[i + 2] - gx[i]).toBeGreaterThanOrEqual(100);
     }
   });
 
