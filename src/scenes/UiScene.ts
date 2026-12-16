@@ -59,6 +59,10 @@ const INK = '#2b1b3a';
 const TEXT_POOL = 64;
 /** crème des cartes « en relief » (maquette M15) */
 const CREAM = 0xfff6e2;
+/** cadre de sélection : or chaud avec une lueur douce (critique M39, au lieu du rose) */
+const FOCUS = 0xf5a623;
+/** danger (effacer) : terracotta, texte clair (critique M39) */
+const DANGER = 0xc94a38;
 const CREAM_EDGE = 0xd8c9a8;
 const IMG_POOL = 56;
 
@@ -502,8 +506,8 @@ export class UiScene extends Phaser.Scene {
     if (face === 0x9fe0ff) return k('btnBlue');
     if (face === 0xfff3a0 || face === PAL.gold) return k('btnYellow');
     if (face === 0xff9a4a) return k('btnYellow', 0xffb060);
-    // danger (effacer) : pastille du kit teintée de rose
-    if (face === 0xffe4e0) return k('pill', 0xffc8c0);
+    // danger (effacer) : pastille du kit teintée terracotta
+    if (face === DANGER) return k('pill', DANGER);
     // carte verrouillée de la boutique : grisée
     if (face === 0xe6dfd4) return k(h > 64 ? 'square' : 'pill', 0xd8d2ca);
     return null;
@@ -523,9 +527,7 @@ export class UiScene extends Phaser.Scene {
       this.g.lineStyle(3 * d, PAL.outline, 0.7).strokeRoundedRect(cx - w / 2, cy - h / 2, w, h, 14 * d);
     } else this.chunky(r, face, mix(face, PAL.outline, 0.22), scale, 16);
     if (focused)
-      this.g
-        .lineStyle(4 * d, PAL.tiers[3])
-        .strokeRoundedRect(cx - w / 2 - 5 * d, cy - h / 2 - 5 * d, w + 10 * d, h + 10 * d, 18 * d);
+      this.focusRing({ x: cx / d - w / d / 2 - 5, y: cy / d - h / d / 2 - 5, w: w / d + 10, h: h / d + 10 }, 18);
   }
 
   /** Bouton « en relief » (maquette M15) : tranche plus foncée dessous, face, contour épais. */
@@ -856,7 +858,7 @@ export class UiScene extends Phaser.Scene {
     if (this.gs.playMs < 60_000 || this.modal) return;
     const L = this.L;
     const lab = (r: Rect, k: StringKey) =>
-      this.fit(this.txt(t(k), r.x + r.w / 2, r.y + r.h + 11, 12, 0.5, 0.5, '#ffffff', 3), r.w + 20);
+      this.fit(this.txt(t(k), r.x + r.w / 2, r.y + r.h + 11, 13, 0.5, 0.5, '#ffffff', 3), r.w + 20);
     if (!daily) lab(L.shop, 'hud.shop');
     lab(L.daily, 'hud.map');
     lab(L.pause, 'hud.pause');
@@ -1082,14 +1084,15 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'herbarium') this.drawHerb();
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
-    if (f)
-      g.lineStyle(4 * d, PAL.tiers[3]).strokeRoundedRect(
-        (f.r.x - 4) * d,
-        (f.r.y - 4) * d,
-        (f.r.w + 8) * d,
-        (f.r.h + 8) * d,
-        14 * d,
-      );
+    if (f) this.focusRing({ x: f.r.x - 4, y: f.r.y - 4, w: f.r.w + 8, h: f.r.h + 8 }, 14);
+  }
+
+  /** Cadre de sélection : lueur dorée large et pâle, puis trait or de 3 px. */
+  private focusRing(r: Rect, rad: number): void {
+    const d = this.d;
+    const g = this.g;
+    g.lineStyle(9 * d, FOCUS, 0.28).strokeRoundedRect(r.x * d, r.y * d, r.w * d, r.h * d, rad * d);
+    g.lineStyle(3 * d, FOCUS, 1).strokeRoundedRect(r.x * d, r.y * d, r.w * d, r.h * d, rad * d);
   }
 
   private closeButton(): void {
@@ -1221,28 +1224,29 @@ export class UiScene extends Phaser.Scene {
       const nameO = this.txt(this.upName(id), tx, top, 21, 0, 0.5, ink);
       const lvO = this.txt(t('shop.level', { a: lv, b: max }), tx + tw, top, 15, 1, 0.5, '#5a4a68');
       this.fit(nameO, tw - (lvO ? lvO.width / d : 40) - 6);
-      // niveau : pastilles jaunes (≤ 8 niveaux) ou barre en segments (Chapeau large, 16)
+      // niveau : pastilles jaunes (≤ 8 niveaux) ou barre de progression continue (Chapeau large, 16 : M39)
       const by = cr.y + cr.h * 0.42;
-      const segW = tw / max;
-      for (let k = 0; k < max; k++) {
-        const on = k < lv;
-        const col = on ? PAL.gold : 0xe8e1d6;
-        if (max <= 8) {
+      const segW = Math.min(tw / max, 30);
+      if (max > 8) {
+        g.fillStyle(0xe8e1d6, 1).fillRoundedRect(tx * d, (by - 5) * d, tw * d, 10 * d, 5 * d);
+        if (lv > 0)
+          g.fillStyle(PAL.gold, 1).fillRoundedRect(
+            tx * d,
+            (by - 5) * d,
+            Math.max(10, (tw * lv) / max) * d,
+            10 * d,
+            5 * d,
+          );
+        g.lineStyle(2 * d, PAL.outline, 0.6).strokeRoundedRect(tx * d, (by - 5) * d, tw * d, 10 * d, 5 * d);
+      } else
+        for (let k = 0; k < max; k++) {
+          const on = k < lv;
           const rad = Math.min(8.5, segW / 2 - 1.5);
           const cx = tx + k * segW + rad + 1;
-          g.fillStyle(col, 1).fillCircle(cx * d, by * d, rad * d);
+          g.fillStyle(on ? PAL.gold : 0xe8e1d6, 1).fillCircle(cx * d, by * d, rad * d);
           g.lineStyle(2 * d, PAL.outline, on ? 1 : 0.35).strokeCircle(cx * d, by * d, rad * d);
           if (on) g.fillStyle(0xffffff, 0.5).fillCircle((cx - rad * 0.3) * d, (by - rad * 0.3) * d, rad * 0.3 * d);
-        } else {
-          g.fillStyle(col, 1).fillRoundedRect(
-            (tx + k * segW + 1) * d,
-            (by - 4) * d,
-            Math.max(1, segW - 2) * d,
-            8 * d,
-            3 * d,
-          );
         }
-      }
       if (locked) {
         const o = this.txt(t('shop.locked'), tx, cr.y + cr.h * 0.7, 15, 0, 0.5, '#7a6a5a');
         this.fit(o, tw + bw + 6);
@@ -1369,8 +1373,8 @@ export class UiScene extends Phaser.Scene {
     };
     const small = (s: string, r: Rect, act: () => void, id: string, on = false, danger = false) => {
       this.zone(id, r, act);
-      this.button(r, false, danger ? 0xffe4e0 : on ? 0xfff3a0 : 0xffffff, 1);
-      const so = this.txt(s, r.x + r.w / 2, r.y + (r.h - 2) / 2, danger ? 15 : 18, 0.5, 0.5, danger ? '#a42a2a' : INK);
+      this.button(r, false, danger ? DANGER : on ? 0xfff3a0 : 0xffffff, 1);
+      const so = this.txt(s, r.x + r.w / 2, r.y + (r.h - 2) / 2, danger ? 17 : 18, 0.5, 0.5, danger ? '#fff6e2' : INK);
       this.fit(so, r.w - 12);
     };
     const label = (s: string, x: number, cy: number, maxW: number) =>
@@ -2214,10 +2218,10 @@ export class UiScene extends Phaser.Scene {
       const today = h.dateKey === di.dateKey;
       g.fillStyle(today ? PAL.sun : 0x9fd88a, 1).fillRoundedRect(x * d, (hy - hh) * d, bw * d, hh * d, 5 * d);
       g.lineStyle(2 * d, PAL.outline).strokeRoundedRect(x * d, (hy - hh) * d, bw * d, hh * d, 5 * d);
-      this.txt(String(h.dateKey % 100), x + bw / 2, hy + 12, 12, 0.5, 0.5, '#5a4a60');
-      this.txt(String(Math.round(h.best)), x + bw / 2, hy - hh - 10, 12, 0.5, 0.5, '#5a4a60');
+      this.txt(String(h.dateKey % 100), x + bw / 2, hy + 12, 13, 0.5, 0.5, '#5a4a60');
+      this.txt(String(Math.round(h.best)), x + bw / 2, hy - hh - 10, 13, 0.5, 0.5, '#5a4a60');
     });
-    if (!short) this.txt(t('daily.history'), cx, hy + 28, 12, 0.5, 0.5, '#8a7a90');
+    if (!short) this.txt(t('daily.history'), cx, hy + 28, 13, 0.5, 0.5, '#8a7a90');
     const ms = di.msLeft;
     this.fit(
       this.txt(
