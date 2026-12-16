@@ -190,4 +190,12 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   (MISSIONS_LOT11.md) : allonger le jeu 3 à 5 fois (niveaux à plusieurs checkpoints, moteur de niveaux, aide discrète honnête
   au joueur bloqué, économie), et icônes (spore, objectifs) — ces icônes attendent M57.
 - **Testé (16/12, d709f61)** : icônes M57 intégrées (spore-pièce dans tout le HUD et la boutique, 6 objectifs illustrés, relais lance-pierre grisé tant qu'éteint, record fanion étoilé) ; check complet vert (44 e2e) ; page jouable republiée (1797412329-ad8b). M53, M54, M55 reçus, résumés dans _external/M53-M55_synthese.md.
-- **Prévu** : lot 11 complet ; plan pour allonger proposé dans PLAN_ALLONGEMENT.md (mesures robots : biomes ×1,5 seuls = 91 min mais boutique vide dès les Crêtes), en attente de validation ; coupes M43 et ordre de publication à trancher.
+- **Testé (16/12) — livraison 1 de l'allongement** (PLAN_ALLONGEMENT.md, validée par « Comptinue ») : biomes deux fois plus longs
+  (470 / 580 / 600 / 490 m, le 2e tronçon répète le 1er), 3 relais par biome à 25/50/75 %, gains × 0,55 avec la distance
+  ramenée à la longueur d'origine (porte non réduite), boutique inchangée, 100 champignons max par biome. Sauvegardes
+  anciennes reprises (relais allumé → 1er relais). Lancer du jour inchangé. Robots (60 parties) : fin moyen 83,9 min
+  (avant 41), bon 55,1 (avant 27), débutant 113,5 min, 20/20 finies. Effet connu : plus long temps sans achat p90 du moyen
+  6,1 min (avant 3,1), surtout en Grotte — la livraison 3 ajoute une ligne de boutique. Check complet vert (252 unitaires,
+  44 e2e) ; captures 355×770 et 1280×720 regardées (3 relais sur la barre et la mini-piste).
+- **Prévu** : livraisons 2 à 6 de PLAN_ALLONGEMENT.md (variante par biome, plongée au 2e toucher avec sa ligne de boutique,
+  mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.

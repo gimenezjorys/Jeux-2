@@ -53,7 +53,7 @@ describe('J3 — Crêtes : vent', () => {
 
   it('objectif Vent : 4 zones arrière dans les Crêtes', () => {
     const r = newRun(BIOME_3);
-    expect(objectiveEnv(r).windCount).toBe(4);
+    expect(objectiveEnv(r).windCount).toBe(8);
   });
 });
 
@@ -105,7 +105,7 @@ describe('J4 — Grotte : voûte', () => {
     const r = newRun(BIOME_3);
     r.unlocked = 4;
     expect(switchBiome(r, 4)).toBe(true);
-    expect(objectiveEnv(r).vaultCount).toBe(3);
+    expect(objectiveEnv(r).vaultCount).toBe(6);
     expect(r.objectives.active.some((a) => a?.type === 'vault' || a !== null)).toBe(true);
   });
 });

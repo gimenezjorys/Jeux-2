@@ -11,7 +11,7 @@ import { mix, PAL } from '../render/palette';
 import { ACHIEVEMENTS, type AchievementId } from '../sim/achievements';
 import { DT_MS } from '../sim/constants';
 import { DAILY_LAUNCHES, dailyRecords, dailyShareKey, dailyShareLines, generateDaily } from '../sim/daily';
-import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
+import { launchGain, nextPrice, offeredUpgrades, scaledGain } from '../sim/economy';
 import { COMFORT_STEPS } from '../sim/loadout';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import { skyGain } from '../sim/sky';
@@ -607,11 +607,14 @@ export class UiScene extends Phaser.Scene {
     if (inFlight && sx > r.best) fill(sx, PAL.gold, 0xfff4c0);
     g.lineStyle(2.5 * d, PAL.outline, 1).strokeRoundedRect(ix * d, (cy - gh / 2) * d, iw * d, gh * d, (gh / 2) * d);
     // relais : petit lance-pierre (M57), grisé tant qu'il n'est pas allumé
-    const rx = toX(r.biome.relayX);
-    if (!this.img('relay', rx, cy - 4, 22, !r.relayLit)) {
-      g.fillStyle(r.relayLit ? PAL.gold : 0xf3e6cc, 1).fillCircle(rx * d, cy * d, 5 * d);
-      g.lineStyle(2 * d, PAL.outline, 1).strokeCircle(rx * d, cy * d, 5 * d);
-    }
+    r.biome.relays.forEach((at, i) => {
+      const rx = toX(at);
+      const lit = i < r.relaysLit;
+      if (!this.img('relay', rx, cy - 4, 22, !lit)) {
+        g.fillStyle(lit ? PAL.gold : 0xf3e6cc, 1).fillCircle(rx * d, cy * d, 5 * d);
+        g.lineStyle(2 * d, PAL.outline, 1).strokeCircle(rx * d, cy * d, 5 * d);
+      }
+    });
     // record : fanion à étoile planté sur la rainure (masqué quand la graine est dessus)
     const fx = toX(r.best);
     if (r.best > 0 && Math.abs(fx - toX(sx)) > 10)
@@ -741,7 +744,8 @@ export class UiScene extends Phaser.Scene {
     const b = this.gs.run.biome;
     const gain = this.gs.inDaily
       ? 0
-      : launchGain(Math.min(f.x, b.length), f.bounces, b.multiplier) + skyGain(TUNING, f.puffs, f.golden, b.multiplier);
+      : launchGain(Math.min(f.x, b.length), f.bounces, b) +
+        scaledGain(skyGain(TUNING, f.puffs, f.golden, b.multiplier));
     // aligné sur la piste (il dépassait à gauche) ; contenu centré sur la face, largeur bornée à la zone utile
     const R = { x: F.x, y: F.y + 2, w: Math.min(this.L.safe.w, gain > 0 ? 284 : 194), h: F.h - 4 };
     const cy = this.pill(R, CREAM, CREAM_EDGE, 18);
@@ -1012,7 +1016,9 @@ export class UiScene extends Phaser.Scene {
     const u = (m: number) => x + (Math.max(0, Math.min(L, m)) / L) * w;
     g.lineStyle(6 * d, 0xe8dcc8).lineBetween(x * d, by * d, (x + w) * d, by * d);
     g.lineStyle(6 * d, PAL.grass).lineBetween(x * d, by * d, u(xLaunch) * d, by * d);
-    if (Number.isFinite(r.biome.relayX)) I.sling(g, u(r.biome.relayX) * d, (by - 1) * d, 12 * d, r.relayLit);
+    r.biome.relays.forEach((at, i) => {
+      I.sling(g, u(at) * d, (by - 1) * d, 12 * d, i < r.relaysLit);
+    });
     I.door(g, (x + w) * d, (by - 2) * d, 14 * d, r.doorReached);
     g.fillStyle(PAL.seed).fillCircle(u(xLaunch) * d, by * d, 5 * d);
     g.lineStyle(2 * d, PAL.outline).strokeCircle(u(xLaunch) * d, by * d, 5 * d);

@@ -67,7 +67,17 @@ export function msToNextDay(ms: number): number {
 export function generateDaily(dateKey: number): DailyDef {
   const root = mulberry32(fnv1a32(`boingarden|daily|${GEN_VERSION}|${dateKey}`));
   const id = root.fork('biome').int(1, 4) as BiomeId;
-  const base = biomeOf(id);
+  // livraison 1 : le lancer du jour garde la longueur d'origine du biome (même jardin qu'avant les biomes ×2)
+  const full = biomeOf(id);
+  const L0 = full.gainLength;
+  const base: BiomeConfig = {
+    ...full,
+    length: L0,
+    bubbles: full.bubbles.filter((u) => u.x < L0),
+    ponds: full.ponds.filter(([a]) => a < L0),
+    wind: full.wind.filter(([a]) => a < L0),
+    vault: full.vault && { ...full.vault, passages: full.vault.passages.filter(([a]) => a < L0) },
+  };
   const rw = root.fork('wilds');
   const n = rw.int(12, 20);
   const wilds: WildSpec[] = [];
@@ -95,7 +105,7 @@ export function generateDaily(dateKey: number): DailyDef {
   const biome: BiomeConfig = {
     ...base,
     wilds,
-    relayX: Number.POSITIVE_INFINITY,
+    relays: [],
     relayWilds: [],
     // ciel du jour : graine du jour, la même pour tous (GDD 17.1 point 3)
     skySeed: fnv1a32(`boingarden|sky|daily|${GEN_VERSION}|${dateKey}`),

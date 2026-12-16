@@ -58,9 +58,13 @@ P = dict(
     DM=2.0,                          # distance de fusion à la plantation (au-delà du rayon de base)
     X_PLANT_MIN=6.0,                 # D11 : abscisse de plantation minimale, comptée depuis le lance-pierre
     NEN_R=1.4, NEN_V=-3.0,           # nénuphar
-    CAPN=60,                         # plafond de champignons par biome
-    LEN=[235.0, 290.0, 300.0, 245.0],
-    RELAIS=0.5,                      # D3 : relais à cette fraction de la longueur
+    CAPN=100,                        # plafond de champignons par biome (60 avant la livraison 1, biomes ×2)
+    # Livraison 1 (16/12/2026) : biomes ×2, la disposition d'origine (LEN0) répétée ; 3 relais ; gains ×0,55,
+    # distance ramenée à la longueur d'origine (le bout du biome rapporte ce qu'il rapportait).
+    LEN=[470.0, 580.0, 600.0, 490.0],
+    LEN0=[235.0, 290.0, 300.0, 245.0],
+    RELAIS=[0.25, 0.5, 0.75],        # D3 : relais à ces fractions de la longueur (le 1er = l'ancien relais de mi-biome)
+    GAIN_K=0.55,                     # coefficient des gains d'un lancer (distance, rebonds, ciel, objectifs ; pas la porte)
     MB=[1, 2, 3, 4],
     PORTE=200,
     # champignons sauvages : (x, masse, numéro du lancer après lequel il pousse ; 0 = présent d'entrée)
@@ -149,29 +153,46 @@ VENT = [(30.0, 52.0, 1), (75.0, 93.0, -1), (112.0, 134.0, 1), (160.0, 182.0, 1),
 PASSAGES = [(45.0, 70.0), (120.0, 142.0), (190.0, 212.0), (255.0, 278.0), (330.0, 352.0)]   # passages bas (début, fin)
 
 
+def repete(P, kind, items, garde, idx=(0,)):
+    """Livraison 1 : la disposition d'origine (gardée pour LEN0) est répétée tous les LEN0 m, puis coupée pour LEN.
+    `idx` : positions des abscisses dans chaque élément."""
+    L0 = P['LEN0'][kind]; L = P['LEN'][kind]
+    base = [it for it in items if garde(it, L0)]
+    out = []; k = 0
+    while k * L0 < L:
+        out += [tuple(v + k * L0 if i in idx else v for i, v in enumerate(it)) for it in base]
+        k += 1
+    return [it for it in out if garde(it, L)]
+
+
 class Layout:
     def __init__(self, P, kind):
         self.kind = kind
         L = self.L = P['LEN'][kind]
-        self.bub = [b for b in BULLES if b[0] < L - 10] if kind == 0 else []
+        BULLES_ = repete(P, kind, BULLES, lambda b, l: b[0] < l - 10)
+        MARES_ = repete(P, kind, MARES, lambda b, l: b[0] < l - 10, (0, 1))
+        VENT_ = repete(P, kind, VENT, lambda b, l: b[0] < l - 10, (0, 1))
+        PASSAGES_ = repete(P, kind, PASSAGES, lambda z, l: z[1] < l - 20, (0, 1))
+        self.bub = [b for b in BULLES_ if b[0] < L - 10] if kind == 0 else []
         self.bx = [b[0] for b in self.bub]
         self.blow = (min(b[1] for b in self.bub) - P['BUL_R'] - RG - 0.05) if self.bub else 1e9
-        self.ponds = [(a, min(b, L - 5)) for a, b in MARES if a < L - 10] if kind == 1 else []
+        self.ponds = [(a, min(b, L - 5)) for a, b in MARES_ if a < L - 10] if kind == 1 else []
         self.pstart = [p[0] for p in self.ponds]
         self.wb = []; self.wa = []; self.wz = []
         self.narr = 0
         if kind == 2:
             self.wb = [0.0]; self.wa = [0.0]
-            for a, b, sg in VENT:
+            for a, b, sg in VENT_:
                 if a < L - 10:
                     self.wb += [a, min(b, L)]; self.wa += [sg * P['VENT_A'], 0.0]
                     self.narr += sg > 0
             self.wb.append(1e9)
-        self.low = [z for z in PASSAGES if z[1] < L - 20] if kind == 3 else []
+        self.low = [z for z in PASSAGES_ if z[1] < L - 20] if kind == 3 else []
         self.lstart = [a for a, _ in self.low]
         self.ch = P['PLAF']; self.cl = P['PLAF_BAS']; self.cr = P['PLAF_RAMPE']
         # vague 4 : spéciaux (genre 1 marguerite, 2 polypore, 3 pissenlit), dans l'ordre de src/data/specials.ts
         sp = [(x, 1) for x in P['SPEC_M'][kind]] + [(x, 2) for x in P['SPEC_P'][kind]] + [(x, 3) for x in P['SPEC_D'][kind]]
+        sp = [(x, k) for x, k in repete(P, kind, [(float(x), k) for x, k in sp], lambda z, l: z[0] < l - 10)]
         sp.sort()
         self.sp = []          # (début, fin de la zone de pas un à un, genre, x, y, r)
         self.keep = []        # zones où rien ne pousse
@@ -1050,8 +1071,10 @@ def play(args):
         L = B.L; M = P['MB'][bi]
         g = [[float(x), m, 0, 1] for x, m, k in P['START'][bi] if k == 0]
         pending = [(x, m, k) for x, m, k in P['START'][bi] if k > 0]
-        relais = P['RELAIS'] * L if P['RELAIS'] else None
-        x0 = 0.0; relais_on = False
+        fr = P['RELAIS'] if isinstance(P['RELAIS'], list) else ([P['RELAIS']] if P['RELAIS'] else [])
+        relaisL = [f * L for f in fr]                 # livraison 1 : plusieurs relais, allumés dans l'ordre
+        nlit = 0
+        x0 = 0.0
         best = 0.0; mem = None; n = 0; earned = 0; t_b0 = tgame; stuck = False
         sans_rec = 0; serie = 0; serie_max = 0; t_relais = None
         st = dict(L=L, dist=0.0, reb=0, parf=0, nb=0, pal=0, bul=0, nen=0, vent=0, voute=0,
@@ -1089,11 +1112,12 @@ def play(args):
             new = up = fus = plein = False
             if not door and bot['plante']:
                 xp = max(x, x0 + P['X_PLANT_MIN'])            # D11 : plancher de plantation
-                if relais is not None:
+                for relais in relaisL:
                     if xp >= relais:
                         xp = max(xp, relais + P['X_PLANT_MIN'])
                     elif xp > relais - 3.0:
                         xp = relais - 3.0
+                        break
                 xp = B.keep_out(xp, x0 + P['X_PLANT_MIN'])   # vague 4 : rien ne pousse près d'un spécial
                 force = (first_fus is None and ng == P['FUSION_GARANTIE'])
                 if force and not any(abs(xp - m[0]) < base_r(P, m) + P['DM'] for m in g):
@@ -1107,19 +1131,24 @@ def play(args):
             for wx, wm, wk in pending:
                 if wk == n:
                     grow_wild(P, g, wx, wm)
-            if relais is not None and not relais_on and x >= relais and not door:
-                relais_on = True; x0 = relais; mem = None; t_relais = tgame + t
+            while nlit < len(relaisL) and x >= relaisL[nlit] and not door:
+                relais = relaisL[nlit]; nlit += 1
+                x0 = relais; mem = None
+                if t_relais is None:
+                    t_relais = tgame + t
                 for dx, wm in P['START_RELAIS']:
-                    grow_wild(P, g, relais + dx, wm)
+                    if not any(a < relais + dx < b for a, b in B.keep):   # pas près d'un spécial
+                        grow_wild(P, g, relais + dx, wm)
             o = overlaps(P, g, maxlv['chapeau'])
             if o:
                 ov_max = max(ov_max, o)
-            gain = int((x + 2 * nb) * M)
+            kg = P['GAIN_K'][bi] if isinstance(P['GAIN_K'], list) else P['GAIN_K']
+            gain = int((x * P['LEN0'][bi] / L + 2 * nb) * M * kg)   # livraison 1 : distance ramenée à la longueur d'origine
             gciel = (npuff * P['CIEL_VP'] + ngold * P['CIEL_VD']) * M
             ciel[0] += gain; ciel[1] += npuff * P['CIEL_VP'] * M; ciel[2] += ngold * P['CIEL_VD'] * M; ciel[3] += 1
             ciel[4] += ngold > 0
             ciel[5 + bi] += ngold > 0; ciel[9 + bi] += 1; ciel[13 + bi] += npuff
-            gain += gciel
+            gain += int(gciel * kg)
             if door:
                 gain += P['PORTE'] * M
             # records du biome et objectifs
@@ -1141,7 +1170,7 @@ def play(args):
                         active[j], optr = obj_tire(P, bi, st, active, optr)
                         continue
                     if cur[a[0]] >= a[1]:
-                        og += P['OBJ_R'][a[0]] * M; obj_n[a[0]] += 1
+                        og += int(P['OBJ_R'][a[0]] * M * kg); obj_n[a[0]] += 1
                         active[j] = None
                         active[j], optr = obj_tire(P, bi, st, active, optr)
                     else:

@@ -173,7 +173,7 @@ describe('ciel habité : règles', () => {
     expect(skyGain(TUNING, 3, 1, 2)).toBe((3 + 25) * 2);
     const r = newRun(BIOME_1);
     const res = endLaunch(r, 30, false, 2, { puffs: 4, golden: 1 });
-    expect(res.skyGain).toBe(29);
-    expect(res.gain).toBe(res.baseGain + 29 + res.doorGain + res.objectiveGain);
+    expect(res.skyGain).toBe(15); // ⌊29 × gainK⌋
+    expect(res.gain).toBe(res.baseGain + 15 + res.doorGain + res.objectiveGain);
   });
 });

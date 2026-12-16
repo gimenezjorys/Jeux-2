@@ -11,7 +11,7 @@ Version 1.2 — 15/12/2026. Document de conception complet, à valider avant la 
 |---|---|---|
 | D1 Rebond parfait | Toucher juste avant un chapeau : sortie +15 %, un battement rendu. Même toucher que le battement. Inclinaison 20° → 30°. Fenêtre réglée à 0,10 s (0,15 demandé : voir 16.1) | 3, 4.1, 4.2, 6.2, 10 |
 | D2 Vitesse horizontale plafonnée | 9 m/s (10 avec vent arrière) au lieu de 16 demandé : à 16, sauts p90 de 60 à 98 m. Un seul battement entre deux rebonds. Les améliorations donnent hauteur, rebonds et fenêtre, pas de longueur. Caméra qui cadre graine et point de chute ; marqueur de chute gratuit | 4, 5.5, 6.2, 11 |
-| D3 Durée | Fin en 49 min (robot moyen), 33 min (robot bon). Biomes raccourcis, biome 4 plus court que le 3, relais à mi-biome | 1, 7, 16 |
+| D3 Durée | Fin en ~85 min (robot moyen), ~55 min (robot bon) depuis la livraison 1 (16/12/2026) : biomes doublés, 3 relais par biome, gains × 0,55. Avant : 41 et 27 min | 1, 7, 16 |
 | D4 Améliorations | Récolte retirée. Coque retirée (elle valait 25 à 48 % du temps et écrasait les autres). 5 améliorations, 40 niveaux, prix resserrés | 6.2, 16.3 |
 | D5 Objectifs | Liste explicite de 9 types, seuils relatifs au record, remplacés après 10 lancers, une icône par type | 9, 13.1 |
 | D6 Paliers | 4 paliers ; palier 5 et gerbe retirés. Chapeau large borné par le voisinage : aucun chevauchement | 5.2, 5.4, 6.2 |
@@ -250,9 +250,11 @@ Une seule monnaie : les **spores**. Pas de monnaie payante, pas d'attente, pas d
 
 ### 6.1 Formule de gain
 
-`gain = arrondi_inf( (distance_m + 2 × rebonds) × M_biome )`
-`      + (bouffées + 25 × spores dorées) × M_biome` (ciel habité, 17.1 point 3 : chaque élément une fois par lancer)
-`      + 200 × M_biome` la première fois que la porte du biome est atteinte `+ récompenses d'objectifs` (section 9).
+`gain = arrondi_inf( (distance_m × L0 / L + 2 × rebonds) × M_biome × K )`
+`      + arrondi_inf( (bouffées + 25 × spores dorées) × M_biome × K )` (ciel habité, 17.1 point 3 : chaque élément une fois par lancer)
+`      + 200 × M_biome` la première fois que la porte du biome est atteinte (non réduit) `+ arrondi_inf(récompense d'objectif × M_biome × K)` (section 9).
+
+**Livraison 1 de l'allongement (16/12/2026, `PLAN_ALLONGEMENT.md`)** : chaque biome est deux fois plus long (L = 2 × L0, L0 = longueur d'origine), la distance compte pour L0 / L et tous les gains sauf la porte sont multipliés par **K = 0,55**. La boutique (4 améliorations, prix) n'a pas bougé. Plafond de champignons : 100 par biome.
 
 `M_biome` = 1, 2, 3, 4. La distance est l'abscisse du crash dans le biome, comptée depuis le début du biome (pas depuis le relais). **Vérifié par simulation (15/12/2026).** Aucun multiplicateur de gain n'est à vendre.
 
@@ -302,14 +304,16 @@ Chaque biome est une piste séparée, avec son propre jardin sauvegardé. Améli
 
 | # | Biome | Règle propre (une seule) | Longueur | Relais | M_biome |
 |---|---|---|---|---|---|
-| 1 | Le Pré | **Bulles de pollen** : une bulle traversée rend 1 battement | 235 m | 117,5 m | ×1 |
-| 2 | Le Marais | **Mares** : un crash dans l'eau plante un nénuphar (large mais mou) | 290 m | 145 m | ×2 |
-| 3 | Les Crêtes | **Vent** en altitude : zones visibles de vent arrière ou de face | 300 m | 150 m | ×3 |
-| 4 | La Grotte | **Plafond** : une voûte basse renvoie la graine vers le bas | 245 m | 122,5 m | ×4 |
+| 1 | Le Pré | **Bulles de pollen** : une bulle traversée rend 1 battement | 470 m | 117,5 / 235 / 352,5 m | ×1 |
+| 2 | Le Marais | **Mares** : un crash dans l'eau plante un nénuphar (large mais mou) | 580 m | 145 / 290 / 435 m | ×2 |
+| 3 | Les Crêtes | **Vent** en altitude : zones visibles de vent arrière ou de face | 600 m | 150 / 300 / 450 m | ×3 |
+| 4 | La Grotte | **Plafond** : une voûte basse renvoie la graine vers le bas | 490 m | 122,5 / 245 / 367,5 m | ×4 |
+
+Depuis la livraison 1, le second tronçon (L0 → L) répète le premier : mêmes bulles, mares, vents, passages et champignons spéciaux, décalés de L0.
 
 Longueurs : **vérifié par simulation (15/12/2026)**. La porte est atteinte dès que `x ≥ longueur`, en vol ou au sol.
 
-**Relais de mi-biome.** Le premier lancer dont le vol dépasse la moitié du biome allume le relais : un second lance-pierre, à mi-longueur. Tous les lancers suivants partent de là. Trois sauvages poussent alors à 9, 19 et 30 m du relais (masses 2, 2, 1), sauf si la place est déjà prise. Le jardin de la première moitié reste visible et sauvegardé. **[SIM]** relais atteint dans 100 % des parties.
+**Relais (trois par biome, à 25, 50 et 75 % de la longueur).** Le premier lancer dont le vol dépasse un relais l'allume (un vol peut en allumer plusieurs) : un nouveau lance-pierre y sort de terre. Tous les lancers suivants partent du dernier relais allumé. Ses trois sauvages ne poussent pas dans la zone interdite d'un champignon spécial. Trois sauvages poussent alors à 9, 19 et 30 m du relais (masses 2, 2, 1), sauf si la place est déjà prise. Le jardin de la première moitié reste visible et sauvegardé. **[SIM]** relais atteint dans 100 % des parties.
 
 **Champignons sauvages** (x en mètres ; masse) — **vérifié par simulation (15/12/2026)** :
 

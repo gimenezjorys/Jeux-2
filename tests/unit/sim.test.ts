@@ -81,32 +81,32 @@ describe('vol', () => {
 
 describe('jardin', () => {
   it('plancher de 6 m et zone du relais', () => {
-    expect(plantX(2, 0, 117.5)).toBe(6);
-    expect(plantX(116, 0, 117.5)).toBe(114.5);
-    expect(plantX(119, 117.5, 117.5)).toBe(123.5);
+    expect(plantX(2, 0, [117.5])).toBe(6);
+    expect(plantX(116, 0, [117.5])).toBe(114.5);
+    expect(plantX(119, 117.5, [117.5])).toBe(123.5);
   });
   it('fusion avec le plus proche à portée, adoption du sauvage', () => {
     const g = createGarden(1);
     growWilds(g, [{ x: 10, mass: 1 }]);
-    const r = plantAt(g, 12.5, { slingX: 0, relayX: null, forceFusion: false });
+    const r = plantAt(g, 12.5, { slingX: 0, relays: [], forceFusion: false });
     expect(r.kind).toBe('grew');
     expect(r.adoptedWild).toBe(true);
     expect(g.mushrooms[0].mass).toBe(2);
-    const r2 = plantAt(g, 30, { slingX: 0, relayX: null, forceFusion: false });
+    const r2 = plantAt(g, 30, { slingX: 0, relays: [], forceFusion: false });
     expect(r2.kind).toBe('planted');
   });
   it('palier 4 plein : le neuf pousse à côté', () => {
     const g = createGarden(1);
     g.mushrooms.push({ id: 1, x: 20, mass: 5, type: 'common', wild: false });
     g.nextId = 2;
-    const r = plantAt(g, 21, { slingX: 0, relayX: null, forceFusion: false });
+    const r = plantAt(g, 21, { slingX: 0, relays: [], forceFusion: false });
     expect(r.besideFull).toBe(true);
     expect(r.x).toBeCloseTo(24.5, 9);
   });
   it('garantie de fusion au lancer 3', () => {
     const g = createGarden(1);
     growWilds(g, [{ x: 10, mass: 1 }]);
-    const r = plantAt(g, 40, { slingX: 0, relayX: null, forceFusion: true });
+    const r = plantAt(g, 40, { slingX: 0, relays: [], forceFusion: true });
     expect(r.kind).toBe('grew');
     expect(r.forced).toBe(true);
   });
@@ -115,7 +115,7 @@ describe('jardin', () => {
     let seed = 7;
     for (let i = 0; i < 400; i++) {
       seed = (seed * 1103515245 + 12345) % 2147483648;
-      plantAt(g, 6 + (seed / 2147483648) * 200, { slingX: 0, relayX: 117.5, forceFusion: false });
+      plantAt(g, 6 + (seed / 2147483648) * 200, { slingX: 0, relays: [117.5], forceFusion: false });
       const ms = g.mushrooms;
       for (let k = 1; k < ms.length; k++) expect(ms[k].x - ms[k - 1].x).toBeGreaterThanOrEqual(2.4 - 1e-9);
     }

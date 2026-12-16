@@ -3,7 +3,7 @@ import { type BiomeConfig, biomeOf, inPond, LAST_BIOME, passagesCrossed } from '
 import { keepOutOf } from '../data/specials';
 import { TUNING } from '../data/tuning';
 import type { AchievementState } from './achievements';
-import { type BuyOutcome, doorBonus, launchGain, tryBuy } from './economy';
+import { type BuyOutcome, doorBonus, launchGain, scaledGain, tryBuy } from './economy';
 import { type FlightContext, type FlightOutcome, makeContext } from './flight';
 import { createGarden, type Garden, growWilds, type PlantResult, plantAt } from './garden';
 import { buildGardenView } from './gardenView';
@@ -60,7 +60,8 @@ export function emptyMetrics(): RunMetrics {
 export interface BiomeSlot {
   garden: Garden;
   best: number;
-  relayLit: boolean;
+  /** relais allumés (dans l'ordre) ; 0 = aucun */
+  relaysLit: number;
   doorReached: boolean;
   launches: number;
 }
@@ -81,7 +82,8 @@ export interface RunState {
   launches: number;
   spores: number;
   best: number;
-  relayLit: boolean;
+  /** relais allumés dans le biome en cours (dans l'ordre) */
+  relaysLit: number;
   firstFusionAt: number | null;
   doorReached: boolean;
   levels: Levels;
@@ -115,7 +117,7 @@ export function newRun(biome: BiomeConfig): RunState {
     launches: 0,
     spores: 0,
     best: 0,
-    relayLit: false,
+    relaysLit: 0,
     firstFusionAt: null,
     doorReached: false,
     levels: { ...NO_UPGRADES },
@@ -134,7 +136,7 @@ export function switchBiome(r: RunState, id: BiomeId): boolean {
   r.others[r.biome.id] = {
     garden: r.garden,
     best: r.best,
-    relayLit: r.relayLit,
+    relaysLit: r.relaysLit,
     doorReached: r.doorReached,
     launches: r.biomeLaunches,
   };
@@ -144,7 +146,7 @@ export function switchBiome(r: RunState, id: BiomeId): boolean {
   r.biome = b;
   r.garden = slot?.garden ?? freshGarden(b);
   r.best = slot?.best ?? 0;
-  r.relayLit = slot?.relayLit ?? false;
+  r.relaysLit = slot?.relaysLit ?? 0;
   r.doorReached = slot?.doorReached ?? false;
   r.biomeLaunches = slot?.launches ?? 0;
   enterBiomeObjectives(r.objectives, objectiveEnv(r));
@@ -186,9 +188,9 @@ export function doorDone(r: RunState, id: BiomeId): boolean {
   return id === r.biome.id ? r.doorReached : !!r.others[id]?.doorReached;
 }
 
-/** Relais d'un biome allumé au moins une fois. */
+/** Premier relais d'un biome allumé au moins une fois. */
 export function relayDone(r: RunState, id: BiomeId): boolean {
-  return id === r.biome.id ? r.relayLit : !!r.others[id]?.relayLit;
+  return (id === r.biome.id ? r.relaysLit : (r.others[id]?.relaysLit ?? 0)) > 0;
 }
 
 /** Le lancer du jour s'ouvre dès le relais du Pré (avant la première porte, pour donner une raison de revenir tôt). */
@@ -196,8 +198,14 @@ export function dailyOpen(r: RunState): boolean {
   return r.unlocked >= 2 || doorDone(r, 1) || relayDone(r, 1);
 }
 
+/** Lance-pierre en service : le dernier relais allumé, sinon le départ. */
 export function slingX(r: RunState): number {
-  return r.relayLit ? r.biome.relayX : 0;
+  return r.relaysLit > 0 ? (r.biome.relays[r.relaysLit - 1] ?? 0) : 0;
+}
+
+/** Relais suivant à allumer (m), ou null s'ils le sont tous. */
+export function nextRelay(r: RunState): number | null {
+  return r.biome.relays[r.relaysLit] ?? null;
 }
 
 export function loadoutOf(r: RunState, comfort = 1) {
@@ -316,7 +324,7 @@ export function endLaunch(
     met.firstCrash ??= mark();
     plant = plantAt(r.garden, x, {
       slingX: slingX(r),
-      relayX: b.relayX,
+      relays: b.relays,
       inPond: (px) => inPond(b, px),
       length: b.length,
       forceFusion: r.firstFusionAt === null && r.launches === TUNING.fusionGuaranteeLaunch,
@@ -337,18 +345,23 @@ export function endLaunch(
     (px) => inPond(b, px),
   );
   let relayLitNow = false;
-  if (!r.relayLit && x >= b.relayX && !door) {
-    r.relayLit = true;
+  // relais allumés dans l'ordre ; un long vol peut en passer plusieurs. Sauvages de relais : pas près d'un spécial.
+  const keep = keepOutOf(b.id);
+  while (r.relaysLit < b.relays.length && x >= b.relays[r.relaysLit] && !door) {
+    const rx = b.relays[r.relaysLit];
+    r.relaysLit++;
     relayLitNow = true;
     met.relay ??= mark();
     growWilds(
       r.garden,
-      b.relayWilds.map((w) => ({ x: b.relayX + w.dx, mass: w.mass })),
+      b.relayWilds
+        .map((w) => ({ x: rx + w.dx, mass: w.mass }))
+        .filter((w) => !keep.some(([a, e]) => w.x > a && w.x < e)),
       (px) => inPond(b, px),
     );
   }
-  const baseGain = launchGain(x, bounces, M);
-  const skyG = skyGain(TUNING, extra.puffs ?? 0, extra.golden ?? 0, M);
+  const baseGain = launchGain(x, bounces, b);
+  const skyG = scaledGain(skyGain(TUNING, extra.puffs ?? 0, extra.golden ?? 0, M));
   let doorGain = 0;
   if (door && !r.doorReached) {
     doorGain = doorBonus(M);

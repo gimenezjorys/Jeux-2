@@ -12,6 +12,7 @@ type State = {
   spores: number;
   levels: Record<string, number>;
   relayLit: boolean;
+  relays: number;
   doorReached: boolean;
   biome: number;
   unlocked: number;
@@ -413,17 +414,18 @@ test('relais et porte : lance-pierre qui sort de terre, biome terminé, on conti
   await waitPhase(page, 'result');
   const s = await st(page);
   expect(s.relayLit).toBe(true);
+  expect(s.relays).toBe(1); // 1er des 3 relais du Pré (livraison 1)
   // 3 sauvages poussent après le relais (un peut se confondre avec le champignon planté à côté)
   expect(s.mushrooms.filter((m) => m.x > 117.5).length).toBeGreaterThanOrEqual(3);
   await page.waitForTimeout(1300);
   await page.screenshot({ path: `test-results/relais-${info.project.name}.png` });
   const spores = s.spores;
-  await page.evaluate(() => window.__boingarden.finishAt(235, true));
+  await page.evaluate(() => window.__boingarden.finishAt(470, true));
   await expect.poll(async () => (await st(page)).modal).toBe('door');
   const d = await st(page);
   expect(d.doorReached).toBe(true);
   expect(d.spores - spores).toBeGreaterThanOrEqual(200);
-  expect(d.mushrooms.some((m) => m.x >= 234)).toBe(false);
+  expect(d.mushrooms.some((m) => m.x >= 469)).toBe(false);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `test-results/porte-${info.project.name}.png` });
   expect(d.unlocked).toBe(2);
@@ -642,7 +644,7 @@ test('Pétales et tenues : ramassage en vol sans mot, Herbier, équiper, porte, 
   expect((await page.evaluate(() => window.__boingarden.petals())).trail).toBeNull();
   await click(page, 'close');
   // porte du Pré : rangée de 5 emplacements
-  await page.evaluate(() => window.__boingarden.finishAt(235, true));
+  await page.evaluate(() => window.__boingarden.finishAt(470, true));
   await expect.poll(async () => (await st(page)).modal, { timeout: 8000 }).toBe('door');
   await page.waitForTimeout(300);
   await shot('porte-petales');

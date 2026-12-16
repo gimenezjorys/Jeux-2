@@ -103,7 +103,10 @@ export interface SaveBodyV2 {
   launches: number;
   spores: number;
   best: number;
+  /** au moins un relais allumé (gardé pour les anciennes versions) */
   relayLit: boolean;
+  /** livraison 1 : nombre de relais allumés ; absent = 1 si relayLit (l'ancien relais de mi-biome est le 1er) */
+  relays?: number;
   firstFusionAt: number | null;
   doorReached: boolean;
   levels: Record<UpgradeId, number>;
@@ -130,6 +133,7 @@ interface SavedSlot {
   nextId: number;
   best: number;
   relayLit: boolean;
+  relays?: number;
   doorReached: boolean;
   launches: number;
 }
@@ -152,6 +156,12 @@ export interface PendingFlight {
   comfort?: number;
 }
 
+/** Relais allumés d'un corps ou d'un emplacement : `relays` s'il est valide, sinon 1 si l'ancien `relayLit`. */
+function relaysOf(o: Record<string, unknown>, n: number): number {
+  if (isInt(o.relays, 0, n)) return o.relays;
+  return o.relayLit === true ? Math.min(1, n) : 0;
+}
+
 // ---------------------------------------------------------------- écriture
 
 function bodyOf(r: RunState, options: Options): SaveBodyV2 {
@@ -161,7 +171,8 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
     launches: r.launches,
     spores: r.spores,
     best: r.best,
-    relayLit: r.relayLit,
+    relayLit: r.relaysLit > 0,
+    relays: r.relaysLit,
     firstFusionAt: r.firstFusionAt,
     doorReached: r.doorReached,
     levels: { ...r.levels },
@@ -188,7 +199,8 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
           garden: savedGarden(sl.garden.mushrooms),
           nextId: sl.garden.nextId,
           best: sl.best,
-          relayLit: sl.relayLit,
+          relayLit: sl.relaysLit > 0,
+          relays: sl.relaysLit,
           doorReached: sl.doorReached,
           launches: sl.launches,
         },
@@ -261,7 +273,8 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
   r.launches = take(o.launches, (v): v is number => isInt(v, 0, 1e7), 0);
   r.spores = take(o.spores, (v): v is number => isInt(v, 0, 1e9), 0);
   r.best = take(o.best, (v): v is number => isIn(v, 0, L), 0);
-  r.relayLit = take(o.relayLit, isBool, false);
+  r.relaysLit = relaysOf(o, r.biome.relays.length);
+  if (o.relayLit !== undefined && !isBool(o.relayLit)) fixed = true;
   r.doorReached = take(o.doorReached, isBool, false);
   r.firstFusionAt = take(o.firstFusionAt, (v): v is number | null => v === null || isInt(v, 1, 1e7), null);
 
@@ -315,7 +328,7 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
       r.others[b] = {
         garden: sg.garden,
         best: isIn(sl.best, 0, bl) ? sl.best : 0,
-        relayLit: sl.relayLit === true,
+        relaysLit: relaysOf(sl, biomeOf(b).relays.length),
         doorReached: sl.doorReached === true,
         launches: isInt(sl.launches, 0, 1e7) ? sl.launches : 0,
       };

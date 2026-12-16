@@ -35,7 +35,10 @@ export const TUNING = {
   mergeReach: 2.0,
   plantMin: 6,
   relayBefore: 3,
-  maxMushrooms: 60,
+  /** 60 avant la livraison 1 (biomes ×2) */
+  maxMushrooms: 100,
+  /** livraison 1 : coefficient des gains d'un lancer (distance, rebonds, ciel, objectifs ; pas la porte) */
+  gainK: 0.55,
   lilyR: 1.4,
   lilyVmin: -3,
   bubbleR: 1.5,

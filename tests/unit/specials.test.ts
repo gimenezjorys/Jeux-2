@@ -39,7 +39,8 @@ const speed = (s: FlightState) => Math.hypot(s.vx, s.vy);
 describe('vague 4 : champignons spéciaux', () => {
   it('places fixes : 1 à 3 marguerites, 1 à 2 polypores par biome, un seul pissenlit (Pré, ~200 m)', () => {
     for (const id of [1, 2, 3, 4] as BiomeId[]) {
-      const sp = specialsOf(id);
+      // places d'origine (un tronçon) ; le biome doublé les répète, cf. le test suivant
+      const sp = SPECIALS[id];
       const n = (k: string) => sp.filter((s) => s.kind === k).length;
       expect(n('daisy')).toBeGreaterThanOrEqual(1);
       expect(n('daisy')).toBeLessThanOrEqual(3);
@@ -48,11 +49,15 @@ describe('vague 4 : champignons spéciaux', () => {
       expect(n('dandelion')).toBe(id === 1 ? 1 : 0);
       const b = biomeOf(id);
       for (const s of sp) {
-        if (s.kind === 'shelf') expect(s.x).toBeGreaterThan(b.relayX);
-        expect(s.x).toBeLessThan(b.length - 15);
+        if (s.kind === 'shelf') expect(s.x).toBeGreaterThan(b.relays[0]);
+        expect(s.x).toBeLessThan(b.gainLength - 15);
       }
-      // aucun sauvage de départ ou du relais dans une zone interdite
-      const wild = [...b.wilds.map((w) => w.x), ...b.relayWilds.map((w) => b.relayX + w.dx)];
+      const L0 = b.gainLength;
+      const all = specialsOf(id);
+      expect(all.length).toBe(2 * sp.length);
+      for (const [i, s] of sp.entries()) expect(all[sp.length + i].x).toBeCloseTo(s.x + L0, 9);
+      // aucun sauvage de départ dans une zone interdite (ceux des relais y sont sautés, cf. run.ts)
+      const wild = b.wilds.map((w) => w.x);
       for (const [a, e] of keepOutOf(id)) for (const x of wild) expect(x <= a - 1.2 || x >= e + 1.2).toBe(true);
     }
     const first = SPECIALS[1][0];
@@ -162,7 +167,7 @@ describe('vague 4 : champignons spéciaux', () => {
     expect(avoidKeepOut(b - 0.5, keepOutOf(1), 6)).toBe(b);
     expect(avoidKeepOut(a + 0.5, keepOutOf(1), a + 1)).toBe(b); // sous le plancher : de l'autre côté
     const g = createGarden(1);
-    const r = plantAt(g, SPECIALS[1][0].x, { slingX: 0, relayX: 117.5, forceFusion: false, keepOut: keepOutOf(1) });
+    const r = plantAt(g, SPECIALS[1][0].x, { slingX: 0, relays: [117.5], forceFusion: false, keepOut: keepOutOf(1) });
     expect(r.kind).toBe('planted');
     expect(Math.abs(r.x - SPECIALS[1][0].x)).toBeGreaterThanOrEqual(ST.daisyR + ST.clear + ST.clearCapR - 1e-9);
   });
@@ -172,7 +177,7 @@ describe('vague 4 : champignons spéciaux', () => {
     const g = createGarden(1);
     g.mushrooms.push({ id: 1, x: a, mass: 5, type: 'common', wild: false });
     g.nextId = 2;
-    const r = plantAt(g, a + 1, { slingX: 0, relayX: 117.5, forceFusion: false, keepOut: keepOutOf(1) });
+    const r = plantAt(g, a + 1, { slingX: 0, relays: [117.5], forceFusion: false, keepOut: keepOutOf(1) });
     expect(r.besideFull).toBe(true);
     expect(r.x <= a || r.x >= b).toBe(true);
   });
@@ -214,9 +219,7 @@ describe('vague 4 : champignons spéciaux', () => {
       const xs = JSON.parse(m?.[1] ?? '[]') as number[][];
       for (const id of [1, 2, 3, 4] as BiomeId[])
         expect(
-          specialsOf(id)
-            .filter((s) => s.kind === kind)
-            .map((s) => s.x),
+          SPECIALS[id].filter((s) => s.kind === kind).map((s) => s.x),
           `${k} biome ${id}`,
         ).toEqual(xs[id - 1]);
     }

@@ -6,6 +6,7 @@ import {
   type ObjectiveType,
   OBJECTIVE_RULES as R,
 } from '../data/objectives';
+import { TUNING } from '../data/tuning';
 
 /** Records d'un biome (seuils des objectifs, écran Records). */
 export interface BiomeRecords {
@@ -215,7 +216,7 @@ export function settleObjectives(
       continue;
     }
     if (objectiveValue(a.type, m, env) >= a.target) {
-      const reward = OBJECTIVES[a.type].reward * multiplier;
+      const reward = Math.floor(OBJECTIVES[a.type].reward * multiplier * TUNING.gainK); // livraison 1 : × gainK
       out.reward += reward;
       out.completed.push({ slot: j, type: a.type, target: a.target, reward });
       st.active[j] = null;

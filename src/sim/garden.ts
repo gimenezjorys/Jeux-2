@@ -11,7 +11,8 @@ export interface Garden {
 
 export interface PlantContext {
   slingX: number;
-  relayX: number | null;
+  /** relais du biome, dans l'ordre */
+  relays: ReadonlyArray<number>;
   /** mare sous l'abscisse retenue → nénuphar (Marais) */
   inPond?: (x: number) => boolean;
   /** longueur du biome : un champignon ne pousse jamais au-delà (la sauvegarde le rejetterait) */
@@ -41,12 +42,15 @@ function sortGarden(g: Garden): void {
   g.mushrooms.sort((a, b) => a.x - b.x || a.id - b.id);
 }
 
-/** Abscisse retenue (GDD 4.2 règle 7). */
-export function plantX(xCrash: number, slingX: number, relayX: number | null): number {
+/** Abscisse retenue (GDD 4.2 règle 7) ; rien ne pousse juste avant un relais ni sur son pas de tir. */
+export function plantX(xCrash: number, slingX: number, relays: ReadonlyArray<number>): number {
   let x = Math.max(xCrash, slingX + TUNING.plantMin);
-  if (relayX !== null) {
-    if (x >= relayX) x = Math.max(x, relayX + TUNING.plantMin);
-    else if (x > relayX - TUNING.relayBefore) x = relayX - TUNING.relayBefore;
+  for (const rx of relays) {
+    if (x >= rx) x = Math.max(x, rx + TUNING.plantMin);
+    else {
+      if (x > rx - TUNING.relayBefore) x = rx - TUNING.relayBefore;
+      break;
+    }
   }
   return x;
 }
@@ -66,7 +70,7 @@ export function avoidKeepOut(x: number, zones: ReadonlyArray<readonly [number, n
 /** Plante un champignon au crash (règles 7 à 10). Modifie le jardin. */
 export function plantAt(g: Garden, xCrash: number, ctx: PlantContext): PlantResult {
   const floor = ctx.slingX + TUNING.plantMin;
-  let x = plantX(xCrash, ctx.slingX, ctx.relayX);
+  let x = plantX(xCrash, ctx.slingX, ctx.relays);
   if (ctx.keepOut) x = avoidKeepOut(x, ctx.keepOut, floor);
   const reach = TUNING.mergeReach;
   const ms = g.mushrooms;

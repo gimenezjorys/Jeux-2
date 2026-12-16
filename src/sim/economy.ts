@@ -3,9 +3,24 @@ import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER, UPGRADES } from '../data/upgrades';
 import type { Levels } from './loadout';
 
-/** Gain d'un lancer sans porte ni objectif (GDD 6.1). */
-export function launchGain(distance: number, bounces: number, multiplier: number): number {
-  return Math.floor((distance + 2 * bounces) * multiplier);
+/** Ce dont dépend le gain d'un lancer : longueur, longueur d'origine, multiplicateur (BiomeConfig suffit). */
+export interface GainBiome {
+  readonly length: number;
+  readonly gainLength: number;
+  readonly multiplier: number;
+}
+
+/**
+ * Gain d'un lancer sans porte ni objectif (GDD 6.1). Livraison 1 : la distance est ramenée à la longueur d'origine
+ * (le bout du biome rapporte ce qu'il rapportait), le tout × gainK. Même calcul que tools/sim_equilibrage.py.
+ */
+export function launchGain(distance: number, bounces: number, b: GainBiome): number {
+  return Math.floor(((distance * b.gainLength) / b.length + 2 * bounces) * b.multiplier * TUNING.gainK);
+}
+
+/** Part × gainK d'un gain déjà multiplié par le biome (ciel, objectifs). */
+export function scaledGain(raw: number): number {
+  return Math.floor(raw * TUNING.gainK);
 }
 
 /** Bonus de la première porte d'un biome (GDD 6.1). */

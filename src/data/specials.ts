@@ -1,4 +1,5 @@
 import type { BiomeId } from '../core/types';
+import { BIOMES, tile } from './biomes';
 
 /**
  * Champignons spéciaux (GDD 17.1 point 4, vague 4) : fournis par le jeu à des places FIXES,
@@ -69,8 +70,16 @@ export const SPECIALS: Readonly<Record<BiomeId, ReadonlyArray<SpecialSpec>>> = {
   ],
 };
 
+/** Livraison 1 : les places d'origine, répétées comme la disposition du biome (biomes.ts, tiled), coupées à L − 10. */
+const TILED: Partial<Record<BiomeId, ReadonlyArray<SpecialSpec>>> = {};
+
 export function specialsOf(id: BiomeId): ReadonlyArray<SpecialSpec> {
-  return SPECIALS[id] ?? [];
+  const b = BIOMES[id];
+  if (!b) return SPECIALS[id] ?? [];
+  TILED[id] ??= tile(SPECIALS[id], b.gainLength, b.length, (s, dx) => ({ kind: s.kind, x: s.x + dx })).filter(
+    (s) => s.x < b.length - 10,
+  );
+  return TILED[id];
 }
 
 export function specialRadius(kind: SpecialKind): number {

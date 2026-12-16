@@ -50,7 +50,7 @@ import {
   rollDay,
   unpackGarden,
 } from '../sim/daily';
-import type { BuyOutcome } from '../sim/economy';
+import { type BuyOutcome, scaledGain } from '../sim/economy';
 import {
   createFlight,
   type FlightContext,
@@ -174,7 +174,7 @@ export function stateHash(r: RunState): number {
       r.launches,
       r.spores,
       r.best,
-      r.relayLit,
+      r.relaysLit,
       r.doorReached,
       r.firstFusionAt,
       r.levels,
@@ -1136,7 +1136,7 @@ export class GameScene extends Phaser.Scene {
       const u = (x - this.tour.fromX) / (this.tour.farX - this.tour.fromX);
       return this.tour.start + u * TOUR_OUT_MS + 120;
     }
-    if (wild && res?.relayLitNow && this.relayRise !== null && x > this.run.biome.relayX)
+    if (wild && res?.relayLitNow && this.relayRise !== null && x > slingX(this.run) - 1)
       return this.relayRise + RELAY_RISE_MS + i * 180;
     return now + SINK_MS + i * 90;
   }
@@ -1281,7 +1281,7 @@ export class GameScene extends Phaser.Scene {
           this.chain.n = e.streak;
           this.chain.at = time;
         } else if (e.t === 'spore' && e.kind === 1 && !this.inDaily) {
-          this.pops.push({ x: f.x, y: f.y, at: time, n: TUNING.skyGoldValue * this.run.biome.multiplier });
+          this.pops.push({ x: f.x, y: f.y, at: time, n: scaledGain(TUNING.skyGoldValue * this.run.biome.multiplier) });
           if (this.pops.length > this.popTexts.length) this.pops.shift();
         } else if (e.t === 'tapIgnored' && !this.prev.perfectArmed) this.onMiss(capAhead, sinceBounce, time);
       }
@@ -1307,7 +1307,7 @@ export class GameScene extends Phaser.Scene {
     const c = this.coach;
     c.lastBounceTick = this.flight.tick;
     // chaque rebond rapporte 2 × M spores : on le montre là où il a lieu (pas au lancer du jour, sans spores)
-    const n = 2 * this.run.biome.multiplier;
+    const n = Math.max(1, Math.round(2 * this.run.biome.multiplier * TUNING.gainK));
     if (!this.inDaily) this.pops.push({ x: this.flight.x, y: this.flight.y, at: time, n });
     if (this.pops.length > this.popTexts.length) this.pops.shift();
     if (!this.inDaily && time - this.lastTickAt > 80) {
@@ -1558,15 +1558,18 @@ export class GameScene extends Phaser.Scene {
     const sx = slingX(this.run);
     this.meadow.drawSling(g, 0, px, sx === 0 ? pouch : null);
     const rise = this.relayRise === null ? 1 : Math.min(1, Math.max(0, (time - this.relayRise) / RELAY_RISE_MS));
-    if (!Number.isFinite(b.relayX)) {
-      /* jardin du jour : pas de relais */
-    } else if (this.run.relayLit && rise >= 1) this.meadow.drawSling(g, b.relayX, px, sx === b.relayX ? pouch : null);
-    else if (this.run.relayLit) {
-      // le second lance-pierre sort de terre (dessiné derrière le sol, qui le cache en partie)
-      this.relayG.y = 2.4 * (1 - rise) * (1 - rise);
-      this.meadow.drawSling(this.relayG, b.relayX, px, null, false);
-      this.meadow.drawRelaySpot(g, b.relayX, px);
-    } else this.meadow.drawRelaySpot(g, b.relayX, px);
+    // relais (aucun au jardin du jour) : lance-pierre debout s'il est allumé, sinon son emplacement
+    const lit = this.run.relaysLit;
+    b.relays.forEach((rx, i) => {
+      if (i >= lit) this.meadow.drawRelaySpot(g, rx, px);
+      else if (i < lit - 1 || rise >= 1) this.meadow.drawSling(g, rx, px, sx === rx ? pouch : null);
+      else {
+        // le dernier allumé sort de terre (dessiné derrière le sol, qui le cache en partie)
+        this.relayG.y = 2.4 * (1 - rise) * (1 - rise);
+        this.meadow.drawSling(this.relayG, rx, px, null, false);
+        this.meadow.drawRelaySpot(g, rx, px);
+      }
+    });
     // En vol, la graine passe DERRIÈRE les chapeaux : un chapeau ne renvoie qu'une graine qui descend
     // et dont le centre est au-dessus de sa base (bounce.ts). Une graine qui monte, passe sous le bord
     // ou frôle un chapeau sans rebondir semble ainsi passer derrière, et non le toucher.
@@ -2128,7 +2131,8 @@ export class GameScene extends Phaser.Scene {
         spores: this.run.spores,
         best: this.run.best,
         levels: { ...this.run.levels },
-        relayLit: this.run.relayLit,
+        relayLit: this.run.relaysLit > 0,
+        relays: this.run.relaysLit,
         doorReached: this.run.doorReached,
         biome: this.run.biome.id,
         unlocked: this.run.unlocked,

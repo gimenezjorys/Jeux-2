@@ -10,11 +10,14 @@ export interface WildSpec {
 export interface BiomeConfig {
   readonly id: BiomeId;
   readonly length: number;
-  readonly relayX: number;
+  /** relais, dans l'ordre (m) ; allumés l'un après l'autre (livraison 1 : 3 par biome, le 1er = l'ancien relais de mi-biome) */
+  readonly relays: ReadonlyArray<number>;
+  /** longueur d'origine de la disposition, répétée jusqu'à `length` ; la distance gagnée y est ramenée (economy.ts) */
+  readonly gainLength: number;
   readonly multiplier: number;
   readonly bubbles: ReadonlyArray<{ readonly x: number; readonly y: number }>;
   readonly wilds: ReadonlyArray<WildSpec>;
-  /** sauvages qui poussent quand le relais s'allume, x compté depuis le relais */
+  /** sauvages qui poussent quand un relais s'allume, x compté depuis ce relais */
   readonly relayWilds: ReadonlyArray<{ readonly dx: number; readonly mass: number }>;
   /** Marais : mares [début, fin] en m ; un crash dans l'eau plante un nénuphar (GDD 7). */
   readonly ponds: ReadonlyArray<readonly [number, number]>;
@@ -31,11 +34,49 @@ export interface BiomeConfig {
   readonly skySeed?: number;
 }
 
+/**
+ * Livraison 1 (16/12/2026) : chaque biome fait `TILES` fois sa longueur d'origine. Sa disposition (bulles, mares,
+ * vent, passages bas ; spéciaux dans specials.ts) est répétée tous les `gainLength` m puis coupée par les mêmes
+ * règles que tools/sim_equilibrage.py (repete) ; relais aux fractions `RELAY_AT`. Les sauvages d'entrée restent au début.
+ */
+export const TILES = 2;
+export const RELAY_AT = [0.25, 0.5, 0.75] as const;
+
+/** Copies décalées de `items` tous les `p` m tant que le décalage reste sous `L` (même boucle que repete en Python). */
+export function tile<T>(items: ReadonlyArray<T>, p: number, L: number, shift: (it: T, dx: number) => T): T[] {
+  const out: T[] = [];
+  for (let k = 0; k * p < L; k++) for (const it of items) out.push(shift(it, k * p));
+  return out;
+}
+
+function tiled(b: BiomeConfig): BiomeConfig {
+  const L0 = b.length;
+  const L = L0 * TILES;
+  return {
+    ...b,
+    length: L,
+    gainLength: L0,
+    relays: RELAY_AT.map((f) => f * L),
+    bubbles: tile(b.bubbles, L0, L, (u, dx) => ({ x: u.x + dx, y: u.y })).filter((u) => u.x < L - 10),
+    ponds: tile(b.ponds, L0, L, ([a, e], dx) => [a + dx, e + dx] as const)
+      .filter(([a]) => a < L - 10)
+      .map(([a, e]) => [a, Math.min(e, L - 5)] as const),
+    wind: tile(b.wind, L0, L, ([a, e, s], dx) => [a + dx, e + dx, s] as const)
+      .filter(([a]) => a < L - 10)
+      .map(([a, e, s]) => [a, Math.min(e, L), s] as const),
+    vault: b.vault && {
+      ...b.vault,
+      passages: tile(b.vault.passages, L0, L, ([a, e], dx) => [a + dx, e + dx] as const).filter(([, e]) => e < L - 20),
+    },
+  };
+}
+
 /** Biome 1, le Pré (GDD 7). */
-export const BIOME_1: BiomeConfig = {
+export const BIOME_1: BiomeConfig = tiled({
   id: 1,
   length: 235,
-  relayX: 117.5,
+  relays: [],
+  gainLength: 235,
   multiplier: 1,
   bubbles: [
     { x: 33.5, y: 5.5 },
@@ -65,13 +106,14 @@ export const BIOME_1: BiomeConfig = {
   ponds: [],
   wind: [],
   vault: null,
-};
+});
 
 /** Biome 2, le Marais (GDD 7) : mares, nénuphars larges mais mous. */
-export const BIOME_2: BiomeConfig = {
+export const BIOME_2: BiomeConfig = tiled({
   id: 2,
   length: 290,
-  relayX: 145,
+  relays: [],
+  gainLength: 290,
   multiplier: 2,
   bubbles: [],
   wilds: [
@@ -98,7 +140,7 @@ export const BIOME_2: BiomeConfig = {
   ],
   wind: [],
   vault: null,
-};
+});
 
 const LATE_WILDS: WildSpec[] = [
   { x: 10, mass: 2, afterLaunch: 0 },
@@ -114,10 +156,11 @@ const RELAY_WILDS = [
 ];
 
 /** Biome 3, les Crêtes (GDD 7) : vent en altitude, 4 zones arrière, 2 de face. */
-export const BIOME_3: BiomeConfig = {
+export const BIOME_3: BiomeConfig = tiled({
   id: 3,
   length: 300,
-  relayX: 150,
+  relays: [],
+  gainLength: 300,
   multiplier: 3,
   bubbles: [],
   wilds: LATE_WILDS,
@@ -132,13 +175,14 @@ export const BIOME_3: BiomeConfig = {
     [245, 267, 1],
   ],
   vault: null,
-};
+});
 
 /** Biome 4, la Grotte (GDD 7) : voûte à 11 m, 3 passages bas à 8 m, rampes de 4 m. */
-export const BIOME_4: BiomeConfig = {
+export const BIOME_4: BiomeConfig = tiled({
   id: 4,
   length: 245,
-  relayX: 122.5,
+  relays: [],
+  gainLength: 245,
   multiplier: 4,
   bubbles: [],
   wilds: LATE_WILDS,
@@ -155,7 +199,7 @@ export const BIOME_4: BiomeConfig = {
       [190, 212],
     ],
   },
-};
+});
 
 /** Hauteur de la voûte en x (m), ou +∞ hors Grotte. */
 export function ceilingAt(b: BiomeConfig, x: number): number {

@@ -45,7 +45,7 @@ describe('J6 — lancer du jour', () => {
       const g = createGarden(d.biome.id);
       expect(growWilds(g, w).length).toBe(w.length);
       expect(d.levels.flaps).toBeGreaterThanOrEqual(1);
-      expect(Number.isFinite(d.biome.relayX)).toBe(false);
+      expect(d.biome.relays.length).toBe(0);
     }
     expect(seen.size).toBe(4);
   });
@@ -105,7 +105,7 @@ describe('J6 — lancer du jour', () => {
   it('le lancer du jour s’ouvre dès le relais du Pré', () => {
     const r = newRun(biomeOf(1));
     expect(dailyOpen(r)).toBe(false);
-    r.relayLit = true;
+    r.relaysLit = 1;
     expect(dailyOpen(r)).toBe(true);
   });
 });

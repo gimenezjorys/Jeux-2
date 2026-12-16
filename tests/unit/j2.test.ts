@@ -6,7 +6,7 @@ import { decodeSave, serialize } from '../../src/state/save';
 
 describe('J2 — Marais et changement de biome', () => {
   it('mares de la disposition de référence', () => {
-    expect(BIOME_2.ponds.length).toBe(8);
+    expect(BIOME_2.ponds.length).toBe(16);
     expect(inPond(BIOME_2, 30)).toBe(true);
     expect(inPond(BIOME_2, 40)).toBe(false);
     expect(inPond(BIOME_1, 30)).toBe(false);
@@ -30,7 +30,7 @@ describe('J2 — Marais et changement de biome', () => {
     expect(switchBiome(r, 2)).toBe(true);
     expect(r.biome.id).toBe(2);
     expect(r.best).toBe(0);
-    expect(r.relayLit).toBe(false);
+    expect(r.relaysLit).toBe(0);
     expect(r.garden.mushrooms.map((m) => m.x)).toEqual([10, 21, 40, 75, 110]);
     r.firstFusionAt = 1; // pas de fusion garantie au 3e lancer
     // crash dans une mare → nénuphar
@@ -46,7 +46,7 @@ describe('J2 — Marais et changement de biome', () => {
     expect(doorDone(r, 2)).toBe(false);
     // M_biome = 2 dans le Marais
     switchBiome(r, 2);
-    expect(endLaunch(r, 50, false, 5).baseGain).toBe(120);
+    expect(endLaunch(r, 50, false, 5).baseGain).toBe(38); // ⌊(25 + 10) × 2 × 0,55⌋
   });
 
   it('la sauvegarde garde les deux jardins et le biome en cours', () => {
