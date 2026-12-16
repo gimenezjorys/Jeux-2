@@ -6,7 +6,7 @@ import { BIOME_1, ceilingAt, passagesCrossed } from '../data/biomes';
 import { type HatId, isUnlocked, newlyUnlocked, PETALS, petalsHit, type TrailId } from '../data/petals';
 import { TUNING } from '../data/tuning';
 import { detectLang, i18n, t } from '../i18n/i18n';
-import { aimFromDrag } from '../input/aimMath';
+import { aimFromDrag, snapToLast } from '../input/aimMath';
 import { frameCamera, SEED_EDGE } from '../render/camera';
 import {
   COMFORT_HINT_MS,
@@ -294,7 +294,9 @@ export class GameScene extends Phaser.Scene {
    * Fantôme du lancer précédent (GDD 17.1 point 6) : un tracé par biome (ou par jour, au lancer du jour),
    * en mémoire seulement. Points (x, y) pris toutes les 0,1 s de vol, puis le point de chute.
    */
-  private ghosts = new Map<string, { pts: number[]; endX: number; endY: number }>();
+  private ghosts = new Map<string, { pts: number[]; endX: number; endY: number; input?: LaunchInput }>();
+  /** visée accrochée au lancer précédent (cran, retour joueur du 16/12) */
+  private aimSnapped = false;
   private ghostRec: number[] = [];
   /** début de la visée (premier tirage) : le fantôme s'efface 3 s après ; −1 = pas encore tiré */
   private ghostAimAt = -1;
@@ -979,7 +981,9 @@ export class GameScene extends Phaser.Scene {
     this.input.on(IE.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
       if (!this.drag || this.phase !== 'aim') return;
       const d = this.dpr();
-      this.aim = aimFromDrag(p.x / d - this.drag.x, p.y / d - this.drag.y, this.vp.deadZone, this.vp.maxDrag);
+      this.aim = this.snapAim(
+        aimFromDrag(p.x / d - this.drag.x, p.y / d - this.drag.y, this.vp.deadZone, this.vp.maxDrag),
+      );
       this.refreshAimPath();
       this.updateStretch();
     });
@@ -1032,9 +1036,34 @@ export class GameScene extends Phaser.Scene {
     if (k === 'Escape') this.cancelAim();
   }
 
+  /**
+   * Cran : un tirage tout près du lancer précédent (même lance-pierre) reprend exactement la même entrée.
+   * Pas au lancer du jour (épreuve d'adresse) ni pendant l'aide des premiers lancers.
+   */
+  private snapAim(a: LaunchInput | null): LaunchInput | null {
+    const last = this.inDaily || aimAssistActive(this.run) ? null : (this.ghosts.get(this.ghostKey())?.input ?? null);
+    const was = this.aimSnapped;
+    const r = snapToLast(a, last, was);
+    this.aimSnapped = r.snapped;
+    if (r.snapped && !was) {
+      audio.play('aimClick');
+      try {
+        navigator.vibrate?.(8);
+      } catch {
+        /* pas de vibreur */
+      }
+    }
+    return r.aim;
+  }
+
+  get aimLocked(): boolean {
+    return this.aimSnapped && this.phase === 'aim';
+  }
+
   cancelAim(): void {
     this.drag = null;
     this.aim = null;
+    this.aimSnapped = false;
     this.refreshAimPath();
     this.updateStretch();
   }
@@ -1076,6 +1105,7 @@ export class GameScene extends Phaser.Scene {
 
   private enterAim(first: boolean): void {
     this.phase = 'aim';
+    this.aimSnapped = false;
     this.ghostAimAt = -1;
     this.aim = null;
     this.drag = null;
@@ -1195,7 +1225,7 @@ export class GameScene extends Phaser.Scene {
     const before = new Map(this.run.garden.mushrooms.map((m) => [m.id, m.mass] as const));
     const firstLaunch = this.run.launches === 0;
     this.ghostRec.push(f.x, f.y);
-    this.ghosts.set(this.ghostKey(), { pts: this.ghostRec, endX: f.x, endY: f.y });
+    this.ghosts.set(this.ghostKey(), { pts: this.ghostRec, endX: f.x, endY: f.y, input: this.lastInputs?.input });
     this.ghostRec = [];
     const from = slingX(this.run);
     this.last = endLaunch(this.run, f.x, f.phase === 'door', f.bounces, {
@@ -2088,6 +2118,7 @@ export class GameScene extends Phaser.Scene {
   /** Opacité du fantôme (0..1) : pleine en visée, fondu 3 s après le premier tirage, nulle hors visée. */
   private ghostAlpha(time: number): number {
     // pas au lancer du jour (ni aide à la visée) ; à partir du 3e lancer, pour qu'il arrive seul (GDD 17.3)
+    if (this.aimLocked) return 1;
     if (this.phase !== 'aim' || this.inSide || this.run.launches < 2 || !this.ghosts.has(this.ghostKey())) return 0;
     if (this.ghostAimAt < 0) return 1;
     const age = time - this.ghostAimAt - GHOST_HOLD_MS;
@@ -2099,11 +2130,13 @@ export class GameScene extends Phaser.Scene {
     const k = this.ghostAlpha(time);
     const gh = k > 0 ? this.ghosts.get(this.ghostKey()) : undefined;
     if (!gh) return;
-    const a = GHOST_ALPHA * k;
+    // accroché : le fantôme passe en or, plein
+    const lock = this.aimLocked;
+    const a = lock ? 0.95 : GHOST_ALPHA * k;
     const p = gh.pts;
     for (let i = 2; i + 3 < p.length; i += 2) {
-      g.fillStyle(PAL.outline, a * 0.5).fillCircle(p[i], -p[i + 1], 3.5 * px);
-      g.fillStyle(0xffffff, a).fillCircle(p[i], -p[i + 1], 2.5 * px);
+      g.fillStyle(PAL.outline, a * 0.5).fillCircle(p[i], -p[i + 1], (lock ? 4.5 : 3.5) * px);
+      g.fillStyle(lock ? PAL.gold : 0xffffff, a).fillCircle(p[i], -p[i + 1], (lock ? 3.2 : 2.5) * px);
     }
     const x = gh.endX;
     const y = -gh.endY;
@@ -2188,7 +2221,9 @@ export class GameScene extends Phaser.Scene {
       const ex = sx + (p.x - sx) * k;
       const ey = sy + (p.y - sy) * k;
       const full = this.aim.powerPermille >= 1000;
-      u.lineStyle(5 * d, full ? 0xff4d4d : 0x2b1b3a, 0.75).lineBetween(sx, sy, ex, ey);
+      // accroché au lancer précédent : élastique doré
+      const lc = full ? 0xff4d4d : this.aimLocked ? PAL.gold : 0x2b1b3a;
+      u.lineStyle((this.aimLocked ? 7 : 5) * d, lc, this.aimLocked ? 1 : 0.75).lineBetween(sx, sy, ex, ey);
       u.fillStyle(0xffffff).fillCircle(sx, sy, 6 * d);
       u.fillStyle(full ? 0xff4d4d : 0x2b1b3a).fillCircle(ex, ey, 7 * d);
     }
@@ -2200,8 +2235,21 @@ export class GameScene extends Phaser.Scene {
       // dans la terre, sous le sol, sur une pastille claire (critique M13 : lisible, hors des champignons)
       const y0 = this.scale.height * (this.vp.portrait ? 0.84 : 0.93);
       const f = (shown.powerPermille - 300) / 700;
-      u.fillStyle(0xfffaf0, 0.95).fillRoundedRect(x0 - 14 * d, y0 - 38 * d, w + 28 * d, 58 * d, 14 * d);
-      u.lineStyle(3 * d, 0x2b1b3a).strokeRoundedRect(x0 - 14 * d, y0 - 38 * d, w + 28 * d, 58 * d, 14 * d);
+      // pastille dorée quand la visée est accrochée au lancer précédent
+      u.fillStyle(this.aimLocked ? 0xfff0a0 : 0xfffaf0, 0.95).fillRoundedRect(
+        x0 - 14 * d,
+        y0 - 38 * d,
+        w + 28 * d,
+        58 * d,
+        14 * d,
+      );
+      u.lineStyle((this.aimLocked ? 4 : 3) * d, this.aimLocked ? 0xc98a00 : 0x2b1b3a).strokeRoundedRect(
+        x0 - 14 * d,
+        y0 - 38 * d,
+        w + 28 * d,
+        58 * d,
+        14 * d,
+      );
       u.fillStyle(0x2b1b3a, 0.25).fillRect(x0, y0, w, h);
       u.fillStyle(f >= 1 ? 0xff4d4d : 0xffd23f).fillRect(x0, y0, w * f, h);
       u.lineStyle(2 * d, 0x2b1b3a).strokeRect(x0, y0, w, h);
@@ -2345,7 +2393,14 @@ export class GameScene extends Phaser.Scene {
       /** fantôme du lancer précédent : points gardés et opacité affichée */
       ghost: () => {
         const gh = this.ghosts.get(this.ghostKey());
-        return { points: gh ? gh.pts.length / 2 : 0, endX: gh?.endX ?? null, alpha: this.ghostAlpha(this.time.now) };
+        return {
+          points: gh ? gh.pts.length / 2 : 0,
+          endX: gh?.endX ?? null,
+          alpha: this.ghostAlpha(this.time.now),
+          snapped: this.aimLocked,
+          input: gh?.input ?? null,
+          aim: this.aim,
+        };
       },
       /** anneau de timing, indice affiché, ralenti d'apprentissage et compteurs d'indices */
       coach: () => ({
