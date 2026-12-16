@@ -29,3 +29,9 @@ Retirés par conséquence des décisions D2, D4 et D6 (même date) :
 Bourdon porteur, vesse-de-loup canon, rond de fées (portail), grenouille (contrôle retiré ou 2e timing) ; ronces et flaques punitives ;
 consommables avant lancer (engrais, cire, trèfle, luciole…) ; coffres aléatoires ; 2e monnaie ; prestige « replanter » ;
 mutateur hebdomadaire ; prairie sans fin ; décor de jardin achetable ; terre fertile (à revoir après la vague 4).
+
+## Repoussés après les études M40–M51 (16/12/2026)
+- **Manette** (Gamepad API : A = toucher, croix = visée) : utile sur portails PC, mais à tester sur vraie manette ; après la sortie.
+- **Directeur adaptatif v1** (M50/M51) : d'abord en mode observation seulement (journal local des signaux, aucune action),
+  puis réglages proposés au joueur, jamais appliqués en douce (même règle que « Rythme & confort »).
+- **Pause à 320×480 avec les deux confirmations ouvertes** : dépasse d'environ 10 px ; taille d'écran rare.
