@@ -146,7 +146,7 @@ Tous **vérifié par simulation (15/12/2026)**, sauf mention.
 | Restitution normale / tangentielle | — | 0,85 / 0,97 |
 | Inclinaison maximale de la normale | φ_max | 30° |
 | Battement | — | `vy = max(vy, 0) + 6,5` ; `vx` inchangé |
-| Rebond parfait : fenêtre | W | 0,10 s, +0,02 par niveau de Tempo (0,26 s au niveau 8) |
+| Rebond parfait : fenêtre | W | 0,10 s, +0,01 par niveau de Tempo (0,18 s au niveau 8 ; +0,02 avant la vague 4) |
 | Rebond parfait : gain | — | vitesse normale de sortie × 1,15 ; +1 battement |
 | Série de parfaits (v1.3, 15/12/2026) | — | gain × (1,15 + 0,05 × min(série − 1 ; 4)) ; vitesse horizontale de sortie au moins 6,5 + 0,25 × min(série − 1 ; 4) m/s (plafond 9) ; série remise à 0 par un rebond non parfait. Affiché « ×N » près de la graine dès 2, tintement + 1 demi-ton par cran |
 
@@ -199,6 +199,16 @@ Un champignon = `{x, masse, type, sauvage}`. Tout le reste se calcule.
 | Commun | Partout | ×1 | +0 | Chapeau rouge à pois crème |
 | Nénuphar | Crash dans une mare (biome 2) | ×1,4 | −3 m/s | Chapeau vert plat, fleur |
 
+**Champignons spéciaux (vague 4, 16/12/2026).** Fournis par le jeu à des **places fixes** par biome (`src/data/specials.ts`), les mêmes pour tous (Lancer du jour compris). Ils ne fusionnent pas, ne grossissent pas, ne comptent pas comme champignons du joueur ; rien ne pousse à moins de 1,5 m d'eux (une plantation dans leur zone est décalée au bord, un sauvage du Jour est repoussé après).
+
+| Spécial | Où | Contact | Parfait | Aspect |
+|---|---|---|---|---|
+| Marguerite trampoline | 1 par biome, tôt (Pré 28 m, Marais 30, Crêtes 35, Grotte 33) ; disque r 1,1 m, centre à 1,4 m | sortie **fixe** 12,5 m/s à 45°, quelle que soit l'arrivée ; la série est **gardée** sans toucher | 14 m/s à 40°, série +1, +1 battement | marguerite géante, le cœur s'écrase, « boing » |
+| Polypore incliné | 1 par biome, après le relais (Pré 160 m, Marais 200, Crêtes 200, Grotte 175) ; r 1,2 m, centre à 1,9 m, pente 25° vers l'avant | réflexion sur la pente, vitesse × 1,1 (plancher 9, plafond V_plaf), sortie bornée entre 20° et 70° vers le haut, **jamais vers l'arrière**, vx ≤ 9 ; la série casse comme sur un chapeau (« bon » la garde) | × 1,1 de plus, série +1 | polypore orange sur une souche |
+| Pissenlit | un seul, au Pré, à 200 m (avant la porte) ; tête r 1,0 m à 4,2 m | une fois par lancer : vitesse **fixée** 12 m/s à 15° vers le haut pendant 1,5 s (sans gravité ni vent, touchers sans effet), série gardée, puis physique normale (vx ramené à 9) | — | la graine s'accroche à la tête qui perd ses aigrettes |
+
+Les sorties sont plus douces que l'étude (15, 17 et 16 m/s) : chaque spécial de plus raccourcissait la partie d'environ 1 min.
+
 **Sauvage ou planté.** Les champignons fournis par le jeu sont **sauvages** : chapeau pâle, sans pois, mêmes règles que les autres. Dès qu'un crash fait grossir un sauvage, il prend les couleurs du joueur (rouge à pois) : c'est une adoption, montrée par une animation. Les objectifs et les succès ne comptent que les champignons du joueur.
 
 ### 5.2 Paliers de taille
@@ -223,7 +233,7 @@ Quatre paliers. **Vérifié par simulation (15/12/2026).**
 - **Taille** : palier 4, masse 5. Pas de palier 5, pas de gerbe. Un crash contre un palier 4 plein plante à côté (4.2, règle 9).
 - **Nombre** : 60 champignons par biome ; au-delà, les deux voisins les plus proches fusionnent d'office. **[SIM]** 28 à 34 champignons par biome à la porte en moyenne, 42 au plus sur 300 parties.
 - **À l'écran** : **[SIM]** 6 champignons au plus dans 20 m (largeur du portrait), 8 dans 32 m (paysage).
-- **Chapeau large ne crée jamais de chevauchement** : le facteur d'élargissement de chaque champignon est borné par ses voisins, `k_i = min(k, d_ij / (r_i + r_j))` pour chacun de ses deux voisins `j`, avec `k = 1 + 0,03 × niveau` et `d_ij` l'écart entre les centres. **[SIM]** 0 chevauchement au niveau 16 sur toutes les parties de tous les robots ; sans la borne, 1 à 6 paires de chapeaux se chevaucheraient dans chaque jardin.
+- **Chapeau large ne crée jamais de chevauchement** : le facteur d'élargissement de chaque champignon est borné par ses voisins, `k_i = min(k, d_ij / (r_i + r_j))` pour chacun de ses deux voisins `j`, avec `k = 1 + 0,01 × niveau` (0,03 avant la vague 4) et `d_ij` l'écart entre les centres. **[SIM]** 0 chevauchement au niveau 16 sur toutes les parties de tous les robots ; sans la borne, 1 à 6 paires de chapeaux se chevaucheraient dans chaque jardin.
 
 ### 5.5 Lisibilité
 - Le palier se lit de trois façons : taille, nombre de pois, collerette (pas la couleur seule). Un sauvage se lit par sa taille seule.
@@ -252,9 +262,9 @@ Quatre améliorations, 37 niveaux, 55 750 spores au total (**v1.2b, 15/12/2026**
 | Amélioration (icône) | Effet par niveau | Niveaux | Valeur mesurée [SIM] |
 |---|---|---|---|
 | Battements (aile) | +1 battement par lancer (0 au départ) | 8 | **+19,8 %** |
-| Chapeau large (chapeau + flèches) | Rayon de tous les champignons +3 %, borné par les voisins (5.4) | 16 | **+11,1 %** |
-| Tempo (métronome) | Fenêtre du rebond parfait +0,02 s (0,10 → 0,26 s) | 8 | **+9,7 %** |
-| Ressort (ressort) | V_min de tous les champignons +1 m/s | 5 | **+8,2 %** (juste au seuil ; 60 parties, incertitude d'environ 1 point) |
+| Chapeau large (chapeau + flèches) | Rayon de tous les champignons +1 %, borné par les voisins (5.4) (+3 % avant la vague 4) | 16 | **+11,1 %** (mesure faite à +3 %) |
+| Tempo (métronome) | Fenêtre du rebond parfait +0,01 s (0,10 → 0,18 s) (+0,02 avant la vague 4) | 8 | **+9,7 %** (mesure faite à +0,02) |
+| Ressort (ressort) | V_min de tous les champignons +0,5 m/s (+1 avant la vague 4) | 5 | **+8,2 %** (mesure faite à +1 ; juste au seuil ; 60 parties, incertitude d'environ 1 point) |
 
 Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inachetable (robot moyen, 60 parties, référence 46,8 min). Puissance a été retirée : elle valait −2,1 % (v1.2), et sa suppression ne change pas la durée de la partie (47,8 contre 48,8 min, 100 parties).
 
@@ -780,6 +790,13 @@ ou un deuxième timing que « toucher au contact ».
 4. **Champignons spéciaux** (vague 4) : **marguerite trampoline** (sortie fixe 45°, garde sans toucher, +1 si parfait) et
    **polypore incliné** (renvoie vers l'avant). Ils sont fournis par le jeu à des places fixes, ne fusionnent pas, rien ne pousse à 1,5 m d'eux.
    **Pissenlit** : un seul gros jouet, avant la porte du Pré (1,5 s de poussée, puis physique normale).
+   **Fait (16/12/2026)** : règles et places en 5.1 (1 marguerite + 1 polypore par biome, pissenlit au Pré à 200 m), même
+   règle dans `src/sim/specials.ts` et `tools/sim_equilibrage.py` (vols de référence qui touchent les trois), SIM_VERSION 3,
+   GEN_VERSION 3 ; rendu `src/render/specials.ts` (cœur qui s'écrase, aigrettes qui s'envolent ; effets réduits respectés).
+   Sorties adoucies (12,5 / 14 / 12 m/s au lieu de 15 / 17 / 16) et améliorations affaiblies (Ressort +0,5 m/s, Chapeau large
+   +1 %, Tempo +0,01 s par niveau ; prix inchangés). [SIM 120 parties] fin du jeu : robot moyen 43,5 → 48,2 min,
+   bon 29,2 → 29,5 min (cible 30–45 : encore un peu court). Revers : boutique vidée plus tôt par rapport à la fin
+   (plus long temps sans achat p90, moyen 3,1 → 5,1 min) ; premier crash p90 6,1 s (moyen), la marguerite allonge le 1er vol.
 5. **Collection et cosmétiques** (vague 5) : **5 pétales arc-en-ciel par biome**, à places fixes, certains seulement atteignables en série ;
    ils débloquent dans un ordre connu des peaux de graine, traînées et chapeaux. Écran « Herbier » = collection (possédé / manquant / où).
    Pas de deuxième monnaie : les pétales se collectionnent, ne se dépensent pas. Les cosmétiques ne changent jamais la physique.

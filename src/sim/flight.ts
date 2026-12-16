@@ -6,6 +6,7 @@ import { bounceOnCaps } from './bounce';
 import { DT } from './constants';
 import type { GardenView } from './gardenView';
 import type { DerivedLoadout } from './loadout';
+import { bounceOnSpecials, buildSpecialsView, checkDandelion, dandelionPushStep, type SpecialsView } from './specials';
 
 export interface LaunchInput {
   angleDeciDeg: number; // 200..700
@@ -20,6 +21,8 @@ export interface FlightContext {
   readonly slingX: number;
   readonly scratch: FlightState;
   readonly scratchEvents: SimEvent[];
+  /** champignons spéciaux du biome (vague 4) */
+  readonly specials: SpecialsView;
 }
 
 export type FlightPhase = 'flying' | 'crashed' | 'door';
@@ -30,7 +33,18 @@ export type SimEvent =
   /** « bon » : armé avant le contact (late=false) ou série rendue juste après (late=true) */
   | { t: 'good'; late: boolean; streak: number }
   | { t: 'tapIgnored' }
-  | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean; streak: number }
+  | {
+      t: 'bounce';
+      /** id du champignon ; négatif pour un spécial (specialIndexOfId) */
+      mushroomId: number;
+      offset: number;
+      speedOut: number;
+      perfect: boolean;
+      streak: number;
+      special?: 'daisy' | 'shelf';
+    }
+  /** pissenlit traversé : vitesse fixée pendant la poussée */
+  | { t: 'dandelion'; index: number }
   | { t: 'bubble'; index: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }
@@ -61,6 +75,10 @@ export class FlightState {
   /** zones de vent arrière traversées en altitude (bit = indice de zone) */
   windMask = 0;
   vaultHits = 0;
+  /** pas restants de poussée du pissenlit (0 = physique normale) */
+  pushTicks = 0;
+  /** pissenlit déjà pris pendant ce lancer */
+  dandelionUsed = false;
   phase: FlightPhase = 'flying';
 
   copyFrom(o: FlightState): void {
@@ -83,6 +101,8 @@ export class FlightState {
     this.bubblesMask = o.bubblesMask;
     this.windMask = o.windMask;
     this.vaultHits = o.vaultHits;
+    this.pushTicks = o.pushTicks;
+    this.dandelionUsed = o.dandelionUsed;
     this.phase = o.phase;
   }
 }
@@ -94,7 +114,16 @@ export function makeContext(
   loadout: DerivedLoadout,
   slingX: number,
 ): FlightContext {
-  return { tuning, biome, view, loadout, slingX, scratch: new FlightState(), scratchEvents: [] };
+  return {
+    tuning,
+    biome,
+    view,
+    loadout,
+    slingX,
+    scratch: new FlightState(),
+    scratchEvents: [],
+    specials: buildSpecialsView(biome.id),
+  };
 }
 
 export function createFlight(ctx: FlightContext, input: LaunchInput, into = new FlightState()): FlightState {
@@ -121,6 +150,8 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.bubblesMask = 0;
   s.windMask = 0;
   s.vaultHits = 0;
+  s.pushTicks = 0;
+  s.dandelionUsed = false;
   s.phase = 'flying';
   return s;
 }
@@ -129,10 +160,11 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
 function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
   const T = ctx.tuning;
   const g = T.g;
+  const push = s.pushTicks > 0;
   // 3. vent (Crêtes) : seulement au-dessus de windY ; vx gardé entre vxMin et vxWind
   const wind = ctx.biome.wind;
   let ax = 0;
-  if (wind.length && s.y > T.windY) {
+  if (!push && wind.length && s.y > T.windY) {
     for (let i = 0; i < wind.length; i++) {
       const z = wind[i];
       if (s.x < z[0] || s.x >= z[1]) continue;
@@ -145,12 +177,15 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
       break;
     }
   }
-  // intégration exacte
-  s.x += s.vx * DT + 0.5 * ax * DT * DT;
-  s.y += s.vy * DT - 0.5 * g * DT * DT;
-  s.vx += ax * DT;
-  s.vy -= g * DT;
-  s.tick++;
+  // intégration exacte (pendant la poussée du pissenlit : vitesse fixée, sans gravité)
+  if (push) dandelionPushStep(s, T, DT);
+  else {
+    s.x += s.vx * DT + 0.5 * ax * DT * DT;
+    s.y += s.vy * DT - 0.5 * g * DT * DT;
+    s.vx += ax * DT;
+    s.vy -= g * DT;
+    s.tick++;
+  }
   if (wind.length) {
     if (s.vx > T.vxWind) s.vx = T.vxWind;
     else if (s.vx < T.vxMin) s.vx = T.vxMin;
@@ -181,8 +216,15 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
       out?.push({ t: 'vault' });
     }
   }
+  // 6 bis. champignons spéciaux : pissenlit, puis marguerite / polypore (avant les chapeaux)
+  const sp = ctx.specials;
+  let special = false;
+  if (sp.kind.length) {
+    checkDandelion(s, sp, T, out);
+    special = bounceOnSpecials(s, sp, T, out);
+  }
   // 7. chapeaux
-  bounceOnCaps(s, ctx, out);
+  if (!special) bounceOnCaps(s, ctx, out);
   // 8. porte
   if (s.x >= ctx.biome.length) {
     s.phase = 'door';
@@ -215,6 +257,11 @@ function bounceWithin(s: FlightState, ctx: FlightContext, n: number): boolean {
 
 export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]): void {
   if (s.perfectArmed) {
+    out.push({ t: 'tapIgnored' });
+    return;
+  }
+  if (s.pushTicks > 0) {
+    // accroché au pissenlit : rien ne se passe (pas de battement perdu)
     out.push({ t: 'tapIgnored' });
     return;
   }

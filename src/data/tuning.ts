@@ -16,7 +16,8 @@ export const TUNING = {
   phiMax: 30,
   flapVy: 6.5,
   perfectWindow: 0.1,
-  perfectWindowPerTempo: 0.02,
+  /** vague 4 (16/12/2026) : 0,02 avant ; Ressort 1 et Chapeau large 0,03 avant (équilibrage) */
+  perfectWindowPerTempo: 0.01,
   perfectGain: 1.15,
   /** palier « bon » : un toucher manqué de peu (avant la fenêtre, ou juste après le contact) garde la série sans l'augmenter */
   goodWindow: 0.08,
@@ -28,8 +29,8 @@ export const TUNING = {
   perfectVxPerStreak: 0.25,
   /** la poussée ne vaut qu'au centre et à l'avant du chapeau (décalage ≥ cette valeur) : l'arrière renvoie toujours haut */
   perfectVxFrom: -0.3,
-  springPerLevel: 1,
-  wideCapPerLevel: 0.03,
+  springPerLevel: 0.5,
+  wideCapPerLevel: 0.01,
   mergeReach: 2.0,
   plantMin: 6,
   relayBefore: 3,

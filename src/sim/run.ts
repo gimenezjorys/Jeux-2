@@ -1,5 +1,6 @@
 import type { BiomeId, UpgradeId } from '../core/types';
 import { type BiomeConfig, biomeOf, inPond, LAST_BIOME, passagesCrossed } from '../data/biomes';
+import { keepOutOf } from '../data/specials';
 import { TUNING } from '../data/tuning';
 import type { AchievementState } from './achievements';
 import { type BuyOutcome, doorBonus, launchGain, tryBuy } from './economy';
@@ -310,6 +311,7 @@ export function endLaunch(
       inPond: (px) => inPond(b, px),
       length: b.length,
       forceFusion: r.firstFusionAt === null && r.launches === TUNING.fusionGuaranteeLaunch,
+      keepOut: keepOutOf(b.id),
     });
     if (plant.kind === 'planted') {
       met.firstMushroom ??= mark();

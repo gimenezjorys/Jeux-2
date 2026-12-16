@@ -17,6 +17,8 @@ export interface PlantContext {
   /** longueur du biome : un champignon ne pousse jamais au-delà (la sauvegarde le rejetterait) */
   length?: number;
   forceFusion: boolean;
+  /** zones où rien ne pousse (champignons spéciaux, vague 4) [début, fin], triées */
+  keepOut?: ReadonlyArray<readonly [number, number]>;
 }
 
 export interface PlantResult {
@@ -49,10 +51,23 @@ export function plantX(xCrash: number, slingX: number, relayX: number | null): n
   return x;
 }
 
+/**
+ * Plantation décalée hors des zones des spéciaux : vers le bord du côté du crash,
+ * de l'autre côté si ce bord passe sous le plancher de plantation.
+ */
+export function avoidKeepOut(x: number, zones: ReadonlyArray<readonly [number, number]>, floor: number): number {
+  for (const [a, b] of zones) {
+    if (x <= a || x >= b) continue;
+    return x < (a + b) / 2 && a >= floor ? a : b;
+  }
+  return x;
+}
+
 /** Plante un champignon au crash (règles 7 à 10). Modifie le jardin. */
 export function plantAt(g: Garden, xCrash: number, ctx: PlantContext): PlantResult {
-  let x = plantX(xCrash, ctx.slingX, ctx.relayX);
   const floor = ctx.slingX + TUNING.plantMin;
+  let x = plantX(xCrash, ctx.slingX, ctx.relayX);
+  if (ctx.keepOut) x = avoidKeepOut(x, ctx.keepOut, floor);
   const reach = TUNING.mergeReach;
   const ms = g.mushrooms;
   let best: Mushroom | null = null;
