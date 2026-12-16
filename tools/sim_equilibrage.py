@@ -947,6 +947,10 @@ def plan_flap(P, S, V, B, bot, rng, noisy, tc):
     return max(t0, min(tc - 1, last))
 
 
+# études (tools/etude_trainees.py) : appelé à la fin de chaque vol avec (ciel, masque des ramassages, disposition)
+ARC_HOOK = None
+
+
 def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
     """Un lancer complet depuis x0. J : liste où ranger les longueurs de saut (entre deux contacts).
     Retourne (x, durée s, rebonds, porte, contacts plafond, rebonds parfaits, bulles, zones de vent arrière prises)."""
@@ -1006,6 +1010,8 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
                 elif S[19] > 0 and not S[23] and S[22] == S[4]:
                     S[23] = 1                     # goutte consommée à ce contact : le « bon » en retard la rend
             continue
+        if ARC_HOOK is not None and S[24] is not None:
+            ARC_HOOK(S[24], S[25], B)
         return (S[0], S[4] * DT, S[7], ev == DOOR, S[12], S[14], bin(S[8]).count('1'), bin(S[17]).count('1'), S[26], S[27])
 
 
