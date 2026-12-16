@@ -13,6 +13,7 @@ import { DAILY_LAUNCHES, dailyRecords, dailyShareKey, dailyShareLines, generateD
 import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
+import { skyGain } from '../sim/sky';
 import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
@@ -653,7 +654,9 @@ export class UiScene extends Phaser.Scene {
     const f = this.gs.flight;
     // gain du lancer en direct (distance + rebonds, cf. launchGain) ; aucun au lancer du jour
     const b = this.gs.run.biome;
-    const gain = this.gs.inDaily ? 0 : launchGain(Math.min(f.x, b.length), f.bounces, b.multiplier);
+    const gain = this.gs.inDaily
+      ? 0
+      : launchGain(Math.min(f.x, b.length), f.bounces, b.multiplier) + skyGain(TUNING, f.puffs, f.golden, b.multiplier);
     // aligné sur la piste (il dépassait à gauche) ; contenu centré sur la face, largeur bornée à la zone utile
     const R = { x: F.x, y: F.y + 2, w: Math.min(this.L.safe.w, gain > 0 ? 284 : 194), h: F.h - 4 };
     const cy = this.pill(R, CREAM, CREAM_EDGE, 18);

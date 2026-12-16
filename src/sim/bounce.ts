@@ -38,6 +38,8 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   let vt = s.vx * cs - s.vy * sn;
   let vn2 = Math.max(T.restN * Math.abs(vn), v.vMin[hit]);
   const perfect = s.perfectArmed;
+  let gotDew = false;
+  let savedByDew = false;
   let k = 0;
   if (perfect) {
     s.streak++;
@@ -48,8 +50,15 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
     s.perfects++;
     if (s.flapsLeft < s.flapCap) s.flapsLeft++;
     s.lostStreak = 0;
+    if (s.streak % T.dewEvery === 0 && s.dew === 0) {
+      s.dew = 1;
+      gotDew = true;
+    }
   } else if (s.goodArmed) {
     s.goodArmed = false; // « bon » : la série reste, sans monter
+  } else if (s.dew > 0 && s.streak > 0) {
+    s.dew = 0; // goutte de rosée : la série est gardée, sans monter
+    savedByDew = true;
   } else {
     s.lostStreak = s.streak;
     s.streak = 0;
@@ -69,4 +78,6 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   s.bounces++;
   s.flapUsedSinceBounce = false;
   out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect, streak: s.streak });
+  if (gotDew) out?.push({ t: 'dew' });
+  if (savedByDew) out?.push({ t: 'dewSave', streak: s.streak });
 }

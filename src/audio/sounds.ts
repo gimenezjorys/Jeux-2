@@ -275,6 +275,49 @@ export const SOUNDS = {
     const i = Math.min(16, p.index ?? 0);
     s.tone({ wave: 'sine', freqs: [[0, note(8 + Math.floor(i / 2))]], dur: 0.12, gain: 0.07, attack: 0.004 });
   },
+  // Ciel habité (GDD 17.1 point 3) : bouffée d'un arc, une note plus haut à chaque bouffée du même arc
+  skyPuff: (s, p) => {
+    const i = Math.min(12, p.index ?? 0);
+    s.tone({ wave: 'sine', freqs: [[0, note(5 + i)]], dur: 0.1, gain: 0.06, attack: 0.004, pan: p.pan });
+    s.tone({ wave: 'sine', freqs: [[0, note(5 + i) * 2]], dur: 0.06, gain: 0.015, attack: 0.004, pan: p.pan });
+  },
+  // spore dorée : clochette double et étincelle
+  skyGold: (s) => {
+    chime(s, note(8), 0.1, 0, 0.5);
+    chime(s, note(10), 0.08, 0.06, 0.5);
+    chime(s, note(12), 0.07, 0.12, 0.6);
+    s.noise({ dur: 0.3, gain: 0.03, band: [5000, 9000], q: 2, attack: 0.01, delay: 0.05 });
+  },
+  // goutte de rosée gagnée : goutte qui tombe (glissé vers le haut, court)
+  dew: (s) => {
+    s.tone({
+      wave: 'sine',
+      freqs: [
+        [0, 700],
+        [0.06, 1500],
+      ],
+      dur: 0.14,
+      gain: 0.09,
+      attack: 0.004,
+    });
+    s.tone({ wave: 'sine', freqs: [[0, 2100]], dur: 0.12, gain: 0.03, delay: 0.07, attack: 0.004 });
+  },
+  // la goutte sauve la série : éclaboussure claire puis note qui remonte
+  dewSave: (s) => {
+    s.noise({ dur: 0.18, gain: 0.07, band: [3000, 1200], q: 1.4, attack: 0.004 });
+    s.tone({
+      wave: 'triangle',
+      freqs: [
+        [0, 600],
+        [0.12, 1300],
+      ],
+      dur: 0.22,
+      gain: 0.09,
+      attack: 0.004,
+      lowpass: 3000,
+    });
+    chime(s, note(9), 0.06, 0.1, 0.35);
+  },
   record: (s) => {
     // Fanfare de 1 s : arpège montant puis accord tenu.
     arpeggio(s, [0, 2, 3, 5], 0.1, 0.09, 'triangle', 0.25);

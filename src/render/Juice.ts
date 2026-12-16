@@ -88,6 +88,8 @@ export class Juice {
   bounceFaceUntil = -1e9;
   /** Nombre d'effets déclenchés (crochet de test). */
   fired = 0;
+  /** bouffées déjà prises par arc pendant ce vol (note de la gamme) */
+  private arcTaken = new Map<number, number>();
 
   constructor(
     private readonly audio: JuiceAudio,
@@ -278,12 +280,39 @@ export class Juice {
         break;
       case 'tapIgnored':
         break;
+      case 'spore': {
+        // ciel habité : bouffée (gamme qui monte dans un même arc) ou spore dorée
+        if (e.kind) {
+          this.ring(s.x, s.y, 12, 64, 420, PAL.gold, 6);
+          this.burst(s.x, s.y, 16, 7, PAL.gold, 6, 560, 4);
+          this.star(s.x, s.y + 0.6);
+          this.audio.play('skyGold');
+        } else {
+          const n = this.arcTaken.get(e.arc) ?? 0;
+          this.arcTaken.set(e.arc, n + 1);
+          this.burst(s.x, s.y, 5, 3, PAL.gold, 4, 300, 2);
+          this.audio.play('skyPuff', { index: n });
+        }
+        break;
+      }
+      case 'dew':
+        this.ring(s.x, s.y, 8, 40, 320, PAL.dew, 4);
+        this.audio.play('dew');
+        break;
+      case 'dewSave':
+        // la goutte éclate et garde la série
+        this.ring(s.x, s.y - 0.2, 10, 80, 480, PAL.dew, 7);
+        this.ring(s.x, s.y - 0.2, 6, 50, 360, PAL.air, 4);
+        this.burst(s.x, s.y, 16, 7, PAL.dew, 6, 520, 8);
+        this.audio.play('dewSave');
+        break;
     }
   }
 
   /** Lâcher : poussière au pied du lance-pierre. */
   release(slingX: number, power: number): void {
     this.fired++;
+    this.arcTaken.clear();
     this.burst(slingX, 0.15, 10, 2 + 3 * power, PAL.dust, 7, 450, -1, 0, 1, 1.3);
     this.audio.play('release');
   }

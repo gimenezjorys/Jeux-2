@@ -86,6 +86,12 @@ P = dict(
     BUL_R=1.5,
     VENT_A=2.0, VENT_Y=6.0, VENT_VXMIN=5.0,      # D8 : vent seulement au-dessus de VENT_Y
     PLAF=11.0, PLAF_BAS=8.0, PLAF_RAMPE=4.0, PLAF_E=0.3,
+    # ciel habité (GDD 17.1 point 3) : arcs de bouffées (1 × M) et spores dorées (25 × M), une fois par lancer
+    CIEL=True,
+    CIEL_RP=0.6, CIEL_RD=0.6, CIEL_VP=1, CIEL_VD=25,
+    CIEL_DE=2.0, CIEL_DXMIN=4.0, CIEL_GAP=18.0, CIEL_PM=500, CIEL_NMIN=6, CIEL_NMAX=10,
+    CIEL_D0=45.0, CIEL_DD=55.0, CIEL_DJ=15,
+    ROSEE=4,                         # goutte de rosée : gagnée tous les 4 parfaits de suite, sauve la série au prochain raté
 )
 
 # Robots. Bruits tronqués à ±2,5 sigma. hors_vol / boutique : secondes (hypothèses).
@@ -284,6 +290,152 @@ def overlaps(P, g, lvl, borne=True):
     return c
 
 
+M32 = 0xffffffff
+
+
+def fnv1a32(text):
+    h = 0x811c9dc5
+    for ch in text:
+        h ^= ord(ch)
+        h = (h * 0x01000193) & M32
+    return h
+
+
+def h32(seed, a):
+    """Même mélange que src/sim/sky.ts (h32)."""
+    h = (seed ^ ((a * 0x9e3779b1) & M32)) & M32
+    h = ((h ^ (h >> 16)) * 0x85ebca6b) & M32
+    h = ((h ^ (h >> 13)) * 0xc2b2ae35) & M32
+    return (h ^ (h >> 16)) & M32
+
+
+def sky_seed(bi):
+    return fnv1a32('boingarden|sky|%d' % (bi + 1))
+
+
+def build_sky(P, V, B, x0, seed):
+    """Ciel habité, même calcul que buildSky (src/sim/sky.ts). Retourne (xs, ys, r2, kinds, arcs, steps, maxR) trié par x."""
+    xs, hs, Rs, rs, vm, tops, maxR = V
+    G = P['G']; L = B.L
+    items = []
+    arc = 0
+    last = float('-inf')
+    ceil = B.ceil if B.kind == 3 else (lambda x: float('inf'))
+    for i in range(len(xs) - 1):
+        xi = xs[i]
+        if xi < x0 + P['CIEL_DE'] or xi < last + P['CIEL_GAP']:
+            continue
+        hsd = h32(seed, math.floor(xi * 10))
+        if hsd % 1000 >= P['CIEL_PM']:
+            continue
+        xA = xi + 0.5 * rs[i]; yA = hs[i] + rs[i] + RG
+        vx = vy = tB = 0.0
+        for j in range(i + 1, min(len(xs), i + 4)):     # le premier des 3 chapeaux suivants qu'un rebond peut atteindre
+            if tB != 0.0:
+                break
+            xB = xs[j]; yB = hs[j] + rs[j] + RG
+            dx = xB - xA
+            if dx < P['CIEL_DXMIN']:
+                continue
+            if xB > L - 2:
+                break
+            for k in range(3):
+                v = vm[i] * (0.7 + 0.15 * k if B.kind == 3 else 1 + 0.2 * k)
+                disc = v * v - 2 * G * (yB - yA)
+                if disc < 0:
+                    continue
+                t = (v + math.sqrt(disc)) / G
+                u = dx / t
+                if u > P['VXMAX']:
+                    continue
+                if u < P['VXMIN']:
+                    break
+                vx = u; vy = v; tB = t
+                break
+        if tB == 0.0:
+            continue
+        np_ = P['CIEL_NMIN'] + ((hsd >> 10) % (P['CIEL_NMAX'] - P['CIEL_NMIN'] + 1))
+        pts = []
+        ok = True
+        for k in range(np_):
+            t = (tB * (k + 1)) / (np_ + 1)
+            px = xA + vx * t
+            py = yA + vy * t - 0.5 * G * t * t
+            if py + P['CIEL_RP'] > ceil(px) - 0.2:
+                ok = False; break
+            pts.append((px, py, 0, arc, k))
+        if not ok:
+            continue
+        items += pts
+        arc += 1
+        last = xi
+    k = 0
+    while True:
+        hg = h32(seed, 100000 + k)
+        x = P['CIEL_D0'] + P['CIEL_DD'] * k + (hg % (P['CIEL_DJ'] * 10)) / 10
+        if x > L - 15:
+            break
+        frac = ((hg >> 12) % 15) / 10
+        if B.kind == 3:
+            y = B.ceil(x) - 1
+        elif B.kind == 2:
+            y = 8.5 + frac
+        else:
+            y = 9.5 + frac
+        items.append((x, y, 1, -1, 0))
+        k += 1
+    order = sorted(range(len(items)), key=lambda j: (items[j][0], j))
+    it = [items[j] for j in order]
+    r2 = [((P['CIEL_RD'] if e[2] else P['CIEL_RP']) + RG) ** 2 for e in it]
+    mr = max((P['CIEL_RD'] if e[2] else P['CIEL_RP']) + RG for e in it) if it else 0.0
+    return ([e[0] for e in it], [e[1] for e in it], r2, [e[2] for e in it], [e[3] for e in it], [e[4] for e in it], mr)
+
+
+def sky_grab(S, x, y):
+    """Ramassages du ciel à la position (x, y) d'un pas (sans effet sur la physique)."""
+    K = S[24]
+    kx = K[0]; mr = K[6]
+    i = bisect.bisect_left(kx, x - mr)
+    n = len(kx)
+    while i < n and kx[i] <= x + mr:
+        if not (S[25] >> i) & 1:
+            dx = x - kx[i]; dy = y - K[1][i]
+            if dx * dx + dy * dy < K[2][i]:
+                S[25] |= 1 << i
+                if K[3][i]:
+                    S[27] += 1
+                else:
+                    S[26] += 1
+        i += 1
+
+
+def sky_grab_jump(S, x, y, vx, vy, ax, n, G):
+    """Ramassages pendant un saut de n pas (positions exactes de chaque pas)."""
+    K = S[24]
+    kx = K[0]; mr = K[6]
+    T = n * DT
+    xe = x + vx * T + 0.5 * ax * T * T
+    i = bisect.bisect_left(kx, x - mr)
+    v1 = min(vx, vx + ax * T); v2 = max(vx, vx + ax * T)
+    while i < len(kx) and kx[i] <= xe + mr:
+        if not (S[25] >> i) & 1:
+            px = kx[i]; py = K[1][i]; r2 = K[2][i]
+            j0 = max(1, int((px - mr - x) / (v2 * DT)) - 1)
+            j1 = min(n, int((px + mr - x) / (v1 * DT)) + 2)
+            for j in range(j0, j1 + 1):
+                t = j * DT
+                dx = x + vx * t + 0.5 * ax * t * t - px
+                dy = y + vy * t - 0.5 * G * t * t - py
+                if dx * dx + dy * dy < r2:
+                    S[25] |= 1 << i
+                    if K[3][i]:
+                        S[27] += 1
+                    else:
+                        S[26] += 1
+                    break
+        i += 1
+
+
 def view(P, g, lv):
     """Tableaux de collision pour un vol (rayon affiché = base × type × Chapeau large borné)."""
     br, ks = chap_factors(P, g, lv['chapeau'])
@@ -302,14 +454,15 @@ def view(P, g, lv):
 #                 9 indice du dernier chapeau, 10 décalage s, 11 tick à partir duquel un battement est permis (0 après un contact, BIG après un battement), 12 contacts plafond,
 #                 13 rebond parfait armé, 14 rebonds parfaits, 15 x du dernier contact, 16 plafond du stock (max + 1),
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact,
-#                 19 série de rebonds parfaits consécutifs, 20 « bon » armé, 21 série perdue au dernier rebond, 22 tick de ce rebond]
+#                 19 série de rebonds parfaits consécutifs, 20 « bon » armé, 21 série perdue au dernier rebond, 22 tick de ce rebond,
+#                 23 goutte de rosée, 24 ciel (build_sky ou None), 25 masque des ramassages, 26 bouffées, 27 spores dorées]
 # ----------------------------------------------------------------------------
-def new_state(P, lv, x0, ang, pw):
+def new_state(P, lv, x0, ang, pw, sky=None):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
     f0 = P['BATT0'] + lv['battements']
     return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
-            0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000]
+            0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000, 0, sky, 0, 0, 0]
 
 
 def advance(P, S, V, B, stop):
@@ -327,6 +480,7 @@ def advance(P, S, V, B, stop):
     if wind:
         YV = P['VENT_Y']; VXW = P['VENT_VXMIN']; wb = B.wb; wa = B.wa; VXV = P['VXVENT']
     sqrt = math.sqrt
+    sky = S[24] is not None
     ev = TICK
     while True:
         if tick >= stop:
@@ -392,6 +546,8 @@ def advance(P, S, V, B, stop):
                     n = 0
         if n > 1:
             T = n * DT
+            if sky:
+                sky_grab_jump(S, x, y, vx, vy, ax, n, G)
             x += vx * T + 0.5 * ax * T * T; y += vy * T - 0.5 * G * T * T
             vx += ax * T; vy -= G * T; tick += n
             if x >= Lx:
@@ -451,8 +607,12 @@ def advance(P, S, V, B, stop):
                         vn2 *= P['PARF_K'] + P['PARF_DK'] * ks; S[13] = 0; S[14] += 1; S[20] = 0; S[21] = 0
                         if flaps < S[16]:
                             flaps += 1
+                        if S[19] % P['ROSEE'] == 0 and not S[23]:
+                            S[23] = 1                 # goutte de rosée gagnée
                     elif S[20]:                       # « bon » armé : la série reste, sans monter
                         S[20] = 0
+                    elif S[23] and S[19] > 0:         # goutte de rosée : la série est gardée, sans monter
+                        S[23] = 0
                     else:
                         S[21] = S[19]; S[19] = 0; S[22] = tick
                     if vn2 > P['VPLAF']:
@@ -464,10 +624,14 @@ def advance(P, S, V, B, stop):
                     d = sqrt(hd) or 1.0; R = r + RG
                     x = xs[i] + dx / d * R; y = hs[i] + dy / d * R
                     nb += 1; S[9] = i; S[10] = s; S[11] = 0
+                    if sky:
+                        sky_grab(S, x, y)
                     ev = BOUNCE
                     if x >= Lx:
                         ev = DOOR
                     break
+        if sky:
+            sky_grab(S, x, y)
         if x >= Lx:
             ev = DOOR; break
         if y <= RG:
@@ -502,7 +666,7 @@ def plan_flap(P, S, V, B, bot, rng, noisy, tc):
         return max(t0, min(tc - 1, last + (int(tgauss(rng, sig)) if noisy else 0)))
     succ = []
     for tk in range(t0, tc, 12):
-        T = S[:]
+        T = S[:]; T[24] = None
         advance(P, T, V, B, tk)
         do_flap(P, T)
         ev = advance(P, T, V, B, BIG)
@@ -525,17 +689,17 @@ def plan_flap(P, S, V, B, bot, rng, noisy, tc):
     return max(t0, min(tc - 1, last))
 
 
-def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None):
+def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
     """Un lancer complet depuis x0. J : liste où ranger les longueurs de saut (entre deux contacts).
     Retourne (x, durée s, rebonds, porte, contacts plafond, rebonds parfaits, bulles, zones de vent arrière prises)."""
-    S = new_state(P, lv, x0, ang, pw)
+    S = new_state(P, lv, x0, ang, pw, sky)
     Wt = int(round((P['PARF_W'] + P['PARF_DW'] * lv['tempo']) / DT))
     p_parf = bot['p_parf']
     Gt = int(round(P['BON_W'] / DT))
     forced = -1
     late_good = False
     while True:
-        T = S[:]
+        T = S[:]; T[24] = None
         ev0 = advance(P, T, V, B, BIG)
         tc = T[4]
         ft = BIG
@@ -574,7 +738,7 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None):
                 if S[21] > 0:
                     S[19] = S[21]; S[21] = 0
             continue
-        return (S[0], S[4] * DT, S[7], ev == DOOR, S[12], S[14], bin(S[8]).count('1'), bin(S[17]).count('1'))
+        return (S[0], S[4] * DT, S[7], ev == DOOR, S[12], S[14], bin(S[8]).count('1'), bin(S[17]).count('1'), S[26], S[27])
 
 
 # ----------------------------------------------------------------------------
@@ -732,6 +896,7 @@ def play(args):
     first_fus = None; first_new = None; fus_forcee = False; d_forcee = None; t_crash1 = None
     aide_next = False; ov_max = 0; ov_sans = 0; tier_max = 0
     optr = 0
+    ciel = [0] * 17      # gain distance + rebonds, des bouffées, des dorées, lancers, lancers avec une dorée ; par biome : lancers avec une dorée, lancers, bouffées
     for bi in range(4):
         B = Layout(P, bi)
         L = B.L; M = P['MB'][bi]
@@ -755,7 +920,8 @@ def play(args):
                 p2 = aide_visee(P, V, B, lv, x0, a2, p2)
                 aide_next = False
             J = []
-            x, t, nb, door, nceil, nparf, nbul, nvent = fly(P, V, B, lv, x0, a2, p2, bot, rng, J=J)
+            sky = build_sky(P, V, B, x0, sky_seed(bi)) if P['CIEL'] else None
+            x, t, nb, door, nceil, nparf, nbul, nvent, npuff, ngold = fly(P, V, B, lv, x0, a2, p2, bot, rng, J=J, sky=sky)
             n += 1; ng += 1
             h = jh[bi]
             for d, nf, prem in J:
@@ -800,6 +966,11 @@ def play(args):
             if o:
                 ov_max = max(ov_max, o)
             gain = int((x + 2 * nb) * M)
+            gciel = (npuff * P['CIEL_VP'] + ngold * P['CIEL_VD']) * M
+            ciel[0] += gain; ciel[1] += npuff * P['CIEL_VP'] * M; ciel[2] += ngold * P['CIEL_VD'] * M; ciel[3] += 1
+            ciel[4] += ngold > 0
+            ciel[5 + bi] += ngold > 0; ciel[9 + bi] += 1; ciel[13 + bi] += npuff
+            gain += gciel
             if door:
                 gain += P['PORTE'] * M
             # records du biome et objectifs
@@ -873,7 +1044,7 @@ def play(args):
                 fini=len(per_biome) == 4 and not per_biome[-1]['stuck'], achats=achats,
                 reste=spores, gagne=earned_tot, obj=obj_tot, obj_n=obj_n, obj_bloq=obj_bloq, lv=dict(lv),
                 jh=jh, longs=longs, d_forcee=d_forcee, first_fus=first_fus, first_new=first_new, fus_forcee=fus_forcee, t_crash1=t_crash1,
-                ov_max=ov_max, tier_max=tier_max)
+                ov_max=ov_max, tier_max=tier_max, ciel=ciel)
 
 
 # ----------------------------------------------------------------------------
@@ -1100,6 +1271,12 @@ def ligne(P, botname, res):
         100 * a['tiers'][0], 100 * a['tiers'][1],
         '%.1fk' % (a['gagne'] / 1000) if a['gagne'] else '-', '%.1fk' % (a['reste'] / 1000) if a['gagne'] else '-',
         '%.1f' % a['niv'] if a['niv'] else '-', 100 * a['tout_achete']), flush=True)
+    c = [sum(r['ciel'][k] for r in res) for k in range(17)]
+    if c[0]:
+        print('%-15s ciel : bouffées %.1f %% + dorées %.1f %% du gain distance + rebonds ; dorée prise dans %.1f %% des lancers (%s) ; bouffées par lancer %s' % (
+            '', 100 * c[1] / c[0], 100 * c[2] / c[0], 100 * c[4] / max(1, c[3]),
+            ' / '.join('%.0f' % (100 * c[5 + b] / max(1, c[9 + b])) for b in range(4)),
+            ' / '.join('%.1f' % (c[13 + b] / max(1, c[9 + b])) for b in range(4))), flush=True)
     return a
 
 

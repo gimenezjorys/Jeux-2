@@ -7,7 +7,7 @@ import type { Levels } from './loadout';
 import { baseR, type Mushroom } from './mushroom';
 
 /** Augmente quand le générateur ou SIM_VERSION change ; écrit dans le texte de partage (ARCH 8). */
-export const GEN_VERSION = 2;
+export const GEN_VERSION = 3;
 export const DAILY_LAUNCHES = 5;
 export const DAILY_HISTORY = 30;
 
@@ -92,6 +92,8 @@ export function generateDaily(dateKey: number): DailyDef {
     wilds,
     relayX: Number.POSITIVE_INFINITY,
     relayWilds: [],
+    // ciel du jour : graine du jour, la même pour tous (GDD 17.1 point 3)
+    skySeed: fnv1a32(`boingarden|sky|daily|${GEN_VERSION}|${dateKey}`),
   };
   return { dateKey, biome, levels };
 }

@@ -32,6 +32,9 @@ export const PAL = {
   air: 0xffffff,
   gold: 0xffd23f,
   puff: 0xf3ece2,
+  /** goutte de rosée (GDD 17.1 point 3) */
+  dew: 0x7fd3ff,
+  dewDeep: 0x2f8fd6,
   flowers: [0xffffff, 0xff9ad5, 0xfff27a, 0xb28cff] as const,
 } as const;
 
