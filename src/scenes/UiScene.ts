@@ -146,9 +146,12 @@ export class UiScene extends Phaser.Scene {
       if (!this.dragId || !p.isDown) return;
       this.zones.find((z) => z.id === this.dragId)?.drag?.(p.x / this.d);
     });
-    this.input.on(IE.POINTER_UP, () => {
+    // relâché hors du canevas : Phaser émet POINTER_UP_OUTSIDE, pas POINTER_UP (sinon le curseur reste « collé »)
+    const release = () => {
       this.dragId = null;
-    });
+    };
+    this.input.on(IE.POINTER_UP, release);
+    this.input.on(IE.POINTER_UP_OUTSIDE, release);
     this.layout();
   }
 
@@ -304,6 +307,7 @@ export class UiScene extends Phaser.Scene {
     const x = p.x / this.d;
     const y = p.y / this.d;
     const z = this.zoneAt(x, y);
+    this.dragId = null;
     if (z) {
       this.blockUntil = this.time.now + 150;
       this.focus = this.modal ? this.zones.indexOf(z) : -1;
@@ -699,6 +703,15 @@ export class UiScene extends Phaser.Scene {
     size = 24,
     left = false,
   ): Phaser.GameObjects.Text | null {
+    // place étroite (Carte en portrait) : ruban plus petit, jusqu'à 18 px, avant de renoncer au ruban
+    const fits = (sz: number) => {
+      const hh = Math.round(sz * 2.1);
+      const tl = hh * 0.78;
+      const t = this.textW(s, sz);
+      const ww = Math.min(maxW, t + 2 * tl + 10);
+      return ww - 2 * tl >= Math.min(60, t + 10);
+    };
+    while (size > 18 && !fits(size)) size--;
     const h = Math.round(size * 2.1);
     // queues du ruban : ~ 0.78 h de chaque côté ; le texte tient sur la bande centrale
     const tail = h * 0.78;
@@ -1161,6 +1174,11 @@ export class UiScene extends Phaser.Scene {
     if (o && o.width > maxW * this.d) o.setScale((maxW * this.d) / o.width);
   }
 
+  /** Comme fit, sans descendre sous l'échelle `min` (texte toujours lisible). */
+  private fitMin(o: Phaser.GameObjects.Text | null, maxW: number, min: number): void {
+    if (o && o.width > maxW * this.d) o.setScale(Math.max(min, (maxW * this.d) / o.width));
+  }
+
   private upName(id: UpgradeId): string {
     return t(`upgrade.${id}.name` as StringKey);
   }
@@ -1612,7 +1630,7 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     // panneau bas et assez large (paysage) : porte et gains à gauche, boutons à droite ;
     // en une colonne, le contenu demande ~480 px de haut (sinon « Rester » mord le cadre)
-    const low = P.h < 480 && P.w >= 440;
+    const low = !this.L.portrait && P.h < 480;
     // titre sur ruban, après la première minute seulement (aucun mot avant)
     const title = gs.playMs >= 60_000 && (low || P.h >= 430);
     if (title) this.ribbon(t('door.title'), P.x + P.w / 2, P.y + 28, Math.min(320, P.w - 40), 24);
@@ -1763,10 +1781,12 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const age = time - this.openedAt;
     // écran bas (paysage) : l'arbre à gauche, titre, bilan et boutons à droite
-    const low = P.h < 480;
+    // deux colonnes seulement en paysage (en portrait court, le panneau est trop étroit : revue interface)
+    const low = !this.L.portrait && P.h < 480;
+    // une colonne : le ciel rétrécit si le panneau est court (titre, 3 lignes et boutons demandent ~300 px)
     const sky = low
       ? { x: P.x + 6, y: P.y + 6, w: P.w * 0.42, h: P.h - 12 }
-      : { x: P.x + 6, y: P.y + 6, w: P.w - 12, h: 210 };
+      : { x: P.x + 6, y: P.y + 6, w: P.w - 12, h: Math.max(110, Math.min(210, P.h - 300)) };
     const R = low ? { x: sky.x + sky.w + 6, w: P.x + P.w - 6 - (sky.x + sky.w + 6) } : { x: P.x, w: P.w };
     const cx = R.x + R.w / 2;
     // ciel doré de la Clairière, dans le crème (le bois commence au bord du panneau)
@@ -1789,7 +1809,7 @@ export class UiScene extends Phaser.Scene {
       const y = tb - 2 - u * (sky.h - 30);
       g.fillStyle(PAL.spore, 0.9 * (1 - u) * k).fillCircle(x * d, y * d, (3 + (i % 3)) * d);
     }
-    const ty = low ? P.y + 32 : P.y + 236;
+    const ty = low ? P.y + 32 : sky.y + sky.h + 20;
     this.ribbon(t('biome.5'), cx, ty, Math.min(320, R.w - 16), 26);
     this.fit(this.txt(t('end.phrase'), cx, ty + 32, 17, 0.5, 0.5, '#5a4a60'), R.w - 30);
     const st = endStats(gs.run);
@@ -1986,36 +2006,38 @@ export class UiScene extends Phaser.Scene {
       [(x, y) => this.ic('bounces', x, y, 30, () => I.bounces(g, x * d, y * d, 26 * d)), String(bounces)],
       [(x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)), String(perfects)],
       [(x, y) => I.wing(g, x * d, y * d, 28 * d), t('unit.s', { n: ((ticks * DT_MS) / 1000).toFixed(1) })],
-      [
-        (x, y) => this.sunIc(x, y, 30, false, 4),
-        dr.best ? `${Math.round(dr.best)} m · 🌱${dr.played} · 🔥${dr.streak}` : t('rec.none'),
-      ],
+      [(x, y) => this.sunIc(x, y, 30, false, 4), dr.best ? `${Math.round(dr.best)} m` : t('rec.none')],
+      // jours joués et série du jour (décision 2) : case à part, sans icône, pour rester lisible
+      [() => {}, `🌱${dr.played} · 🔥${dr.streak}`],
     ];
-    // écran bas : chiffres sur 4 colonnes et lignes serrées, titre du succès choisi sur la ligne « Succès »
+    // écran bas : chiffres sur 4 colonnes et lignes serrées, fin atteinte sur la ligne « Succès »
     const low = P.h < 400;
     const f = r.finished;
-    // fin atteinte : sur écran bas, une case de plus au lieu d'une ligne
-    if (f && low)
-      cells.push([
-        (x, y) => this.biomeIc(5, x, y, 30),
-        `${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}`,
-      ]);
-    const cols = low && cells.length > 8 ? 5 : P.w > 540 ? 4 : 3;
+    const finTxt = f ? `${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}` : '';
+    const cols = low || P.w > 540 ? 4 : 3;
     const colW = (P.w - 28) / cols;
     const rowH = low ? 34 : 38;
     cells.forEach(([icon, v], i) => {
       const x = P.x + 14 + (i % cols) * colW + 22;
       const y = P.y + (low ? 76 : 80) + Math.floor(i / cols) * rowH;
       icon(x, y);
-      this.fit(this.txt(v, x + 24, y, 19), colW - 52);
+      // jamais sous 13 px (critique M39, revue interface) : au pire le texte déborde un peu sur la marge
+      const last = i === cells.length - 1;
+      this.fitMin(this.txt(v, last ? x - 14 : x + 24, y, 19), last ? colW - 14 : colW - 52, 13 / 19);
     });
     let y = P.y + (low ? 76 : 80) + Math.ceil(cells.length / cols) * rowH;
+    // bord droit libre de la ligne « Succès » (la fin atteinte s'y place sur écran bas)
+    let right = P.x + P.w - 20;
+    if (f && low) {
+      const fo = this.txt(finTxt, P.x + P.w - 24, y + 6, 19, 1, 0.5);
+      this.fitMin(fo, P.w / 2 - 60, 13 / 19);
+      right = P.x + P.w - 24 - (fo ? fo.displayWidth / d : 80) - 20;
+      this.biomeIc(5, right, y + 6, 28);
+      right -= 24;
+    }
     if (f && !low) {
       this.biomeIc(5, P.x + 36, y, 30);
-      this.fit(
-        this.txt(`${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}`, P.x + 60, y, 19),
-        P.w - 80,
-      );
+      this.fit(this.txt(finTxt, P.x + 60, y, 19), P.w - 80);
       y += rowH;
     }
     // succès
@@ -2030,7 +2052,7 @@ export class UiScene extends Phaser.Scene {
       const cx = gx + (i % gcols) * cell + cell / 2;
       const cy = gy + Math.floor(i / gcols) * cell + cell / 2;
       const got = r.achievements[id] !== undefined;
-      if (this.recSel === id) g.lineStyle(4 * d, PAL.tiers[3]).strokeCircle(cx * d, cy * d, (cell * 0.46 + 3) * d);
+      if (this.recSel === id) g.lineStyle(4 * d, FOCUS).strokeCircle(cx * d, cy * d, (cell * 0.46 + 3) * d);
       this.achIcon(id, cx, cy, cell * 0.86, got);
       this.zone(`ach:${id}`, { x: cx - cell / 2, y: cy - cell / 2, w: cell, h: cell }, () => {
         this.recSel = id;
@@ -2043,7 +2065,7 @@ export class UiScene extends Phaser.Scene {
       const hx = P.x + 24 + (ho ? ho.width / d : 120) + 16;
       this.fit(
         this.txt(
-          `${t(`ach.${sel}` as StringKey)} · ${t(`achd.${sel}` as StringKey)}`,
+          f ? t(`ach.${sel}` as StringKey) : `${t(`ach.${sel}` as StringKey)} · ${t(`achd.${sel}` as StringKey)}`,
           hx,
           y + 6,
           15,
@@ -2051,7 +2073,7 @@ export class UiScene extends Phaser.Scene {
           0.5,
           '#5a4a60',
         ),
-        P.x + P.w - 20 - hx,
+        right - hx,
       );
     } else if (sel && ty < P.y + P.h - 20) {
       this.fit(this.txt(t(`ach.${sel}` as StringKey), P.x + P.w / 2, ty, 20, 0.5, 0.5), P.w - 30);
