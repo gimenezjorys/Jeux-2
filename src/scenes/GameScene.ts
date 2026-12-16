@@ -1886,14 +1886,15 @@ export class GameScene extends Phaser.Scene {
     return pose;
   }
 
-  /** Clé du fantôme : le biome, ou le jour en cours au lancer du jour (jamais celui d'un autre jour). */
+  /** Clé du fantôme : le biome et la place du lance-pierre (un relais allumé le déplace), ou le jour en cours. */
   private ghostKey(): string {
-    return this.inDaily ? `d${this.dailyDef?.dateKey ?? 0}` : `b${this.run.biome.id}`;
+    return this.inDaily ? `d${this.dailyDef?.dateKey ?? 0}` : `b${this.run.biome.id}@${slingX(this.run)}`;
   }
 
   /** Opacité du fantôme (0..1) : pleine en visée, fondu 3 s après le premier tirage, nulle hors visée. */
   private ghostAlpha(time: number): number {
-    if (this.phase !== 'aim' || !this.ghosts.has(this.ghostKey())) return 0;
+    // pas au lancer du jour (ni aide à la visée) ; à partir du 3e lancer, pour qu'il arrive seul (GDD 17.3)
+    if (this.phase !== 'aim' || this.inDaily || this.run.launches < 2 || !this.ghosts.has(this.ghostKey())) return 0;
     if (this.ghostAimAt < 0) return 1;
     const age = time - this.ghostAimAt - GHOST_HOLD_MS;
     return age <= 0 ? 1 : Math.max(0, 1 - age / GHOST_FADE_MS);
@@ -1974,7 +1975,7 @@ export class GameScene extends Phaser.Scene {
     this.chainText
       .setVisible(true)
       .setText(String(n))
-      .setScale(d * pop * grow)
+      .setScale(d * pop * grow * (n >= 10 ? 0.78 : 1)) // deux chiffres : tiennent dans le cœur de l'étoile
       .setPosition(cx, syp + 1 * d);
   }
 

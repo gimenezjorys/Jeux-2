@@ -164,19 +164,23 @@ test('fantôme du lancer précédent : pâle en visée, s’efface 3 s après le
   type G = { ghost(): { points: number; endX: number | null; alpha: number } };
   const ghost = () => page.evaluate(() => (window as unknown as { __boingarden: G }).__boingarden.ghost());
   expect((await ghost()).points).toBe(0);
-  await page.evaluate(() => {
-    const h = (window as unknown as { __boingarden: Hook }).__boingarden;
-    h.setTimeScale(4);
-    h.launch(450, 700);
-  });
-  await page.waitForFunction(
-    () => (window as unknown as { __boingarden: Hook }).__boingarden.phase() === 'result',
-    null,
-    {
-      timeout: 20_000,
-    },
-  );
-  await page.evaluate(() => (window as unknown as { __boingarden: Hook }).__boingarden.next());
+  const throwOnce = async () => {
+    await page.evaluate(() => {
+      const h = (window as unknown as { __boingarden: Hook }).__boingarden;
+      h.setTimeScale(4);
+      h.launch(450, 700);
+    });
+    await page.waitForFunction(
+      () => (window as unknown as { __boingarden: Hook }).__boingarden.phase() === 'result',
+      null,
+      { timeout: 20_000 },
+    );
+    await page.evaluate(() => (window as unknown as { __boingarden: Hook }).__boingarden.next());
+  };
+  // après le 1er lancer : gardé mais pas encore montré (il arrive seul, au 3e lancer)
+  await throwOnce();
+  expect((await ghost()).alpha).toBe(0);
+  await throwOnce();
   const g = await ghost();
   expect(g.points).toBeGreaterThan(5);
   expect(g.alpha).toBe(1);
@@ -186,8 +190,9 @@ test('fantôme du lancer précédent : pâle en visée, s’efface 3 s après le
   await page.mouse.down();
   await page.mouse.move(vp.width * 0.3 - 60, vp.height * 0.55 + 40, { steps: 4 });
   expect((await ghost()).alpha).toBe(1);
-  await page.waitForTimeout(3600);
-  expect((await ghost()).alpha).toBe(0);
+  await page.waitForTimeout(2000);
+  expect((await ghost()).alpha).toBeGreaterThan(0.5);
+  await expect.poll(async () => (await ghost()).alpha, { timeout: 8000 }).toBe(0);
   await page.mouse.up();
   expect((await ghost()).alpha).toBe(0);
   expect(errors).toEqual([]);

@@ -137,7 +137,7 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 
 ## Vagues 1 et 2 du plan « jeu complet » (15/12/2026) — artefact 1797375797-4ebb
 - **Testé** (check complet : 163 unitaires, 40 e2e ; captures 355×770 et 1280×720 regardées) :
-  série de parfaits (gain +0,05 par cran, poussée vers l'avant au centre/à l'avant du chapeau, « ×N » + son qui monte) ;
+  série de parfaits (gain +0,05 par cran, poussée vers l'avant au centre/à l'avant du chapeau, chiffre + son qui monte ; depuis le fantôme : étoile sans « × », gamme pentatonique) ;
   palier « bon » (toucher manqué de peu = série gardée) ; référence Python identique sur 48 vols ;
   mise en page Pause / Boutique / HUD ; interface au kit M35 (panneaux bois, cartes, boutons, pastilles, piste, spore, interrupteur).
 - **Codé non testé** : son du « bon » à l'écoute ; vrai téléphone.

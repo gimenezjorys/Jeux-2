@@ -148,7 +148,7 @@ Tous **vérifié par simulation (15/12/2026)**, sauf mention.
 | Battement | — | `vy = max(vy, 0) + 6,5` ; `vx` inchangé |
 | Rebond parfait : fenêtre | W | 0,10 s, +0,02 par niveau de Tempo (0,26 s au niveau 8) |
 | Rebond parfait : gain | — | vitesse normale de sortie × 1,15 ; +1 battement |
-| Série de parfaits (v1.3, 15/12/2026) | — | gain × (1,15 + 0,05 × min(série − 1 ; 4)) ; vitesse horizontale de sortie au moins 6,5 + 0,25 × min(série − 1 ; 4) m/s (plafond 9) ; série remise à 0 par un rebond non parfait. Affiché « ×N » près de la graine dès 2, tintement + 1 demi-ton par cran |
+| Série de parfaits (v1.3, 15/12/2026) | — | gain × (1,15 + 0,05 × min(série − 1 ; 4)) ; vitesse horizontale de sortie au moins 6,5 + 0,25 × min(série − 1 ; 4) m/s (plafond 9) ; série remise à 0 par un rebond non parfait. Affiché dès 2 : chiffre blanc sur une étoile orangée, à droite de la graine (sans « × ») ; la note du parfait monte d'un cran de gamme pentatonique par parfait |
 
 ### 4.2 Déroulé et règles exactes
 
@@ -817,8 +817,10 @@ ou un deuxième timing que « toucher au contact ».
    scintillement en effets réduits). Herbier (bouton pétale à côté de la coupe, carte) : 4 × 5 emplacements, puis tenues
    (toucher = porter, retoucher = enlever). Porte : rangée des 5 emplacements du biome. Pas de succès « 20 pétales »
    (les succès sont dans `src/sim`, hors du périmètre de cette vague).
-6. **Lisibilité** (vague 6) : fantôme du lancer précédent pendant la visée ; « directeur » à règles fixes qui ne touche qu'au placement
-   des arcs de spores (plus près de la chute moyenne après 3 lancers courts), jamais à la physique, coupé pendant le Jour.
+6. **Lisibilité** (vague 6) : fantôme du lancer précédent pendant la visée (**fait** : pointillés pâles et croix à la chute, par biome
+   et place du lance-pierre, à partir du 3e lancer, jamais au lancer du jour, effacé 3 s après le début du tirage) ; « directeur » à
+   règles fixes qui ne touche qu'au placement des arcs de spores (plus près de la chute moyenne après 3 lancers courts), jamais à
+   la physique, coupé pendant le Jour (**repoussé** : d'abord en observation seulement, voir `IDEES_PLUS_TARD.md`).
 
 ### 17.2 Ce qui est refusé (versé dans `IDEES_PLUS_TARD.md`)
 Bourdon, canon, portail, grenouille (enlèvent le contrôle ou ajoutent un autre timing) ; ronces, flaques punitives ; consommables avant
