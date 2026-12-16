@@ -1,5 +1,5 @@
 /** Kit d'interface M35 (ChatGPT image, même licence que M16) : pièces étirables en 3 ou 9 tranches. */
-export type KitKey = 'panel' | 'square' | 'row' | 'pill' | 'rail' | 'btnGreen' | 'btnYellow' | 'btnBlue';
+export type KitKey = 'panel' | 'square' | 'row' | 'pill' | 'rail' | 'btnGreen' | 'btnYellow' | 'btnBlue' | 'ribbon';
 
 /**
  * Tranches en px de texture ; t = b = 0 : 3 tranches, la hauteur suit le rectangle.
@@ -23,9 +23,11 @@ export const KIT: Readonly<Record<KitKey, KitSlice>> = {
   btnGreen: { l: 55, r: 55, t: 0, b: 0, css: 0, ref: 0 },
   btnYellow: { l: 55, r: 55, t: 0, b: 0, css: 0, ref: 0 },
   btnBlue: { l: 55, r: 55, t: 0, b: 0, css: 0, ref: 0 },
+  // ruban des titres : queues et feuilles aux bouts, bande centrale étirée
+  ribbon: { l: 120, r: 120, t: 0, b: 0, css: 0, ref: 0 },
 };
 
-/** Fichiers chargés : pièces étirables + images simples (spore, interrupteurs, bouton du curseur, croix, ruban). */
+/** Fichiers chargés : pièces étirables + images simples (spore, interrupteurs, bouton du curseur, croix). */
 export const KIT_FILES = [
   ...(Object.keys(KIT) as KitKey[]),
   'spore',
@@ -34,5 +36,4 @@ export const KIT_FILES = [
   'toggleOff',
   'knob',
   'close',
-  'ribbon',
 ] as const;

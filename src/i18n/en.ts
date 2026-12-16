@@ -132,6 +132,7 @@ export const en: Record<StringKey, string> = {
   'map.locked': 'Pass the door: {b}',
   'map.soon': 'Soon',
   'door.next': '{name}',
+  'door.title': 'Door open!',
   'door.stay': 'Stay',
   'door.soon': 'More is sprouting soon!',
 
