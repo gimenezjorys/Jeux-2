@@ -72,6 +72,8 @@ export const TUNING = {
   skyArcPermille: 500,
   skyArcMin: 6,
   skyArcMax: 10,
+  /** 16/12 : bouffées offertes quand un arc est pris en entier (l'arc compte double environ) */
+  skyArcBonus: 8,
   skyGoldFirst: 45,
   /** 2 × écart − variation ≥ 100 : jamais 3 dorées dans 100 m */
   skyGoldEvery: 58,

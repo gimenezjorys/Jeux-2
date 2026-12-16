@@ -407,11 +407,13 @@ def sky_seed(bi):
 
 
 def build_sky(P, V, B, x0, seed):
-    """Ciel habité, même calcul que buildSky (src/sim/sky.ts). Retourne (xs, ys, r2, kinds, arcs, steps, maxR) trié par x."""
+    """Ciel habité, même calcul que buildSky (src/sim/sky.ts). Retourne (xs, ys, r2, kinds, arcs, steps, maxR, arcN, capArc)
+    trié par x ; capArc : {indice du chapeau de départ: arc} (aimant du 16/12)."""
     xs, hs, Rs, rs, vm, tops, maxR = V[:7]
     G = P['G']; L = B.L
     items = []
     arc = 0
+    caparc = {}
     last = float('-inf')
     ceil = B.ceil if B.kind == 3 else (lambda x: float('inf'))
     for i in range(len(xs) - 1):
@@ -460,6 +462,7 @@ def build_sky(P, V, B, x0, seed):
         if not ok:
             continue
         items += pts
+        caparc[i] = arc
         arc += 1
         last = xi
     k = 0
@@ -479,26 +482,47 @@ def build_sky(P, V, B, x0, seed):
         k += 1
     order = sorted(range(len(items)), key=lambda j: (items[j][0], j))
     it = [items[j] for j in order]
+    arcn = [0] * arc
+    for e in it:
+        if e[3] >= 0:
+            arcn[e[3]] += 1
     r2 = [((P['CIEL_RD'] if e[2] else P['CIEL_RP']) + RG) ** 2 for e in it]
     mr = max((P['CIEL_RD'] if e[2] else P['CIEL_RP']) + RG for e in it) if it else 0.0
-    return ([e[0] for e in it], [e[1] for e in it], r2, [e[2] for e in it], [e[3] for e in it], [e[4] for e in it], mr)
+    return ([e[0] for e in it], [e[1] for e in it], r2, [e[2] for e in it], [e[3] for e in it], [e[4] for e in it], mr, arcn, caparc)
+
+
+def sky_take(S, K, i):
+    """Un élément du ciel ramassé ; un arc pris en entier rapporte CIEL_BONUS bouffées (16/12)."""
+    S[25] |= 1 << i
+    if K[3][i]:
+        S[27] += 1
+        return
+    S[26] += 1
+    a = K[4][i]
+    c = S[36]
+    c[a] = c.get(a, 0) + 1
+    if c[a] == K[7][a]:
+        S[26] += SKY_BONUS[0]
+
+
+SKY_BONUS = [8]
 
 
 def sky_grab(S, x, y):
-    """Ramassages du ciel à la position (x, y) d'un pas (sans effet sur la physique)."""
+    """Ramassages du ciel à la position (x, y) d'un pas (sans effet sur la physique). Arc aimanté (S[35]) : pris dès qu'on passe à son aplomb."""
     K = S[24]
     kx = K[0]; mr = K[6]
     i = bisect.bisect_left(kx, x - mr)
     n = len(kx)
     while i < n and kx[i] <= x + mr:
         if not (S[25] >> i) & 1:
-            dx = x - kx[i]; dy = y - K[1][i]
-            if dx * dx + dy * dy < K[2][i]:
-                S[25] |= 1 << i
-                if K[3][i]:
-                    S[27] += 1
-                else:
-                    S[26] += 1
+            a = K[4][i]
+            if a >= 0 and (S[35] >> a) & 1 and kx[i] <= x:
+                sky_take(S, K, i)
+            else:
+                dx = x - kx[i]; dy = y - K[1][i]
+                if dx * dx + dy * dy < K[2][i]:
+                    sky_take(S, K, i)
         i += 1
 
 
@@ -513,6 +537,11 @@ def sky_grab_jump(S, x, y, vx, vy, ax, n, G):
     while i < len(kx) and kx[i] <= xe + mr:
         if not (S[25] >> i) & 1:
             px = kx[i]; py = K[1][i]; r2 = K[2][i]
+            a = K[4][i]
+            if a >= 0 and (S[35] >> a) & 1 and px <= xe:
+                sky_take(S, K, i)
+                i += 1
+                continue
             j0 = max(1, int((px - mr - x) / (v2 * DT)) - 1)
             j1 = min(n, int((px + mr - x) / (v1 * DT)) + 2)
             for j in range(j0, j1 + 1):
@@ -520,11 +549,7 @@ def sky_grab_jump(S, x, y, vx, vy, ax, n, G):
                 dx = x + vx * t + 0.5 * ax * t * t - px
                 dy = y + vy * t - 0.5 * G * t * t - py
                 if dx * dx + dy * dy < r2:
-                    S[25] |= 1 << i
-                    if K[3][i]:
-                        S[27] += 1
-                    else:
-                        S[26] += 1
+                    sky_take(S, K, i)
                     break
         i += 1
 
@@ -560,6 +585,7 @@ def new_state(P, lv, x0, ang, pw, sky=None):
     S = [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
          0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000, 0, sky, 0, 0, 0]
     S.extend([0] * (43 - len(S)))       # vague 4 : S[40] poussée, S[41] pissenlit pris, S[42] dernier spécial
+    S[36] = {}                          # 16/12 : bouffées prises par arc ; S[35] masque des arcs aimantés
     lp = lv.get('plongeon', 0)          # livraison 3 : S[31] plongeon pris dans ce saut, S[32] plongeons, S[33] vitesse (0 : aucun)
     S[33] = P['PL_V0'] + P['PL_DV'] * lp if lp > 0 else 0.0
     S[34] = -1000                       # tick du dernier contact (pas de plongeon juste après : toucher de rythme en retard)
@@ -828,6 +854,8 @@ def advance(P, S, V, B, stop):
                             flaps += 1
                         if S[19] % P['ROSEE'] == 0 and not S[23]:
                             S[23] = 1                 # goutte de rosée gagnée
+                        if sky and i in S[24][8]:     # 16/12 : parfait sur le départ d'un arc = arc aimanté
+                            S[35] |= 1 << S[24][8][i]
                     elif S[20] and S[19] > 0:         # « bon » armé : la série reste, sans monter
                         S[20] = 0
                     elif S[23] and S[19] > 0:         # goutte de rosée : la série est gardée, sans monter

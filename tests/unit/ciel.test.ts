@@ -170,6 +170,58 @@ describe('ciel habité : règles', () => {
     expect(got.filter((e) => e.t === 'spore').length).toBe(2);
   });
 
+  it("aimant (16/12) : un parfait sur le départ d'un arc l'aimante, l'arc complet rapporte un bonus", () => {
+    const r = newRun(BIOME_1);
+    const c0 = flightContextOf(r);
+    let input = { angleDeciDeg: 450, powerPermille: 800 };
+    // vol de référence, parfait armé en permanence : où a lieu le premier rebond, où finit le vol
+    const run = (sky: typeof EMPTY_SKY, armed: boolean) => {
+      const ctx = makeContext(TUNING, c0.biome, c0.view, c0.loadout, c0.slingX, sky);
+      const s = createFlight(ctx, input);
+      const ev: SimEvent[] = [];
+      let bounceX = -1;
+      while (s.phase === 'flying') {
+        if (armed && !s.perfectArmed) s.perfectArmed = true;
+        stepFlight(s, ctx, false, ev);
+        if (bounceX < 0 && s.bounces > 0) bounceX = s.x;
+      }
+      return { s, ev, bounceX };
+    };
+    let ref = run(EMPTY_SKY, true);
+    // un tir qui rebondit au moins une fois et vole encore 6 m après
+    for (let p = 500; p <= 1000 && !(ref.bounceX > 0 && ref.s.x - ref.bounceX > 6); p += 50) {
+      input = { angleDeciDeg: 350, powerPermille: p };
+      ref = run(EMPTY_SKY, true);
+    }
+    expect(ref.bounceX).toBeGreaterThan(0);
+    expect(ref.s.x - ref.bounceX).toBeGreaterThan(6);
+    // 3 bouffées hors d'atteinte (très haut), entre le premier rebond et la chute ; tous les chapeaux lancent l'arc 0
+    const xs = [1, 2, 3].map((k) => ref.bounceX + ((ref.s.x - ref.bounceX) * k) / 4);
+    const sky = {
+      ...EMPTY_SKY,
+      n: 3,
+      x: new Float64Array(xs),
+      y: new Float64Array([40, 40, 40]),
+      r2: new Float64Array([0.85 * 0.85, 0.85 * 0.85, 0.85 * 0.85]),
+      kind: new Uint8Array([0, 0, 0]),
+      arc: new Int16Array([0, 0, 0]),
+      step: new Uint8Array([0, 1, 2]),
+      maxR: 0.85,
+      arcN: new Uint8Array([3]),
+      capArc: new Int16Array(c0.view.x.length).fill(0),
+    };
+    const a = run(sky, true);
+    expect(a.ev.filter((e) => e.t === 'arcLock').length).toBe(1);
+    expect(a.ev.filter((e) => e.t === 'spore' && e.magnet).length).toBe(3);
+    expect(a.ev.filter((e) => e.t === 'arcDone').length).toBe(1);
+    expect(a.s.puffs).toBe(3 + TUNING.skyArcBonus);
+    expect(a.s.x).toBe(ref.s.x); // l'aimant ne touche jamais à la physique
+    // sans parfait : rien n'est aimanté, rien n'est pris
+    const b = run(sky, false);
+    expect(b.s.puffs).toBe(0);
+    expect(b.ev.some((e) => e.t === 'arcLock')).toBe(false);
+  });
+
   it('gain du ciel compté dans le gain du lancer (1 × M par bouffée, 25 × M par dorée)', () => {
     expect(skyGain(TUNING, 3, 1, 2)).toBe((3 + 25) * 2);
     const r = newRun(BIOME_1);

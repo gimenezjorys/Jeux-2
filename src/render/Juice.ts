@@ -319,11 +319,29 @@ export class Juice {
         } else {
           const n = this.arcTaken.get(e.arc) ?? 0;
           this.arcTaken.set(e.arc, n + 1);
+          if (e.magnet) {
+            // arc aimanté : la bouffée file vers la graine
+            const i = this.spawn(e.x, e.y, 0, 0, 260, 9, PAL.gold);
+            this.tx[i] = s.x + 0.6;
+            this.ty[i] = s.y;
+            this.suck[i] = 1;
+          }
           this.burst(s.x, s.y, 5, 3, PAL.gold, 4, 300, 2);
           this.audio.play('skyPuff', { index: n });
         }
         break;
       }
+      case 'arcLock':
+        // parfait sur le départ d'un arc : l'arc s'allume et vient à la graine
+        this.ring(s.x, s.y, 10, 70, 420, PAL.gold, 6);
+        this.audio.play('arcLock');
+        break;
+      case 'arcDone':
+        this.ring(s.x, s.y, 14, 110, 620, PAL.gold, 8);
+        this.burst(s.x, s.y, 22, 8, PAL.gold, 6, 700, 4);
+        this.star(s.x, s.y + 0.6);
+        this.audio.play('arcDone');
+        break;
       case 'dew':
         this.ring(s.x, s.y, 8, 40, 320, PAL.dew, 4);
         this.audio.play('dew');

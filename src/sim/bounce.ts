@@ -100,6 +100,14 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   s.y = v.h[hit] + (dy / d) * R;
   s.bounces++;
   s.contactTick = s.tick;
+  // 16/12 : un parfait sur le chapeau de départ d'un arc l'aimante (les prévisions travaillent sur une copie)
+  if (perfect) {
+    const a = ctx.sky.capArc[hit] ?? -1;
+    if (a >= 0 && !(s.arcState[a] & 1)) {
+      s.arcState[a] |= 1;
+      out?.push({ t: 'arcLock', arc: a });
+    }
+  }
   s.flapUsedSinceBounce = false;
   s.diveUsedSinceBounce = false;
   out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect, streak: s.streak, bloom });

@@ -56,7 +56,9 @@ export type SimEvent =
   /** la goutte sauve la série au lieu de la casser */
   | { t: 'dewSave'; streak: number }
   /** ramassage dans le ciel : bouffée d'un arc (kind 0) ou spore dorée (kind 1) */
-  | { t: 'spore'; index: number; kind: 0 | 1; arc: number; step: number }
+  | { t: 'spore'; index: number; kind: 0 | 1; arc: number; step: number; magnet: boolean; x: number; y: number }
+  | { t: 'arcLock'; arc: number }
+  | { t: 'arcDone'; arc: number; bonus: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }
   | { t: 'crystal'; index: number }
@@ -93,6 +95,8 @@ export class FlightState {
   dew = 0;
   /** ramassages du ciel (un octet par élément de ctx.sky) ; jamais lu par la physique */
   skyTaken: Uint8Array = new Uint8Array(0);
+  /** 16/12 : par arc, 2 × bouffées prises + 1 si aimanté (copié par valeur) */
+  arcState: Uint8Array = new Uint8Array(0);
   puffs = 0;
   golden = 0;
   flapsUsed = 0;
@@ -131,6 +135,8 @@ export class FlightState {
     this.lastBounceTick = o.lastBounceTick;
     this.dew = o.dew;
     this.skyTaken = o.skyTaken;
+    if (this.arcState.length !== o.arcState.length) this.arcState = new Uint8Array(o.arcState.length);
+    this.arcState.set(o.arcState);
     this.puffs = o.puffs;
     this.golden = o.golden;
     this.flapsUsed = o.flapsUsed;
@@ -191,6 +197,7 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.lastBounceTick = -1000;
   s.dew = 0;
   s.skyTaken = new Uint8Array(ctx.sky.n);
+  s.arcState = new Uint8Array(ctx.sky.arcN.length);
   s.puffs = 0;
   s.golden = 0;
   s.flapsUsed = 0;
@@ -396,14 +403,26 @@ export function collectSky(s: FlightState, ctx: FlightContext, out: SimEvent[] |
   if (k.n === 0) return;
   for (let i = lowerBound(k.x, s.x - k.maxR); i < k.n && k.x[i] <= s.x + k.maxR; i++) {
     if (s.skyTaken[i]) continue;
-    const dx = s.x - k.x[i];
-    const dy = s.y - k.y[i];
-    if (dx * dx + dy * dy >= k.r2[i]) continue;
+    const a = k.arc[i];
+    const magnet = a >= 0 && (s.arcState[a] & 1) === 1 && k.x[i] <= s.x;
+    if (!magnet) {
+      const dx = s.x - k.x[i];
+      const dy = s.y - k.y[i];
+      if (dx * dx + dy * dy >= k.r2[i]) continue;
+    }
     s.skyTaken[i] = 1;
     const kind = k.kind[i] as 0 | 1;
     if (kind) s.golden++;
     else s.puffs++;
-    out?.push({ t: 'spore', index: i, kind, arc: k.arc[i], step: k.step[i] });
+    out?.push({ t: 'spore', index: i, kind, arc: a, step: k.step[i], magnet, x: k.x[i], y: k.y[i] });
+    if (a >= 0) {
+      s.arcState[a] += 2;
+      if (s.arcState[a] >> 1 === k.arcN[a]) {
+        const bonus = ctx.tuning.skyArcBonus;
+        s.puffs += bonus;
+        out?.push({ t: 'arcDone', arc: a, bonus });
+      }
+    }
   }
 }
 

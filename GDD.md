@@ -358,6 +358,8 @@ Longueurs : **vérifié par simulation (15/12/2026)**. La porte est atteinte dè
 
 Ramassage : centre de la graine à moins de 0,6 m + 0,35 m de l'élément, à la fin d'un pas ; une fois par lancer.
 
+**Aimant des arcs (16/12/2026, retour joueur « on n'en prend qu'une ou deux »)** : un **rebond parfait sur le chapeau de départ d'un arc** l'aimante : il brille, et chacune de ses bouffées file vers la graine dès que celle-ci passe à son aplomb (si le vol continue jusque-là). Un arc pris **en entier** (aimanté ou non) rapporte **8 bouffées de plus** (`skyArcBonus`), avec arpège et étoile. Cause mesurée : les vrais rebonds ne suivent presque jamais la parabole dessinée (agrandir le rayon de ramassage à 2 m ne finissait que 13 % des arcs). **[SIM, 6 parties]** arcs touchés finis : 2,6 % → **28,7 %** (robot moyen), 2,1 % → **9,4 %** (débutant). Durée de partie inchangée (20 parties : moyen 77,1, bon 51,1, débutant 108,9 min, contre 76,1 / 52,0 / 107,2). Outil : `tools/etude_trainees.py`. Le Python (`sky_take`, `S[35]`) suit la même règle ; les vols de référence Python n'ont pas de toucher, l'aimant est vérifié par un test TS (`ciel.test.ts`).
+
 **Disposition de référence** (mètres), identique pour tous, écrite en dur dans les données du jeu :
 
 | Biome | Éléments |

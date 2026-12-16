@@ -23,6 +23,10 @@ export interface Sky {
   step: Uint8Array;
   /** plus grand rayon de ramassage (avec la graine) */
   maxR: number;
+  /** 16/12 : nombre de bouffées de chaque arc */
+  arcN: Uint8Array;
+  /** 16/12 : arc qui part de chaque chapeau de la vue (−1 sinon) ; un parfait sur ce chapeau aimante l'arc */
+  capArc: Int16Array;
 }
 
 export const EMPTY_SKY: Sky = {
@@ -34,6 +38,8 @@ export const EMPTY_SKY: Sky = {
   arc: new Int16Array(0),
   step: new Uint8Array(0),
   maxR: 0,
+  arcN: new Uint8Array(0),
+  capArc: new Int16Array(0),
 };
 
 /** Graine du ciel d'un biome de l'aventure : la même pour tous les joueurs. */
@@ -63,6 +69,8 @@ interface Item {
  * porte 6 à 10 bouffées.
  * Un arc sur deux environ (tirage par la graine et la position du chapeau de départ).
  * Au plus un arc tous les 18 m.
+ * Aimant (16/12) : un rebond parfait sur le chapeau de départ d'un arc l'aimante ; ses bouffées viennent à la graine dès qu'elle
+ * passe à leur aplomb. Un arc pris en entier rapporte skyArcBonus bouffées de plus.
  * Spores dorées : une tous les ~55 m, haut (Pré, Marais : 9,5 à 10,9 m ; Crêtes : 8,5 à 9,9 m, dans le vent),
  * ou juste sous la voûte (Grotte).
  */
@@ -72,6 +80,8 @@ export function buildSky(T: Tuning, biome: BiomeConfig, view: GardenView, seed: 
   const L = biome.length;
   const n = view.x.length;
   let arc = 0;
+  const arcN: number[] = [];
+  const capArc = new Int16Array(n).fill(-1);
   let lastArc = Number.NEGATIVE_INFINITY;
   for (let i = 0; i + 1 < n; i++) {
     const xi = view.x[i];
@@ -121,6 +131,8 @@ export function buildSky(T: Tuning, biome: BiomeConfig, view: GardenView, seed: 
     }
     if (!ok) continue;
     for (const p of pts) items.push(p);
+    arcN.push(np);
+    capArc[i] = arc;
     arc++;
     lastArc = xi;
   }
@@ -148,6 +160,8 @@ export function buildSky(T: Tuning, biome: BiomeConfig, view: GardenView, seed: 
     arc: new Int16Array(m),
     step: new Uint8Array(m),
     maxR: 0,
+    arcN: Uint8Array.from(arcN),
+    capArc,
   };
   for (let j = 0; j < m; j++) {
     const it = items[order[j]];

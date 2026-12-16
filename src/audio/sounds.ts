@@ -299,6 +299,25 @@ export const SOUNDS = {
     chime(s, note(12), 0.07, 0.12, 0.6);
     s.noise({ dur: 0.3, gain: 0.03, band: [5000, 9000], q: 2, attack: 0.01, delay: 0.05 });
   },
+  // 16/12 : arc aimanté (glissé qui monte) et arc complet (arpège)
+  arcLock: (s) => {
+    s.tone({
+      wave: 'triangle',
+      freqs: [
+        [0, note(5)],
+        [0.12, note(12)],
+      ],
+      dur: 0.16,
+      gain: 0.06,
+      attack: 0.01,
+    });
+  },
+  arcDone: (s) => {
+    chime(s, note(12), 0.09, 0, 0.5);
+    chime(s, note(14), 0.08, 0.07, 0.5);
+    chime(s, note(16), 0.08, 0.14, 0.5);
+    chime(s, note(19), 0.09, 0.21, 0.8);
+  },
   // goutte de rosée gagnée : goutte qui tombe (glissé vers le haut, court)
   dew: (s) => {
     s.tone({

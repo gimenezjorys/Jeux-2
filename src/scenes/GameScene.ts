@@ -1479,6 +1479,14 @@ export class GameScene extends Phaser.Scene {
         } else if (e.t === 'spore' && e.kind === 1 && !this.inSide) {
           this.pops.push({ x: f.x, y: f.y, at: time, n: scaledGain(TUNING.skyGoldValue * this.run.biome.multiplier) });
           if (this.pops.length > this.popTexts.length) this.pops.shift();
+        } else if (e.t === 'arcDone' && !this.inSide) {
+          this.pops.push({
+            x: f.x,
+            y: f.y,
+            at: time,
+            n: scaledGain(e.bonus * TUNING.skyPuffValue * this.run.biome.multiplier),
+          });
+          if (this.pops.length > this.popTexts.length) this.pops.shift();
         } else if (e.t === 'tapIgnored' && !this.prev.perfectArmed) this.onMiss(capAhead, sinceBounce, time);
       }
       this.simEvents.length = 0;
@@ -1893,6 +1901,8 @@ export class GameScene extends Phaser.Scene {
       if (x < v.left - 2 || x > v.right + 2) continue;
       if (taken && i < taken.length && taken[i]) continue;
       const gold = k.kind[i] === 1;
+      // 16/12 : arc aimanté par un parfait sur son départ : il brille et palpite
+      const lock = taken !== null && !gold && (this.flight.arcState[k.arc[i]] ?? 0) & 1;
       const bob = still ? 0 : (gold ? 0.12 : 0.06) * Math.sin(time / 320 + i * 0.9);
       const y = -(k.y[i] + bob);
       const w = gold ? Math.max(1.3, 34 * px) : Math.max(0.75, 18 * px);
@@ -1901,6 +1911,10 @@ export class GameScene extends Phaser.Scene {
         sg.fillStyle(PAL.gold, 0.22).fillCircle(x, y, 0.95 * w * pulse);
         sg.fillStyle(0xfff6c8, 0.35).fillCircle(x, y, 0.62 * w * pulse);
         sg.lineStyle(3 * px, PAL.gold, 0.8).strokeCircle(x, y, 0.95 * w * pulse);
+      } else if (lock) {
+        const pulse = still ? 1 : 1 + 0.2 * Math.sin(time / 90 + i);
+        sg.fillStyle(0xfff6c8, 0.5).fillCircle(x, y, 0.9 * w * pulse);
+        sg.lineStyle(2.5 * px, PAL.gold, 0.9).strokeCircle(x, y, 0.9 * w * pulse);
       } else sg.fillStyle(PAL.gold, 0.2).fillCircle(x, y, 0.62 * w);
       if (img) {
         const im = this.skyPool.get('kit-spore');
