@@ -14,6 +14,8 @@ interface Ref {
   powerPermille: number;
   touches: number[];
   events: (string | number)[][];
+  /** lance-pierre (vague 4 : vols vers les spéciaux depuis plus loin) */
+  sling?: number;
 }
 
 const refs: Ref[] = JSON.parse(readFileSync(new URL('../fixtures/vols-python.json', import.meta.url), 'utf8'));
@@ -32,7 +34,7 @@ describe('J0-7 : vols identiques au simulateur Python, pas à pas', () => {
         wideCap: ref.levels.chapeau,
         tempo: ref.levels.tempo,
       });
-      const ctx = makeContext(TUNING, BIOME_1, buildGardenView(garden, lo), lo, 0);
+      const ctx = makeContext(TUNING, BIOME_1, buildGardenView(garden, lo), lo, ref.sling ?? 0);
       const s = createFlight(ctx, { angleDeciDeg: ref.angleDeciDeg, powerPermille: ref.powerPermille });
       const got: (string | number)[][] = [];
       const ev: SimEvent[] = [];

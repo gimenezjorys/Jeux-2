@@ -47,7 +47,7 @@ P = dict(
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
     BATT0=0,                         # battements en stock sans amélioration
     FJ=6.5, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
-    PARF_W=0.10, PARF_DW=0.02, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
+    PARF_W=0.10, PARF_DW=0.01, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
     BON_W=0.08,                      # palier « bon » : marge après la fenêtre du parfait, et après le contact
     PARF_VX=6.5, PARF_DVX=0.25, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
@@ -70,7 +70,7 @@ P = dict(
            [(10, 2, 0), (22, 2, 0), (50, 2, 0), (80, 2, 0), (110, 2, 0)]],
     START_RELAIS=[(9, 2), (19, 2), (30, 1)],     # sauvages qui poussent après le relais, x compté depuis le relais
     # améliorations : effet par niveau
-    CHAPEAU=0.03, RESSORT=1.0,
+    CHAPEAU=0.01, RESSORT=0.5,                  # vague 4 (16/12/2026) : 0,03 et 1,0 avant ; Tempo 0,02 avant
     COUTS=dict(puissance=[],      # v1.2b : Puissance retirée (valeur mesurée nulle une fois la vitesse horizontale plafonnée)
                battements=[60, 300, 600, 900, 1300, 1800, 2600, 3600],
                ressort=[90, 200, 400, 700, 1100],
@@ -92,6 +92,18 @@ P = dict(
     CIEL_DE=2.0, CIEL_DXMIN=4.0, CIEL_GAP=18.0, CIEL_PM=500, CIEL_NMIN=6, CIEL_NMAX=10,
     CIEL_D0=45.0, CIEL_DD=58.0, CIEL_DJ=15,
     ROSEE=4,                         # goutte de rosée : gagnée tous les 4 parfaits de suite, sauve la série au prochain raté
+)
+# Vague 4 : champignons spéciaux (src/data/specials.ts, mêmes valeurs ; GDD 17.1 point 4). Places fixes par biome.
+# Puissances réduites après équilibrage (16/12/2026) : 1 marguerite + 1 polypore par biome, sorties plus douces.
+P.update(
+    SPEC_M=[[28.0], [30.0], [35.0], [33.0]],                          # marguerites trampoline (x)
+    SPEC_P=[[160.0], [200.0], [200.0], [175.0]],                      # polypores inclinés (x)
+    SPEC_D=[[200.0], [], [], []],                                        # pissenlit : Pré seulement
+    SPEC_M_R=1.1, SPEC_M_H=1.4, SPEC_M_V=12.5, SPEC_M_A=45.0, SPEC_M_VP=14.0, SPEC_M_AP=40.0,
+    SPEC_P_R=1.2, SPEC_P_H=1.9, SPEC_P_PHI=25.0, SPEC_P_K=1.1, SPEC_P_KP=1.1,
+    SPEC_P_AMIN=20.0, SPEC_P_AMAX=70.0, SPEC_P_VMIN=9.0, SPEC_P_VXMAX=9.0,
+    SPEC_D_Y=4.2, SPEC_D_R=1.0, SPEC_D_V=12.0, SPEC_D_A=15.0, SPEC_D_T=180,
+    SPEC_CLEAR=1.5, SPEC_CLEAR_CAP=1.2,
 )
 
 # Robots. Bruits tronqués à ±2,5 sigma. hors_vol / boutique : secondes (hypothèses).
@@ -157,6 +169,32 @@ class Layout:
         self.low = [z for z in PASSAGES if z[1] < L - 20] if kind == 3 else []
         self.lstart = [a for a, _ in self.low]
         self.ch = P['PLAF']; self.cl = P['PLAF_BAS']; self.cr = P['PLAF_RAMPE']
+        # vague 4 : spéciaux (genre 1 marguerite, 2 polypore, 3 pissenlit), dans l'ordre de src/data/specials.ts
+        sp = [(x, 1) for x in P['SPEC_M'][kind]] + [(x, 2) for x in P['SPEC_P'][kind]] + [(x, 3) for x in P['SPEC_D'][kind]]
+        sp.sort()
+        self.sp = []          # (début, fin de la zone de pas un à un, genre, x, y, r)
+        self.keep = []        # zones où rien ne pousse
+        for x, k in sp:
+            r = P['SPEC_M_R'] if k == 1 else (P['SPEC_P_R'] if k == 2 else P['SPEC_D_R'])
+            y = P['SPEC_M_H'] if k == 1 else (P['SPEC_P_H'] if k == 2 else P['SPEC_D_Y'])
+            self.sp.append((x - r - RG - 0.05, x + r + RG + 0.05, k, x, y, r))
+            kk = r + P['SPEC_CLEAR'] + P['SPEC_CLEAR_CAP']
+            self.keep.append((x - kk, x + kk))
+        self.splo = [z[0] for z in self.sp]; self.sphi = [z[1] for z in self.sp]
+        rd = lambda a: math.radians(a)
+        self.dm = (P['SPEC_M_V'] * math.cos(rd(P['SPEC_M_A'])), P['SPEC_M_V'] * math.sin(rd(P['SPEC_M_A'])))
+        self.dmp = (P['SPEC_M_VP'] * math.cos(rd(P['SPEC_M_AP'])), P['SPEC_M_VP'] * math.sin(rd(P['SPEC_M_AP'])))
+        self.dd = (P['SPEC_D_V'] * math.cos(rd(P['SPEC_D_A'])), P['SPEC_D_V'] * math.sin(rd(P['SPEC_D_A'])))
+        self.psn = math.sin(rd(P['SPEC_P_PHI'])); self.pcs = math.cos(rd(P['SPEC_P_PHI']))
+        self.amin = (math.cos(rd(P['SPEC_P_AMIN'])), math.sin(rd(P['SPEC_P_AMIN'])))
+        self.amax = (math.cos(rd(P['SPEC_P_AMAX'])), math.sin(rd(P['SPEC_P_AMAX'])))
+
+    def keep_out(self, x, floor):
+        """Vague 4 : plantation décalée hors de la zone d'un spécial (comme avoidKeepOut, src/sim/garden.ts)."""
+        for a, b in self.keep:
+            if a < x < b:
+                return a if (x < (a + b) / 2 and a >= floor) else b
+        return x
 
     def in_pond(self, x):
         i = bisect.bisect_right(self.pstart, x) - 1
@@ -455,14 +493,76 @@ def view(P, g, lv):
 #                 13 rebond parfait armé, 14 rebonds parfaits, 15 x du dernier contact, 16 plafond du stock (max + 1),
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact,
 #                 19 série de rebonds parfaits consécutifs, 20 « bon » armé, 21 série perdue au dernier rebond, 22 tick de ce rebond,
-#                 23 goutte de rosée, 24 ciel (build_sky ou None), 25 masque des ramassages, 26 bouffées, 27 spores dorées]
+#                 23 goutte de rosée, 24 ciel (build_sky ou None), 25 masque des ramassages, 26 bouffées, 27 spores dorées,
+#                 28..39 libres, vague 4 : 40 pas de poussée du pissenlit restants, 41 pissenlit pris, 42 genre du dernier spécial touché]
 # ----------------------------------------------------------------------------
 def new_state(P, lv, x0, ang, pw, sky=None):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
     f0 = P['BATT0'] + lv['battements']
-    return [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
-            0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000, 0, sky, 0, 0, 0]
+    S = [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
+         0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000, 0, sky, 0, 0, 0]
+    S.extend([0] * (43 - len(S)))       # vague 4 : S[40] poussée, S[41] pissenlit pris, S[42] dernier spécial
+    return S
+
+
+def spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps):
+    """Vague 4 : rebond sur une marguerite (genre 1) ou un polypore (genre 2), comme bounceOnSpecials
+    (src/sim/specials.ts). Retourne (x, y, vx, vy, flaps) ou None sans contact."""
+    _, _, k, xs_, ys_, r = z
+    dy = y - ys_
+    if dy < 0.0:
+        return None
+    dx = x - xs_
+    R = r + RG
+    d2 = dx * dx + dy * dy
+    if d2 >= R * R:
+        return None
+    parf = S[13]
+    if parf:                          # même série qu'un chapeau (streakAtContact)
+        S[19] += 1; S[13] = 0; S[20] = 0; S[14] += 1
+        if flaps < S[16]:
+            flaps += 1
+        S[21] = 0
+        if S[19] % P['ROSEE'] == 0 and not S[23]:
+            S[23] = 1                 # goutte de rosée gagnée
+    elif k == 1:                      # marguerite : la série est gardée sans toucher
+        S[20] = 0; S[21] = 0
+    elif S[20] and S[19] > 0:
+        S[20] = 0
+    elif S[23] and S[19] > 0:         # goutte : série gardée, un toucher juste après la rend
+        S[23] = 0; S[21] = 0; S[22] = tick
+    else:
+        S[20] = 0; S[21] = S[19]; S[19] = 0; S[22] = tick
+    if k == 1:
+        vx, vy = B.dmp if parf else B.dm
+    else:                             # polypore : réflexion sur la pente, + gain, angle borné, jamais vers l'arrière
+        sn = B.psn; cs = B.pcs
+        vn = vx * sn + vy * cs
+        if vn < 0:
+            vx -= 2 * vn * sn
+            vy -= 2 * vn * cs
+        m = math.sqrt(vx * vx + vy * vy)
+        sp = m * P['SPEC_P_K']
+        if parf:
+            sp *= P['SPEC_P_KP']
+        if sp < P['SPEC_P_VMIN']:
+            sp = P['SPEC_P_VMIN']
+        if sp > P['VPLAF']:
+            sp = P['VPLAF']
+        if vx <= 0 or vy * B.amax[0] > vx * B.amax[1]:
+            vx = sp * B.amax[0]; vy = sp * B.amax[1]
+        elif vy * B.amin[0] < vx * B.amin[1]:
+            vx = sp * B.amin[0]; vy = sp * B.amin[1]
+        else:
+            f = sp / m
+            vx *= f; vy *= f
+        if vx > P['SPEC_P_VXMAX']:
+            vx = P['SPEC_P_VXMAX']
+    d = math.sqrt(d2) or 1.0
+    x = xs_ + dx / d * R; y = ys_ + dy / d * R
+    S[42] = k
+    return x, y, vx, vy, flaps
 
 
 def advance(P, S, V, B, stop):
@@ -510,9 +610,21 @@ def advance(P, S, V, B, stop):
                 Ys = max(tops[lo:hi]) if hi > lo else RG
             if y > Ys:
                 n = int((vy + sqrt(vy * vy + 2 * G * (y - Ys))) / GDT) - 1
+        if n > 1 and B.sp:            # vague 4 : pas un à un près d'un spécial et pendant la poussée du pissenlit
+            if S[40] > 0 or (wind and (vx > VXV or vx < VXW)):
+                n = 0
+            else:
+                i = bisect.bisect_right(B.sphi, x)
+                if i < len(B.sp):
+                    if x >= B.splo[i]:
+                        n = 0
+                    else:
+                        n = min(n, int((B.splo[i] - x) / ((max(vx, VXV) if wind else vx) * DT)))
         if n > 1:
             if n > stop - tick:
                 n = stop - tick
+            # pas de saut au-delà de la porte : la porte est prise au premier pas qui la franchit, comme le jeu
+            n = min(n, int((Lx - x) / ((max(vx, VXV) if wind else vx) * DT)))
             if kind == 0:
                 top = y + (vy * vy / (2 * G) if vy > 0 else 0.0)
                 if top > B.blow and B.bx:
@@ -556,8 +668,15 @@ def advance(P, S, V, B, stop):
                 ev = DOOR; break
             continue
         # --- un pas ---
-        x += vx * DT + 0.5 * ax * DT * DT; y += vy * DT - 0.5 * GDT * DT
-        vx += ax * DT; vy -= GDT; tick += 1
+        if S[40] > 0:                 # vague 4 : poussée du pissenlit, vitesse fixée, sans gravité
+            x += vx * DT; y += vy * DT; tick += 1; S[40] -= 1
+            if S[40] == 0:
+                if vx > VXMAX:
+                    vx = VXMAX
+                lo = -1
+        else:
+            x += vx * DT + 0.5 * ax * DT * DT; y += vy * DT - 0.5 * GDT * DT
+            vx += ax * DT; vy -= GDT; tick += 1
         if wind:
             if vx > VXV:
                 vx = VXV
@@ -578,6 +697,24 @@ def advance(P, S, V, B, stop):
                 if y + RG > c:
                     y = c - RG; vy = -P['PLAF_E'] * abs(vy); S[12] += 1
                     lo = -1
+        if B.sp:                      # vague 4 : pissenlit, puis marguerite / polypore (avant les chapeaux)
+            i = bisect.bisect_right(B.sphi, x)
+            if i < len(B.sp) and x >= B.splo[i]:
+                z = B.sp[i]
+                if z[2] == 3:
+                    if not S[41] and (x - z[3]) ** 2 + (y - z[4]) ** 2 < (z[5] + RG) ** 2:
+                        S[41] = 1; S[40] = P['SPEC_D_T']; vx, vy = B.dd; lo = -1
+                elif vy < 0.0:
+                    h = spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps)
+                    if h is not None:
+                        x, y, vx, vy, flaps = h
+                        nb += 1; S[9] = -1; S[10] = 0.0; S[11] = 0
+                        if sky:
+                            sky_grab(S, x, y)
+                        ev = BOUNCE
+                        if x >= Lx:
+                            ev = DOOR
+                        break
         if vy < 0.0:
             if lo < 0:
                 tg = (vy + sqrt(vy * vy + 2 * G * max(y - RG, 0.0))) / G
@@ -644,7 +781,9 @@ def advance(P, S, V, B, stop):
 
 
 def do_flap(P, S):
-    S[3] = max(S[3], 0.0) + P['FJ']; S[2] = min(S[2] + P['FX'], P['VXMAX']); S[5] -= 1
+    S[3] = max(S[3], 0.0) + P['FJ']; S[5] -= 1
+    if P['FX']:                      # vague 4 : vx peut dépasser VXMAX après un spécial ; un battement n'y touche pas
+        S[2] = min(S[2] + P['FX'], P['VXMAX'])
     S[11] = BIG; S[18] += 1          # D2 : un seul battement entre deux contacts
 
 
@@ -659,7 +798,7 @@ def plan_flap(P, S, V, B, bot, rng, noisy, tc):
     pas) il bat au dernier moment pour gagner de la distance."""
     if S[5] <= 0:
         return BIG
-    t0 = max(S[4] + 1, S[11])
+    t0 = max(S[4] + 1, S[11], S[4] + S[40] + 1)    # vague 4 : pas de battement pendant la poussée
     if t0 >= tc:
         return BIG
     sig = bot['sig_flap'] / DT
@@ -950,6 +1089,7 @@ def play(args):
                         xp = max(xp, relais + P['X_PLANT_MIN'])
                     elif xp > relais - 3.0:
                         xp = relais - 3.0
+                xp = B.keep_out(xp, x0 + P['X_PLANT_MIN'])   # vague 4 : rien ne pousse près d'un spécial
                 force = (first_fus is None and ng == P['FUSION_GARANTIE'])
                 if force and not any(abs(xp - m[0]) < base_r(P, m) + P['DM'] for m in g):
                     fus_forcee = True         # hors de portée normale : la règle de garantie joue

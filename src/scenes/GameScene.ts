@@ -28,6 +28,7 @@ import { OUTFIT_IMAGES, OutfitView } from '../render/OutfitView';
 import { PAL, THEMES } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
+import { preloadSpecials, SpecialsRender } from '../render/specials';
 import { computeViewport, type Viewport } from '../render/viewport';
 import { ACHIEVEMENTS, type AchievementLaunch, checkAchievements } from '../sim/achievements';
 import { aimAssist } from '../sim/aimAssist';
@@ -269,6 +270,8 @@ export class GameScene extends Phaser.Scene {
   private meadow = new MeadowView();
   private mviews = new MushroomViews();
   private seedView = new SeedView();
+  /** vague 4 : marguerite, polypore, pissenlit (src/render/specials.ts) */
+  private specials = new SpecialsRender();
   private juice!: Juice;
   private streakText!: Phaser.GameObjects.Text;
   /** « ×N » des rebonds parfaits d'affilée (à partir de 2), à côté de la graine */
@@ -344,6 +347,7 @@ export class GameScene extends Phaser.Scene {
     for (const k of ['sling', 'stump', 'cloud', 'daisy', 'pinkflower', 'yellowflower', 'grass', 'bush'])
       this.load.image(`prop-${k}`, `assets/props/${k}.webp`);
     for (const [k, f] of OUTFIT_IMAGES) this.load.image(k, f);
+    preloadSpecials(this.load); // vague 4 : champignons spéciaux
   }
 
   create(): void {
@@ -376,6 +380,9 @@ export class GameScene extends Phaser.Scene {
     this.meadow.props = this.propPool;
     this.skyG = this.add.graphics();
     this.skyPool = new SpritePool(this, this.add.layer());
+    // vague 4 : champignons spéciaux, entre les accessoires et les champignons
+    this.specials.pool = new SpritePool(this, this.add.layer());
+    this.specials.sound = () => audio.play('windGust');
     const mushLayer = this.add.layer();
     this.mushPool = new SpritePool(this, mushLayer);
     this.mviews.sprites = this.mushPool;
@@ -1244,6 +1251,7 @@ export class GameScene extends Phaser.Scene {
       const f = this.flight;
       for (const e of this.simEvents) {
         this.juice.onSim(e, { x: f.x, y: f.y, vx: f.vx, vy: f.vy, bounces: f.bounces }, time);
+        this.specials.onSim(e, time);
         if (e.t === 'bounce') {
           replan = true;
           this.onBounce(e.perfect, e.streak, time);
@@ -1563,6 +1571,9 @@ export class GameScene extends Phaser.Scene {
     // et dont le centre est au-dessus de sa base (bounce.ts). Une graine qui monte, passe sous le bord
     // ou frôle un chapeau sans rebondir semble ainsi passer derrière, et non le toucher.
     this.propPool.end();
+    // vague 4 : champignons spéciaux (le pissenlit suit la graine pendant sa poussée)
+    this.specials.reduced = this.juice.reduced;
+    this.specials.draw(g, this.ctx.specials, v, this.phase === 'aim' ? null : this.flight, pose, time, px);
     const seedBehind = this.phase === 'flight' && pose.r > 0;
     if (seedBehind) this.seedView.draw(g, pose, px, time);
     // champignons : rayon de collision du vol en cours (Chapeau large compris)
@@ -2282,6 +2293,12 @@ export class GameScene extends Phaser.Scene {
       fx: () => ({ fired: this.juice.fired, particles: this.juice.activeCount(), reduced: this.juice.reduced }),
       setReducedFx: (on: boolean) => {
         this.juice.reduced = on;
+      },
+      /** vague 4 : place la graine en vol (captures des champignons spéciaux) */
+      teleport: (x: number, y: number, vx: number, vy: number) => {
+        if (this.phase !== 'flight') return;
+        Object.assign(this.flight, { x, y, vx, vy });
+        this.predictLanding();
       },
       /** Vitrine pour capture : les 4 paliers et un sauvage côte à côte (non sauvegardée). */
       showcase: () => {

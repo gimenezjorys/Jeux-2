@@ -1,6 +1,52 @@
 import { cosDeg, sinDeg } from '../core/detmath';
+import type { Tuning } from '../data/tuning';
 import type { FlightContext, FlightState, SimEvent } from './flight';
 import { lowerBound } from './gardenView';
+
+/**
+ * Série au contact (chapeau ou spécial) : parfait (la série monte, goutte gagnée tous les dewEvery), « bon »
+ * armé (gardée), `keep` (marguerite : gardée sans toucher), goutte (gardée, la goutte part), sinon cassée.
+ * Après une goutte ou une casse, `lastBounceTick` date le contact (toucher en retard, applyTouch).
+ */
+export function streakAtContact(
+  s: FlightState,
+  T: Tuning,
+  keep: boolean,
+): { perfect: boolean; k: number; gotDew: boolean; savedByDew: boolean } {
+  const perfect = s.perfectArmed;
+  let gotDew = false;
+  let savedByDew = false;
+  let k = 0;
+  if (perfect) {
+    s.streak++;
+    k = Math.min(s.streak - 1, T.perfectStreakCap);
+    s.perfectArmed = false;
+    s.goodArmed = false;
+    s.perfects++;
+    if (s.flapsLeft < s.flapCap) s.flapsLeft++;
+    s.lostStreak = 0;
+    if (s.streak % T.dewEvery === 0 && s.dew === 0) {
+      s.dew = 1;
+      gotDew = true;
+    }
+  } else if (keep) {
+    s.goodArmed = false;
+    s.lostStreak = 0;
+  } else if (s.goodArmed && s.streak > 0) {
+    s.goodArmed = false; // « bon » : la série reste, sans monter
+  } else if (s.dew > 0 && s.streak > 0) {
+    s.dew = 0; // goutte de rosée : la série est gardée, sans monter
+    savedByDew = true;
+    s.lostStreak = 0;
+    s.lastBounceTick = s.tick; // un toucher juste après rend la goutte (applyTouch)
+  } else {
+    s.goodArmed = false;
+    s.lostStreak = s.streak;
+    s.streak = 0;
+    s.lastBounceTick = s.tick;
+  }
+  return { perfect, k, gotDew, savedByDew };
+}
 
 /** Rebond sur un chapeau (GDD 4.2 point 5). Centre le plus proche si deux contacts au même pas. */
 export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
@@ -37,36 +83,8 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   const vn = s.vx * sn + s.vy * cs;
   let vt = s.vx * cs - s.vy * sn;
   let vn2 = Math.max(T.restN * Math.abs(vn), v.vMin[hit]);
-  const perfect = s.perfectArmed;
-  let gotDew = false;
-  let savedByDew = false;
-  let k = 0;
-  if (perfect) {
-    s.streak++;
-    k = Math.min(s.streak - 1, T.perfectStreakCap);
-    vn2 *= T.perfectGain + T.perfectStreakStep * k;
-    s.perfectArmed = false;
-    s.goodArmed = false;
-    s.perfects++;
-    if (s.flapsLeft < s.flapCap) s.flapsLeft++;
-    s.lostStreak = 0;
-    if (s.streak % T.dewEvery === 0 && s.dew === 0) {
-      s.dew = 1;
-      gotDew = true;
-    }
-  } else if (s.goodArmed && s.streak > 0) {
-    s.goodArmed = false; // « bon » : la série reste, sans monter
-  } else if (s.dew > 0 && s.streak > 0) {
-    s.dew = 0; // goutte de rosée : la série est gardée, sans monter
-    savedByDew = true;
-    s.lostStreak = 0;
-    s.lastBounceTick = s.tick; // un toucher juste après rend la goutte (applyTouch)
-  } else {
-    s.goodArmed = false;
-    s.lostStreak = s.streak;
-    s.streak = 0;
-    s.lastBounceTick = s.tick;
-  }
+  const { perfect, k, gotDew, savedByDew } = streakAtContact(s, T, false);
+  if (perfect) vn2 *= T.perfectGain + T.perfectStreakStep * k;
   if (vn2 > T.vOutCap) vn2 = T.vOutCap;
   vt *= T.restT;
   s.vx = Math.min(T.vxMax, Math.max(T.vxMin, vt * cs + vn2 * sn));

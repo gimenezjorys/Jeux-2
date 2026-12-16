@@ -2,12 +2,13 @@ import { fnv1a32 } from '../core/hash';
 import { mulberry32 } from '../core/rng';
 import type { BiomeId } from '../core/types';
 import { type BiomeConfig, biomeOf, inPond, type WildSpec } from '../data/biomes';
+import { keepOutOf } from '../data/specials';
 import type { Garden } from './garden';
 import type { Levels } from './loadout';
 import { baseR, type Mushroom } from './mushroom';
 
 /** Augmente quand le générateur ou SIM_VERSION change ; écrit dans le texte de partage (ARCH 8). */
-export const GEN_VERSION = 3;
+export const GEN_VERSION = 4;
 export const DAILY_LAUNCHES = 5;
 export const DAILY_HISTORY = 30;
 
@@ -73,8 +74,12 @@ export function generateDaily(dateKey: number): DailyDef {
   // premier chapeau atteignable : entre 8 et 14 m du lance-pierre
   let x = rw.int(80, 140) / 10;
   const end = base.length - 20;
+  // champignons spéciaux (places fixes, vague 4) : un sauvage ne pousse pas dans leur zone, il est repoussé après
+  const keep = keepOutOf(id);
   while (wilds.length < n && x < end) {
     const mass = rw.int(1, 3);
+    for (const [a, b] of keep) if (x > a - 1.2 && x < b + 1.2) x = b + 1.2;
+    if (x >= end) break;
     wilds.push({ x, mass, afterLaunch: 0 });
     const r = baseR({ mass, type: inPond(base, x) ? 'lily' : 'common' });
     // écart suivant : au moins les deux rayons + 0,5 m (pousse des sauvages), au plus ~16 m

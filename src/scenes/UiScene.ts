@@ -1203,7 +1203,7 @@ export class UiScene extends Phaser.Scene {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
-    if (id === 'spring') return i18n.formatInt(TUNING.springPerLevel * lv);
+    if (id === 'spring') return (TUNING.springPerLevel * lv).toLocaleString(loc, { maximumFractionDigits: 1 }); // 0,5 m/s par niveau
     return i18n.formatInt(Math.round(TUNING.wideCapPerLevel * lv * 100));
   }
 

@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest';
+import type { BiomeId } from '../../src/core/types';
+import { BIOME_1, BIOME_2, biomeOf } from '../../src/data/biomes';
+import { keepOutOf, SPECIALS, SPECIAL_TUNING as ST, specialsOf } from '../../src/data/specials';
+import { TUNING } from '../../src/data/tuning';
+import { generateDaily } from '../../src/sim/daily';
+import { createFlight, FlightState, makeContext, type SimEvent, stepFlight } from '../../src/sim/flight';
+import { avoidKeepOut, createGarden, plantAt } from '../../src/sim/garden';
+import { buildGardenView } from '../../src/sim/gardenView';
+import { deriveLoadout, NO_UPGRADES } from '../../src/sim/loadout';
+import { bounceOnSpecials, buildSpecialsView, checkDandelion } from '../../src/sim/specials';
+
+const lo = deriveLoadout(NO_UPGRADES);
+const ctx1 = () => makeContext(TUNING, BIOME_1, buildGardenView(createGarden(1), lo), lo, 0);
+
+/** Graine qui tombe sur le spécial d'indice i avec la vitesse (vx, vy). */
+function dropOn(i: number, vx: number, vy: number, dx = 0, perfect = false): { s: FlightState; ev: SimEvent[] } {
+  const v = buildSpecialsView(1);
+  const s = new FlightState();
+  s.x = v.x[i] + dx;
+  s.y = v.y[i] + v.r[i] * 0.5;
+  s.vx = vx;
+  s.vy = vy;
+  s.streak = 3;
+  s.flapCap = 2;
+  s.perfectArmed = perfect;
+  const ev: SimEvent[] = [];
+  expect(bounceOnSpecials(s, v, TUNING, ev)).toBe(true);
+  return { s, ev };
+}
+
+const SHELF = buildSpecialsView(1).kind.indexOf('shelf');
+const angle = (s: FlightState) => (Math.atan2(s.vy, s.vx) * 180) / Math.PI;
+const speed = (s: FlightState) => Math.hypot(s.vx, s.vy);
+
+describe('vague 4 : champignons spéciaux', () => {
+  it('places fixes : 1 à 3 marguerites, 1 à 2 polypores par biome, un seul pissenlit (Pré, ~200 m)', () => {
+    for (const id of [1, 2, 3, 4] as BiomeId[]) {
+      const sp = specialsOf(id);
+      const n = (k: string) => sp.filter((s) => s.kind === k).length;
+      expect(n('daisy')).toBeGreaterThanOrEqual(1);
+      expect(n('daisy')).toBeLessThanOrEqual(3);
+      expect(n('shelf')).toBeGreaterThanOrEqual(1);
+      expect(n('shelf')).toBeLessThanOrEqual(2);
+      expect(n('dandelion')).toBe(id === 1 ? 1 : 0);
+      const b = biomeOf(id);
+      for (const s of sp) {
+        if (s.kind === 'shelf') expect(s.x).toBeGreaterThan(b.relayX);
+        expect(s.x).toBeLessThan(b.length - 15);
+      }
+      // aucun sauvage de départ ou du relais dans une zone interdite
+      const wild = [...b.wilds.map((w) => w.x), ...b.relayWilds.map((w) => b.relayX + w.dx)];
+      for (const [a, e] of keepOutOf(id)) for (const x of wild) expect(x <= a - 1.2 || x >= e + 1.2).toBe(true);
+    }
+    const first = SPECIALS[1][0];
+    expect(first.kind).toBe('daisy');
+    expect(first.x).toBeGreaterThanOrEqual(20);
+    expect(first.x).toBeLessThanOrEqual(40);
+    const d = SPECIALS[1].find((s) => s.kind === 'dandelion');
+    expect(d?.x).toBeGreaterThan(180);
+    expect(d?.x).toBeLessThan(BIOME_1.length);
+  });
+
+  it('marguerite : sortie FIXE (12,5 m/s à 45°) quelle que soit l’arrivée, la série est gardée', () => {
+    for (const [vx, vy, dx] of [
+      [5, -20, 0.4],
+      [9, -3, -0.8],
+      [7, -12, 0.9],
+    ]) {
+      const { s, ev } = dropOn(0, vx, vy, dx);
+      expect(speed(s)).toBeCloseTo(ST.daisyV, 9);
+      expect(angle(s)).toBeCloseTo(45, 9);
+      expect(s.streak).toBe(3);
+      expect(s.bounces).toBe(1);
+      const b = ev[0];
+      expect(b.t === 'bounce' && b.special === 'daisy' && b.mushroomId < 0).toBe(true);
+    }
+  });
+
+  it('marguerite avec un parfait : 14 m/s à 40°, série +1 et un battement rendu', () => {
+    const { s } = dropOn(0, 6, -14, 0, true);
+    expect(speed(s)).toBeCloseTo(ST.daisyPerfectV, 9);
+    expect(angle(s)).toBeCloseTo(40, 9);
+    expect(s.streak).toBe(4);
+    expect(s.perfects).toBe(1);
+    expect(s.flapsLeft).toBe(1);
+  });
+
+  it('polypore : réflexion sur la pente de 25° (+10 %), sortie ≥ 20° vers le haut, jamais vers l’arrière', () => {
+    // arrivée qui se réfléchit dans les bornes : réflexion exacte × 1,1
+    const vx = 2;
+    const vy = -14;
+    const { s } = dropOn(SHELF, vx, vy);
+    const sn = Math.sin((25 * Math.PI) / 180);
+    const cs = Math.cos((25 * Math.PI) / 180);
+    const vn = vx * sn + vy * cs;
+    const rx = (vx - 2 * vn * sn) * 1.1;
+    const ry = (vy - 2 * vn * cs) * 1.1;
+    expect(s.vx).toBeCloseTo(Math.min(rx, ST.shelfVxMax), 6);
+    expect(s.vy).toBeCloseTo(ry, 6);
+    // arrivée rasante et rapide : bornée à 20°, vers l'avant
+    for (const [ax, ay] of [
+      [9, -6],
+      [12, -2],
+      [-5, -20],
+      [0, -25],
+      [5, -1],
+    ]) {
+      const r = dropOn(SHELF, ax, ay).s;
+      expect(r.vx).toBeGreaterThan(0);
+      expect(angle(r)).toBeGreaterThanOrEqual(20 - 1e-9);
+      expect(angle(r)).toBeLessThanOrEqual(70 + 1e-9);
+      expect(r.vx).toBeLessThanOrEqual(ST.shelfVxMax);
+      expect(r.streak).toBe(0); // contact non parfait : la série casse (comme un chapeau)
+    }
+    // parfait : +1 série et 10 % de plus
+    const p = dropOn(SHELF, vx, vy, 0, true).s;
+    expect(p.streak).toBe(4);
+    expect(p.vy / s.vy).toBeCloseTo(1.1, 9); // vx est borné à shelfVxMax
+  });
+
+  it('pissenlit : vitesse FIXÉE (12 m/s à 15°) pendant 1,5 s, puis physique normale ; une seule fois par lancer', () => {
+    const ctx = ctx1();
+    const v = ctx.specials;
+    const i = v.kind.indexOf('dandelion');
+    const s = createFlight(ctx, { angleDeciDeg: 450, powerPermille: 1000 });
+    s.x = v.x[i] - 0.5;
+    s.y = v.y[i];
+    s.vx = 5;
+    s.vy = -8;
+    s.streak = 2;
+    const ev: SimEvent[] = [];
+    stepFlight(s, ctx, false, ev);
+    expect(ev.some((e) => e.t === 'dandelion')).toBe(true);
+    expect(s.pushTicks).toBe(ST.dandelionTicks);
+    const v0 = [s.vx, s.vy];
+    expect(Math.hypot(v0[0], v0[1])).toBeCloseTo(ST.dandelionV, 9);
+    // pendant la poussée : vitesse inchangée (pas de gravité), touchers ignorés, série gardée
+    stepFlight(s, ctx, true, ev);
+    expect(ev.at(-1)?.t).toBe('tapIgnored');
+    for (let k = 0; k < ST.dandelionTicks - 2; k++) stepFlight(s, ctx, false, ev);
+    expect([s.vx, s.vy]).toEqual(v0);
+    stepFlight(s, ctx, false, ev);
+    expect(s.pushTicks).toBe(0);
+    expect(s.vx).toBe(TUNING.vxMax);
+    expect(s.streak).toBe(2);
+    // repasser dans la tête ne relance rien
+    s.x = v.x[i];
+    s.y = v.y[i];
+    checkDandelion(s, v, TUNING, ev);
+    expect(s.pushTicks).toBe(0);
+    // pas de pissenlit hors du Pré
+    expect(buildSpecialsView(2).kind.includes('dandelion')).toBe(false);
+  });
+
+  it('rien ne pousse près d’un spécial : plantation décalée, sans fusion avec lui', () => {
+    const [a, b] = keepOutOf(1)[0];
+    expect(avoidKeepOut(a + 0.5, keepOutOf(1), 6)).toBe(a);
+    expect(avoidKeepOut(b - 0.5, keepOutOf(1), 6)).toBe(b);
+    expect(avoidKeepOut(a + 0.5, keepOutOf(1), a + 1)).toBe(b); // sous le plancher : de l'autre côté
+    const g = createGarden(1);
+    const r = plantAt(g, SPECIALS[1][0].x, { slingX: 0, relayX: 117.5, forceFusion: false, keepOut: keepOutOf(1) });
+    expect(r.kind).toBe('planted');
+    expect(Math.abs(r.x - SPECIALS[1][0].x)).toBeGreaterThanOrEqual(ST.daisyR + ST.clear + ST.clearCapR - 1e-9);
+  });
+
+  it('lancer du jour : mêmes places, aucun sauvage dans une zone interdite', () => {
+    for (let d = 0; d < 40; d++) {
+      const def = generateDaily(20261201 + d);
+      const keep = keepOutOf(def.biome.id);
+      for (const w of def.biome.wilds) for (const [a, b] of keep) expect(w.x <= a || w.x >= b).toBe(true);
+      expect(makeContext(TUNING, def.biome, buildGardenView(createGarden(def.biome.id), lo), lo, 0).specials.x).toEqual(
+        specialsOf(def.biome.id).map((s) => s.x),
+      );
+    }
+    expect(BIOME_2.id).toBe(2);
+  });
+});
