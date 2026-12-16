@@ -77,14 +77,14 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M42 Chaîne d'analyse : des événements aux décisions, rapport hebdo assisté par IA, tests A/B | Claude (claude.ai) | envoyée |
 | M43 Audit game design à froid : 10 premières minutes, fin de partie, rejouabilité | Claude (claude.ai) | envoyée |
 | M44 Publication : itch.io, CrazyGames, Poki, GameDistribution — exigences, SDK, checklist | Claude (claude.ai) | envoyée |
-| M45 Audit technique web mobile : perf Phaser 4, poids, chargement, hors ligne | Claude (claude.ai) | envoyée |
+| M45 Audit technique web mobile : perf Phaser 4, poids, chargement, hors ligne | Claude (claude.ai) | reçue |
 
 ## Lot 10 — 16/12/2026 (voir loin : studio, autres jeux) — prompts dans MISSIONS_LOT9_10.md
 | Mission | IA | Statut |
 |---|---|---|
-| M46 Testeurs IA : robots, apprentissage, réglage automatique des niveaux | Claude (claude.ai) | envoyée |
-| M47 Éthique et règles pour un public 12+ : collecte, adaptation, récompenses | Claude (claude.ai) | envoyée |
-| M48 Accessibilité d'un jeu à une touche | Claude (claude.ai) | envoyée |
+| M46 Testeurs IA : robots, apprentissage, réglage automatique des niveaux | Claude (claude.ai) | reçue |
+| M47 Éthique et règles pour un public 12+ : collecte, adaptation, récompenses | Claude (claude.ai) | reçue |
+| M48 Accessibilité d'un jeu à une touche | Claude (claude.ai) | reçue |
 | M49 Marché des jeux web 2026 + 10 concepts réutilisant notre technique | Claude (claude.ai) | envoyée |
-| M50 Mode d'emploi d'un studio solo multi-IA : refaire un jeu 3× plus vite | Claude (claude.ai) | envoyée |
+| M50 Mode d'emploi d'un studio solo multi-IA : refaire un jeu 3× plus vite | Claude (claude.ai) | reçue |
 | M51 Lancement et communauté sans budget : bande-annonce, vidéos courtes, Reddit, retours | Claude (claude.ai) | envoyée |

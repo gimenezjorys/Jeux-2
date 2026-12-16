@@ -4,7 +4,8 @@ import { GameScene } from './scenes/GameScene';
 import { UiScene } from './scenes/UiScene';
 
 const parent = document.getElementById('game') as HTMLElement;
-const dpr = () => Math.min(window.devicePixelRatio || 1, 3);
+// densité plafonnée à 2 : au-delà, 2,25× plus de pixels à remplir pour un gain à peine visible (audit M45)
+const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
 const cssSize = () => ({ w: parent.clientWidth || window.innerWidth, h: parent.clientHeight || window.innerHeight });
 
 // police ronde (OFL, ASSETS.md) chargée avant le premier texte ; repli système après 1,5 s
@@ -35,3 +36,8 @@ function fit(): void {
 }
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', fit);
+
+// Perte du contexte WebGL (fréquente après une veille sur Android) : la partie est déjà
+// sauvegardée à chaque changement d'état, on recharge proprement quand le GPU revient (audit M45).
+game.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+game.canvas.addEventListener('webglcontextrestored', () => location.reload());
