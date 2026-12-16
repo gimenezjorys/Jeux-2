@@ -45,6 +45,6 @@ describe('succès (GDD 9.2)', () => {
     st.used = 2;
     st.best = 70;
     // le 30 manqué est pardonné (série en cours avec jour de grâce) : 28, 29, 31, 1er
-    expect(dailyRecords(st)).toEqual({ streak: 4, best: 70 });
+    expect(dailyRecords(st)).toEqual({ streak: 4, best: 70, played: 1 });
   });
 });
