@@ -223,7 +223,7 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   parcelles en ≈ 16 min, débutant ≈ 3, bon ≈ 11. Jardin du jour figé par un test d'empreinte (60 dates). Fumée navigateur et
   e2e (entrée, porte → parcelle suivante, rechargement en cours de partie, bilan, record, retour sans spores) ; captures
   355×770 et 1280×720 regardées, 3 défauts corrigés (texte sous le bouton de la carte, sous-titre d'arrivée trop long,
-  « 1 doors »).
+  « 1 doors »). Check complet vert (351 unitaires, 46 e2e) ; page jouable republiée avec l'icône M58 (1797425267-e932).
 - **Codé, non testé par un humain** : la Friche au doigt (durée réelle d'une partie, envie de rejouer).
 - **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
 - **Prévu** : 3 essais par de vrais joueurs sur les variantes et le Plongeon ; livraisons 4 à 6 de PLAN_ALLONGEMENT.md
