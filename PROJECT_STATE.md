@@ -203,6 +203,7 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   nouvelle référence tests/fixtures/variantes-python.json (40 vols pas à pas, 8 par biome où la variante sert, contrôlée
   par mutation). Robots (60 parties) : moyen 82,6 min, bon 53,4, débutant 110 (20/20). Captures 355×770 et 1280×720
   regardées. Un défaut trouvé et corrigé : seul le 1er pissenlit d'un biome était dessiné. SIM_VERSION 6 ; jardin du
-  jour inchangé (GEN_VERSION 4).
+  jour inchangé (GEN_VERSION 4). Revue du diff : zones interdites qui se chevauchaient (pissenlit 390 / polypore 395)
+  fusionnées en TS et en Python, bouton du nénuphar qui flottait avant la pousse ; corrigés, test de non-régression.
 - **Prévu** : 3 essais par de vrais joueurs sur les variantes ; livraisons 3 à 6 de PLAN_ALLONGEMENT.md (plongée au 2e toucher avec sa ligne de boutique,
   mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.

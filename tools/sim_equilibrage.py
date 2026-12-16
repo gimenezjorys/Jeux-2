@@ -216,6 +216,13 @@ class Layout:
             self.sp.append((x - r - RG - 0.05, x + r + RG + 0.05, k, x, y, r))
             kk = r + P['SPEC_CLEAR'] + P['SPEC_CLEAR_CAP']
             self.keep.append((x - kk, x + kk))
+        kept = []                                  # zones qui se chevauchent fusionnées (comme keepOutOf, TS)
+        for a, b in sorted(self.keep):
+            if kept and a <= kept[-1][1]:
+                kept[-1] = (kept[-1][0], max(kept[-1][1], b))
+            else:
+                kept.append((a, b))
+        self.keep = kept
         self.splo = [z[0] for z in self.sp]; self.sphi = [z[1] for z in self.sp]
         rd = lambda a: math.radians(a)
         self.dm = (P['SPEC_M_V'] * math.cos(rd(P['SPEC_M_A'])), P['SPEC_M_V'] * math.sin(rd(P['SPEC_M_A'])))

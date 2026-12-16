@@ -62,6 +62,8 @@ export class MushroomViews {
   /** livraison 2, Marais : à partir de cette abscisse, un nénuphar porte un bouton qui fleurit sur un parfait */
   bloomFrom = Number.POSITIVE_INFINITY;
   private readonly bloomAt = new Map<number, number>();
+  /** sommet du chapeau tel que dessiné au dernier drawCore (−1 : rien dessiné, pas encore sorti de terre) */
+  private drawnTop = -1;
 
   bloom(id: number, now: number): void {
     this.bloomAt.set(id, now);
@@ -120,17 +122,18 @@ export class MushroomViews {
   }
 
   draw(g: G, m: Mushroom, r: number, h: number, now: number, px: number, targeted: boolean): void {
+    this.drawnTop = -1;
     this.drawCore(g, m, r, h, now, px, targeted);
-    if (m.type === 'lily' && m.x >= this.bloomFrom) this.drawBud(g, m, r, h, now, px);
+    if (this.drawnTop >= 0 && m.type === 'lily' && m.x >= this.bloomFrom) this.drawBud(g, m, now, px);
   }
 
   /**
    * Bouton rose au sommet d'un nénuphar de la seconde moitié du Marais ; un parfait l'ouvre en fleur (900 ms),
    * le même retour que le parfait, sans texte : « ici, viser juste fait fleurir ».
    */
-  private drawBud(g: G, m: Mushroom, r: number, h: number, now: number, px: number): void {
+  private drawBud(g: G, m: Mushroom, now: number, px: number): void {
     const x = m.x;
-    const y = -(h + r * 0.95);
+    const y = -this.drawnTop;
     const t = (now - (this.bloomAt.get(m.id) ?? NONE)) / 900;
     const open = t >= 0 && t < 1 ? Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - Math.max(0, t - 0.6) / 0.4) : 0;
     const pr = Math.max(0.22, 10 * px) * (1 + 1.4 * open);
@@ -187,6 +190,8 @@ export class MushroomViews {
     // hauteur = rayon : la zone de contact du vol est un demi-disque (bounce.ts)
     const capH = R * sy;
     const H = h * s;
+    // le bouton du nénuphar (drawBud) suit la pousse et l'écrasement
+    this.drawnTop = H + capH * 0.95;
     const lw = 4 * px;
     const isLily = m.type === 'lily';
     const fill = isLily ? PAL.lily : m.wild ? PAL.wild : mix(PAL.wild, PAL.tiers[ti], colorU);

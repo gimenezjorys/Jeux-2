@@ -102,13 +102,23 @@ export function specialRadius(kind: SpecialKind): number {
   return kind === 'daisy' ? S.daisyR : kind === 'shelf' ? S.shelfR : S.dandelionR;
 }
 
-/** Zones où rien ne pousse [début, fin] (m), triées. */
+/**
+ * Zones où rien ne pousse [début, fin] (m), triées ; deux zones qui se chevauchent sont fusionnées (livraison 2 : le
+ * pissenlit de 390 m touche celle du polypore de 395 m), sinon un champignon repoussé hors de l'une tomberait dans l'autre.
+ */
 export function keepOutOf(id: BiomeId): Array<readonly [number, number]> {
   const S = SPECIAL_TUNING;
-  return specialsOf(id)
+  const zs = specialsOf(id)
     .map((s) => {
       const k = specialRadius(s.kind) + S.clear + S.clearCapR;
-      return [s.x - k, s.x + k] as const;
+      return [s.x - k, s.x + k] as [number, number];
     })
     .sort((a, b) => a[0] - b[0]);
+  const out: [number, number][] = [];
+  for (const z of zs) {
+    const last = out[out.length - 1];
+    if (last && z[0] <= last[1]) last[1] = Math.max(last[1], z[1]);
+    else out.push([z[0], z[1]]);
+  }
+  return out;
 }

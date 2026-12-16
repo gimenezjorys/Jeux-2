@@ -228,6 +228,26 @@ describe('vague 4 : champignons spéciaux', () => {
     }
   });
 
+  it('zones qui se chevauchent fusionnées : planter à côté du pissenlit de 390 m ne tombe pas contre le polypore (revue livraison 2)', () => {
+    const k = ST.daisyR; // n'importe : on vérifie contre les zones brutes de chaque spécial
+    expect(k).toBeGreaterThan(0);
+    const raw = specialsOf(1).map((sp) => {
+      const r =
+        (sp.kind === 'daisy' ? ST.daisyR : sp.kind === 'shelf' ? ST.shelfR : ST.dandelionR) + ST.clear + ST.clearCapR;
+      return [sp.x - r, sp.x + r] as const;
+    });
+    for (let x = 384; x <= 400; x += 0.1) {
+      const g = createGarden(1);
+      const r = plantAt(g, x, {
+        slingX: 352.5,
+        relays: [117.5, 235, 352.5],
+        forceFusion: false,
+        keepOut: keepOutOf(1),
+      });
+      for (const [a, e] of raw) expect(r.x <= a + 1e-9 || r.x >= e - 1e-9).toBe(true);
+    }
+  });
+
   it('chaîne de pissenlits du Pré : mêmes places que SPEC_D2 du simulateur Python', () => {
     const py = readFileSync('tools/sim_equilibrage.py', 'utf8');
     const m = py.match(/SPEC_D2=(\[\[.*?\]\]),/);
