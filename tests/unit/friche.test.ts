@@ -9,6 +9,7 @@ import {
   FRICHE_START,
   fricheLanded,
   fricheLaunch,
+  fricheRun,
   fricheScore,
   generateParcel,
   newFriche,
@@ -16,6 +17,7 @@ import {
   parcelLength,
   parseFriche,
 } from '../../src/sim/friche';
+import { endLaunch, newRun } from '../../src/sim/run';
 
 describe('Friche : générateur de parcelles (livraison 4)', () => {
   it('même graine, même parcelle ; graines différentes, parcelles différentes', () => {
@@ -101,3 +103,23 @@ if (out)
       );
     writeFileSync(out, JSON.stringify(seeds));
   });
+
+describe('jardin de parcelle', () => {
+  it('une porte de parcelle (même Grotte) ne finit pas le jeu, n’ouvre rien et ne paie pas de prime', () => {
+    const adv = newRun(biomeOf(4));
+    adv.levels = { ...adv.levels, spring: 3 };
+    adv.spores = 1234;
+    for (let n = 1; n <= 8; n++) {
+      const st = newFriche(99);
+      st.parcel = n;
+      const r = fricheRun(st, adv);
+      expect(r.levels.spring).toBe(3);
+      expect(r.objectives.active.every((o) => !o)).toBe(true);
+      const res = endLaunch(r, r.biome.length, true, 0);
+      expect(res.finishedNow).toBe(false);
+      expect(res.unlockedNow).toBeNull();
+      expect(res.doorGain).toBe(0);
+    }
+    expect(adv.finished).toBeNull();
+  });
+});

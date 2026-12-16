@@ -60,6 +60,17 @@ import {
   type SimEvent,
   stepFlight,
 } from '../sim/flight';
+import {
+  betterRecord,
+  type FricheLanding,
+  type FricheState,
+  fricheLanded,
+  fricheLaunch,
+  fricheRun,
+  fricheScore,
+  newFriche,
+  parseFriche,
+} from '../sim/friche';
 import { tierIndex } from '../sim/mushroom';
 import {
   aimAssistActive,
@@ -101,6 +112,8 @@ export type Phase = 'aim' | 'flight' | 'door' | 'result';
 
 /** Clé du lancer du jour (séparée de la partie : une erreur ici ne touche jamais l'aventure). */
 export const DAILY_KEY = 'boingarden:jour';
+/** partie de Friche en cours (graine, parcelle, réserve, jardin) */
+export const FRICHE_KEY = 'boingarden:friche';
 
 /** Ce que l'interface montre du lancer du jour. */
 export interface DailyInfo {
@@ -523,6 +536,7 @@ export class GameScene extends Phaser.Scene {
       if (c.daily) st.setItem(DAILY_KEY, c.daily);
       else st.removeItem(DAILY_KEY);
       st.removeItem(FLIGHT_KEY);
+      st.removeItem(FRICHE_KEY);
     } catch {
       return 'noStorage';
     }
@@ -542,6 +556,13 @@ export class GameScene extends Phaser.Scene {
   /** la partie d'aventure, mise de côté pendant le lancer du jour (`run` est alors le jardin du jour) */
   private adventure: RunState | null = null;
   private dailyGot = 0;
+  /** mode à côté de l'aventure : jardin du jour ou Friche (`adventure` garde alors la campagne) */
+  private side: 'daily' | 'friche' | null = null;
+  private friche: FricheState | null = null;
+  /** issue du dernier lancer de Friche (porte, fin de partie) */
+  private fricheStep: FricheLanding | null = null;
+  /** la partie de Friche qui vient de finir bat le record */
+  private fricheRecordNow = false;
   /** horloge figée par le crochet de test */
   private clockMs: number | null = null;
 
@@ -558,8 +579,17 @@ export class GameScene extends Phaser.Scene {
     return this.daily;
   }
 
-  get inDaily(): boolean {
+  /** Jardin du jour ou Friche : l'aventure est mise de côté. */
+  get inSide(): boolean {
     return this.adventure !== null;
+  }
+
+  get inDaily(): boolean {
+    return this.side === 'daily';
+  }
+
+  get inFriche(): boolean {
+    return this.side === 'friche';
   }
 
   private loadDaily(): void {
@@ -608,6 +638,7 @@ export class GameScene extends Phaser.Scene {
   /** Entre dans le jardin du jour ; si les 5 essais sont faits, montre le bilan. */
   enterDaily(): boolean {
     if (this.phase === 'flight' || this.phase === 'door' || !dailyOpen(this.adv)) return false;
+    if (this.inFriche) this.exitSide();
     rollDay(this.daily, dateKeyOf(this.now()));
     this.dailyGot = 0;
     if (this.daily.used >= DAILY_LAUNCHES) {
@@ -625,6 +656,7 @@ export class GameScene extends Phaser.Scene {
     const def = generateDaily(this.daily.dateKey);
     this.dailyDef = def;
     this.adventure = this.run;
+    this.side = 'daily';
     const r = newRun(def.biome);
     r.levels = { ...def.levels };
     // ni aide à la visée, ni fusion forcée, ni visite guidée : le jour est une épreuve d'adresse
@@ -641,16 +673,124 @@ export class GameScene extends Phaser.Scene {
     return true;
   }
 
-  /** Retour à l'aventure, là où le joueur l'avait laissée. */
-  exitDaily(): void {
+  /** Retour à l'aventure, là où le joueur l'avait laissée (la Friche en cours reste enregistrée). */
+  exitSide(): void {
     if (!this.adventure || this.phase === 'flight' || this.phase === 'door') return;
     this.run = this.adventure;
     this.adventure = null;
+    this.side = null;
     this.dailyDef = null;
+    this.fricheStep = null;
     this.resetTransient();
     this.save();
     this.enterAim(true);
     this.ui.showArrival(this.run.biome.id);
+  }
+
+  exitDaily(): void {
+    this.exitSide();
+  }
+
+  // ---------- Friche (mode sans fin, GDD 8.3) ----------
+  get fricheOpen(): boolean {
+    return this.adv.finished !== null;
+  }
+
+  /** Partie de Friche (en cours ou finie) et record, pour l'interface. */
+  fricheInfo() {
+    const st = this.friche ?? this.loadFriche();
+    return {
+      open: this.fricheOpen,
+      active: this.inFriche,
+      parcel: st && !st.over ? st.parcel : 0,
+      reserve: st?.reserve ?? 0,
+      over: st?.over ?? false,
+      score: st ? fricheScore(st) : null,
+      best: this.adv.friche ?? null,
+      newRecord: this.fricheRecordNow,
+    };
+  }
+
+  private loadFriche(): FricheState | null {
+    try {
+      return parseFriche(storage()?.getItem(FRICHE_KEY) ?? null);
+    } catch {
+      return null;
+    }
+  }
+
+  private saveFriche(): void {
+    if (!this.writable || !this.friche) return;
+    try {
+      storage()?.setItem(FRICHE_KEY, JSON.stringify(this.friche));
+    } catch {
+      /* quota : la partie de Friche n'est pas gardée */
+    }
+  }
+
+  /** Entre dans la Friche : reprend la partie en cours, sinon en commence une. */
+  enterFriche(): boolean {
+    if (this.phase === 'flight' || this.phase === 'door' || !this.fricheOpen) return false;
+    if (this.inFriche) return true;
+    if (this.inDaily) this.exitSide();
+    let st = this.friche ?? this.loadFriche();
+    if (!st || st.over) st = newFriche(fnv1a32(`boingarden|friche|${this.now()}|${this.adv.launches}`));
+    this.friche = st;
+    this.saveFriche();
+    this.fricheStep = null;
+    this.fricheRecordNow = false;
+    this.adventure = this.run;
+    this.side = 'friche';
+    this.run = fricheRun(st, this.adventure);
+    this.resetTransient();
+    audio.play('relay');
+    this.enterAim(true);
+    this.ui.showArrival(this.run.biome.id, 'friche');
+    return true;
+  }
+
+  /** Nouvelle partie de Friche après le bilan. */
+  fricheRestart(): void {
+    if (!this.inFriche || this.phase === 'flight' || this.phase === 'door') return;
+    this.exitSide();
+    this.friche = null;
+    try {
+      storage()?.removeItem(FRICHE_KEY);
+    } catch {
+      /* rien */
+    }
+    this.enterFriche();
+  }
+
+  /** Porte de parcelle franchie : la suivante, même équipement, réserve rechargée. */
+  private fricheNext(): void {
+    const st = this.friche;
+    const adv = this.adventure;
+    if (!st || !adv) return;
+    const refill = this.fricheStep?.refill ?? 0;
+    this.fricheStep = null;
+    this.run = fricheRun(st, adv);
+    this.resetTransient();
+    audio.play('relay');
+    this.enterAim(true);
+    this.ui.showArrival(this.run.biome.id, 'friche', refill);
+  }
+
+  /** Fin d'un lancer de Friche : jardin gardé, porte, fin de partie et record. */
+  private fricheLanded(): void {
+    const st = this.friche;
+    const adv = this.adventure;
+    if (!st || !adv || !this.last) return;
+    // pas de spores dans la Friche : le record est la seule récompense
+    this.run.spores = adv.spores;
+    st.garden = packGarden(this.run.garden);
+    this.fricheStep = fricheLanded(st, this.last.x, this.last.door);
+    if (this.fricheStep.over) {
+      const sc = fricheScore(st);
+      this.fricheRecordNow = betterRecord(sc, adv.friche ?? null);
+      if (this.fricheRecordNow) adv.friche = sc;
+    }
+    this.saveFriche();
   }
 
   private resetTransient(): void {
@@ -666,10 +806,13 @@ export class GameScene extends Phaser.Scene {
   eraseSave(): void {
     const st = storage();
     this.adventure = null;
+    this.side = null;
+    this.friche = null;
+    this.fricheStep = null;
     this.dailyDef = null;
     this.daily = emptyDaily();
     rollDay(this.daily, dateKeyOf(this.now()));
-    for (const k of [SAVE_KEY, FLIGHT_KEY, CORRUPT_KEY, DAILY_KEY]) {
+    for (const k of [SAVE_KEY, FLIGHT_KEY, CORRUPT_KEY, DAILY_KEY, FRICHE_KEY]) {
       try {
         st?.removeItem(k);
       } catch {
@@ -696,8 +839,8 @@ export class GameScene extends Phaser.Scene {
   /** Voyage vers un biome ouvert (porte franchie ou carte) : jardin du biome, lance-pierre, objectifs. */
   travel(id: BiomeId): boolean {
     if (this.phase === 'flight' || this.phase === 'door') return false;
-    if (this.inDaily) {
-      this.exitDaily();
+    if (this.inSide) {
+      this.exitSide();
       if (id === this.run.biome.id) return true;
     }
     if (!switchBiome(this.run, id)) return false;
@@ -720,8 +863,8 @@ export class GameScene extends Phaser.Scene {
     const before = new Map<number, number>();
     const v = this.ctx.view;
     for (let i = 0; i < v.ids.length; i++) before.set(v.ids[i], v.r[i]);
-    // jardin du jour : équipement imposé
-    if (this.inDaily) {
+    // jardin du jour et Friche : pas d'achat en cours de partie
+    if (this.inSide) {
       audio.play('deny');
       return { ok: false, id, reason: 'locked' };
     }
@@ -924,6 +1067,10 @@ export class GameScene extends Phaser.Scene {
       if (this.phase === 'result' && !this.ui.modal) this.ui.openDailyEnd();
       return;
     }
+    if (this.inFriche && this.friche?.over) {
+      if (this.phase === 'result' && !this.ui.modal) this.ui.openFricheEnd();
+      return;
+    }
     if (this.phase === 'result') this.enterAim(false);
   }
 
@@ -986,6 +1133,7 @@ export class GameScene extends Phaser.Scene {
   private launch(a: LaunchInput, raw = false): void {
     // jardin du jour : jamais de 6e essai (le bilan s'ouvre 0,7 s après le 5e)
     if (this.inDaily && this.daily.used >= DAILY_LAUNCHES) return;
+    if (this.inFriche && !this.friche?.reserve) return;
     const input = raw ? a : this.effectiveAim(a);
     createFlight(this.ctx, input, this.flight);
     this.prev.copyFrom(this.flight);
@@ -994,6 +1142,11 @@ export class GameScene extends Phaser.Scene {
       this.pending = null;
       this.daily.used++;
       this.saveDaily();
+    } else if (this.inFriche && this.friche) {
+      // la graine de Friche est débitée au lâcher (recharger ne la rend pas)
+      this.pending = null;
+      fricheLaunch(this.friche);
+      this.saveFriche();
     } else this.pending = this.writable ? startPendingFlight(storage(), this.run, input, this.comfort) : null;
     this.acc = 0;
     this.touchQueue.length = 0;
@@ -1056,13 +1209,15 @@ export class GameScene extends Phaser.Scene {
       nowMs: this.playMs,
     });
     if (this.inDaily) this.dailyLanded();
-    this.checkAch({
-      bounces: f.bounces,
-      perfects: f.perfects,
-      ticks: f.tick,
-      flaps: this.flightFlaps,
-      door: f.phase === 'door',
-    });
+    else if (this.inFriche) this.fricheLanded();
+    if (!this.inFriche)
+      this.checkAch({
+        bounces: f.bounces,
+        perfects: f.perfects,
+        ticks: f.tick,
+        flaps: this.flightFlaps,
+        door: f.phase === 'door',
+      });
     this.save();
     this.pending = null;
     if (this.last.record || this.last.completed.length) this.session.lastProgressMs = this.playMs;
@@ -1073,7 +1228,7 @@ export class GameScene extends Phaser.Scene {
       this.tour = { start: now + TOUR_DELAY_MS, fromX: f.x, farX };
     }
     this.planteJuice(before, now);
-    if (this.last.completed.length) this.time.delayedCall(500, () => audio.play('goalDone'));
+    if (this.last.completed.length && !this.inSide) this.time.delayedCall(500, () => audio.play('goalDone'));
     if (this.last.door) {
       this.phase = 'door';
       this.doorAt = now;
@@ -1122,6 +1277,15 @@ export class GameScene extends Phaser.Scene {
       if (this.daily.used >= DAILY_LAUNCHES)
         this.time.delayedCall(700, () => {
           if (!this.ui.modal && this.inDaily) this.ui.openDailyEnd();
+        });
+      return;
+    }
+    if (this.inFriche) {
+      // la Friche passe avant fin de jeu et porte : une porte de parcelle mène à la suivante
+      if (this.fricheStep?.next) this.fricheNext();
+      else if (this.fricheStep?.over)
+        this.time.delayedCall(700, () => {
+          if (!this.ui.modal && this.inFriche) this.ui.openFricheEnd();
         });
       return;
     }
@@ -1244,7 +1408,7 @@ export class GameScene extends Phaser.Scene {
       this.prev.copyFrom(this.flight);
       stepFlight(this.flight, this.ctx, touch, this.simEvents);
       this.acc -= DT_MS;
-      if (!this.inDaily) this.checkPetals(this.prev, this.flight, time);
+      if (!this.inSide) this.checkPetals(this.prev, this.flight, time);
       if (this.flight.tick % GHOST_EVERY === 0) this.ghostRec.push(this.flight.x, this.flight.y);
       let replan = false;
       let flapped = false;
@@ -1282,7 +1446,7 @@ export class GameScene extends Phaser.Scene {
           // la goutte de rosée a gardé la série
           this.chain.n = e.streak;
           this.chain.at = time;
-        } else if (e.t === 'spore' && e.kind === 1 && !this.inDaily) {
+        } else if (e.t === 'spore' && e.kind === 1 && !this.inSide) {
           this.pops.push({ x: f.x, y: f.y, at: time, n: scaledGain(TUNING.skyGoldValue * this.run.biome.multiplier) });
           if (this.pops.length > this.popTexts.length) this.pops.shift();
         } else if (e.t === 'tapIgnored' && !this.prev.perfectArmed) this.onMiss(capAhead, sinceBounce, time);
@@ -1310,9 +1474,9 @@ export class GameScene extends Phaser.Scene {
     c.lastBounceTick = this.flight.tick;
     // chaque rebond rapporte 2 × M spores : on le montre là où il a lieu (pas au lancer du jour, sans spores)
     const n = Math.max(1, Math.round(2 * this.run.biome.multiplier * TUNING.gainK));
-    if (!this.inDaily) this.pops.push({ x: this.flight.x, y: this.flight.y, at: time, n });
+    if (!this.inSide) this.pops.push({ x: this.flight.x, y: this.flight.y, at: time, n });
     if (this.pops.length > this.popTexts.length) this.pops.shift();
-    if (!this.inDaily && time - this.lastTickAt > 80) {
+    if (!this.inSide && time - this.lastTickAt > 80) {
       this.lastTickAt = time;
       // une octave au plus (5 notes de la gamme), comme le décompte de fin de lancer
       audio.play('sporeTick', { index: 2 * Math.min(this.flight.bounces - 1, 5) });
@@ -1344,7 +1508,7 @@ export class GameScene extends Phaser.Scene {
   /** M48 : 8 parfaits ratés sur 10 dans les 3 premières minutes → une seule suggestion discrète, jamais d'aide imposée. */
   private comfortTry(ok: boolean): void {
     const t = this.tips;
-    if (t.comfortHint > 0 || this.comfort > 1 || this.inDaily || this.playMs > COMFORT_HINT_MS) return;
+    if (t.comfortHint > 0 || this.comfort > 1 || this.inSide || this.playMs > COMFORT_HINT_MS) return;
     this.comfortLog.push(ok);
     if (this.comfortLog.length > 10) this.comfortLog.shift();
     if (!comfortHintDue(this.comfortLog)) return;
@@ -1917,13 +2081,14 @@ export class GameScene extends Phaser.Scene {
 
   /** Clé du fantôme : le biome et la place du lance-pierre (un relais allumé le déplace), ou le jour en cours. */
   private ghostKey(): string {
+    if (this.inFriche) return `f${this.friche?.seed ?? 0}:${this.friche?.parcel ?? 0}`;
     return this.inDaily ? `d${this.dailyDef?.dateKey ?? 0}` : `b${this.run.biome.id}@${slingX(this.run)}`;
   }
 
   /** Opacité du fantôme (0..1) : pleine en visée, fondu 3 s après le premier tirage, nulle hors visée. */
   private ghostAlpha(time: number): number {
     // pas au lancer du jour (ni aide à la visée) ; à partir du 3e lancer, pour qu'il arrive seul (GDD 17.3)
-    if (this.phase !== 'aim' || this.inDaily || this.run.launches < 2 || !this.ghosts.has(this.ghostKey())) return 0;
+    if (this.phase !== 'aim' || this.inSide || this.run.launches < 2 || !this.ghosts.has(this.ghostKey())) return 0;
     if (this.ghostAimAt < 0) return 1;
     const age = time - this.ghostAimAt - GHOST_HOLD_MS;
     return age <= 0 ? 1 : Math.max(0, 1 - age / GHOST_FADE_MS);
@@ -2106,7 +2271,7 @@ export class GameScene extends Phaser.Scene {
     const v = this.viewRect;
     this.outfit.drawPetals(
       g,
-      this.inDaily ? null : this.run.biome.id,
+      this.inSide ? null : this.run.biome.id,
       this.petals,
       this.cam.ppm,
       v.left,
@@ -2169,6 +2334,10 @@ export class GameScene extends Phaser.Scene {
       daily: () => this.dailyInfo(),
       enterDaily: () => this.enterDaily(),
       exitDaily: () => this.exitDaily(),
+      friche: () => ({ ...this.fricheInfo(), state: this.friche ? { ...this.friche } : null }),
+      enterFriche: () => this.enterFriche(),
+      fricheRestart: () => this.fricheRestart(),
+      exitSide: () => this.exitSide(),
       /** fige l'horloge du lancer du jour (ms depuis 1970) */
       setClock: (ms: number) => {
         this.clockMs = ms;
@@ -2284,6 +2453,11 @@ export class GameScene extends Phaser.Scene {
         clearPendingFlight(storage());
         this.ui.closeModal();
         this.ghosts.clear();
+        this.adventure = null;
+        this.side = null;
+        this.dailyDef = null;
+        this.friche = null;
+        storage()?.removeItem(FRICHE_KEY);
         this.run = newRun(BIOME_1);
         this.writable = true;
         this.last = null;

@@ -126,6 +126,8 @@ export interface SaveBodyV2 {
   planted?: number;
   /** succès : id → numéro du lancer */
   ach?: Record<string, number>;
+  /** record de la Friche (livraison 4) : facultatif */
+  friche?: { parcels: number; meters: number };
 }
 
 interface SavedSlot {
@@ -192,6 +194,7 @@ function bodyOf(r: RunState, options: Options): SaveBodyV2 {
     finished: r.finished,
     planted: r.planted,
     ach: r.achievements,
+    ...(r.friche ? { friche: { ...r.friche } } : {}),
     others: Object.fromEntries(
       Object.entries(r.others).map(([k, sl]) => [
         k,
@@ -303,6 +306,8 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
       const v = (o.ach as Record<string, unknown>)[id];
       if (isInt(v, 0, 1e9)) r.achievements[id] = v;
     }
+  if (isObj(o.friche) && isInt(o.friche.parcels, 0, 1e4) && isInt(o.friche.meters, 0, 1000))
+    r.friche = { parcels: o.friche.parcels, meters: o.friche.meters };
 
   // biomes (J2) : champs facultatifs
   r.unlocked = isBiome(o.unlocked) ? (Math.max(o.unlocked, r.biome.id) as BiomeId) : r.biome.id;

@@ -34,7 +34,18 @@ import {
 } from './ui/layout';
 
 export type Modal =
-  'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | 'data' | 'comfort' | null;
+  | 'shop'
+  | 'pause'
+  | 'door'
+  | 'map'
+  | 'end'
+  | 'dailyEnd'
+  | 'fricheEnd'
+  | 'records'
+  | 'herbarium'
+  | 'data'
+  | 'comfort'
+  | null;
 
 interface Zone {
   id: string;
@@ -200,9 +211,10 @@ export class UiScene extends Phaser.Scene {
   private copiedAt = -1e9;
 
   /** Titre du biome à l'arrivée (porte franchie ou carte). */
-  private arrival: { id: BiomeId; at: number; daily: boolean } | null = null;
-  showArrival(id: BiomeId, daily = false): void {
-    this.arrival = { id, at: this.time.now, daily };
+  private arrival: { id: BiomeId; at: number; daily: boolean; friche: number } | null = null;
+  /** `side` : jardin du jour (true) ou Friche ('friche', `refill` graines rendues par la porte). */
+  showArrival(id: BiomeId, side: boolean | 'friche' = false, refill = 0): void {
+    this.arrival = { id, at: this.time.now, daily: side === true, friche: side === 'friche' ? refill + 1 : 0 };
   }
 
   /** Succès obtenus : bandeaux l'un après l'autre (2,4 s chacun). */
@@ -220,6 +232,26 @@ export class UiScene extends Phaser.Scene {
     this.copiedAt = -1e9;
     this.openModal('dailyEnd');
     audio.play('record');
+  }
+
+  /** Bilan de la Friche (plus de graines). */
+  openFricheEnd(): void {
+    this.copiedAt = -1e9;
+    this.openModal('fricheEnd');
+    audio.play('record');
+  }
+
+  /** Friche depuis la carte ou l'écran de fin. */
+  private goFriche(): void {
+    this.modal = null;
+    this.focus = -1;
+    this.blockUntil = this.time.now + 250;
+    this.gs.enterFriche();
+  }
+
+  /** Record de Friche en une ligne : « 6 portes + 41 m ». */
+  private fricheTxt(r: { parcels: number; meters: number }): string {
+    return t('friche.score', { p: r.parcels, m: r.meters });
   }
 
   /** Lancer du jour depuis la carte. */
@@ -242,7 +274,7 @@ export class UiScene extends Phaser.Scene {
     if (!this.modal) return;
     if (this.modal === 'pause') this.gs.save();
     const wasDoor = this.modal === 'door' || this.modal === 'end';
-    const wasDaily = this.modal === 'dailyEnd';
+    const wasDaily = this.modal === 'dailyEnd' || this.modal === 'fricheEnd';
     this.modal = null;
     this.focus = -1;
     this.blockUntil = this.time.now + 150;
@@ -631,7 +663,7 @@ export class UiScene extends Phaser.Scene {
       cy - 1,
       edgeW - 10,
       medal,
-      (x, y) => this.biomeIc(next, x, y, medal, !gs.inDaily && next > r.unlocked),
+      (x, y) => this.biomeIc(next, x, y, medal, !gs.inSide && next > r.unlocked),
       dist,
       20,
     );
@@ -742,7 +774,7 @@ export class UiScene extends Phaser.Scene {
     const f = this.gs.flight;
     // gain du lancer en direct (distance + rebonds, cf. launchGain) ; aucun au lancer du jour
     const b = this.gs.run.biome;
-    const gain = this.gs.inDaily
+    const gain = this.gs.inSide
       ? 0
       : launchGain(Math.min(f.x, b.length), f.bounces, b) +
         scaledGain(skyGain(TUNING, f.puffs, f.golden, b.multiplier));
@@ -761,6 +793,10 @@ export class UiScene extends Phaser.Scene {
   private drawObjectives(): void {
     if (this.gs.inDaily) {
       this.drawDailyChip();
+      return;
+    }
+    if (this.gs.inFriche) {
+      this.drawFricheChip();
       return;
     }
     // un emplacement vide (objectif retiré, remplacé au lancer suivant) ne laisse pas de trou
@@ -848,12 +884,12 @@ export class UiScene extends Phaser.Scene {
     const di = this.gs.dailyInfo();
     this.drawMapButton(
       time,
-      r.unlocked > 1 && !doorDone(r, 2) && r.biome.id === 1 && !di.active,
+      r.unlocked > 1 && !doorDone(r, 2) && r.biome.id === 1 && !this.gs.inSide,
       di.open && di.used === 0,
     );
-    this.btnLabels(di.active);
-    // jardin du jour : équipement imposé, pas de boutique
-    if (di.active) return;
+    this.btnLabels(this.gs.inSide);
+    // jardin du jour et Friche : équipement imposé, pas de boutique
+    if (this.gs.inSide) return;
     const canBuy = offeredUpgrades(r.levels, r.unlocked).some(
       (id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores,
     );
@@ -934,6 +970,36 @@ export class UiScene extends Phaser.Scene {
     );
   }
 
+  /** HUD de la Friche (à la place des objectifs) : graines qui restent, dessinées une à une. */
+  private drawFricheChip(): void {
+    const O = this.L.objectives;
+    const a = O[0];
+    const b = O[O.length - 1];
+    if (!a || !b) return;
+    const fi = this.gs.fricheInfo();
+    const g = this.g;
+    const d = this.d;
+    const row = b.x > a.x;
+    const R = row ? { x: a.x, y: a.y + 2, w: b.x + b.w - a.x, h: a.h - 4 } : { x: a.x, y: a.y + 2, w: a.w, h: 2 * a.h };
+    this.pill(R, 0xd9f2c4, mix(0xd9f2c4, PAL.outline, 0.25), 12);
+    const fh = R.h - 6;
+    // une rangée (portrait) ou deux (paysage) ; la graine en vol est déjà débitée
+    const rows = row ? 1 : 2;
+    const n = Math.max(1, fi.reserve);
+    const per = Math.ceil(n / rows);
+    const pitch = Math.min(22, (R.w - 20) / per);
+    const s = Math.min(20, pitch * 1.05, fh / rows - 4);
+    for (let i = 0; i < fi.reserve; i++) {
+      const ri = Math.floor(i / per);
+      const ci = i % per;
+      const inRow = Math.min(per, fi.reserve - ri * per);
+      const x = R.x + R.w / 2 + (ci - (inRow - 1) / 2) * pitch;
+      const y = R.y + (fh * (ri + 0.5)) / rows;
+      if (!this.img('seed', x, y, s + 4)) I.seed(g, x * d, y * d, s * d);
+    }
+    if (fi.reserve === 0) this.txt('0', R.x + R.w / 2, R.y + fh / 2, 20, 0.5, 0.5, '#7a6a80');
+  }
+
   /** Bandeau de résultat : distance, rebonds, spores gagnées ; un toucher relance. */
   private drawBanner(time: number): void {
     const res = this.gs.last;
@@ -964,6 +1030,10 @@ export class UiScene extends Phaser.Scene {
         g.fillStyle(i < daily.used ? PAL.sun : 0xffffff, 1).fillCircle(x * d, row * d, 6 * d);
         g.lineStyle(2 * d, PAL.outline).strokeCircle(x * d, row * d, 6 * d);
       }
+    } else if (this.gs.inFriche) {
+      // Friche : graines qui restent (pas de spores)
+      if (!this.img('seed', B.x + c3 + 14, row, 28)) I.seed(g, (B.x + c3 + 14) * d, row * d, 24 * d);
+      this.txt(`×${this.gs.fricheInfo().reserve}`, B.x + c3 + 30, row, 24);
     } else {
       this.spore(B.x + c3 + 14, row, 26);
       this.txt(`+${i18n.formatInt(res.gain)}`, B.x + c3 + 30, row, 24);
@@ -977,7 +1047,9 @@ export class UiScene extends Phaser.Scene {
         B.w - bw - 40,
       );
       if (daily.left <= 0) return;
-    } else if (res.completed.length) {
+    } else if (this.gs.inFriche && this.gs.fricheInfo().over) {
+      this.fit(this.txt(t('friche.over'), B.x + 20, row2, 20), B.w - bw - 40);
+    } else if (res.completed.length && !this.gs.inSide) {
       const fitN = Math.max(0, Math.floor((B.w - bw - 30) / 96));
       // récompense en spores (critique M28 : « +20 » seul ne disait pas ce qu'on gagne) ;
       // colonnes à la largeur réelle pour que « +160 » et sa spore ne touchent pas l'objectif suivant
@@ -1078,7 +1150,7 @@ export class UiScene extends Phaser.Scene {
     // écran bas en paysage : panneaux plus larges, à toute la hauteur (le bois reste à l'écran)
     const low = !this.L.portrait && this.L.cssH < 480;
     const fullH = this.L.cssH - 2 * PANEL_MV;
-    if (this.modal === 'end' || this.modal === 'dailyEnd') {
+    if (this.modal === 'end' || this.modal === 'dailyEnd' || this.modal === 'fricheEnd') {
       const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? (low ? 640 : 460) : 420);
       const eh = Math.min(fullH, this.modal === 'end' ? 520 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
@@ -1106,6 +1178,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'map') this.drawMap(time);
     else if (this.modal === 'end') this.drawEnd(time);
     else if (this.modal === 'dailyEnd') this.drawDailyEnd(time);
+    else if (this.modal === 'fricheEnd') this.drawFricheEnd(time);
     else if (this.modal === 'records') this.drawRecords(time);
     else if (this.modal === 'herbarium') this.drawHerb();
     else if (this.modal === 'data') this.drawData();
@@ -1754,7 +1827,7 @@ export class UiScene extends Phaser.Scene {
       const R = slot(i);
       const exists = id <= LAST_BIOME || id === 5;
       const open = id === 5 ? !!r.finished : exists && id <= r.unlocked;
-      const here = id === r.biome.id && !di.active;
+      const here = id === r.biome.id && !gs.inSide;
       const cy = R.y + R.h / 2;
       this.mapRow(R, here ? 'here' : open ? 'open' : 'locked');
       const bs = Math.min(50, R.h - 6);
@@ -1766,18 +1839,21 @@ export class UiScene extends Phaser.Scene {
       let sub: string;
       if (!exists) sub = t('map.soon');
       else if (!open) sub = t('map.locked', { b: t(`biome.${id - 1}` as StringKey) });
-      else if (id === 5) sub = t('end.phrase');
+      else if (id === 5) sub = r.friche ? t('friche.best', { r: this.fricheTxt(r.friche) }) : t('end.phrase');
       else if (here) sub = t('map.here');
       else {
         const best = id === r.biome.id ? r.best : (r.others[id as BiomeId]?.best ?? 0);
         sub = `${Math.round(best)} / ${biomeOf(id as BiomeId).length} m`;
       }
+      // Clairière : deux boutons à droite (fin, Friche)
       this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
       if (open && id === 5) {
-        const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
-        this.button(br, false, PAL.gold, 1);
-        this.ic('star', br.x + 22, br.y + 22, 28, () => I.star(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
+        // la ligne rouvre la fin ; son bouton (graine) mène à la Friche
         this.zone('end', R, () => this.openEnd());
+        const fr = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
+        this.button(fr, false, gs.inFriche ? 0xffffff : 0x7fd36a, 1);
+        if (!this.img('seed', fr.x + 22, fr.y + 22, 30)) I.seed(g, (fr.x + 22) * d, (fr.y + 22) * d, 24 * d);
+        this.zone('friche', fr, () => this.goFriche());
         return;
       }
       if (open) {
@@ -1858,9 +1934,15 @@ export class UiScene extends Phaser.Scene {
     });
     if (age < 1500) return;
     const by = Math.min(P.y + P.h - 70, cy0 + 3 * pitch + 8);
-    const bw = Math.min(180, (R.w - 30) / 2);
-    const share = { x: cx - bw - 6, y: by, w: bw, h: 56 };
-    const cont = { x: cx + 6, y: by, w: bw, h: 56 };
+    // Friche ouverte : bouton au milieu, entre partager et continuer
+    const bw = Math.min(150, (R.w - 36) / 3);
+    const share = { x: cx - bw * 1.5 - 8, y: by, w: bw, h: 56 };
+    const fr = { x: cx - bw / 2, y: by, w: bw, h: 56 };
+    const cont = { x: cx + bw / 2 + 8, y: by, w: bw, h: 56 };
+    this.zone('friche', fr, () => this.goFriche());
+    this.button(fr, false, 0xc8efa8, 1);
+    if (!this.img('seed', fr.x + 22, fr.y + fr.h / 2, 28)) I.seed(g, (fr.x + 22) * d, (fr.y + fr.h / 2) * d, 22 * d);
+    this.fit(this.txt(t('friche.title'), fr.x + 40, fr.y + fr.h / 2, 18, 0, 0.5), bw - 46);
     this.zone('share', share, () => this.share());
     this.button(share, false, 0x9fe0ff, 1);
     const copied = time - this.copiedAt < 1800;
@@ -2039,7 +2121,10 @@ export class UiScene extends Phaser.Scene {
     // écran bas : chiffres sur 4 colonnes et lignes serrées, fin atteinte sur la ligne « Succès »
     const low = P.h < 400;
     const f = r.finished;
-    const finTxt = f ? `${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}` : '';
+    const finTxt = f
+      ? `${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}` +
+        (r.friche ? ` · ${t('friche.title')} ${this.fricheTxt(r.friche)}` : '')
+      : '';
     const cols = low || P.w > 540 ? 4 : 3;
     const colW = (P.w - 28) / cols;
     const rowH = low ? 34 : 38;
@@ -2476,6 +2561,63 @@ export class UiScene extends Phaser.Scene {
     this.fit(this.txt(t('daily.back'), cont.x + 46, cont.y + cont.h / 2, 19, 0, 0.5), w2 - 54);
   }
 
+  /** Bilan de la Friche : portes franchies et mètres, record, partager, rejouer, retour. */
+  private drawFricheEnd(time: number): void {
+    const fi = this.gs.fricheInfo();
+    const P = this.panel;
+    const d = this.d;
+    const g = this.g;
+    const age = time - this.openedAt;
+    const cx = P.x + P.w / 2;
+    g.fillGradientStyle(0xc8efa8, 0xc8efa8, 0xf3fbe8, 0xf3fbe8, 1).fillRoundedRect(
+      (P.x + 6) * d,
+      (P.y + 6) * d,
+      (P.w - 12) * d,
+      72 * d,
+      18 * d,
+    );
+    const k = Math.min(1, age / 600);
+    const ss = 56 * (0.6 + 0.4 * k);
+    if (!this.img('seed', cx, P.y + 44, ss)) I.seed(g, cx * d, (P.y + 44) * d, ss * 0.85 * d);
+    this.ribbon(t('friche.title'), cx, P.y + 98, Math.min(320, P.w - 40), 22);
+    this.closeButton();
+    const sc = fi.score ?? { parcels: 0, meters: 0 };
+    // score en grand : portes franchies, puis mètres dans la dernière parcelle
+    const by = P.y + 160;
+    this.fit(this.txt(this.fricheTxt(sc), cx, by, 36, 0.5, 0.5), P.w - 40);
+    const ry = by + 50;
+    if (fi.newRecord) {
+      this.ic('star', cx - 90, ry, 28, () => I.star(g, (cx - 90) * d, ry * d, 24 * d));
+      this.txt(t('friche.record'), cx - 68, ry, 22, 0, 0.5, '#2f7a2a');
+    } else if (fi.best)
+      this.fit(this.txt(t('friche.best', { r: this.fricheTxt(fi.best) }), cx, ry, 19, 0.5, 0.5, '#5a4a60'), P.w - 30);
+    this.fit(this.txt(t('friche.over'), cx, ry + 40, 17, 0.5, 0.5, '#5a4a60'), P.w - 30);
+    if (age < 600) return;
+    const btY = Math.min(P.y + P.h - 66, ry + 80);
+    const w3 = Math.min(140, (P.w - 44) / 3);
+    const share = { x: cx - w3 * 1.5 - 8, y: btY, w: w3, h: 56 };
+    const again = { x: cx - w3 / 2, y: btY, w: w3, h: 56 };
+    const back = { x: cx + w3 / 2 + 8, y: btY, w: w3, h: 56 };
+    this.zone('share', share, () => this.shareText(t('friche.shareText', { r: this.fricheTxt(sc) })));
+    this.button(share, false, 0x9fe0ff, 1);
+    const copied = time - this.copiedAt < 1800;
+    this.fit(
+      this.txt(copied ? t('end.copied') : t('end.share'), share.x + share.w / 2, share.y + share.h / 2, 18, 0.5, 0.5),
+      w3 - 12,
+    );
+    this.zone('again', again, () => {
+      this.modal = null;
+      this.focus = -1;
+      this.blockUntil = this.time.now + 250;
+      this.gs.fricheRestart();
+    });
+    this.button(again, false, 0x7fd36a, 1, 1 + 0.05 * Math.sin(time / 200));
+    this.fit(this.txt(t('friche.again'), again.x + again.w / 2, again.y + again.h / 2, 18, 0.5, 0.5), w3 - 12);
+    this.zone('continue', back, () => this.closeModal());
+    this.button(back, false, 0xfff3a0, 1);
+    this.fit(this.txt(t('daily.back'), back.x + back.w / 2, back.y + back.h / 2, 18, 0.5, 0.5), w3 - 12);
+  }
+
   /** Texte court copié dans le presse-papiers (GDD 8.1). « Copié ! » seulement si la copie a réussi. */
   private share(): void {
     const st = endStats(this.gs.run);
@@ -2524,18 +2666,25 @@ export class UiScene extends Phaser.Scene {
     this.chunky({ x: cx - w / 2, y: y - 36, w, h: 76 }, CREAM, CREAM_EDGE, 1, 20, false);
     if (a.daily) this.sunIc(cx - w / 2 + 40, y, 52, false, 8);
     else this.biomeIc(a.id, cx - w / 2 + 40, y, 52);
+    const fi = a.friche ? this.gs.fricheInfo() : null;
     const title = a.daily
       ? `${t('daily.title')} · ${t(`biome.${a.id}` as StringKey)}`
-      : t(`biome.${a.id}` as StringKey);
+      : fi
+        ? `${t('friche.title')} · ${t('friche.parcel', { n: fi.parcel })}`
+        : t(`biome.${a.id}` as StringKey);
     const name = this.txt(title, cx - w / 2 + 76, y - 10, 24);
     this.fit(name, w - 96);
     const b = this.txt(
-      a.daily
-        ? // biome pas encore ouvert : sa règle d'abord ; jamais le multiplicateur (le jour ne paie pas de spores)
-          a.id > this.gs.adv.unlocked
-          ? `${t(`biome.rule.${a.id}` as StringKey)} · ${t('daily.rules')}`
-          : t('daily.rules')
-        : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
+      fi
+        ? a.friche > 1
+          ? t('friche.refill', { n: a.friche - 1 })
+          : t('friche.rules')
+        : a.daily
+          ? // biome pas encore ouvert : sa règle d'abord ; jamais le multiplicateur (le jour ne paie pas de spores)
+            a.id > this.gs.adv.unlocked
+            ? `${t(`biome.rule.${a.id}` as StringKey)} · ${t('daily.rules')}`
+            : t('daily.rules')
+          : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16,
       14,

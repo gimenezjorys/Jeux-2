@@ -396,6 +396,17 @@ Technique : générateur pseudo-aléatoire à graine (mulberry32), graine du jou
 
 Coupé de la version 1 (versé dans `IDEES_PLUS_TARD.md`) : jardins imposés et code de 6 caractères, classement en ligne, « Jardins de l'aventure » comme raison de revenir.
 
+### 8.3 Friche (mode sans fin, livraison 4)
+Ouverte une fois la porte de la Grotte franchie. Entrée : bouton graine de la ligne « Clairière » de la carte, et bouton « Friche » de l'écran de fin.
+
+- **Partie** : une suite de parcelles générées. Chaque parcelle = un biome avec sa règle (pris dans un sac des 4, mélangé à chaque tour, jamais deux fois de suite), le début de sa disposition (bulles, mares, vent, voûte), et 8 à 12 sauvages tirés (jamais plus de 14 m entre deux chapeaux). Pas de relais, d'ascendances ni de cristaux.
+- **Longueur** : moitié de la longueur d'origine du biome, +4 m par parcelle, au plus les 3/4.
+- **Réserve de graines** : 12 au départ, un lancer en coûte une (débitée au lâcher, recharger ne la rend pas). Franchir la porte en rend +4 (parcelles 1 à 6), +3 (7 à 10), puis +2 ; plafond 15. Plus de graines : fin de partie et bilan.
+- **Difficulté** : par la longueur, la part de petits sauvages (33 % → 70 %) et le rendu de graines. L'équipement est celui de l'aventure, relu à chaque parcelle ; pas de boutique, pas d'aide à la visée, pas de fusion forcée, pas de fantôme.
+- **Récompense** : un record, « 🚪 portes · mètres dans la dernière parcelle », montré sur la carte, au bilan et dans les Records. Aucune spore, aucun pétale ni succès pour l'instant (l'Herbier et les Succès ne changent pas sans accord).
+- **Réglage** (robots, 60 à 80 parties, équipement au maximum) : moyen ≈ 7 parcelles en ≈ 16 min, débutant ≈ 3 (≈ 3 % de parties à 0), bon ≈ 11 ; 4 lancers par parcelle (p50), 8 (p90). Outil : `tools/sim_friche.py`.
+- **Technique** : `src/sim/friche.ts` (pur, FRICHE_GEN 1), partie en cours dans `boingarden:friche`, record dans la sauvegarde (champ facultatif, SAVE_VERSION inchangée). Le jardin du jour ne bouge pas (empreinte figée par un test).
+
 ---
 
 ## 9. Rétention

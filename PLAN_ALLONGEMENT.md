@@ -38,7 +38,7 @@ Leçon de la 2e ligne : allonger fait plus que doubler la durée, mais c'est du 
    - Grotte : une variante qui ne punit pas.
    - Captures aux 2 tailles, puis 3 essais par de vrais joueurs.
 3. **Première capacité, sans geste nouveau (2 à 3 jours)** — *faite le 16/12 : le Plongeon (GDD 6.2)*, avec sa propre ligne d'achat. La piste la plus sûre d'après le code : « 2e toucher dans le même saut = plongée » (le toucher est aujourd'hui ignoré à ce moment-là). Les 4 améliorations actuelles ne bougent pas. Le prix suit la formule de M56 (délai cible × revenu par minute mesuré).
-4. **Friche, le mode sans fin (1 à 2 jours)**
+4. **Friche, le mode sans fin (1 à 2 jours)** — *faite le 16/12 (GDD 8.3) ; pétales de paliers en attente d'accord*
    - Le générateur du lancer du jour, déjà écrit, enchaîne des jardins toujours différents.
    - Récompense : des records. Les pétales seulement sur des paliers uniques (environ 15 au maximum).
    - **Point de publication itch.io** : environ 1 h 20 de campagne, plus le mode sans fin.

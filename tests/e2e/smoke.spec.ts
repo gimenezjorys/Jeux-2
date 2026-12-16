@@ -53,6 +53,17 @@ type Hook = {
     gotReward: number;
   };
   enterDaily(): boolean;
+  friche(): {
+    open: boolean;
+    active: boolean;
+    parcel: number;
+    reserve: number;
+    over: boolean;
+    score: { parcels: number; meters: number } | null;
+    best: { parcels: number; meters: number } | null;
+  };
+  enterFriche(): boolean;
+  exitSide(): void;
   openMap(): void;
   setClock(ms: number): void;
   setPlayMs(ms: number): void;
@@ -540,6 +551,54 @@ test('Lancer du jour : 5 essais, récompense unique, retour à l’aventure, rie
   expect(await page.evaluate(() => window.__boingarden.enterDaily())).toBe(true);
   await expect.poll(async () => (await st(page)).modal).toBe('dailyEnd');
   expect((await page.evaluate(() => window.__boingarden.daily())).gotReward).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('Friche : fermée avant la fin, porte = parcelle suivante, graine gardée débitée, bilan et record', async ({
+  page,
+}, info) => {
+  const errors = await boot(page);
+  const fr = () => page.evaluate(() => window.__boingarden.friche());
+  expect(await page.evaluate(() => window.__boingarden.enterFriche())).toBe(false);
+  // fin du jeu : porte de la Grotte
+  await page.evaluate(() => window.__boingarden.travel(4));
+  await expect.poll(async () => (await st(page)).biome).toBe(4);
+  await page.evaluate(() => window.__boingarden.finishAt(1000, true));
+  await expect.poll(async () => (await st(page)).modal, { timeout: 15000 }).toBe('end');
+  await page.waitForTimeout(1800);
+  await click(page, 'friche');
+  await expect.poll(async () => (await fr()).active).toBe(true);
+  const sporesBefore = (await st(page)).spores;
+  expect((await fr()).parcel).toBe(1);
+  expect((await fr()).reserve).toBe(12);
+  expect((await page.evaluate(() => window.__boingarden.zones())).some((k) => k.id === 'shop')).toBe(false);
+  await page.evaluate(() => window.__boingarden.finishAt(20, false));
+  await waitPhase(page, 'result');
+  await page.evaluate(() => window.__boingarden.finishAt(1000, true));
+  await expect.poll(async () => (await fr()).parcel, { timeout: 15000 }).toBe(2);
+  expect((await fr()).reserve).toBe(14);
+  await waitPhase(page, 'aim');
+  await page.screenshot({ path: `test-results/friche-${info.project.name}.png` });
+  // rechargement : la partie reprend à la parcelle 2, l'aventure n'a rien gagné
+  await page.reload();
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  expect((await st(page)).spores).toBe(sporesBefore);
+  expect(await page.evaluate(() => window.__boingarden.enterFriche())).toBe(true);
+  expect((await fr()).parcel).toBe(2);
+  for (let i = 0; i < 20 && !(await fr()).over; i++) {
+    await page.evaluate((x) => window.__boingarden.finishAt(x, false), 10 + i);
+    await waitPhase(page, 'result');
+  }
+  await expect.poll(async () => (await st(page)).modal, { timeout: 15000 }).toBe('fricheEnd');
+  const f = await fr();
+  expect(f.score).toEqual({ parcels: 1, meters: 23 });
+  expect(f.best).toEqual({ parcels: 1, meters: 23 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `test-results/friche-bilan-${info.project.name}.png` });
+  await click(page, 'continue');
+  await expect.poll(async () => (await fr()).active).toBe(false);
+  expect((await st(page)).biome).toBe(4);
+  expect((await st(page)).spores).toBe(sporesBefore);
   expect(errors).toEqual([]);
 });
 

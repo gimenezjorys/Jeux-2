@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
+Dernière mise à jour : 16/12/2026 — livraison 4 (Friche) faite. Avant : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -216,6 +216,15 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   boutique attendait 4 lignes ; corrigés (règle ajoutée en TS, Python et référence, contrôlée par mutation). Boutique : 1 colonne de 5 cartes en portrait, 2 colonnes en paysage avec « Relancer » dans la
   6e case (vérifié en 355×770, 1280×720 et 740×360). Icône dessinée par le code en attendant M58. Check complet vert
   (342 unitaires, 44 e2e) ; page jouable republiée (1797422232-0907).
+- **Testé (16/12) — livraison 4, la Friche** (GDD 8.3) : mode sans fin ouvert après la Grotte (bouton graine de la Clairière
+  sur la carte, bouton « Friche » de l'écran de fin). Parcelles générées (sac des 4 biomes, 8 à 12 sauvages, écart ≤ 14 m),
+  réserve de 12 graines (+4/+3/+2 par porte, plafond 15), record « 🚪 portes · mètres » sur la carte, au bilan et dans les
+  Records ; aucune spore. Réglage par robots (`tools/sim_friche.py`, export de 400 parties de 30 parcelles) : moyen ≈ 7
+  parcelles en ≈ 16 min, débutant ≈ 3, bon ≈ 11. Jardin du jour figé par un test d'empreinte (60 dates). Fumée navigateur et
+  e2e (entrée, porte → parcelle suivante, rechargement en cours de partie, bilan, record, retour sans spores) ; captures
+  355×770 et 1280×720 regardées, 3 défauts corrigés (texte sous le bouton de la carte, sous-titre d'arrivée trop long,
+  « 1 doors »).
+- **Codé, non testé par un humain** : la Friche au doigt (durée réelle d'une partie, envie de rejouer).
 - **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
 - **Prévu** : 3 essais par de vrais joueurs sur les variantes et le Plongeon ; livraisons 4 à 6 de PLAN_ALLONGEMENT.md
-  (mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.
+  (aide seulement si prouvée, Hiver) ; pétales de la Friche à valider par l'utilisateur ; coupes M43 et ordre de publication à trancher.

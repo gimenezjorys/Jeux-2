@@ -1,9 +1,12 @@
 import { fnv1a32 } from '../core/hash';
 import { mulberry32 } from '../core/rng';
 import type { BiomeId } from '../core/types';
-import { type BiomeConfig, biomeOf, inPond, type WildSpec } from '../data/biomes';
+import { type BiomeConfig, biomeOf, inPond, LAST_BIOME, type WildSpec } from '../data/biomes';
 import { keepOutOf } from '../data/specials';
+import { unpackGarden } from './daily';
 import { baseR } from './mushroom';
+import { newObjectivesState } from './objectives';
+import { newRun, type RunState } from './run';
 
 /**
  * Livraison 4 : la Friche, mode sans fin (GDD 8.3). Pur : la graine de partie vient de la scène.
@@ -177,4 +180,21 @@ export function parseFriche(text: string | null): FricheState | null {
       if (Array.isArray(e) && num(e[0], 0, 1000) && num(e[1], 1, 64))
         st.garden.push([e[0], Math.floor(e[1]), e[2] === 1 ? 1 : 0, e[3] === 1 ? 1 : 0]);
   return st;
+}
+
+/** Jardin de la parcelle en cours : équipement de l'aventure, ni aide ni fusion forcée, ni objectifs. */
+export function fricheRun(st: FricheState, adv: RunState): RunState {
+  const r = newRun(generateParcel(st.seed, st.parcel));
+  r.levels = { ...adv.levels };
+  r.launches = 1000;
+  r.firstFusionAt = 0;
+  // ni biome à ouvrir, ni fin de jeu, ni prime de porte : la porte mène à la parcelle suivante
+  r.unlocked = LAST_BIOME;
+  r.finished = { launch: 1, ms: 0 };
+  r.doorReached = true;
+  r.objectives = newObjectivesState();
+  r.spores = adv.spores;
+  r.best = st.best;
+  if (st.garden.length) r.garden = unpackGarden(r.biome.id, st.garden);
+  return r;
 }

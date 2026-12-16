@@ -92,6 +92,8 @@ export interface RunState {
   metrics: RunMetrics;
   /** succès obtenus (GDD 9.2) */
   achievements: AchievementState;
+  /** record de la Friche (parcelles franchies, puis mètres) ; absent tant qu'aucune partie n'est finie */
+  friche?: { parcels: number; meters: number };
 }
 
 function freshGarden(biome: BiomeConfig): Garden {
