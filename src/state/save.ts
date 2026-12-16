@@ -2,6 +2,7 @@ import { fnv1a32 } from '../core/hash';
 import type { BiomeId, MushroomTypeId, UpgradeId } from '../core/types';
 import { BIOME_1, biomeOf, LAST_BIOME } from '../data/biomes';
 import { OBJECTIVE_RULES, OBJECTIVE_TYPES, type ObjectiveType } from '../data/objectives';
+import { type HatId, parseCollection, type TrailId } from '../data/petals';
 import { MAX_MASS } from '../data/tiers';
 import { TUNING } from '../data/tuning';
 import { maxLevel } from '../data/upgrades';
@@ -54,6 +55,10 @@ export interface Options {
   reducedFx: boolean | null;
   /** Indices déjà vus ou réussis (facultatif : absent des sauvegardes plus anciennes). */
   tips?: TipsSeen;
+  /** Vague 5 (facultatifs) : pétales ramassés (ids triés) et tenue équipée ; jamais la physique. */
+  petals?: number[];
+  hat?: HatId | null;
+  trail?: TrailId | null;
 }
 
 /** Compteurs des indices contextuels (rebond parfait, battement, toucher manqué). */
@@ -391,6 +396,9 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
     for (const k of TIP_KEYS) tips[k] = isInt(tp[k], 0, 1000) ? (tp[k] as number) : 0;
     options.tips = tips;
   }
+  // pétales et tenues (vague 5) : facultatifs, migration douce (absents = rien de ramassé)
+  if (op.petals !== undefined || op.hat !== undefined || op.trail !== undefined)
+    Object.assign(options, parseCollection(op));
   return { run: r, options, fixed };
 }
 

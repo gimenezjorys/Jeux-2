@@ -98,6 +98,7 @@ export const fr = {
   'rec.daily': 'Lancer du jour',
   'rec.finish': 'Fin du jeu',
   'rec.none': '—',
+  'herb.title': 'Herbier',
   'unit.s': '{n} s',
   'save.export': 'Copier mon code',
   'save.import': 'Coller un code',

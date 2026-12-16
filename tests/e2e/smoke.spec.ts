@@ -58,6 +58,8 @@ type Hook = {
   autoPerfect(on: boolean): void;
   saveCode(): string;
   applySaveCode(code: string): string;
+  petals(): { owned: number[]; hat: string | null; trail: string | null };
+  givePetals(ids: number[]): void;
 };
 declare global {
   interface Window {
@@ -567,5 +569,76 @@ test('Code de sauvegarde : copier, effacer, coller rend la même partie', async 
   const after = await st(page);
   expect(after.spores).toBe(before.spores);
   expect(after.launches).toBe(before.launches);
+  expect(errors).toEqual([]);
+});
+
+test('Pétales et tenues : ramassage en vol sans mot, Herbier, équiper, porte, rechargement', async ({ page }, info) => {
+  const errors = await boot(page);
+  const shot = (name: string) =>
+    page.screenshot({ path: `${process.env.SHOTS_DIR ?? 'test-results'}/${name}-${info.project.name}.png` });
+  // ce lancer sans toucher passe par le premier pétale du Pré (28 m, 3,5 m) : mesuré avec la simulation
+  test.setTimeout(90_000);
+  await page.waitForTimeout(400);
+  await shot('petale-visee');
+  await page.evaluate(() => window.__boingarden.setTimeScale(4));
+  await page.evaluate(() => window.__boingarden.launchScripted(450, 700, []));
+  await expect
+    .poll(async () => (await page.evaluate(() => window.__boingarden.petals())).owned, { timeout: 40_000 })
+    .toEqual([0]);
+  // aucun mot pendant la première minute, même au ramassage
+  for (const s of await page.evaluate(() => window.__boingarden.texts())) expect(s).toMatch(NO_WORDS);
+  await waitPhase(page, 'result', 40_000);
+  // 1 pétale : chapeau feuille porté aussitôt
+  expect((await page.evaluate(() => window.__boingarden.petals())).hat).toBe('leaf');
+  await page.evaluate(() => window.__boingarden.givePetals([1, 2, 3, 4, 5, 6, 7]));
+  expect(await page.evaluate(() => window.__boingarden.petals())).toEqual({
+    owned: [0, 1, 2, 3, 4, 5, 6, 7],
+    hat: 'mush',
+    trail: 'sparkle',
+  });
+  // vol avec chapeau et traînée
+  await page.evaluate(() => window.__boingarden.next());
+  await page.evaluate(() => window.__boingarden.autoPerfect(true));
+  await page.evaluate(() => window.__boingarden.launch(450, 800));
+  await page.waitForTimeout(2500);
+  await shot('tenue-vol');
+  await waitPhase(page, 'result', 40_000);
+  await page.evaluate(() => window.__boingarden.autoPerfect(false));
+  // Herbier depuis la carte
+  await page.evaluate(() => window.__boingarden.openMap());
+  await expect.poll(async () => (await st(page)).modal).toBe('map');
+  await shot('carte-herbier');
+  await click(page, 'herbarium');
+  await expect.poll(async () => (await st(page)).modal).toBe('herbarium');
+  const zs = await page.evaluate(() => window.__boingarden.zones());
+  for (const z of zs) {
+    expect(z.w).toBeGreaterThanOrEqual(48);
+    expect(z.h).toBeGreaterThanOrEqual(48);
+  }
+  expect(zs.filter((z) => z.id.startsWith('hat:'))).toHaveLength(6);
+  expect(zs.filter((z) => z.id.startsWith('trail:'))).toHaveLength(4);
+  await click(page, 'hat:acorn');
+  expect((await page.evaluate(() => window.__boingarden.petals())).hat).toBe('acorn');
+  await click(page, 'hat:wizard'); // verrouillé (20 pétales) : rien ne change
+  expect((await page.evaluate(() => window.__boingarden.petals())).hat).toBe('acorn');
+  await page.waitForTimeout(200);
+  await shot('herbier');
+  await click(page, 'trail:sparkle'); // retoucher la tenue portée l'enlève
+  expect((await page.evaluate(() => window.__boingarden.petals())).trail).toBeNull();
+  await click(page, 'close');
+  // porte du Pré : rangée de 5 emplacements
+  await page.evaluate(() => window.__boingarden.finishAt(235, true));
+  await expect.poll(async () => (await st(page)).modal, { timeout: 8000 }).toBe('door');
+  await page.waitForTimeout(300);
+  await shot('porte-petales');
+  // rechargement : pétales et tenue gardés
+  await page.reload();
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  expect(await page.evaluate(() => window.__boingarden.petals())).toEqual({
+    owned: [0, 1, 2, 3, 4, 5, 6, 7],
+    hat: 'acorn',
+    trail: null,
+  });
+  await shot('tenue-visee');
   expect(errors).toEqual([]);
 });

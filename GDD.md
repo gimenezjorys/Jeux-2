@@ -783,6 +783,17 @@ ou un deuxième timing que « toucher au contact ».
 5. **Collection et cosmétiques** (vague 5) : **5 pétales arc-en-ciel par biome**, à places fixes, certains seulement atteignables en série ;
    ils débloquent dans un ordre connu des peaux de graine, traînées et chapeaux. Écran « Herbier » = collection (possédé / manquant / où).
    Pas de deuxième monnaie : les pétales se collectionnent, ne se dépensent pas. Les cosmétiques ne changent jamais la physique.
+   **Fait (16/12/2026)** : 20 pétales à places fixes (`src/data/petals.ts`) : par biome 3 sur des vols ordinaires (3,5–9 m)
+   et 2 hauts (17–18 m ; Grotte : 10,2 m au ras de la voûte) qu'une série de parfaits atteint (sondage simulation : sans série,
+   l'apogée reste vers 14–17 m). Ramassage côté jeu (segment parcouru par la graine, rayon 0,85 m), jamais dans la sim ni les
+   spores ; pas pendant le lancer du jour. Éclat arc-en-ciel + carillon, le pétale s'envole vers le bouton de la carte.
+   Sauvegarde : champs facultatifs `petals`, `hat`, `trail` des options (migration douce, code de sauvegarde inclus).
+   Tenues dans un ordre connu : chapeau feuille 1, gland 3, traînée étincelles 5, champignon 7, traînée feuilles 9,
+   couronne de fleurs 11, traînée bulles 13, paille 15, traînée arc-en-ciel 17, sorcier 20 ; une tenue débloquée est portée
+   aussitôt. Chapeau collé au corps dans toutes les poses ; traînée = copies le long du chemin, en fondu (2 copies sans
+   scintillement en effets réduits). Herbier (bouton pétale à côté de la coupe, carte) : 4 × 5 emplacements, puis tenues
+   (toucher = porter, retoucher = enlever). Porte : rangée des 5 emplacements du biome. Pas de succès « 20 pétales »
+   (les succès sont dans `src/sim`, hors du périmètre de cette vague).
 6. **Lisibilité** (vague 6) : fantôme du lancer précédent pendant la visée ; « directeur » à règles fixes qui ne touche qu'au placement
    des arcs de spores (plus près de la chute moyenne après 3 lancers courts), jamais à la physique, coupé pendant le Jour.
 

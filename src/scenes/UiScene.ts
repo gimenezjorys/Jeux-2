@@ -3,6 +3,7 @@ import { audio } from '../audio/AudioManager';
 import type { BiomeId, UpgradeId } from '../core/types';
 import { BIOMES, biomeOf, LAST_BIOME } from '../data/biomes';
 import type { ObjectiveType } from '../data/objectives';
+import { PETAL_COUNT } from '../data/petals';
 import { TUNING } from '../data/tuning';
 import { maxLevel, UPGRADE_ORDER } from '../data/upgrades';
 import { i18n, type StringKey, t } from '../i18n/i18n';
@@ -14,13 +15,14 @@ import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import type { GameScene } from './GameScene';
+import { drawHerbarium, type HerbUi, petalRow } from './ui/herbarium';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
 import { KIT, type KitKey } from './ui/kit';
 import { type HudLayout, hudLayout, inside, PAUSE_BTN, PAUSE_NOTE, pauseLayout, type Rect, uiScale } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | null;
+export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | null;
 
 interface Zone {
   id: string;
@@ -970,7 +972,7 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const LP = this.L.panel;
-    const h = Math.min(LP.h, this.modal === 'door' ? 400 : this.modal === 'map' ? 480 : LP.h);
+    const h = Math.min(LP.h, this.modal === 'door' ? 448 : this.modal === 'map' ? 480 : LP.h);
     if (this.modal === 'end' || this.modal === 'dailyEnd') {
       const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? 460 : 420);
       const eh = Math.min(this.L.cssH - 20, this.modal === 'end' ? 520 : 480);
@@ -992,6 +994,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'end') this.drawEnd(time);
     else if (this.modal === 'dailyEnd') this.drawDailyEnd(time);
     else if (this.modal === 'records') this.drawRecords(time);
+    else if (this.modal === 'herbarium') this.drawHerb();
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f)
@@ -1500,6 +1503,9 @@ export class UiScene extends Phaser.Scene {
       this.txt(s, cx - 26, y, 24);
       y += 44;
     }
+    // pétales du biome (vague 5) : 5 emplacements pleins ou vides
+    petalRow(this.herbUi(), gs.run.biome.id, gs.petals, cx, y + 4, 34);
+    y += 48;
     const cur = gs.run.biome.id;
     const next = (cur + 1) as BiomeId;
     const canGo = next <= gs.run.unlocked && !!BIOMES[next];
@@ -1543,11 +1549,18 @@ export class UiScene extends Phaser.Scene {
     this.button(tr, false, 0xfff3a0, 1);
     this.ic('trophy', tr.x + 24, tr.y + 24, 38, () => I.trophy(g, (tr.x + 24) * d, (tr.y + 24) * d, 38 * d));
     const nAch = ACHIEVEMENTS.filter((id) => r.achievements[id] !== undefined).length;
-    this.txt(`${nAch}/${ACHIEVEMENTS.length}`, tr.x - 6, tr.y + 24, 16, 1, 0.5, '#5a4a60');
+    // compteur en pastille sous la coupe (la place à gauche va à l'Herbier, vague 5)
+    this.countBadge(`${nAch}/${ACHIEVEMENTS.length}`, tr.x + 24, tr.y + 48);
     this.zone('records', tr, () => {
       this.recSel = null;
       this.openModal('records');
     });
+    // Herbier (vague 5) : pétale à gauche de la coupe, compteur en pastille dessous
+    const hb = { x: tr.x - 56, y: tr.y, w: 48, h: 48 };
+    this.button(hb, false, 0xffe6f4, 1);
+    if (!this.imgT('petal', hb.x + 24, hb.y + 24, 34)) I.star(g, (hb.x + 24) * d, (hb.y + 24) * d, 30 * d, 0xff9ad5);
+    this.countBadge(`${gs.petals.length}/${PETAL_COUNT}`, hb.x + 24, hb.y + 48);
+    this.zone('herbarium', hb, () => this.openModal('herbarium'));
     const ids = [1, 2, 3, 4, 5];
     const top = P.y + 66;
     const rowH = Math.min(68, (P.h - 66 - 16) / (ids.length + 1));
@@ -1865,6 +1878,53 @@ export class UiScene extends Phaser.Scene {
       this.fit(this.txt(t(`ach.${sel}` as StringKey), P.x + P.w / 2, ty, 20, 0.5, 0.5), P.w - 30);
       this.fit(this.txt(t(`achd.${sel}` as StringKey), P.x + P.w / 2, ty + 24, 15, 0.5, 0.5, '#5a4a60'), P.w - 30);
     }
+  }
+
+  // ---------- Herbier (vague 5) ----------
+  /** Outils de dessin passés au module de l'Herbier (src/scenes/ui/herbarium.ts). */
+  private herbUi(): HerbUi {
+    return {
+      P: this.panel,
+      d: this.d,
+      g: this.g,
+      gTop: this.gTop,
+      txt: (s, x, y, size, ox, oy, color) => this.txt(s, x, y, size, ox, oy, color),
+      imgT: (tex, x, y, size, dim) => this.imgT(tex, x, y, size, dim),
+      skin: (key, r) => this.skin(key, r),
+      biomeIc: (id, x, y, s, locked) => this.biomeIc(id, x, y, s, locked),
+      zone: (id, r, act) => this.zone(id, r, act),
+      closeButton: () => this.closeButton(),
+    };
+  }
+
+  private drawHerb(): void {
+    const gs = this.gs;
+    drawHerbarium(
+      this.herbUi(),
+      {
+        petals: gs.petals,
+        hat: gs.outfitHat,
+        trail: gs.outfitTrail,
+        unlocked: gs.adv.unlocked,
+        equip: (kind, id) => gs.equip(kind, id),
+      },
+      () => audio.play('uiTap'),
+    );
+  }
+
+  /** Petite pastille crème avec un compteur, centrée en (x, y) (px CSS), au-dessus des boutons. */
+  private countBadge(s: string, x: number, y: number): void {
+    const d = this.d;
+    const w = 10 + s.length * 8;
+    this.gTop.fillStyle(CREAM, 1).fillRoundedRect((x - w / 2) * d, (y - 9) * d, w * d, 18 * d, 9 * d);
+    this.gTop.lineStyle(2 * d, CREAM_EDGE, 1).strokeRoundedRect((x - w / 2) * d, (y - 9) * d, w * d, 18 * d, 9 * d);
+    this.txt(s, x, y, 13, 0.5, 0.5, '#5a4a60');
+  }
+
+  /** Centre du bouton de la carte (px du jeu) : le pétale ramassé s'y envole. */
+  mapButtonPx(): { x: number; y: number } {
+    const r = this.L.daily;
+    return { x: (r.x + r.w / 2) * this.d, y: (r.y + r.h / 2) * this.d };
   }
 
   /** Ligne « Lancer du jour » de la carte : fermée avant la porte du Pré, sinon essais restants et meilleur. */
