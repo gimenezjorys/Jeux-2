@@ -183,4 +183,6 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - Équilibrage après la revue (120 parties) : Ressort et Chapeau large rendus à +1 m/s et +3 % (ils ne valaient plus que +3 %) ;
   valeurs : Battements +25 %, Chapeau large +9,6 %, Ressort +7,3 %, Tempo +2,3 %. Fin : moyen 41,0 min, bon 26,8 min
   (**sous les cibles 45 / 30 min** : choix assumé, les prix ne rallongent presque pas ; leviers notés en GDD 6.2).
-- **Prévu** : check complet ; captures ; publication.
+- Check complet vert (typecheck, lint, 252 tests unitaires, build, 44 e2e) ; captures 355×770 et 1280×720 regardées ;
+  page jouable republiée (16/12/2026). Le lien `node_modules` commité par erreur pendant une fusion est retiré.
+- **Prévu** : réponses de l'utilisateur sur les coupes M43 et l'ordre de publication ; mise en ligne itch.io (ITCH_PAGE.md).
