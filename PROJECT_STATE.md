@@ -163,6 +163,19 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   - M39 : cadre de sélection doré, barre continue du Chapeau large, Effacer en terracotta, textes ≥ 13 px.
   - Revues adverses : interface (fin en portrait court, ruban de la Carte, Records sur écran bas, glissé collé) et
     vague 3 (ciel décalé pendant le résultat) corrigés ; porte en deux colonnes quand la hauteur manque.
-- **Prévu** : fusion de la vague 4 (marguerites, polypores, pissenlit) ; corrections sim de la revue vague 3 (goutte + « bon »
-  en retard, ≤ 2 dorées par 100 m, version du générateur dans le jour) ; décision 4 (toucher < 150 ms avant un contact
-  sans dépenser d'aile, testé par robots) ; équilibrage (cibles 45-60 / 30-45 min).
+- Vague 4 fusionnée : marguerite (trampoline, garde la série), polypore incliné (après le relais), pissenlit (Pré, 200 m) ;
+  série au contact partagée chapeaux / spéciaux (`streakAtContact`) ; SIM_VERSION et GEN_VERSION à 4.
+- Décision 4 : un toucher dans la fenêtre du parfait + 80 ms avant un contact donne « bon », jamais une aile perdue, même
+  sans série (robots : effet nul sur la durée). Goutte de rosée : un toucher juste après le contact qu'elle a sauvé la rend.
+- Revue vague 3 : jamais 3 dorées dans 100 m (écart 58 m). Référence Python : le vent bornait vx trop tard après un lancer
+  (bug ancien, révélé par le placement des dorées) ; les ciels de référence comparent maintenant la position et le pas de fin
+  de chaque vol dans les 4 biomes (spéciaux et ciel compris).
+- Revue vague 5 : ramassage des pétales à chaque pas (le test échouait en portrait), carte visible en vol pour l'envol du
+  pétale, Herbier en 2 colonnes couché, son de refus sur une tenue verrouillée ; tous les pétales atteignables (robots :
+  le plus rare, 18 m au Pré, 3 % des parties du robot moyen sans le viser, 53 % du bon).
+- Revue fantôme : clé biome + place du lance-pierre, montré à partir du 3e lancer, jamais au lancer du jour ; GDD à jour.
+- Bulle « Trop rapide ? Essaie Rythme & confort › » (M48), une seule fois.
+- Équilibrage (120 parties) : moyen 46,3 min, bon 29,6 min ; moitié haute des prix ×1,2 (64 700 spores en tout) : plus long
+  temps sans achat p90 du moyen 5,6 → 3,5 min. Restent hors cible, de peu : bon 2 % sous 30 min, premier crash p90 6,1-6,6 s.
+- e2e « Lancer du jour » : date figée par `page.clock` (échouait depuis le 16/12).
+- **Prévu** : corrections de la revue adverse de la vague 4 ; check complet ; captures ; publication.
