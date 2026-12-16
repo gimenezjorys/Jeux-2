@@ -1516,6 +1516,11 @@ export class UiScene extends Phaser.Scene {
         },
       );
     }
+    // charte : rien ne quitte l'appareil (M47) ; la ligne disparaît sur les écrans trop bas
+    if (G.privacy) {
+      const pr = G.privacy;
+      this.fit(this.txt(t('options.privacy'), pr.x + pr.w / 2, pr.y + pr.h / 2, 15, 0.5, 0.5, '#5a4a60'), pr.w);
+    }
     const rr = G.resume;
     this.zone('resume', rr, () => this.closeModal());
     this.button(rr, false, 0x7fd36a, 1);
@@ -1966,7 +1971,10 @@ export class UiScene extends Phaser.Scene {
       [(x, y) => this.ic('bounces', x, y, 30, () => I.bounces(g, x * d, y * d, 26 * d)), String(bounces)],
       [(x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)), String(perfects)],
       [(x, y) => I.wing(g, x * d, y * d, 28 * d), t('unit.s', { n: ((ticks * DT_MS) / 1000).toFixed(1) })],
-      [(x, y) => this.sunIc(x, y, 30, false, 4), dr.best ? `${Math.round(dr.best)} m · 🔥${dr.streak}` : t('rec.none')],
+      [
+        (x, y) => this.sunIc(x, y, 30, false, 4),
+        dr.best ? `${Math.round(dr.best)} m · 🌱${dr.played} · 🔥${dr.streak}` : t('rec.none'),
+      ],
     ];
     // écran bas : chiffres sur 4 colonnes et lignes serrées, titre du succès choisi sur la ligne « Succès »
     const low = P.h < 400;
@@ -2182,13 +2190,17 @@ export class UiScene extends Phaser.Scene {
       this.spore(cx - 80, ry, 30);
       this.txt(`+${i18n.formatInt(di.gotReward)}`, cx - 60, ry, 24);
     }
-    this.txt(
-      `🔥 ${t('daily.streak', { n: di.streak })}${di.saved > 0 ? ` · ${t('daily.saved', { n: di.saved })}` : ''}`,
-      di.gotReward > 0 ? cx + 20 : cx,
-      ry,
-      20,
-      di.gotReward > 0 ? 0 : 0.5,
-      0.5,
+    // jours joués (ne redescend jamais) puis série : rien ne se perd en faisant une pause (charte, M47)
+    this.fit(
+      this.txt(
+        `🌱 ${t('daily.played', { n: di.played })} · 🔥 ${t('daily.streak', { n: di.streak })}`,
+        di.gotReward > 0 ? cx + 20 : cx,
+        ry,
+        20,
+        di.gotReward > 0 ? 0 : 0.5,
+        0.5,
+      ),
+      di.gotReward > 0 ? P.x + P.w - 16 - (cx + 20) : P.w - 32,
     );
     // derniers jours : barres
     const hist = short ? [] : di.history.slice(-7);

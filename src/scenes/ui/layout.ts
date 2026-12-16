@@ -131,6 +131,8 @@ export interface PauseLayout {
   cols: 1 | 2;
   /** écran bas : Reprendre monte dans l'en-tête, à droite du titre */
   compact: boolean;
+  /** ligne « tout reste sur cet appareil » au-dessus de Reprendre, s'il y a la place (sinon null) */
+  privacy: Rect | null;
 }
 
 /** Hauteur d'un bouton de ligne (zone tactile) ; son relief déborde de 4 px dessous. */
@@ -139,6 +141,9 @@ export const PAUSE_BTN = 48;
 export const PAUSE_NOTE = 22;
 /** Marge verticale d'un panneau : le bois du kit déborde de 12 px au-dessus du crème. */
 export const PANEL_MV = 14;
+
+/** hauteur de la ligne « tout reste sur cet appareil » de la Pause */
+export const PRIVACY_H = 26;
 
 export function pauseLayout(
   cssW: number,
@@ -164,9 +169,11 @@ export function pauseLayout(
   const compact = 52 + perCol * 56 + worst + 76 > cssH - 2 * mv;
   const head = compact ? 56 : 52;
   const foot = compact ? 8 : 10 + 52 + 14;
+  // ligne sur les données (charte : rien ne quitte l'appareil), seulement si elle tient sans serrer le reste
+  const noteH = !compact && head + perCol * 56 + worst + foot + PRIVACY_H <= cssH - 2 * mv ? PRIVACY_H : 0;
   // pas des lignes : 60 (bouton + relief + vrai espace), serré jusqu'à 56 si la hauteur manque
-  const pitch = Math.max(56, Math.min(60, Math.floor((cssH - 2 * mv - head - foot - maxExtra) / perCol)));
-  const h = head + perCol * pitch + maxExtra + foot;
+  const pitch = Math.max(56, Math.min(60, Math.floor((cssH - 2 * mv - head - foot - noteH - maxExtra) / perCol)));
+  const h = head + perCol * pitch + maxExtra + noteH + foot;
   const P = { x: (cssW - w) / 2, y: Math.max(mv, (cssH - h) / 2), w, h: Math.min(h, cssH - 2 * mv) };
   const colW = (w - 2 * pad - (cols - 1) * 24) / cols;
   const yc = [P.y + head, P.y + head];
@@ -186,15 +193,18 @@ export function pauseLayout(
   }
   let resume: Rect;
   let title: Rect;
+  let privacy: Rect | null = null;
   if (compact) {
     const rw = Math.min(200, colW);
     resume = { x: P.x + w - pad - rw, y: P.y + 2, w: rw, h: 48 };
     title = { x: P.x + pad, y: P.y, w: resume.x - 12 - (P.x + pad), h: 50 };
   } else {
     const rw = Math.min(240, w - 2 * pad);
-    const ry = Math.min(Math.max(yc[0], yc[1]) + 10, P.y + P.h - 14 - 52);
+    const bottom = Math.max(yc[0], yc[1]);
+    if (noteH) privacy = { x: P.x + pad, y: bottom + 2, w: w - 2 * pad, h: noteH - 4 };
+    const ry = Math.min(bottom + noteH + 10, P.y + P.h - 14 - 52);
     resume = { x: P.x + (w - rw) / 2, y: ry, w: rw, h: 52 };
     title = { x: P.x + pad, y: P.y, w: w - 2 * pad, h: 52 };
   }
-  return { panel: P, titleY: title.y + title.h / 2, title, rows, warn, resume, cols, compact };
+  return { panel: P, titleY: title.y + title.h / 2, title, rows, warn, resume, cols, compact, privacy };
 }

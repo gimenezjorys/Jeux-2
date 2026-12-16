@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { biomeOf } from '../../src/data/biomes';
 import {
   DAILY_LAUNCHES,
+  dailyDaysPlayed,
+  dailyRecords,
   dailyShareLines,
   dailyStreak,
   dailyStreakInfo,
@@ -9,6 +11,7 @@ import {
   emptyDaily,
   generateDaily,
   msToNextDay,
+  parseDaily,
   prevDateKey,
   rollDay,
 } from '../../src/sim/daily';
@@ -106,3 +109,37 @@ describe('J6 — lancer du jour', () => {
     expect(dailyOpen(r)).toBe(true);
   });
 });
+
+describe('jours joués (compteur qui ne redescend jamais)', () => {
+  it('compte chaque jour joué, même au-delà de l’historique borné, et ignore les jours sans essai', () => {
+    const st = emptyDaily();
+    let key = 20260101;
+    for (let i = 0; i < 45; i++) {
+      rollDay(st, key);
+      if (i % 3 !== 2) st.used = 1; // un jour sur trois sans essai
+      key = nextKey(key);
+    }
+    rollDay(st, key);
+    expect(dailyDaysPlayed(st)).toBe(30);
+    st.used = 2;
+    expect(dailyDaysPlayed(st)).toBe(31);
+    expect(dailyRecords(st).played).toBe(31);
+  });
+  it('relit le compteur, et le reconstruit depuis l’historique pour une ancienne sauvegarde', () => {
+    const st = emptyDaily();
+    rollDay(st, 20260101);
+    st.used = 1;
+    rollDay(st, 20260102);
+    st.used = 1;
+    rollDay(st, 20260103);
+    expect(parseDaily(JSON.stringify(st)).archived).toBe(2);
+    const old = JSON.parse(JSON.stringify(st));
+    delete old.archived;
+    expect(parseDaily(JSON.stringify(old)).archived).toBe(2);
+  });
+});
+
+function nextKey(k: number): number {
+  const d = new Date(Date.UTC(Math.floor(k / 10000), (Math.floor(k / 100) % 100) - 1, k % 100) + 86_400_000);
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+}

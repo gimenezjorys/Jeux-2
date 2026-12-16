@@ -113,10 +113,12 @@ export interface DailyState {
   garden: Array<[number, number, 0 | 1, 0 | 1]>;
   rewarded: boolean;
   history: DailyEntry[];
+  /** jours joués avant aujourd'hui, depuis toujours : ne redescend jamais (l'historique, lui, est borné) */
+  archived: number;
 }
 
 export function emptyDaily(): DailyState {
-  return { dateKey: 0, used: 0, best: 0, garden: [], rewarded: false, history: [] };
+  return { dateKey: 0, used: 0, best: 0, garden: [], rewarded: false, history: [], archived: 0 };
 }
 
 /** Passe au jour `key` si besoin : l'ancien jour part dans l'historique (30 jours). */
@@ -127,6 +129,7 @@ export function rollDay(st: DailyState, key: number): void {
     st.history.push({ dateKey: st.dateKey, best: st.best });
     st.history.sort((a, b) => a.dateKey - b.dateKey);
     while (st.history.length > DAILY_HISTORY) st.history.shift();
+    st.archived++;
   }
   st.dateKey = key;
   st.used = 0;
@@ -227,7 +230,14 @@ export function parseDaily(text: string | null): DailyState {
     for (const h of o.history.slice(-DAILY_HISTORY) as Array<Record<string, unknown>>)
       if (h && num(h.dateKey, 19700101, 99991231) && num(h.best, 0, 1000))
         st.history.push({ dateKey: Math.floor(h.dateKey), best: h.best });
+  // ancienne sauvegarde sans compteur : on part de l'historique gardé
+  st.archived = num(o.archived, 0, 1e6) ? Math.max(Math.floor(o.archived), st.history.length) : st.history.length;
   return st;
+}
+
+/** Jours joués au total (aujourd'hui compris s'il y a eu un essai) : le compteur honnête, qui ne se perd jamais. */
+export function dailyDaysPlayed(st: DailyState): number {
+  return st.archived + (st.used > 0 ? 1 : 0);
 }
 
 /** Texte de partage (GDD 8.2) : date, version du générateur, meilleure distance. */
@@ -236,7 +246,7 @@ export function dailyShareKey(st: DailyState): string {
 }
 
 /** Plus longue série de jours consécutifs joués (historique + aujourd'hui) et meilleure distance du jour. */
-export function dailyRecords(st: DailyState): { streak: number; best: number } {
+export function dailyRecords(st: DailyState): { streak: number; best: number; played: number } {
   const days = st.history.map((h) => h.dateKey);
   let best = Math.max(0, ...st.history.map((h) => h.best));
   if (st.used > 0) {
@@ -258,5 +268,5 @@ export function dailyRecords(st: DailyState): { streak: number; best: number } {
     }
     streak = Math.max(streak, n);
   }
-  return { streak: Math.max(streak, dailyStreak(st)), best };
+  return { streak: Math.max(streak, dailyStreak(st)), best, played: dailyDaysPlayed(st) };
 }

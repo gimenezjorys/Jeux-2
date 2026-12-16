@@ -34,6 +34,7 @@ import {
   DAILY_LAUNCHES,
   type DailyDef,
   type DailyState,
+  dailyDaysPlayed,
   dailyReward,
   dailyStreak,
   dailyStreakInfo,
@@ -109,6 +110,8 @@ export interface DailyInfo {
   streak: number;
   /** jours manqués pardonnés dans la série en cours */
   saved: number;
+  /** jours joués au total (ne redescend jamais) */
+  played: number;
   reward: number;
   rewarded: boolean;
   /** récompense versée par le dernier lancer (bilan) */
@@ -552,6 +555,7 @@ export class GameScene extends Phaser.Scene {
       best: d.best,
       streak: dailyStreakInfo(d).n,
       saved: dailyStreakInfo(d).saved,
+      played: dailyDaysPlayed(d),
       reward: dailyReward(this.adv.unlocked),
       rewarded: d.rewarded,
       gotReward: this.dailyGot,
