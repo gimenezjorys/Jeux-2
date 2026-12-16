@@ -88,3 +88,13 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M49 Marché des jeux web 2026 + 10 concepts réutilisant notre technique | Claude (claude.ai) | reçue |
 | M50 Mode d'emploi d'un studio solo multi-IA : refaire un jeu 3× plus vite | Claude (claude.ai) | reçue |
 | M51 Lancement et communauté sans budget : bande-annonce, vidéos courtes, Reddit, retours | Claude (claude.ai) | reçue |
+
+## Lot 11 — 16/12/2026 (allonger le jeu sans le dénaturer + icônes) — prompts dans MISSIONS_LOT11.md
+| Mission | IA | Statut |
+|---|---|---|
+| M52 Plan pour un jeu 3 à 5 fois plus long (leviers, 3 plans, livrables) | Claude (claude.ai, réflexion étendue) | préparée |
+| M53 Durée et progression des jeux de lancer / rebond / incrémentaux : étude sourcée | Gemini (Deep Research) | préparée |
+| M54 Moteur de niveaux toujours différents + aide discrète honnête au joueur bloqué | ChatGPT (Réfléchis + recherche web) | préparée |
+| M55 Ce que disent les joueurs (X, Reddit) : rester des heures, aide automatique, après la fin | Grok | préparée |
+| M56 Économie et progression pour un jeu 3 à 5 fois plus long | Claude (claude.ai) | préparée |
+| M57 Icônes : spore, 6 objectifs, relais, record | ChatGPT (image), conversation de M16 | préparée |
