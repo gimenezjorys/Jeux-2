@@ -20,6 +20,7 @@ import {
   settleObjectives,
   updateRecords,
 } from './objectives';
+import { biomeSkySeed, buildSky, skyGain } from './sky';
 
 /** Moment d'une première fois (J1-17) : numéro du lancer et temps de jeu donné par l'appelant. */
 export interface Mark {
@@ -205,7 +206,10 @@ export function loadoutOf(r: RunState) {
 /** Contexte de vol de l'état courant (jardin figé, équipement, lance-pierre). */
 export function flightContextOf(r: RunState): FlightContext {
   const lo = loadoutOf(r);
-  return makeContext(TUNING, r.biome, buildGardenView(r.garden, lo), lo, slingX(r));
+  const view = buildGardenView(r.garden, lo);
+  const from = slingX(r);
+  const sky = buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);
+  return makeContext(TUNING, r.biome, view, lo, from, sky);
 }
 
 export function aimAssistActive(r: RunState): boolean {
@@ -257,6 +261,9 @@ export interface LaunchExtras {
   wind?: number;
   vault?: number;
   ticks?: number;
+  /** bouffées des arcs et spores dorées ramassées (GDD 17.1 point 3) */
+  puffs?: number;
+  golden?: number;
   /** temps de jeu à la fin du lancer (ms), donné par l'appelant */
   nowMs?: number;
 }
@@ -267,6 +274,8 @@ export interface LaunchResult {
   /** gain total du lancer (distance + rebonds, porte, objectifs) */
   gain: number;
   baseGain: number;
+  /** spores du ciel : bouffées et spores dorées */
+  skyGain: number;
   doorGain: number;
   objectiveGain: number;
   plant: PlantResult | null;
@@ -337,6 +346,7 @@ export function endLaunch(
     );
   }
   const baseGain = launchGain(x, bounces, M);
+  const skyG = skyGain(TUNING, extra.puffs ?? 0, extra.golden ?? 0, M);
   let doorGain = 0;
   if (door && !r.doorReached) {
     doorGain = doorBonus(M);
@@ -364,13 +374,14 @@ export function endLaunch(
   };
   const recordsBeaten = updateRecords(r.records[b.id], measures);
   const obj = settleObjectives(r.objectives, objectiveEnv(r), measures, M, door);
-  const gain = baseGain + doorGain + obj.reward;
+  const gain = baseGain + skyG + doorGain + obj.reward;
   r.spores += gain;
   return {
     x,
     door,
     gain,
     baseGain,
+    skyGain: skyG,
     doorGain,
     objectiveGain: obj.reward,
     plant,
@@ -393,6 +404,8 @@ export function endLaunchFromFlight(r: RunState, o: FlightOutcome, nowMs?: numbe
     wind: o.wind,
     vault: passagesCrossed(r.biome, from, Math.min(o.x, r.biome.length)),
     ticks: o.ticks,
+    puffs: o.puffs,
+    golden: o.golden,
     nowMs,
   });
 }

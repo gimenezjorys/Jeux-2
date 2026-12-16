@@ -1,4 +1,5 @@
-"""J0-7 : vols de référence (32 vols tirés au hasard, puis 8 vols en série de parfaits) pas à pas, calculés par tools/sim_equilibrage.py.
+"""J0-7 : vols de référence (32 vols tirés au hasard, 8 en série de parfaits, 8 avec le palier « bon »,
+8 avec la goutte de rosée) pas à pas, calculés par tools/sim_equilibrage.py.
 Sortie : tests/fixtures/vols-python.json. Le test TypeScript rejoue chaque vol et compare
 les événements (même tick) et les positions (1e-6 m).
 Règle de toucher (GDD 4.2 point 4, celle du jeu) : regard en avant de W pas ; rebond -> rebond
@@ -21,6 +22,7 @@ def run(g, lv, deci, permille, touches):
     k = 0
     while True:
         stop = pend[k] if k < len(pend) else S.BIG
+        d0 = st[23]
         e = S.advance(P, st, V, B, stop)
         if e == S.TICK:
             k += 1
@@ -45,6 +47,10 @@ def run(g, lv, deci, permille, touches):
             continue
         if e == S.BOUNCE:
             ev.append([st[4], 'bounce', st[0], st[1], st[2], st[3], st[19]])
+            if st[23] and not d0:
+                ev.append([st[4], 'dew'])
+            elif d0 and not st[23]:
+                ev.append([st[4], 'dewSave'])
             continue
         ev.append([st[4], 'door' if e == S.DOOR else 'crash', st[0], st[1]])
         return ev
@@ -125,10 +131,80 @@ def main():
         ev = run(g, lv, deci, permille, touches)
         out.append(dict(garden=[[m[0], m[1], bool(m[3])] for m in g], levels=lv, angleDeciDeg=deci,
                         powerPermille=permille, touches=touches, events=ev))
+    # goutte de rosée : 4 à 6 parfaits, un rebond sans toucher (la goutte sauve la série), puis d'autres parfaits
+    rnd = random.Random(20261218)
+    kept = 0
+    while kept < 8:
+        g = [[float(x), m, 0, 1] for x, m, k in P['START'][0] if k == 0]
+        for k in range(40):
+            S.plant(P, g, 6.0 + k * rnd.uniform(3.0, 5.0), 0, False, 6.0)
+        lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
+                  chapeau=rnd.randint(8, 16), tempo=rnd.randint(2, 8))
+        deci = rnd.randint(300, 600)
+        permille = rnd.randint(600, 1000)
+        miss = set(rnd.sample(range(4, 9), 2))
+        touches = []
+        lastb = 0
+        for j in range(11):
+            nxt = [e[0] for e in run(g, lv, deci, permille, touches) if e[1] == 'bounce' and e[0] > lastb]
+            if not nxt:
+                break
+            b = nxt[0]
+            lastb = b
+            if j in miss:
+                continue
+            touches.append(max((touches[-1] + 1) if touches else 1, b - rnd.randint(1, 10)))
+        ev = run(g, lv, deci, permille, touches)
+        if not any(e[1] == 'dewSave' for e in ev):
+            continue                      # on ne garde que les vols où la goutte sert
+        kept += 1
+        out.append(dict(garden=[[m[0], m[1], bool(m[3])] for m in g], levels=lv, angleDeciDeg=deci,
+                        powerPermille=permille, touches=touches, events=ev))
     path = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'vols-python.json')
     with open(path, 'w') as f:
         json.dump(out, f)
-    print(len(out), 'vols ;', sum(len(v['events']) for v in out), 'événements')
+    print(len(out), 'vols ;', sum(len(v['events']) for v in out), 'événements ;',
+          sum(1 for v in out for e in v['events'] if e[1] == 'dewSave'), 'séries sauvées par la rosée')
+    ciel()
+
+
+def ciel():
+    """Ciel habité (GDD 17.1 point 3) : placement des arcs et des spores dorées, et ramassages d'un vol sans toucher,
+    pour des jardins tirés au hasard dans les 4 biomes. Sortie : tests/fixtures/ciel-python.json."""
+    rnd = random.Random(20261219)
+    out = []
+    for n in range(24):
+        kind = n % 4
+        B = S.Layout(P, kind)
+        g = [[float(x), m, 0, 1] for x, m, k in P['START'][kind] if k == 0]
+        for _ in range(rnd.randint(5, 30)):
+            xp = rnd.uniform(6, B.L - 20)
+            S.plant(P, g, xp, 1 if (kind == 1 and B.in_pond(xp)) else 0, False, 6.0)
+        lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
+                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8))
+        x0 = 0.0 if n < 16 else B.L * 0.5
+        V = S.view(P, g, lv)
+        sky = S.build_sky(P, V, B, x0, S.sky_seed(kind))
+        flights = []
+        for _ in range(60):               # jusqu'à 3 vols qui ramassent quelque chose, et 1 qui ne ramasse rien
+            deci = rnd.randint(250, 650)
+            permille = rnd.randint(500, 1000)
+            st = S.new_state(P, lv, x0, deci / 10.0, permille / 1000.0, sky)
+            while S.advance(P, st, V, B, S.BIG) == S.BOUNCE:
+                pass
+            got = st[26] + st[27] > 0
+            if sum(1 for f in flights if (f[2] + f[3] > 0) == got) < (3 if got else 1):
+                flights.append([deci, permille, st[26], st[27]])
+            if len(flights) >= 4:
+                break
+        out.append(dict(biome=kind + 1, x0=x0, garden=[[m[0], m[1], bool(m[3]), m[2]] for m in g], levels=lv,
+                        sky=[list(sky[k]) for k in range(6)], flights=flights))
+    path = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'ciel-python.json')
+    with open(path, 'w') as f:
+        json.dump(out, f)
+    print(len(out), 'ciels ;', sum(len(c['sky'][0]) for c in out), 'éléments ;',
+          sum(f[2] for c in out for f in c['flights']), 'bouffées et', sum(f[3] for c in out for f in c['flights']),
+          'dorées ramassées')
 
 
 if __name__ == '__main__':

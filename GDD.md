@@ -241,6 +241,7 @@ Une seule monnaie : les **spores**. Pas de monnaie payante, pas d'attente, pas d
 ### 6.1 Formule de gain
 
 `gain = arrondi_inf( (distance_m + 2 × rebonds) × M_biome )`
+`      + (bouffées + 25 × spores dorées) × M_biome` (ciel habité, 17.1 point 3 : chaque élément une fois par lancer)
 `      + 200 × M_biome` la première fois que la porte du biome est atteinte `+ récompenses d'objectifs` (section 9).
 
 `M_biome` = 1, 2, 3, 4. La distance est l'abscisse du crash dans le biome, comptée depuis le début du biome (pas depuis le relais). **Vérifié par simulation (15/12/2026).** Aucun multiplicateur de gain n'est à vendre.
@@ -317,6 +318,15 @@ Longueurs : **vérifié par simulation (15/12/2026)**. La porte est atteinte dè
 | Marais | 39 % du sol en mares de 8 à 19,5 m. Nénuphar : rayon ×1,4, V_min −3 m/s. Une fusion garde le type du plus massif. |
 | Crêtes | **Le vent ne souffle qu'au-dessus de 6 m** : près du sol et sur les chapeaux, l'air est calme, les pointillés de visée restent justes tant que le tir reste bas. Accélération ±2 m/s². 4 zones arrière de 22 m, 2 zones de face de 18 m (limite D8 : 30 m). `vx` reste entre 5 et 10 m/s. Lignes de vent dessinées seulement au-dessus de 6 m ; elles montrent le sens. |
 | Grotte | Voûte à 11 m, 3 passages bas à 8 m, rampes de 4 m. Contact : `vy = −0,3 × |vy|`, `vx` inchangé, pas de crash. Les gros champignons et Ressort touchent la voûte : sauts plus courts (10 m en médiane), il faut viser plus tendu. |
+
+**Ciel habité** (17.1 point 3, vague 3) — même règle dans les 4 biomes, ne change jamais la physique :
+
+| Élément | Placement (déterministe : graine du biome, ou graine du jour au Jour) | Gain |
+|---|---|---|
+| Arc de bouffées | D'un chapeau devant le lance-pierre (tiré une fois sur deux) vers le premier des 3 suivants qu'un rebond peut atteindre : sortie verticale = V_min du chapeau (× 1,2 ou × 1,4 si besoin ; Grotte : × 0,7 à 1, sous la voûte), `vx` entre 5 et 9 m/s. 6 à 10 bouffées sur la parabole, au plus un arc tous les 18 m. Recalculé à chaque visée (le jardin change). | 1 × M par bouffée |
+| Spore dorée | Une tous les 55 m environ, à partir de 45 m (≤ 2 par 100 m) ; Pré et Marais : 9,5 à 10,9 m ; Crêtes : 8,5 à 9,9 m (dans le vent) ; Grotte : 1 m sous la voûte | 25 × M |
+
+Ramassage : centre de la graine à moins de 0,6 m + 0,35 m de l'élément, à la fin d'un pas ; une fois par lancer.
 
 **Disposition de référence** (mètres), identique pour tous, écrite en dur dans les données du jeu :
 
@@ -777,6 +787,19 @@ ou un deuxième timing que « toucher au contact ».
    - **Spore dorée** : +25 × M_biome, toujours dans un endroit risqué (haut, près du plafond) ; ≤ 2 par 100 m.
    - **Goutte de rosée** : gagnée tous les 4 parfaits de suite (jamais achetée, 1 au plus) ; transforme une casse en garde.
    Placement déterministe (graine du biome) ; le Jour utilise la graine du jour, pareil pour tous.
+   **Fait (16/12/2026)** : `src/sim/sky.ts` (placement, section 7 « Ciel habité »), ramassage dans `stepFlight`
+   (événement `spore`), gain en 6.1 ; goutte dans `bounce.ts` (ordre : parfait, puis « bon », puis goutte, sinon casse ;
+   événements `dew` / `dewSave`), perdue à la fin du lancer. SIM_VERSION 3, GEN_VERSION 3. Même calcul dans
+   `tools/sim_equilibrage.py` ; concordance : 56 vols pas à pas (dont 8 sauvés par la goutte) et 24 ciels
+   (`tests/fixtures/ciel-python.json` : positions au 1e-9 près et ramassages identiques).
+   Rendu : bouffées = spore du kit (petite), dorée plus grosse avec halo pulsé, goutte bleue qui tourne autour de la graine,
+   éclat bleu + son quand elle sauve la série ; gamme qui monte d'une note par bouffée d'un même arc.
+   [SIM 120 parties] ciel = 6,7 % (robot moyen : bouffées 2,1 + dorées 4,6) et 7,4 % (bon) du gain distance + rebonds
+   (cible ≤ 15 %) ; dorée prise dans 25 à 29 % des lancers ; robots non guidés par les arcs (un joueur qui les suit gagne plus).
+   Fin du jeu : avant / après = 43,5 / 43,8 min (moyen), 29,2 / 28,7 min (bon) : les gains du ciel ne raccourcissent pas
+   la partie (le robot moyen vide déjà la boutique dans 51 → 76 % des parties). **Prix inchangés** : essais à prix × 1,3
+   (44,6 / 29,3 min) et × 1,8 (46,4 / 29,5 min, rythme d'achat D4 dégradé 3,0 → 3,4 min) : les prix ne ramènent pas le
+   robot bon dans 30–45 min ; le levier est ailleurs (longueurs, physique), décision à prendre avec les essais joueurs.
 4. **Champignons spéciaux** (vague 4) : **marguerite trampoline** (sortie fixe 45°, garde sans toucher, +1 si parfait) et
    **polypore incliné** (renvoie vers l'avant). Ils sont fournis par le jeu à des places fixes, ne fusionnent pas, rien ne pousse à 1,5 m d'eux.
    **Pissenlit** : un seul gros jouet, avant la porte du Pré (1,5 s de poussée, puis physique normale).

@@ -44,6 +44,25 @@ export const TUNING = {
   aimAssistMargin: 0.15,
   fusionGuaranteeLaunch: 3,
   doorBonus: 200,
+  /** ciel habité (GDD 17.1 point 3) : arcs de bouffées et spores dorées, ramassés une fois par lancer, sans effet sur la physique */
+  skyPuffR: 0.6,
+  skyGoldR: 0.6,
+  skyPuffValue: 1,
+  skyGoldValue: 25,
+  /** un arc part d'un chapeau à au moins cette distance devant le lance-pierre */
+  skyArcFrom: 2,
+  skyArcMinDx: 4,
+  /** au plus un arc tous les skyArcGap m (départs), pour borner le gain des bouffées */
+  skyArcGap: 18,
+  /** chance (‰) qu'un chapeau porte un arc vers son voisin */
+  skyArcPermille: 500,
+  skyArcMin: 6,
+  skyArcMax: 10,
+  skyGoldFirst: 45,
+  skyGoldEvery: 55,
+  skyGoldJitter: 15,
+  /** goutte de rosée : gagnée tous les N parfaits de suite (1 au plus), sauve la série au prochain raté */
+  dewEvery: 4,
   maxTicks: 120 * 120,
 } as const;
 

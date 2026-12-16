@@ -4,8 +4,9 @@ import { type BiomeConfig, ceilingAt } from '../data/biomes';
 import type { Tuning } from '../data/tuning';
 import { bounceOnCaps } from './bounce';
 import { DT } from './constants';
-import type { GardenView } from './gardenView';
+import { type GardenView, lowerBound } from './gardenView';
 import type { DerivedLoadout } from './loadout';
+import { EMPTY_SKY, type Sky } from './sky';
 
 export interface LaunchInput {
   angleDeciDeg: number; // 200..700
@@ -18,6 +19,8 @@ export interface FlightContext {
   readonly view: GardenView;
   readonly loadout: DerivedLoadout;
   readonly slingX: number;
+  /** arcs de spores et spores dorées de ce lancer (GDD 17.1 point 3) */
+  readonly sky: Sky;
   readonly scratch: FlightState;
   readonly scratchEvents: SimEvent[];
 }
@@ -32,6 +35,12 @@ export type SimEvent =
   | { t: 'tapIgnored' }
   | { t: 'bounce'; mushroomId: number; offset: number; speedOut: number; perfect: boolean; streak: number }
   | { t: 'bubble'; index: number }
+  /** goutte de rosée gagnée (tous les dewEvery parfaits de suite) */
+  | { t: 'dew' }
+  /** la goutte sauve la série au lieu de la casser */
+  | { t: 'dewSave'; streak: number }
+  /** ramassage dans le ciel : bouffée d'un arc (kind 0) ou spore dorée (kind 1) */
+  | { t: 'spore'; index: number; kind: 0 | 1; arc: number; step: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }
   | { t: 'crash'; x: number }
@@ -56,6 +65,12 @@ export class FlightState {
   /** série perdue au dernier rebond, rendable pendant goodTicks */
   lostStreak = 0;
   lastBounceTick = -1000;
+  /** goutte de rosée en réserve (0 ou 1), perdue à la fin du lancer */
+  dew = 0;
+  /** ramassages du ciel (un octet par élément de ctx.sky) ; jamais lu par la physique */
+  skyTaken: Uint8Array = new Uint8Array(0);
+  puffs = 0;
+  golden = 0;
   flapsUsed = 0;
   bubblesMask = 0;
   /** zones de vent arrière traversées en altitude (bit = indice de zone) */
@@ -79,6 +94,10 @@ export class FlightState {
     this.goodArmed = o.goodArmed;
     this.lostStreak = o.lostStreak;
     this.lastBounceTick = o.lastBounceTick;
+    this.dew = o.dew;
+    this.skyTaken = o.skyTaken;
+    this.puffs = o.puffs;
+    this.golden = o.golden;
     this.flapsUsed = o.flapsUsed;
     this.bubblesMask = o.bubblesMask;
     this.windMask = o.windMask;
@@ -93,8 +112,9 @@ export function makeContext(
   view: GardenView,
   loadout: DerivedLoadout,
   slingX: number,
+  sky: Sky = EMPTY_SKY,
 ): FlightContext {
-  return { tuning, biome, view, loadout, slingX, scratch: new FlightState(), scratchEvents: [] };
+  return { tuning, biome, view, loadout, slingX, sky, scratch: new FlightState(), scratchEvents: [] };
 }
 
 export function createFlight(ctx: FlightContext, input: LaunchInput, into = new FlightState()): FlightState {
@@ -117,6 +137,10 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.goodArmed = false;
   s.lostStreak = 0;
   s.lastBounceTick = -1000;
+  s.dew = 0;
+  s.skyTaken = new Uint8Array(ctx.sky.n);
+  s.puffs = 0;
+  s.golden = 0;
   s.flapsUsed = 0;
   s.bubblesMask = 0;
   s.windMask = 0;
@@ -250,6 +274,24 @@ export function stepFlight(s: FlightState, ctx: FlightContext, touch: boolean, o
   if (s.phase !== 'flying') return;
   if (touch) applyTouch(s, ctx, out);
   physicsStep(s, ctx, out);
+  collectSky(s, ctx, out);
+}
+
+/** Ramassages du ciel à la position de fin de pas (une fois par lancer). Ne touche pas à la physique. */
+export function collectSky(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
+  const k = ctx.sky;
+  if (k.n === 0) return;
+  for (let i = lowerBound(k.x, s.x - k.maxR); i < k.n && k.x[i] <= s.x + k.maxR; i++) {
+    if (s.skyTaken[i]) continue;
+    const dx = s.x - k.x[i];
+    const dy = s.y - k.y[i];
+    if (dx * dx + dy * dy >= k.r2[i]) continue;
+    s.skyTaken[i] = 1;
+    const kind = k.kind[i] as 0 | 1;
+    if (kind) s.golden++;
+    else s.puffs++;
+    out?.push({ t: 'spore', index: i, kind, arc: k.arc[i], step: k.step[i] });
+  }
 }
 
 export interface FlightOutcome {
@@ -262,6 +304,9 @@ export interface FlightOutcome {
   bubbles: number;
   /** zones de vent arrière prises en altitude */
   wind: number;
+  /** bouffées des arcs et spores dorées ramassées */
+  puffs: number;
+  golden: number;
   stateHash: number;
 }
 
@@ -294,6 +339,8 @@ export function simulateFlight(ctx: FlightContext, input: LaunchInput, touchTick
     flapsUsed: s.flapsUsed,
     bubbles: popcount(s.bubblesMask),
     wind: popcount(s.windMask),
+    puffs: s.puffs,
+    golden: s.golden,
     stateHash: fnv1a32(`${s.tick}|${s.x.toFixed(6)}|${s.y.toFixed(6)}|${s.bounces}|${s.phase}`),
   };
 }

@@ -27,6 +27,8 @@ export interface BiomeConfig {
     readonly ramp: number;
     readonly passages: ReadonlyArray<readonly [number, number]>;
   } | null;
+  /** graine du ciel (arcs de spores, spores dorées) ; absente : celle du biome, la même pour tous */
+  readonly skySeed?: number;
 }
 
 /** Biome 1, le Pré (GDD 7). */

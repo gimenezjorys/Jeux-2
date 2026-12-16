@@ -233,6 +233,9 @@ export class GameScene extends Phaser.Scene {
   private hillsNear: Phaser.GameObjects.Image[] = [];
   private mushPool!: SpritePool;
   private propPool!: SpritePool;
+  /** ciel habité : halos (graphismes) puis spores (images du kit) */
+  private skyG!: Phaser.GameObjects.Graphics;
+  private skyPool!: SpritePool;
   private cloudPool!: SpritePool;
   private seedImg!: Phaser.GameObjects.Image;
   private relayG!: Phaser.GameObjects.Graphics;
@@ -340,6 +343,8 @@ export class GameScene extends Phaser.Scene {
     const propLayer = this.add.layer();
     this.propPool = new SpritePool(this, propLayer);
     this.meadow.props = this.propPool;
+    this.skyG = this.add.graphics();
+    this.skyPool = new SpritePool(this, this.add.layer());
     const mushLayer = this.add.layer();
     this.mushPool = new SpritePool(this, mushLayer);
     this.mviews.sprites = this.mushPool;
@@ -986,6 +991,8 @@ export class GameScene extends Phaser.Scene {
       wind: popcount(f.windMask),
       vault: passagesCrossed(this.run.biome, from, Math.min(f.x, this.run.biome.length)),
       ticks: f.tick,
+      puffs: f.puffs,
+      golden: f.golden,
       nowMs: this.playMs,
     });
     if (this.inDaily) this.dailyLanded();
@@ -1205,6 +1212,13 @@ export class GameScene extends Phaser.Scene {
             this.chain.n = e.streak;
             this.chain.at = time;
           }
+        } else if (e.t === 'dewSave') {
+          // la goutte de rosée a gardé la série
+          this.chain.n = e.streak;
+          this.chain.at = time;
+        } else if (e.t === 'spore' && e.kind === 1 && !this.inDaily) {
+          this.pops.push({ x: f.x, y: f.y, at: time, n: TUNING.skyGoldValue * this.run.biome.multiplier });
+          if (this.pops.length > this.popTexts.length) this.pops.shift();
         } else if (e.t === 'tapIgnored' && !this.prev.perfectArmed) this.onMiss(capAhead, sinceBounce, time);
       }
       this.simEvents.length = 0;
@@ -1459,6 +1473,7 @@ export class GameScene extends Phaser.Scene {
         this.meadow.drawBubble(g, bb.x, bb.y, TUNING.bubbleR, px, time);
       });
     }
+    this.drawSky(time, px);
     // lance-pierres : élastique tendu vers la graine pendant la visée
     const pose = this.seedPose(time);
     const pouch = this.phase === 'aim' ? { x: pose.x, y: pose.y } : null;
@@ -1526,6 +1541,7 @@ export class GameScene extends Phaser.Scene {
     this.juice.draw(g, px);
     // graine
     if (pose.r > 0 && !seedBehind) this.seedView.draw(g, pose, px, time);
+    this.drawDew(g, time, px, pose.x, pose.y, pose.r);
     if (seedBehind && pose.r > TUNING.seedR * 1.15) {
       // graine grossie (petit écran) : sa zone de contact réelle reste lisible
       g.lineStyle(2.5 * px, PAL.outline, 0.7).strokeCircle(pose.x, -pose.y, TUNING.seedR);
@@ -1562,6 +1578,65 @@ export class GameScene extends Phaser.Scene {
     g.lineStyle(3.5 * px, PAL.air, a).strokeCircle(x, y, R);
     // repère fixe : la taille que l'anneau aura dans la fenêtre
     g.lineStyle(2 * px, PAL.gold, 0.8).strokeCircle(x, y, base * 1.25);
+  }
+
+  /**
+   * Ciel habité (GDD 17.1 point 3) : bouffées dorées des arcs (petites) et spores dorées (grosses, brillantes).
+   * Une spore prise pendant ce vol disparaît jusqu'au lancer suivant.
+   */
+  private drawSky(time: number, px: number): void {
+    const sg = this.skyG;
+    sg.clear();
+    this.skyPool.begin();
+    const k = this.ctx.sky;
+    const v = this.viewRect;
+    const taken = this.phase === 'aim' ? null : this.flight.skyTaken;
+    const img = this.textures.exists('kit-spore');
+    const still = this.juice.reduced;
+    for (let i = 0; i < k.n; i++) {
+      const x = k.x[i];
+      if (x < v.left - 2 || x > v.right + 2) continue;
+      if (taken && i < taken.length && taken[i]) continue;
+      const gold = k.kind[i] === 1;
+      const bob = still ? 0 : (gold ? 0.12 : 0.06) * Math.sin(time / 320 + i * 0.9);
+      const y = -(k.y[i] + bob);
+      const w = gold ? Math.max(1.3, 34 * px) : Math.max(0.75, 18 * px);
+      if (gold) {
+        const pulse = still ? 1 : 1 + 0.12 * Math.sin(time / 180 + i);
+        sg.fillStyle(PAL.gold, 0.22).fillCircle(x, y, 0.95 * w * pulse);
+        sg.fillStyle(0xfff6c8, 0.35).fillCircle(x, y, 0.62 * w * pulse);
+        sg.lineStyle(3 * px, PAL.gold, 0.8).strokeCircle(x, y, 0.95 * w * pulse);
+      } else sg.fillStyle(PAL.gold, 0.2).fillCircle(x, y, 0.62 * w);
+      if (img) {
+        const im = this.skyPool.get('kit-spore');
+        const sw = im.width || 1;
+        im.setPosition(x, y)
+          .setScale(w / sw)
+          .setAngle(still ? 0 : 8 * Math.sin(time / 400 + i))
+          .setTint(gold ? 0xffe066 : 0xffffff);
+      } else {
+        sg.fillStyle(PAL.outline).fillCircle(x, y, 0.5 * w);
+        sg.fillStyle(PAL.gold).fillCircle(x, y, 0.4 * w);
+      }
+    }
+    this.skyPool.end();
+  }
+
+  /** Goutte de rosée : bleue, elle tourne autour de la graine tant qu'elle est gardée. */
+  private drawDew(g: Phaser.GameObjects.Graphics, time: number, px: number, sx: number, sy: number, sr: number): void {
+    if (this.phase !== 'flight' || this.flight.dew <= 0) return;
+    const a = this.juice.reduced ? -0.6 : time / 300;
+    const R = sr + Math.max(0.3, 12 * px);
+    const x = sx + Math.cos(a) * R;
+    const y = -(sy + Math.sin(a) * R);
+    const r = Math.max(0.16, 7 * px);
+    // goutte : rond + pointe vers le haut, contour sombre, reflet blanc
+    g.fillStyle(PAL.outline).fillCircle(x, y, r + 2.5 * px);
+    g.fillTriangle(x - r - 2 * px, y - 0.2 * r, x + r + 2 * px, y - 0.2 * r, x, y - 2.2 * r - 3 * px);
+    g.fillStyle(PAL.dew).fillCircle(x, y, r);
+    g.fillTriangle(x - r, y - 0.2 * r, x + r, y - 0.2 * r, x, y - 2.1 * r);
+    g.fillStyle(PAL.dewDeep, 0.6).fillCircle(x + 0.25 * r, y + 0.25 * r, 0.55 * r);
+    g.fillStyle(0xffffff, 0.9).fillCircle(x - 0.35 * r, y - 0.3 * r, 0.28 * r);
   }
 
   /** Monde (m) vers écran (px du jeu). */
@@ -1904,6 +1979,26 @@ export class GameScene extends Phaser.Scene {
           .map((o) => o.text)
           .filter((s) => s !== ''),
       zones: () => this.ui.zonesCss(),
+      /** captures seulement : donne la goutte de rosée au vol en cours (le vol ne se rejoue plus à l'identique) */
+      forceDew: () => {
+        if (this.phase === 'flight') this.flight.dew = 1;
+      },
+      /** ciel habité : éléments du lancer, ramassages et goutte de rosée du vol en cours */
+      sky: () => {
+        const k = this.ctx.sky;
+        let gold = 0;
+        for (let i = 0; i < k.n; i++) gold += k.kind[i];
+        return {
+          n: k.n,
+          gold,
+          puffs: this.flight.puffs,
+          golden: this.flight.golden,
+          dew: this.flight.dew,
+          x: this.flight.x,
+          y: this.flight.y,
+          items: Array.from(k.x, (x, i) => ({ x, y: k.y[i], kind: k.kind[i] })),
+        };
+      },
       /** temps de jeu simulé (libellés après la première minute) */
       setPlayMs: (ms: number) => {
         this.playMs = ms;
