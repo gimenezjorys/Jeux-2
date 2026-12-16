@@ -232,7 +232,7 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   arc complet = +8 bouffées, arpège et étoile. Arcs finis 2,6 % → 28,7 % (robot moyen), 2,1 % → 9,4 % (débutant), durée
   inchangée ; (4) **pétales de la Friche** (accord donné) : 5 pétales hauts aux parcelles 2/4/6/8/10, rangée Friche dans
   l'Herbier, traînée « herbes folles » à 25 (image provisoire, M60). Captures 355×770 et 1280×720 regardées. Check complet
-  vert (358 unitaires, 46 e2e, après mise à jour du test qui comptait 4 traînées).
+  vert (358 unitaires, 46 e2e, après mise à jour du test qui comptait 4 traînées) ; page jouable republiée (1797432409-d9c2).
 - **Prévu** : M59 (améliorations « qui se sentent », Claude + ChatGPT) puis prototype dans les robots ; M60 (image).
 - **Codé, non testé par un humain** : la Friche au doigt (durée réelle d'une partie, envie de rejouer).
 - **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
