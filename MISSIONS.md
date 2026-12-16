@@ -60,3 +60,11 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M33 30 objets en l'air et éléments de terrain, avec règles et ordre de déblocage | Claude (claude.ai) | reçue |
 | M34 Remue-méninges divergent : 50 idées dont des folles, puis auto-critique | DeepSeek | reçue |
 | M35 Kit d'interface au style du jeu (cadres, boutons, piste, pièce, curseur…) en 2 messages | ChatGPT (image), conversation de M16 | reçue |
+
+## Lot 8 — 16/12/2026 (art des vagues 3 à 5 + critique à froid de l'interface au kit)
+| Mission | IA | Statut |
+|---|---|---|
+| M36 Planche « objets du ciel » : bouffée de spore, spore dorée, goutte de rosée, plume, pissenlit, pétale arc-en-ciel | ChatGPT (image), conversation de M16 | envoyée |
+| M37 Planche « champignons spéciaux » : marguerite trampoline, polypore incliné (sur souche), + version sauvage du champignon blanc | ChatGPT (image), conversation de M16 | envoyée |
+| M38 Planche « tenues de la graine » : 6 chapeaux + 4 traînées | ChatGPT (image), conversation de M16 | envoyée |
+| M39 Critique à froid de l'interface au kit (captures) | Gemini (ou Claude.ai) | envoyée |
