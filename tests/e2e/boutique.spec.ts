@@ -84,7 +84,7 @@ for (const lang of ['fr', 'en'] as const)
       expect((await hook<{ ok: boolean }>(page, `return h.buy('${id}')`)).ok, id).toBe(true);
     await shot(page, `milieu-${lang}`, info, lang === 'fr' ? ['wideCap', 'tempo', 'spring'] : []);
     // max
-    await hook(page, 'h.give(60000)');
+    await hook(page, 'h.give(70000)'); // total des prix : 64 700 (moitié haute ×1,2)
     for (const id of ['flaps', 'wideCap', 'tempo', 'spring']) await hook(page, `while (h.buy('${id}').ok);`);
     const lv = (await hook<{ levels: Record<string, number> }>(page, 'return h.state()')).levels;
     expect(lv).toEqual({ flaps: 8, wideCap: 16, tempo: 8, spring: 5 });
