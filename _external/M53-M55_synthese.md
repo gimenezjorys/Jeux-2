@@ -69,3 +69,50 @@ Aucune consigne cachée dans les réponses. Gemini finit par proposer de « mod�
 - **Jardin qui se fige** : faut-il des champignons périssables (non : contraire à l'esprit) ou un autre moyen de garder de la tension (nouveaux mondes, défis à contraintes, graines différentes) ?
 
 En attente de M52 (plan heure par heure) et de M56 (économie) avant le plan final.
+
+---
+
+# Suite : M52 et M56 (Claude), reçus le 16/12/2026
+
+Les deux n'ont pas pu lire le dépôt : la conversation claude.ai ne voyait que le README. Leurs valeurs de départ sont donc des hypothèses.
+
+## M52 — plan pour un jeu 3 à 5 fois plus long
+- Aucun levier ne fait ×5 seul. Les plus rentables :
+  1. un monde 2 aux règles transformées (on réutilise la géométrie) ;
+  2. des mécaniques ajoutées aux biomes existants (+3 à 6 min chacune, 2 à 4 jours) ;
+  3. un mode sans fin fait de tronçons validés par les robots (environ 30 tronçons au minimum).
+- Allonger un biome sans rien de nouveau, c'est du remplissage.
+- **Prestige déconseillé** : il détruit le jardin du joueur.
+- 3 plans comparés :
+  - A, tout fait main (8 biomes, 70 à 90 jours) : intenable ;
+  - B, méta-progression et génération : de l'usure, à refuser ;
+  - **C, recommandé** : deux actes, puis un acte 2 « Hiver » sur le jardin même du joueur (champignons givrés), et 2 nouveaux biomes (Canopée avec lianes, Sources chaudes avec geysers).
+- 3 capacités : plongée, accroche, éclosion. Mode sans fin « Friche » ouvert vers 1 h. Fin « Printemps » avec un écran-souvenir du jardin.
+- Version minimale qui double la durée (livrables 1 à 9, environ 20 jours) : environ 85 à 100 min pour le joueur moyen. Le livrable 7, l'hiver sur 100 jardins de robots, est le test décisif. Version complète : environ 48 jours.
+- Critères pour les robots :
+  - moins de 3 min sans achat ni déblocage (p50), moins de 6 min (p90) ;
+  - une nouveauté au moins toutes les 8 min la 1re heure, puis toutes les 12 min ;
+  - un mur de 12 lancers sans progrès au maximum ;
+  - au moins 40 % des champignons plantés re-touchés ;
+  - au plus 45 % du temps sur du déjà-vu ;
+  - boutique vide à ±10 % de la fin.
+- Règle sur les systèmes : **un système ajouté = un système fusionné** (objectifs + étoiles → « Carnet »).
+- Selon M52, CrazyGames (Basic Launch) juge la durée de jeu ET la rétention J1. Donc effort d'abord sur la 1re heure. *À vérifier : agent de vérification lancé le 16/12.*
+
+## M56 — économie pour un jeu plus long
+- **L'économie seule ne peut pas allonger honnêtement** : multiplier les prix, c'est du grind. Elle apporte +10 à 20 % au mieux. Le reste doit venir du contenu.
+- Capacités débloquées gratuitement aux portes, puis leurs niveaux achetés en spores :
+  - aimant ;
+  - rebond guidé ;
+  - plongeon ;
+  - aigrette (planer) ;
+  - greffe ;
+  - bouture ;
+  - luciole (aperçu de trajectoire).
+- Pas de 2e monnaie farmable. Seulement environ 15 « points de saison », impossibles à farmer.
+- Formule de prix unique : prix = délai cible (1 à 4 min) × revenu par minute mesuré du robot moyen dans le biome d'achat × poids. Au moins ×1,3 entre deux niveaux. Itérer 2 à 3 fois sur la simulation.
+- Chaque niveau doit se voir : au moins +10 % ou une unité entière. Idée propre à notre moteur : **dans la boutique, la même trajectoire en fantôme au niveau n et au niveau n+1**.
+- Règle « 1 + 1 + 1 + 3 » pour chaque biome : un obstacle nouveau, une capacité qui y répond, 6 à 8 achats, 3 défis dont un dans un ancien biome.
+- Les modes ne paient pas de spores. Le lancer du jour se joue avec un équipement normalisé (*à vérifier dans notre code*).
+- Contre-proposition sur la cible « jamais plus de 2 min sans achat » : la remplacer par une nouveauté toutes les 3 min au p90. Sinon il faudrait des achats à +1 %, invisibles.
+- Mise en garde : M56 propose de réduire le Chapeau à 6 niveaux et le Tempo à 4. **Contraire à ta consigne : la boutique actuelle ne bouge pas.** Seules les nouvelles lignes suivront cette règle.
