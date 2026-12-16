@@ -35,7 +35,7 @@ import { Juice } from '../render/Juice';
 import { MeadowView, type ViewRect } from '../render/MeadowView';
 import { dotsForMass, MushroomViews } from '../render/MushroomView';
 import { OUTFIT_IMAGES, OutfitView } from '../render/OutfitView';
-import { PAL, THEMES } from '../render/palette';
+import { PAL, THEMES, WINTER_THEME } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
 import { preloadSpecials, SpecialsRender } from '../render/specials';
@@ -95,6 +95,7 @@ import {
   slingX,
   switchBiome,
 } from '../sim/run';
+import { newWinter, parseWinter, type WinterState, winterLanded, winterRun } from '../sim/winter';
 import {
   addPendingTouch,
   CORRUPT_KEY,
@@ -125,6 +126,8 @@ export type Phase = 'aim' | 'flight' | 'door' | 'result';
 export const DAILY_KEY = 'boingarden:jour';
 /** partie de Friche en cours (graine, parcelle, réserve, jardin) */
 export const FRICHE_KEY = 'boingarden:friche';
+/** acte 2 Hiver (src/sim/winter.ts) */
+export const WINTER_KEY = 'boingarden:hiver';
 
 /** Ce que l'interface montre du lancer du jour. */
 export interface DailyInfo {
@@ -552,6 +555,7 @@ export class GameScene extends Phaser.Scene {
       else st.removeItem(DAILY_KEY);
       st.removeItem(FLIGHT_KEY);
       st.removeItem(FRICHE_KEY);
+      st.removeItem(WINTER_KEY);
     } catch {
       return 'noStorage';
     }
@@ -572,8 +576,10 @@ export class GameScene extends Phaser.Scene {
   private adventure: RunState | null = null;
   private dailyGot = 0;
   /** mode à côté de l'aventure : jardin du jour ou Friche (`adventure` garde alors la campagne) */
-  private side: 'daily' | 'friche' | null = null;
+  private side: 'daily' | 'friche' | 'winter' | null = null;
   private friche: FricheState | null = null;
+  /** acte 2 Hiver : Pré d'hiver en cours (null tant qu'il n'est pas ouvert) */
+  private winter: WinterState | null = null;
   /** issue du dernier lancer de Friche (porte, fin de partie) */
   private fricheStep: FricheLanding | null = null;
   /** la partie de Friche qui vient de finir bat le record */
@@ -605,6 +611,86 @@ export class GameScene extends Phaser.Scene {
 
   get inFriche(): boolean {
     return this.side === 'friche';
+  }
+
+  /** le dernier lancer d'hiver vient d'amener le Printemps (bilan à ouvrir) */
+  private springNow = false;
+
+  get inWinter(): boolean {
+    return this.side === 'winter';
+  }
+
+  // ---------- Hiver (acte 2, src/sim/winter.ts) ----------
+  /** Ouvert après la Clairière, comme la Friche. */
+  get winterOpen(): boolean {
+    return this.adv.finished !== null;
+  }
+
+  /** État de l'hiver pour l'interface. */
+  winterInfo() {
+    const st = this.winter ?? this.loadWinter();
+    const r = this.inWinter ? this.run : null;
+    const lit = r ? r.relaysLit : (st?.relaysLit ?? 0);
+    const need = st?.need ?? [];
+    const since = r?.winter?.thawSince ?? st?.thawSince ?? 0;
+    return {
+      open: this.winterOpen,
+      active: this.inWinter,
+      started: !!st,
+      spring: st?.spring ?? false,
+      relaysLit: lit,
+      relays: st ? need.length : BIOME_1.relays.length,
+      /** dégels faits et demandés pour le prochain relais ; null quand tous les relais sont allumés */
+      next: lit < need.length ? { have: Math.min(since, need[lit]), need: need[lit] } : null,
+      best: st?.best ?? 0,
+    };
+  }
+
+  private loadWinter(): WinterState | null {
+    try {
+      return parseWinter(storage()?.getItem(WINTER_KEY) ?? null);
+    } catch {
+      return null;
+    }
+  }
+
+  private saveWinter(): void {
+    if (!this.writable || !this.winter) return;
+    try {
+      storage()?.setItem(WINTER_KEY, JSON.stringify(this.winter));
+    } catch {
+      /* quota : l'hiver n'est pas gardé */
+    }
+  }
+
+  /** Entre dans le Pré d'hiver : reprend l'hiver en cours, sinon gèle une copie du jardin du Pré. */
+  enterWinter(): boolean {
+    if (this.phase === 'flight' || this.phase === 'door' || !this.winterOpen) return false;
+    if (this.inWinter) return true;
+    if (this.inSide) this.exitSide();
+    const st = this.winter ?? this.loadWinter() ?? newWinter(this.run);
+    this.winter = st;
+    this.saveWinter();
+    this.adventure = this.run;
+    this.side = 'winter';
+    this.run = winterRun(st, this.adventure);
+    this.resetTransient();
+    audio.play('relay');
+    this.enterAim(true);
+    this.ui.showArrival(1, 'winter');
+    return true;
+  }
+
+  /** Fin d'un lancer d'hiver : jardin, relais et dégels gardés ; pas de spores (comme la Friche). */
+  private winterLandedNow(): void {
+    const st = this.winter;
+    const adv = this.adventure;
+    if (!st || !adv || !this.last) return;
+    this.run.spores = adv.spores;
+    const was = st.spring;
+    winterLanded(st, this.run, this.last.door);
+    this.springNow = !was && st.spring;
+    this.saveWinter();
   }
 
   private loadDaily(): void {
@@ -653,7 +739,7 @@ export class GameScene extends Phaser.Scene {
   /** Entre dans le jardin du jour ; si les 5 essais sont faits, montre le bilan. */
   enterDaily(): boolean {
     if (this.phase === 'flight' || this.phase === 'door' || !dailyOpen(this.adv)) return false;
-    if (this.inFriche) this.exitSide();
+    if (this.inFriche || this.inWinter) this.exitSide();
     rollDay(this.daily, dateKeyOf(this.now()));
     this.dailyGot = 0;
     if (this.daily.used >= DAILY_LAUNCHES) {
@@ -747,7 +833,7 @@ export class GameScene extends Phaser.Scene {
   enterFriche(): boolean {
     if (this.phase === 'flight' || this.phase === 'door' || !this.fricheOpen) return false;
     if (this.inFriche) return true;
-    if (this.inDaily) this.exitSide();
+    if (this.inSide) this.exitSide();
     let st = this.friche ?? this.loadFriche();
     if (!st || st.over) st = newFriche(fnv1a32(`boingarden|friche|${this.now()}|${this.adv.launches}`));
     this.friche = st;
@@ -824,10 +910,11 @@ export class GameScene extends Phaser.Scene {
     this.side = null;
     this.friche = null;
     this.fricheStep = null;
+    this.winter = null;
     this.dailyDef = null;
     this.daily = emptyDaily();
     rollDay(this.daily, dateKeyOf(this.now()));
-    for (const k of [SAVE_KEY, FLIGHT_KEY, CORRUPT_KEY, DAILY_KEY, FRICHE_KEY]) {
+    for (const k of [SAVE_KEY, FLIGHT_KEY, CORRUPT_KEY, DAILY_KEY, FRICHE_KEY, WINTER_KEY]) {
       try {
         st?.removeItem(k);
       } catch {
@@ -913,6 +1000,58 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Contour pointillé des chapeaux avant l'achat de Chapeau large : la différence se voit. */
+  /** Acte 2 : neige sur le sol (bourrelets fixes) et flocons qui tombent (positions tirées du temps, sans état). */
+  private drawSnow(g: Phaser.GameObjects.Graphics, v: ViewRect, px: number, time: number): void {
+    const w = v.right - v.left;
+    g.fillStyle(0xf7fbff).fillRect(v.left - 1, -4 * px, w + 2, 12 * px);
+    const s0 = Math.floor(v.left / 1.3) - 1;
+    for (let j = s0; j <= Math.ceil(v.right / 1.3) + 1; j++) {
+      const q = Math.abs(Math.sin(j * 12.9898) * 43758.5453) % 1;
+      g.fillStyle(0xffffff).fillEllipse(j * 1.3, -4 * px, 1.1 + q * 0.8, (10 + 8 * q) * px);
+    }
+    g.lineStyle(2 * px, 0x9cc7e6, 0.8).lineBetween(v.left - 1, 8 * px, v.right + 1, 8 * px);
+    if (this.juice.reduced) return;
+    // flocons : 40 par écran, chute lente et balancement
+    const H = v.top;
+    for (let i = 0; i < 40; i++) {
+      const fx = (i * 0.6180339 * w + time / (2600 + i * 37)) % w;
+      const fall = ((time / (5200 + (i % 7) * 400) + i * 0.37) % 1) * H;
+      const x = v.left + fx + 0.4 * Math.sin(time / 900 + i);
+      const y = -H + fall;
+      g.fillStyle(0xffffff, 0.85).fillCircle(x, y, (2 + (i % 3)) * px);
+    }
+  }
+
+  /** Glace d'un chapeau gelé (acte 2) : couche bleutée translucide, reflet, givre au bord et petites stalactites. */
+  private drawIce(g: Phaser.GameObjects.Graphics, x: number, h: number, r: number, px: number, time: number): void {
+    const y0 = -h;
+    const path = () => {
+      g.beginPath();
+      g.moveTo(x - r * 1.02, y0);
+      for (let k = 1; k <= 18; k++) {
+        const a = Math.PI * (1 - k / 18);
+        g.lineTo(x + Math.cos(a) * r * 1.02, y0 - Math.sin(a) * r * 1.02);
+      }
+      g.closePath();
+    };
+    g.fillStyle(0x9fd8ff, 0.32);
+    path();
+    g.fillPath();
+    g.lineStyle(3 * px, 0xeaf8ff, 0.95);
+    path();
+    g.strokePath();
+    // reflet qui passe lentement (la glace brille, on la voit de loin)
+    const sh = this.juice.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time / 600 + x);
+    g.fillStyle(0xffffff, 0.35 + 0.35 * sh).fillEllipse(x - r * 0.35, y0 - r * 0.62, r * 0.55, r * 0.18);
+    // stalactites sous le bord
+    g.fillStyle(0xe6f6ff, 0.95);
+    for (const f of [-0.7, -0.25, 0.3, 0.72]) {
+      const ix = x + f * r;
+      const len = r * (0.18 + 0.1 * Math.abs(Math.sin(f * 7)));
+      g.fillTriangle(ix - r * 0.07, y0, ix + r * 0.07, y0, ix, y0 + len);
+    }
+  }
+
   private drawCapGhost(g: Phaser.GameObjects.Graphics, time: number, px: number, left: number, right: number): void {
     const cg = this.capGhost;
     if (!cg) return;
@@ -1193,6 +1332,9 @@ export class GameScene extends Phaser.Scene {
       this.pending = null;
       fricheLaunch(this.friche);
       this.saveFriche();
+    } else if (this.inWinter) {
+      // hiver : un vol interrompu est simplement perdu (rien n'est débité)
+      this.pending = null;
     } else this.pending = this.writable ? startPendingFlight(storage(), this.run, input, this.comfort) : null;
     this.acc = 0;
     this.touchQueue.length = 0;
@@ -1257,7 +1399,8 @@ export class GameScene extends Phaser.Scene {
     });
     if (this.inDaily) this.dailyLanded();
     else if (this.inFriche) this.fricheLanded();
-    if (!this.inFriche)
+    else if (this.inWinter) this.winterLandedNow();
+    if (!this.inFriche && !this.inWinter)
       this.checkAch({
         bounces: f.bounces,
         perfects: f.perfects,
@@ -1334,6 +1477,12 @@ export class GameScene extends Phaser.Scene {
         this.time.delayedCall(700, () => {
           if (!this.ui.modal && this.inFriche) this.ui.openFricheEnd();
         });
+      return;
+    }
+    if (this.inWinter) {
+      // acte 2 : la porte du Pré d'hiver, c'est le Printemps
+      if (this.springNow) this.ui.openSpring();
+      this.springNow = false;
       return;
     }
     if (this.last?.finishedNow) this.ui.openEnd();
@@ -1735,7 +1884,8 @@ export class GameScene extends Phaser.Scene {
     g.clear();
     this.cloudPool.begin();
     this.propPool.begin();
-    const theme = THEMES[b.id];
+    const winter = !!this.run.winter && !this.run.doorReached; // après le Printemps, le Pré reprend ses couleurs
+    const theme = winter ? WINTER_THEME : THEMES[b.id];
     this.meadow.theme = theme;
     this.meadow.placeClouds(v);
     this.cloudPool.end();
@@ -1750,18 +1900,25 @@ export class GameScene extends Phaser.Scene {
       };
       skin(this.hillsFar, own ? `bg-far-${b.id}` : 'bg-far');
       skin(this.hillsNear, own ? `bg-near-${b.id}` : 'bg-near');
-      this.meadow.placeHills(this.hillsFar, v, 0.12, own ? 0.5 : 0.6, own ? 0xffffff : theme.tintFar);
+      this.meadow.placeHills(this.hillsFar, v, 0.12, own ? 0.5 : 0.6, own && !winter ? 0xffffff : theme.tintFar);
       this.meadow.placeHills(
         this.hillsNear,
         v,
         0.3,
         own ? 0.3 : 0.34,
-        own ? (theme.artNear ?? 0xffffff) : theme.tintNear,
+        winter ? theme.tintNear : own ? (theme.artNear ?? 0xffffff) : theme.tintNear,
       );
     }
     this.mistG.clear();
     this.meadow.drawMist(this.mistG, v);
+    if (winter) {
+      // voile de givre sur les collines illustrées (en attendant une image d'hiver dédiée)
+      const top = -v.top - 1;
+      this.mistG.fillGradientStyle(0xeef7ff, 0xeef7ff, 0xf4faff, 0xf4faff, 0.25, 0.25, 0.6, 0.6);
+      this.mistG.fillRect(v.left - 1, top, v.right - v.left + 2, v.top + 1);
+    }
     this.meadow.drawGround(g, v, b.length);
+    if (winter) this.drawSnow(g, v, px, time);
     if (b.wind.length) this.meadow.drawWind(g, b.wind, TUNING.windY, v, time);
     b.updrafts?.forEach(([a, e], i) => {
       const spent = this.phase !== 'aim' && ((this.flight.updraftMask >> i) & 1) === 1;
@@ -1826,6 +1983,9 @@ export class GameScene extends Phaser.Scene {
       const m = this.run.garden.mushrooms.find((k) => k.id === cv.ids[i]);
       if (!m) continue;
       this.mviews.draw(g, m, cv.r[i], cv.h[i], time, px, showTarget && this.landCapId === m.id);
+      // acte 2 Hiver : glace sur le chapeau tant qu'il n'est pas dégelé (dans ce vol ou avant)
+      if (cv.frozen[i] && !((this.phase === 'flight' || this.phase === 'door') && this.flight.thawed[i]))
+        this.drawIce(g, x, cv.h[i], cv.r[i], px, time);
     }
     this.mushPool.end();
     this.drawCapGhost(g, time, px, v.left, v.right);
@@ -2148,6 +2308,7 @@ export class GameScene extends Phaser.Scene {
   /** Clé du fantôme : le biome et la place du lance-pierre (un relais allumé le déplace), ou le jour en cours. */
   private ghostKey(): string {
     if (this.inFriche) return `f${this.friche?.seed ?? 0}:${this.friche?.parcel ?? 0}`;
+    if (this.inWinter) return `w@${slingX(this.run)}`;
     return this.inDaily ? `d${this.dailyDef?.dateKey ?? 0}` : `b${this.run.biome.id}@${slingX(this.run)}`;
   }
 
@@ -2329,7 +2490,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Pétales posés ici : ceux du biome, celui de la parcelle de la Friche, aucun au lancer du jour. */
   petalsHere(): readonly PetalDef[] {
-    if (this.inDaily) return [];
+    if (this.inDaily || this.inWinter) return [];
     if (this.inFriche) {
       const p = this.friche ? frichePetal(this.friche.parcel, this.run.biome) : null;
       return p ? [p] : [];
@@ -2426,6 +2587,12 @@ export class GameScene extends Phaser.Scene {
       enterFriche: () => this.enterFriche(),
       fricheRestart: () => this.fricheRestart(),
       exitSide: () => this.exitSide(),
+      winter: () => ({ ...this.winterInfo(), frozen: this.run.garden.mushrooms.filter((m) => m.frozen).length }),
+      enterWinter: () => this.enterWinter(),
+      /** allume tous les relais d'hiver (e2e : atteindre le Printemps sans jouer les dégels) */
+      winterLightAll: () => {
+        if (this.inWinter) this.run.relaysLit = this.winterInfo().relays;
+      },
       /** fige l'horloge du lancer du jour (ms depuis 1970) */
       setClock: (ms: number) => {
         this.clockMs = ms;

@@ -63,6 +63,18 @@ type Hook = {
     best: { parcels: number; meters: number } | null;
   };
   enterFriche(): boolean;
+  winter(): {
+    open: boolean;
+    active: boolean;
+    started: boolean;
+    spring: boolean;
+    relaysLit: number;
+    relays: number;
+    next: { have: number; need: number } | null;
+    frozen: number;
+  };
+  enterWinter(): boolean;
+  winterLightAll(): void;
   exitSide(): void;
   openMap(): void;
   setClock(ms: number): void;
@@ -600,6 +612,59 @@ test('Friche : fermée avant la fin, porte = parcelle suivante, graine gardée d
   await expect.poll(async () => (await fr()).active).toBe(false);
   expect((await st(page)).biome).toBe(4);
   expect((await st(page)).spores).toBe(sporesBefore);
+  expect(errors).toEqual([]);
+});
+
+test('Hiver : fermé avant la fin, ouvert depuis la carte, jardin gelé, porte fermée, reprise au rechargement', async ({
+  page,
+}, info) => {
+  const errors = await boot(page);
+  const wi = () => page.evaluate(() => window.__boingarden.winter());
+  expect(await page.evaluate(() => window.__boingarden.enterWinter())).toBe(false);
+  await page.evaluate(() => window.__boingarden.travel(4));
+  await expect.poll(async () => (await st(page)).biome).toBe(4);
+  await page.evaluate(() => window.__boingarden.finishAt(1000, true));
+  await expect.poll(async () => (await st(page)).modal, { timeout: 15000 }).toBe('end');
+  await page.waitForTimeout(1800);
+  await click(page, 'continue');
+  await page.evaluate(() => window.__boingarden.openMap());
+  await expect.poll(async () => (await st(page)).modal).toBe('map');
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `test-results/hiver-carte-${info.project.name}.png` });
+  await click(page, 'go:winter');
+  await expect.poll(async () => (await wi()).active).toBe(true);
+  const w = await wi();
+  expect(w.relays).toBe(3);
+  expect(w.relaysLit).toBe(0);
+  expect((await st(page)).biome).toBe(1);
+  expect((await page.evaluate(() => window.__boingarden.zones())).some((k) => k.id === 'shop')).toBe(false);
+  await waitPhase(page, 'aim');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `test-results/hiver-${info.project.name}.png` });
+  const sporesBefore = (await st(page)).spores;
+  // la porte reste fermée tant que les relais dorment : pas de printemps
+  await page.evaluate(() => window.__boingarden.finishAt(1000, true));
+  await waitPhase(page, 'result');
+  expect((await st(page)).modal).not.toBe('spring');
+  expect((await wi()).spring).toBe(false);
+  expect((await st(page)).spores).toBe(sporesBefore);
+  await page.reload();
+  await page.waitForFunction(() => window.__boingarden?.phase() === 'aim');
+  expect((await wi()).started).toBe(true);
+  expect(await page.evaluate(() => window.__boingarden.enterWinter())).toBe(true);
+  expect((await wi()).active).toBe(true);
+  // relais allumés : la porte ouvre le Printemps, tout le jardin dégèle
+  await waitPhase(page, 'aim');
+  await page.evaluate(() => window.__boingarden.winterLightAll());
+  await page.evaluate(() => window.__boingarden.finishAt(1000, true));
+  await expect.poll(async () => (await st(page)).modal, { timeout: 15000 }).toBe('spring');
+  expect((await wi()).spring).toBe(true);
+  expect((await wi()).frozen).toBe(0);
+  expect((await st(page)).spores).toBe(sporesBefore);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `test-results/hiver-printemps-${info.project.name}.png` });
+  await click(page, 'continue');
+  await expect.poll(async () => (await st(page)).modal).toBe(null);
   expect(errors).toEqual([]);
 });
 

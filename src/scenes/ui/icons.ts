@@ -116,6 +116,29 @@ export function star(g: G, x: number, y: number, s: number, color: number = PAL.
   poly(g, pts, color, Math.max(1.5, s * 0.07));
 }
 
+/** Flocon (acte 2 Hiver) : 6 branches avec chevrons, contour sombre sous un trait clair. */
+export function snowflake(g: G, x: number, y: number, s: number, color = 0xdff4ff): void {
+  const R = s * 0.46;
+  for (const [w, c] of [
+    [Math.max(3, s * 0.2), O],
+    [Math.max(1.5, s * 0.1), color],
+  ] as const) {
+    g.lineStyle(w, c, 1);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 - Math.PI / 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      g.lineBetween(x, y, x + ca * R, y + sa * R);
+      const bx = x + ca * R * 0.58;
+      const by = y + sa * R * 0.58;
+      for (const sg of [-1, 1]) {
+        const b = a + sg * 0.7;
+        g.lineBetween(bx, by, bx + Math.cos(b) * R * 0.32, by + Math.sin(b) * R * 0.32);
+      }
+    }
+  }
+}
+
 /** Rebonds : petite courbe en trois bonds. */
 export function bounces(g: G, x: number, y: number, s: number): void {
   const lw = Math.max(2, s * 0.1);

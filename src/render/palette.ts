@@ -139,6 +139,18 @@ export const THEMES: Readonly<Record<1 | 2 | 3 | 4, Theme>> = {
 };
 
 /** Roche et cristaux de la Grotte, vent des Crêtes. */
+/** Acte 2 : le Pré d'hiver (ciel pâle, collines bleutées, herbe sous la neige). */
+export const WINTER_THEME: Theme = {
+  ...THEMES[1],
+  skyTop: 0x9fcdf0,
+  skyBottom: 0xeaf5ff,
+  sun: 0xfff3d6,
+  tintFar: 0xcfe2ff,
+  tintNear: 0xdcebff,
+  grass: 0xe8f3fa,
+  grassLight: 0xffffff,
+};
+
 export const CAVE = { rock: 0x5e4a86, rockLight: 0x8a74b8, crystal: 0x9ff0ff, crystal2: 0xd2a8ff } as const;
 export const WIND = { line: 0xffffff, band: 0xffffff } as const;
 

@@ -98,7 +98,8 @@ export function winterRun(st: WinterState, adv: RunState): RunState {
 
 /** Après un lancer : l'état d'hiver suit la partie ; au Printemps, tout le jardin dégèle. */
 export function winterLanded(st: WinterState, r: RunState, door: boolean): void {
-  if (door && !st.spring) {
+  // filet : la porte ne compte qu'une fois tous les relais allumés (la sim la ferme déjà avant)
+  if (door && !st.spring && r.relaysLit >= st.need.length) {
     st.spring = true;
     for (const m of r.garden.mushrooms) delete m.frozen;
   }

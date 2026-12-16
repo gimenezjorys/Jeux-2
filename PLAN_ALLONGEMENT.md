@@ -43,7 +43,7 @@ Leçon de la 2e ligne : allonger fait plus que doubler la durée, mais c'est du 
    - Récompense : des records. Les pétales seulement sur des paliers uniques (environ 15 au maximum).
    - **Point de publication itch.io** : environ 1 h 20 de campagne, plus le mode sans fin.
 5. *Non faite (16/12) : le robot débutant ne bute jamais (20 parties : au plus 1 lancer de suite sans progrès, 5,4 min au pire sans record ni achat). Rien à ajouter, donc pas de Carnet non plus.* **Aide au joueur vraiment bloqué (1 jour), seulement si le robot faible bute.** Un champignon sauvage de secours pousse près du dernier point sûr, visible et annoncé. Fusion objectifs + étoiles en un « Carnet », pour ne pas ajouter de système.
-6. *Étude préparée le 16/12 (M62, M63, MISSIONS_LOT13.md) avant tout code.* **Prototype Hiver sur le Pré seul (2 à 3 jours)**, puis on décide si on le poursuit. Les nouveaux biomes faits main (Canopée, Sources chaudes) viennent ensuite, si l'on vise les 3 h.
+6. *Étude préparée le 16/12 (M62, M63, MISSIONS_LOT13.md) avant tout code.* **Prototype Hiver sur le Pré seul (2 à 3 jours)**, puis on décide si on le poursuit. Les nouveaux biomes faits main (Canopée, Sources chaudes) viennent ensuite, si l'on vise les 3 h. **Fait le 16/12 (nuit, 6) : « Pré d'hiver » jouable depuis la carte (GDD §18) ; essai humain à faire avant les 3 autres biomes.**
 
 ## Plus tard (avec la collecte anonyme, M40)
 - Caler les seuils de l'aide et de la difficulté sur de vrais joueurs.

@@ -331,8 +331,15 @@ export class Juice {
         }
         break;
       }
+      case 'thaw':
+        // acte 2 Hiver : la glace éclate, le chapeau refleurit
+        this.burst(s.x, s.y, 14, 6, 0xcfeeff, 5, 520, 4);
+        this.burst(s.x, s.y, 8, 4, 0xff9ec7, 5, 600, 2);
+        this.ring(s.x, s.y, 12, 80, 480, 0x8fe07a, 6);
+        this.audio.play('arcLock');
+        break;
       case 'arcLock':
-        // parfait sur le départ d'un arc : l'arc s'allume et vient à la graine
+        // parfait sur le départ d'un arc : l'arc s'allume, son halo de ramassage grandit
         this.ring(s.x, s.y, 10, 70, 420, PAL.gold, 6);
         this.audio.play('arcLock');
         break;

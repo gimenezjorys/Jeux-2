@@ -885,3 +885,16 @@ lancer ; coffres au hasard ; deuxième monnaie ; prestige « replanter » ; mult
 - Toute règle qui change la physique passe aussi dans la simulation Python de référence (`tools/`) et dans le test de concordance.
 - Après les vagues 3 et 4 : relancer l'équilibrage (rythme d'achat, temps de fin ~45–50 min, gain des arcs ≤ 15 %).
 - La première minute reste sans mot ; chaque nouvel élément apparaît d'abord seul, sur la trajectoire la plus courante.
+
+
+## 18. Acte 2 — Hiver (16/12/2026, prototype « Pré d'hiver »)
+
+Étude : `ETUDE_HIVER.md` (M62 Claude, M63 ChatGPT, mesures robots). Seul le Pré est fait ; les 3 autres biomes attendent un essai humain.
+
+- **Accès** : après la Clairière, ligne « Pré d'hiver » sur la carte. Mode à part comme la Friche : pas de spores gagnées, pas de boutique, pas d'objectifs, pas de sauvages, pas de pétales. Les niveaux d'améliorations de l'aventure s'appliquent.
+- **Jardin** : copie gelée du jardin du Pré au moment d'entrer (l'aventure n'est pas modifiée). Sauvegarde à part (`boingarden:hiver`).
+- **Glace** : sur un chapeau gelé sans parfait, rebond vertical ×0,55, élan horizontal ×1,08 (plafond de vitesse ×1,15) : on glisse loin mais bas. Un parfait (fenêtre ×0,8) fait fondre le chapeau pour de bon et donne un rebond parfait normal.
+- **Relais** : le relais k se rallume quand on l'atteint après N dégels faits devant le lance-pierre depuis le relais précédent, N = min(8, ⌈0,6 × chapeaux gelés de la section⌉), 0 s'il y en a moins de 3.
+- **Porte** : fermée (la graine s'y arrête) tant que tous les relais ne sont pas rallumés. La porte = le Printemps : tout le jardin dégèle, bilan « Printemps ! ».
+- **Mesures robots** : ~10–12 min pour le Pré, aucun mur > 10 lancers, la glace change le lancer 38–51 % du temps, ~30 % de lancers sans progrès.
+- **À vérifier avec un humain** : 3 joueurs sur 5 comprennent « parfait = dégel » en 5 lancers ou moins.

@@ -42,3 +42,8 @@ N = min(8, ⌈0,6 × gelés du tronçon⌉), 0 si moins de 3 gelés.
   sur 5 comprennent « parfait = dégel » en 5 lancers ou moins, sans texte).
 - Avant de coder, à décider par l'utilisateur : acte 2 dans la campagne, ou d'abord en « Friche givrée » / « lancer du
   jour givré » (plan J1 de M62, moins risqué, utile même si l'acte 2 est abandonné).
+
+
+## Suite (16/12, nuit 6)
+
+La règle retenue (R1, relais « degel2 ») est dans le jeu : « Pré d'hiver » sur la carte après la Clairière (GDD §18). Reste à faire : essai humain, puis Patins, repère du premier champignon, image d'hiver dédiée (mission ChatGPT) et les 3 autres biomes si l'essai plaît.

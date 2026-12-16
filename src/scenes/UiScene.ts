@@ -41,6 +41,7 @@ export type Modal =
   | 'end'
   | 'dailyEnd'
   | 'fricheEnd'
+  | 'spring'
   | 'records'
   | 'herbarium'
   | 'data'
@@ -211,10 +212,22 @@ export class UiScene extends Phaser.Scene {
   private copiedAt = -1e9;
 
   /** Titre du biome à l'arrivée (porte franchie ou carte). */
-  private arrival: { id: BiomeId; at: number; daily: boolean; friche: number } | null = null;
+  private arrival: { id: BiomeId; at: number; daily: boolean; friche: number; winter: boolean } | null = null;
   /** `side` : jardin du jour (true) ou Friche ('friche', `refill` graines rendues par la porte). */
-  showArrival(id: BiomeId, side: boolean | 'friche' = false, refill = 0): void {
-    this.arrival = { id, at: this.time.now, daily: side === true, friche: side === 'friche' ? refill + 1 : 0 };
+  showArrival(id: BiomeId, side: boolean | 'friche' | 'winter' = false, refill = 0): void {
+    this.arrival = {
+      id,
+      at: this.time.now,
+      daily: side === true,
+      friche: side === 'friche' ? refill + 1 : 0,
+      winter: side === 'winter',
+    };
+  }
+
+  /** Acte 2 : porte du Pré d'hiver franchie, le Printemps. */
+  openSpring(): void {
+    this.openModal('spring');
+    audio.play('record');
   }
 
   /** Succès obtenus : bandeaux l'un après l'autre (2,4 s chacun). */
@@ -273,7 +286,7 @@ export class UiScene extends Phaser.Scene {
   closeModal(): void {
     if (!this.modal) return;
     if (this.modal === 'pause') this.gs.save();
-    const wasDoor = this.modal === 'door' || this.modal === 'end';
+    const wasDoor = this.modal === 'door' || this.modal === 'end' || this.modal === 'spring';
     const wasDaily = this.modal === 'dailyEnd' || this.modal === 'fricheEnd';
     this.modal = null;
     this.focus = -1;
@@ -427,6 +440,12 @@ export class UiScene extends Phaser.Scene {
   }
 
   /** Médaillon de biome (M25), sinon badge dessiné. Coordonnées en px CSS. */
+  /** Pré d'hiver : médaillon du Pré, flocon par-dessus. */
+  private winterIc(x: number, y: number, s: number, locked = false): void {
+    this.biomeIc(1, x, y, s, locked);
+    I.snowflake(this.gTop, (x - s * 0.28) * this.d, (y - s * 0.28) * this.d, s * 0.5 * this.d);
+  }
+
   private biomeIc(id: number, x: number, y: number, s: number, locked = false): void {
     if (this.img(`biome${id}` as UiImg, x, y, s * 1.08, locked)) {
       if (locked) I.lock(this.gTop, (x + s * 0.3) * this.d, (y + s * 0.3) * this.d, s * 0.42 * this.d);
@@ -657,7 +676,7 @@ export class UiScene extends Phaser.Scene {
     // bout : médaillon du biome suivant (la porte y mène) et longueur du biome
     const ex = T.x + T.w - edgeW;
     g.lineStyle(1.5 * d, PAL.outline, 0.35).lineBetween(ex * d, (T.y + 6) * d, ex * d, (T.y + T.h - 6) * d);
-    const next = Math.min(5, r.biome.id + 1);
+    const next = gs.inWinter ? 5 : Math.min(5, r.biome.id + 1);
     this.iconText(
       ex + edgeW / 2,
       cy - 1,
@@ -797,6 +816,10 @@ export class UiScene extends Phaser.Scene {
     }
     if (this.gs.inFriche) {
       this.drawFricheChip();
+      return;
+    }
+    if (this.gs.inWinter) {
+      this.drawWinterChip();
       return;
     }
     // un emplacement vide (objectif retiré, remplacé au lancer suivant) ne laisse pas de trou
@@ -971,6 +994,32 @@ export class UiScene extends Phaser.Scene {
   }
 
   /** HUD de la Friche (à la place des objectifs) : graines qui restent, dessinées une à une. */
+  /** Pré d'hiver : flocon, dégels faits / demandés pour le prochain relais ; porte ouverte ensuite. */
+  private drawWinterChip(): void {
+    const O = this.L.objectives;
+    const a = O[0];
+    const b = O[O.length - 1];
+    if (!a || !b) return;
+    const wi = this.gs.winterInfo();
+    const g = this.g;
+    const d = this.d;
+    const row = b.x > a.x;
+    const R = row
+      ? { x: a.x, y: a.y + 2, w: Math.min(220, b.x + b.w - a.x), h: a.h - 4 }
+      : { x: a.x, y: a.y + 2, w: a.w, h: a.h };
+    const cy = this.pill(R, 0xe2f3ff, mix(0xe2f3ff, PAL.outline, 0.25), 12);
+    const s = Math.min(26, R.h - 10);
+    if (wi.next) {
+      I.snowflake(g, (R.x + 8 + s / 2) * d, cy * d, s * d, 0x9fd8ff);
+      const label = wi.next.need > 0 ? `${wi.next.have}/${wi.next.need}` : t('winter.reach');
+      this.fit(this.txt(label, R.x + 14 + s, cy, wi.next.need > 0 ? 22 : 17), R.w - s - 52);
+      this.img('relay', R.x + R.w - 22, cy - 2, 26);
+    } else {
+      I.door(g, (R.x + 8 + s / 2) * d, cy * d, s * d, true);
+      this.fit(this.txt(t('winter.door'), R.x + 14 + s, cy, 18), R.w - s - 20);
+    }
+  }
+
   private drawFricheChip(): void {
     const O = this.L.objectives;
     const a = O[0];
@@ -1150,9 +1199,9 @@ export class UiScene extends Phaser.Scene {
     // écran bas en paysage : panneaux plus larges, à toute la hauteur (le bois reste à l'écran)
     const low = !this.L.portrait && this.L.cssH < 480;
     const fullH = this.L.cssH - 2 * PANEL_MV;
-    if (this.modal === 'end' || this.modal === 'dailyEnd' || this.modal === 'fricheEnd') {
+    if (this.modal === 'end' || this.modal === 'dailyEnd' || this.modal === 'fricheEnd' || this.modal === 'spring') {
       const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? (low ? 640 : 460) : 420);
-      const eh = Math.min(fullH, this.modal === 'end' ? 520 : 480);
+      const eh = Math.min(fullH, this.modal === 'end' ? 520 : this.modal === 'spring' ? 400 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
     } else if (this.modal === 'data' || this.modal === 'comfort') {
       // 4 phrases : un panneau étroit, lisible d'un coup d'œil
@@ -1179,6 +1228,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'end') this.drawEnd(time);
     else if (this.modal === 'dailyEnd') this.drawDailyEnd(time);
     else if (this.modal === 'fricheEnd') this.drawFricheEnd(time);
+    else if (this.modal === 'spring') this.drawSpring(time);
     else if (this.modal === 'records') this.drawRecords(time);
     else if (this.modal === 'herbarium') this.drawHerb();
     else if (this.modal === 'data') this.drawData();
@@ -1811,7 +1861,8 @@ export class UiScene extends Phaser.Scene {
     if (!this.imgT('petal', hb.x + 24, hb.y + 24, 34)) I.star(g, (hb.x + 24) * d, (hb.y + 24) * d, 30 * d, 0xff9ad5);
     this.countBadge(`${gs.petals.length}/${PETAL_COUNT}`, hb.x + 24, hb.y + 48);
     this.zone('herbarium', hb, () => this.openModal('herbarium'));
-    const ids = [1, 2, 3, 4, 5];
+    // 6 : acte 2, le Pré d'hiver (après la Clairière)
+    const ids = [1, 2, 3, 4, 5, 6];
     const top = P.y + 66;
     // une colonne si les lignes gardent 52 px ; sinon deux (téléphone en paysage), lues de haut en bas
     const cols = (P.h - 66 - 16) / (ids.length + 1) >= 52 ? 1 : 2;
@@ -1827,6 +1878,10 @@ export class UiScene extends Phaser.Scene {
     this.drawDailyRow({ ...slot(ids.length), y: slot(ids.length).y + 4 }, di);
     ids.forEach((id, i) => {
       const R = slot(i);
+      if (id === 6) {
+        this.drawWinterRow(R);
+        return;
+      }
       const exists = id <= LAST_BIOME || id === 5;
       const open = id === 5 ? !!r.finished : exists && id <= r.unlocked;
       const here = id === r.biome.id && !gs.inSide;
@@ -1874,6 +1929,42 @@ export class UiScene extends Phaser.Scene {
         this.ic('play', br.x + 22, br.y + 22, 26, () => I.play(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
         this.zone(`go:${id}`, R, () => this.travel(id as BiomeId));
       }
+    });
+  }
+
+  /** Ligne du Pré d'hiver sur la carte : ouverte après la Clairière ; relais rallumés ou Printemps. */
+  private drawWinterRow(R: Rect): void {
+    const gs = this.gs;
+    const wi = gs.winterInfo();
+    const g = this.g;
+    const d = this.d;
+    const open = wi.open;
+    const here = wi.active;
+    const cy = R.y + R.h / 2;
+    this.mapRow(R, here ? 'here' : open ? 'open' : 'locked');
+    const bs = Math.min(50, R.h - 6);
+    this.winterIc(R.x + 8 + bs / 2, cy, bs, !open);
+    const tx = R.x + 16 + bs;
+    this.fit(this.txt(t('winter.title'), tx, cy - 10, 19, 0, 0.5, open ? INK : '#7a6a80'), R.w - bs - 130);
+    const sub = !open
+      ? t('map.locked', { b: t('biome.4') })
+      : here
+        ? t('map.here')
+        : wi.spring
+          ? t('winter.spring')
+          : t('winter.progress', { n: wi.relaysLit, m: wi.relays });
+    this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
+    if (!open) return;
+    if (wi.spring) this.ic('star', R.x + R.w - 74, cy, 26, () => I.star(g, (R.x + R.w - 74) * d, cy * d, 22 * d));
+    if (here) return;
+    const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
+    this.button(br, false, 0x9fd8ff, 1);
+    this.ic('play', br.x + 22, br.y + 22, 26, () => I.play(g, (br.x + 22) * d, (br.y + 22) * d, 24 * d));
+    this.zone('go:winter', R, () => {
+      this.modal = null;
+      this.focus = -1;
+      this.blockUntil = this.time.now + 250;
+      gs.enterWinter();
     });
   }
 
@@ -2565,6 +2656,44 @@ export class UiScene extends Phaser.Scene {
   }
 
   /** Bilan de la Friche : portes franchies et mètres, record, partager, rejouer, retour. */
+  /** Acte 2 : le Printemps. Le Pré refleurit ; continuer à jouer, ou la carte. */
+  private drawSpring(time: number): void {
+    const P = this.panel;
+    const d = this.d;
+    const g = this.g;
+    const age = time - this.openedAt;
+    const cx = P.x + P.w / 2;
+    g.fillGradientStyle(0xdff4ff, 0xdff4ff, 0xd9f7c4, 0xd9f7c4, 1).fillRoundedRect(
+      (P.x + 6) * d,
+      (P.y + 6) * d,
+      (P.w - 12) * d,
+      120 * d,
+      18 * d,
+    );
+    const k = Math.min(1, age / 700);
+    // le flocon fond, le Pré apparaît
+    this.biomeIc(1, cx, P.y + 66, 84 * (0.7 + 0.3 * k));
+    if (k < 1) I.snowflake(this.gTop, cx * d, (P.y + 66) * d, 70 * (1 - k) * d);
+    this.ribbon(t('spring.title'), cx, P.y + 146, Math.min(320, P.w - 40), 24);
+    this.closeButton();
+    this.fit(this.txt(t('spring.sub'), cx, P.y + 200, 20, 0.5, 0.5), P.w - 40);
+    if (age < 600) return;
+    const btY = Math.min(P.y + P.h - 76, P.y + 250);
+    const w2 = Math.min(160, (P.w - 52) / 2);
+    const map = { x: cx - w2 - 8, y: btY, w: w2, h: 60 };
+    const go = { x: cx + 8, y: btY, w: w2, h: 60 };
+    this.zone('map', map, () => this.openModal('map'));
+    this.button(map, false, 0xffffff, 1);
+    this.ic('map', map.x + map.w / 2, map.y + map.h / 2, 40, () =>
+      I.map(g, (map.x + map.w / 2) * d, (map.y + map.h / 2) * d, 38 * d),
+    );
+    this.zone('continue', go, () => this.closeModal());
+    this.button(go, false, 0x7fd36a, 1, 1 + 0.05 * Math.sin(time / 200));
+    this.ic('play', go.x + go.w / 2, go.y + go.h / 2, 36, () =>
+      I.play(g, (go.x + go.w / 2) * d, (go.y + go.h / 2) * d, 34 * d),
+    );
+  }
+
   private drawFricheEnd(time: number): void {
     const fi = this.gs.fricheInfo();
     const P = this.panel;
@@ -2668,26 +2797,31 @@ export class UiScene extends Phaser.Scene {
     const w = Math.min(380, L.cssW - 24);
     this.chunky({ x: cx - w / 2, y: y - 36, w, h: 76 }, CREAM, CREAM_EDGE, 1, 20, false);
     if (a.daily) this.sunIc(cx - w / 2 + 40, y, 52, false, 8);
+    else if (a.winter) this.winterIc(cx - w / 2 + 40, y, 52);
     else this.biomeIc(a.id, cx - w / 2 + 40, y, 52);
     const fi = a.friche ? this.gs.fricheInfo() : null;
-    const title = a.daily
-      ? `${t('daily.title')} · ${t(`biome.${a.id}` as StringKey)}`
-      : fi
-        ? `${t('friche.title')} · ${t('friche.parcel', { n: fi.parcel })}`
-        : t(`biome.${a.id}` as StringKey);
+    const title = a.winter
+      ? t('winter.title')
+      : a.daily
+        ? `${t('daily.title')} · ${t(`biome.${a.id}` as StringKey)}`
+        : fi
+          ? `${t('friche.title')} · ${t('friche.parcel', { n: fi.parcel })}`
+          : t(`biome.${a.id}` as StringKey);
     const name = this.txt(title, cx - w / 2 + 76, y - 10, 24);
     this.fit(name, w - 96);
     const b = this.txt(
-      fi
-        ? a.friche > 1
-          ? t('friche.refill', { n: a.friche - 1 })
-          : t('friche.rules')
-        : a.daily
-          ? // biome pas encore ouvert : sa règle d'abord ; jamais le multiplicateur (le jour ne paie pas de spores)
-            a.id > this.gs.adv.unlocked
-            ? `${t(`biome.rule.${a.id}` as StringKey)} · ${t('daily.rules')}`
-            : t('daily.rules')
-          : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
+      a.winter
+        ? t('winter.rules')
+        : fi
+          ? a.friche > 1
+            ? t('friche.refill', { n: a.friche - 1 })
+            : t('friche.rules')
+          : a.daily
+            ? // biome pas encore ouvert : sa règle d'abord ; jamais le multiplicateur (le jour ne paie pas de spores)
+              a.id > this.gs.adv.unlocked
+              ? `${t(`biome.rule.${a.id}` as StringKey)} · ${t('daily.rules')}`
+              : t('daily.rules')
+            : `${t(`biome.rule.${a.id}` as StringKey)} · ${t('biome.bonus', { k: biomeOf(a.id).multiplier })}`,
       cx - w / 2 + 76,
       y + 16,
       14,
