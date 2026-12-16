@@ -122,7 +122,9 @@ describe('ciel habité : règles', () => {
       expect(gold).toBeGreaterThan(0);
       expect(gold).toBeLessThanOrEqual((2 * b.length) / 100);
       // au plus 2 dans toute fenêtre de 100 m
-      const gx = Array.from({ length: sky.n }, (_, i) => i).filter((i) => sky.kind[i]).map((i) => sky.x[i]);
+      const gx = Array.from({ length: sky.n }, (_, i) => i)
+        .filter((i) => sky.kind[i])
+        .map((i) => sky.x[i]);
       for (let i = 0; i + 2 < gx.length; i++) expect(gx[i + 2] - gx[i]).toBeGreaterThanOrEqual(100);
     }
   });
