@@ -887,9 +887,9 @@ lancer ; coffres au hasard ; deuxième monnaie ; prestige « replanter » ; mult
 - La première minute reste sans mot ; chaque nouvel élément apparaît d'abord seul, sur la trajectoire la plus courante.
 
 
-## 18. Acte 2 — Hiver (16/12/2026, prototype « Pré d'hiver »)
+## 18. Acte 2 — Hiver (16/12/2026, 4 biomes)
 
-Étude : `ETUDE_HIVER.md` (M62 Claude, M63 ChatGPT, mesures robots). Seul le Pré est fait ; les 3 autres biomes attendent un essai humain.
+Étude : `ETUDE_HIVER.md` (M62 Claude, M63 ChatGPT, mesures robots). Les 4 biomes sont faits : Pré d'hiver → Marais gelé → Crêtes enneigées → Grotte de givre, chacun copie gelée du jardin de l'aventure pour ce biome.
 
 - **Accès** : après la Clairière, ligne « Pré d'hiver » sur la carte. Mode à part comme la Friche : pas de spores gagnées, pas de boutique, pas d'objectifs, pas de sauvages, pas de pétales. Les niveaux d'améliorations de l'aventure s'appliquent.
 - **Jardin** : copie gelée du jardin du Pré au moment d'entrer (l'aventure n'est pas modifiée). Sauvegarde à part (`boingarden:hiver`).
@@ -897,4 +897,10 @@ lancer ; coffres au hasard ; deuxième monnaie ; prestige « replanter » ; mult
 - **Relais** : le relais k se rallume quand on l'atteint après N dégels faits devant le lance-pierre depuis le relais précédent, N = min(8, ⌈0,6 × chapeaux gelés de la section⌉), 0 s'il y en a moins de 3.
 - **Porte** : fermée (la graine s'y arrête) tant que tous les relais ne sont pas rallumés. La porte = le Printemps : tout le jardin dégèle, bilan « Printemps ! ».
 - **Mesures robots** : ~10–12 min pour le Pré, aucun mur > 10 lancers, la glace change le lancer 38–51 % du temps, ~30 % de lancers sans progrès.
+- **Combo de dégel** : 3 dégels parfaits de suite font aussi fondre les chapeaux gelés à 1,5 m bord à bord ; un contact sans parfait remet le compte à zéro.
+- **Patins** : gagnés au 1er Printemps ; sur la glace le rebond vertical passe de ×0,55 à ×0,70.
+- **Enchaînement** : après chaque Printemps, « Continuer » mène au biome d'hiver suivant ; après la Grotte, « Tout l'hiver a refleuri ». Sauvegarde gen 2 (gen 1 migrée au Pré).
+- **Souvenir** : au Printemps, un cœur marque l'emplacement du plus ancien champignon planté par le joueur.
+- **Musique** : humeur « hiver » (progression qui part du vi, rythmes plus clairsemés, boîte à musique, sans shaker) jusqu'au Printemps.
+- **Mesures robots (acte 2 entier, n=4/source)** : débutant 44 min (34–54), moyen 37 (34–44), bon 39 (33–46) ; toutes les parties finies ; pire série sans progrès 9 ; pire biome 28 min (débutant, Marais).
 - **À vérifier avec un humain** : 3 joueurs sur 5 comprennent « parfait = dégel » en 5 lancers ou moins.

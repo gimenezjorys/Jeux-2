@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { CAVE, hash01, PAL, THEMES, type Theme, WATER, WIND } from './palette';
+import { CAVE, hash01, ICE_POND, PAL, THEMES, type Theme, WATER, WIND } from './palette';
 import type { SpritePool } from './SpritePool';
 
 /** Rectangle visible du monde, en mètres (y vers le haut : top > 0 au-dessus du sol, bottom < 0 sous le sol). */
@@ -32,6 +32,8 @@ export class MeadowView {
   theme: Theme = THEMES[1];
   /** mares du biome en cours [début, fin] (m) */
   ponds: ReadonlyArray<readonly [number, number]> = [];
+  /** Acte 2 : mares gelées (visuel seulement). */
+  frozenPonds = false;
 
   private inPond(x: number, margin = 0): boolean {
     for (const [a, b] of this.ponds) if (x > a - margin && x < b + margin) return true;
@@ -358,10 +360,11 @@ export class MeadowView {
 
   /** Mare : eau qui creuse le sol, reflets, roseaux sur les bords (lisible sans texte). */
   private drawPond(g: G, a: number, b: number, px: number, v: ViewRect): void {
+    const W = this.frozenPonds ? ICE_POND : WATER;
     const depth = 34 * px;
     const r = 10 * px;
-    g.fillStyle(WATER.deep).fillRoundedRect(a, -2 * px, b - a, depth, { tl: 0, tr: 0, bl: r, br: r });
-    g.fillStyle(WATER.top).fillRect(a, -2 * px, b - a, 9 * px);
+    g.fillStyle(W.deep).fillRoundedRect(a, -2 * px, b - a, depth, { tl: 0, tr: 0, bl: r, br: r });
+    g.fillStyle(W.top).fillRect(a, -2 * px, b - a, 9 * px);
     g.lineStyle(4 * px, PAL.outline);
     g.beginPath();
     g.moveTo(a, -2 * px);
@@ -377,7 +380,16 @@ export class MeadowView {
       const x = a + 0.6 + i * 1.6 + hash01(i * 7 + Math.round(a)) * 0.6;
       if (x < v.left - 1 || x > v.right + 1) continue;
       const y = (14 + 12 * hash01(i * 3 + Math.round(b))) * px;
-      g.lineStyle(3 * px, WATER.shine, 0.75).lineBetween(x, y, x + 10 * px, y);
+      if (this.frozenPonds) {
+        // fissures : petit zigzag blanc
+        g.lineStyle(2 * px, W.shine, 0.9);
+        g.beginPath();
+        g.moveTo(x, y - 6 * px);
+        g.lineTo(x + 5 * px, y);
+        g.lineTo(x + 2 * px, y + 5 * px);
+        g.lineTo(x + 9 * px, y + 10 * px);
+        g.strokePath();
+      } else g.lineStyle(3 * px, W.shine, 0.75).lineBetween(x, y, x + 10 * px, y);
     }
     // roseaux et massettes aux deux bords
     for (const [x0, dir] of [
@@ -388,9 +400,9 @@ export class MeadowView {
         const x = x0 + dir * (0.15 + k * 0.28);
         const h = (34 + 12 * hash01(k + x0 * 3)) * px;
         const lean = dir * -4 * px;
-        g.lineStyle(3 * px, WATER.reed).lineBetween(x, 0, x + lean, -h);
+        g.lineStyle(3 * px, W.reed).lineBetween(x, 0, x + lean, -h);
         if (k !== 1) {
-          g.fillStyle(WATER.cattail).fillRoundedRect(x + lean - 3 * px, -h - 2 * px, 6 * px, 14 * px, 3 * px);
+          g.fillStyle(W.cattail).fillRoundedRect(x + lean - 3 * px, -h - 2 * px, 6 * px, 14 * px, 3 * px);
           g.lineStyle(1.5 * px, PAL.outline).strokeRoundedRect(x + lean - 3 * px, -h - 2 * px, 6 * px, 14 * px, 3 * px);
         }
       }

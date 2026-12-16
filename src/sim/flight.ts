@@ -28,6 +28,8 @@ export interface FlightContext {
   readonly specials: SpecialsView;
   /** acte 2 Hiver : porte fermée (la graine s'y arrête comme au sol) */
   readonly doorShut: boolean;
+  /** acte 2 Hiver : rebond vertical gardé sur la glace (Patins : plus haut) */
+  readonly iceRest: number;
 }
 
 export type FlightPhase = 'flying' | 'crashed' | 'door';
@@ -107,6 +109,8 @@ export class FlightState {
   thawed: Uint8Array = new Uint8Array(0);
   /** indice (vue) du dernier chapeau touché, -1 sinon : la prévision du toucher sait si c'est de la glace */
   lastCap = -1;
+  /** acte 2 Hiver : parfaits sur la glace d'affilée (onde de dégel à iceComboN) */
+  iceRun = 0;
   puffs = 0;
   golden = 0;
   flapsUsed = 0;
@@ -150,6 +154,7 @@ export class FlightState {
     if (this.thawed.length !== o.thawed.length) this.thawed = new Uint8Array(o.thawed.length);
     this.thawed.set(o.thawed);
     this.lastCap = o.lastCap;
+    this.iceRun = o.iceRun;
     this.puffs = o.puffs;
     this.golden = o.golden;
     this.flapsUsed = o.flapsUsed;
@@ -172,6 +177,7 @@ export function makeContext(
   slingX: number,
   sky: Sky = EMPTY_SKY,
   doorShut = false,
+  iceRest: number = tuning.iceRest,
 ): FlightContext {
   return {
     tuning,
@@ -184,6 +190,7 @@ export function makeContext(
     scratchEvents: [],
     specials: buildSpecialsView(biome.id),
     doorShut,
+    iceRest,
   };
 }
 
@@ -215,6 +222,7 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.arcState = new Uint8Array(ctx.sky.arcN.length);
   s.thawed = new Uint8Array(ctx.view.x.length);
   s.lastCap = -1;
+  s.iceRun = 0;
   s.puffs = 0;
   s.golden = 0;
   s.flapsUsed = 0;

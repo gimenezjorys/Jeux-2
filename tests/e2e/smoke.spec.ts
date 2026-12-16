@@ -72,6 +72,10 @@ type Hook = {
     relays: number;
     next: { have: number; need: number } | null;
     frozen: number;
+    biome: number;
+    springs: number;
+    patins: boolean;
+    done: boolean;
   };
   enterWinter(): boolean;
   winterLightAll(): void;
@@ -618,6 +622,7 @@ test('Friche : fermée avant la fin, porte = parcelle suivante, graine gardée d
 test('Hiver : fermé avant la fin, ouvert depuis la carte, jardin gelé, porte fermée, reprise au rechargement', async ({
   page,
 }, info) => {
+  test.setTimeout(60_000); // 4 biomes enchaînés : ~30 s
   const errors = await boot(page);
   const wi = () => page.evaluate(() => window.__boingarden.winter());
   expect(await page.evaluate(() => window.__boingarden.enterWinter())).toBe(false);
@@ -663,8 +668,28 @@ test('Hiver : fermé avant la fin, ouvert depuis la carte, jardin gelé, porte f
   expect((await st(page)).spores).toBe(sporesBefore);
   await page.waitForTimeout(900);
   await page.screenshot({ path: `test-results/hiver-printemps-${info.project.name}.png` });
+  expect((await wi()).patins).toBe(true);
   await click(page, 'continue');
+  // biomes d'hiver suivants : Marais gelé, Crêtes enneigées, Grotte de givre
+  for (const id of [2, 3, 4]) {
+    await expect.poll(async () => (await wi()).biome).toBe(id);
+    expect((await st(page)).biome).toBe(id);
+    await waitPhase(page, 'aim');
+    if (id !== 3) {
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `test-results/hiver-${id}-${info.project.name}.png` });
+    }
+    await page.evaluate(() => window.__boingarden.winterLightAll());
+    await page.evaluate(() => window.__boingarden.finishAt(1000, true));
+    await expect.poll(async () => (await st(page)).modal, { timeout: 15000 }).toBe('spring');
+    await page.waitForTimeout(800); // boutons du bilan après 0,6 s
+    if (id === 4) await page.screenshot({ path: `test-results/hiver-fin-${info.project.name}.png` });
+    await click(page, 'continue');
+  }
   await expect.poll(async () => (await st(page)).modal).toBe(null);
+  expect((await wi()).done).toBe(true);
+  expect((await wi()).biome).toBe(4);
+  expect((await st(page)).spores).toBe(sporesBefore);
   expect(errors).toEqual([]);
 });
 

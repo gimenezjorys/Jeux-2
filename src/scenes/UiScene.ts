@@ -441,8 +441,19 @@ export class UiScene extends Phaser.Scene {
 
   /** Médaillon de biome (M25), sinon badge dessiné. Coordonnées en px CSS. */
   /** Pré d'hiver : médaillon du Pré, flocon par-dessus. */
-  private winterIc(x: number, y: number, s: number, locked = false): void {
-    this.biomeIc(1, x, y, s, locked);
+  /** Cœur du souvenir (acte 2). */
+  private heartIc(x: number, y: number, s: number): void {
+    const g = this.g;
+    const d = this.d;
+    const k = (s / 2) * d;
+    g.fillStyle(0xff6f9e, 1);
+    g.fillCircle(x * d - k * 0.5, y * d - k * 0.25, k * 0.55);
+    g.fillCircle(x * d + k * 0.5, y * d - k * 0.25, k * 0.55);
+    g.fillTriangle(x * d - k * 1.02, y * d - k * 0.05, x * d + k * 1.02, y * d - k * 0.05, x * d, y * d + k * 1.05);
+  }
+
+  private winterIc(x: number, y: number, s: number, locked = false, id = 1): void {
+    this.biomeIc(id, x, y, s, locked);
     I.snowflake(this.gTop, (x - s * 0.28) * this.d, (y - s * 0.28) * this.d, s * 0.5 * this.d);
   }
 
@@ -1011,8 +1022,8 @@ export class UiScene extends Phaser.Scene {
     const s = Math.min(26, R.h - 10);
     if (wi.next) {
       I.snowflake(g, (R.x + 8 + s / 2) * d, cy * d, s * d, 0x9fd8ff);
-      const label = wi.next.need > 0 ? `${wi.next.have}/${wi.next.need}` : t('winter.reach');
-      this.fit(this.txt(label, R.x + 14 + s, cy, wi.next.need > 0 ? 22 : 17), R.w - s - 52);
+      const label = wi.next.need > 0 ? `${wi.next.have}/${wi.next.need}` : '→'; // aucun dégel demandé : il suffit d'atteindre le relais
+      this.fit(this.txt(label, R.x + 14 + s, cy, wi.next.need > 0 ? 22 : 28), R.w - s - 52);
       this.img('relay', R.x + R.w - 22, cy - 2, 26);
     } else {
       I.door(g, (R.x + 8 + s / 2) * d, cy * d, s * d, true);
@@ -1953,19 +1964,24 @@ export class UiScene extends Phaser.Scene {
     const cy = R.y + R.h / 2;
     this.mapRow(R, here ? 'here' : open ? 'open' : 'locked');
     const bs = Math.min(50, R.h - 6);
-    this.winterIc(R.x + 8 + bs / 2, cy, bs, !open);
+    this.winterIc(R.x + 8 + bs / 2, cy, bs, !open, wi.biome);
     const tx = R.x + 16 + bs;
-    this.fit(this.txt(t('winter.title'), tx, cy - 10, 19, 0, 0.5, open ? INK : '#7a6a80'), R.w - bs - 130);
+    this.fit(
+      this.txt(t(`winter.name.${wi.biome}` as StringKey), tx, cy - 10, 19, 0, 0.5, open ? INK : '#7a6a80'),
+      R.w - bs - 130,
+    );
     const sub = !open
       ? t('map.locked', { b: t('biome.4') })
       : here
         ? t('map.here')
-        : wi.spring
-          ? t('winter.spring')
-          : t('winter.progress', { n: wi.relaysLit, m: wi.relays });
+        : wi.done
+          ? t('winter.allSpring')
+          : wi.spring
+            ? t('winter.spring')
+            : t('winter.progress', { n: wi.relaysLit, m: wi.relays });
     this.fit(this.txt(sub, tx, cy + 12, 14, 0, 0.5, open ? '#5a4a60' : '#8a7a90'), R.w - bs - 90);
     if (!open) return;
-    if (wi.spring) this.ic('star', R.x + R.w - 74, cy, 26, () => I.star(g, (R.x + R.w - 74) * d, cy * d, 22 * d));
+    if (wi.done) this.ic('star', R.x + R.w - 74, cy, 26, () => I.star(g, (R.x + R.w - 74) * d, cy * d, 22 * d));
     if (here) return;
     const br = { x: R.x + R.w - 52, y: cy - 22, w: 44, h: 44 };
     this.button(br, false, 0x9fd8ff, 1);
@@ -2682,13 +2698,28 @@ export class UiScene extends Phaser.Scene {
     );
     const k = Math.min(1, age / 700);
     // le flocon fond, le Pré apparaît
-    this.biomeIc(1, cx, P.y + 66, 84 * (0.7 + 0.3 * k));
+    const wi = this.gs.winterInfo();
+    this.biomeIc(wi.biome, cx, P.y + 66, 84 * (0.7 + 0.3 * k));
     if (k < 1) I.snowflake(this.gTop, cx * d, (P.y + 66) * d, 70 * (1 - k) * d);
     this.ribbon(t('spring.title'), cx, P.y + 146, Math.min(320, P.w - 40), 24);
     this.closeButton();
-    this.fit(this.txt(t('spring.sub'), cx, P.y + 200, 20, 0.5, 0.5), P.w - 40);
+    this.fit(this.txt(t(`spring.sub.${wi.biome}` as StringKey), cx, P.y + 196, 20, 0.5, 0.5), P.w - 40);
+    // 1er Printemps : les Patins (M62), dits une fois avec leur icône
+    if (wi.patinsNow) {
+      I.snowflake(g, (P.x + 34) * d, (P.y + 232) * d, 26 * d, 0x9fd8ff);
+      this.fit(this.txt(t('spring.patins'), P.x + 54, P.y + 232, 16, 0, 0.5, '#3a5a80'), P.w - 74);
+    }
+    // souvenir (M62) : le tout premier champignon de ce biome a refleuri lui aussi
+    const sy = P.y + (wi.patinsNow ? 262 : 232);
+    if (wi.souvenir >= 0) {
+      this.heartIc(P.x + 34, sy, 24);
+      this.fit(
+        this.txt(t('spring.souvenir', { m: Math.round(wi.souvenir) }), P.x + 54, sy, 16, 0, 0.5, '#8a3a5a'),
+        P.w - 74,
+      );
+    }
     if (age < 600) return;
-    const btY = Math.min(P.y + P.h - 76, P.y + 250);
+    const btY = Math.min(P.y + P.h - 76, sy + (wi.souvenir >= 0 ? 34 : 18));
     const w2 = Math.min(160, (P.w - 52) / 2);
     const map = { x: cx - w2 - 8, y: btY, w: w2, h: 60 };
     const go = { x: cx + 8, y: btY, w: w2, h: 60 };
@@ -2697,7 +2728,11 @@ export class UiScene extends Phaser.Scene {
     this.ic('map', map.x + map.w / 2, map.y + map.h / 2, 40, () =>
       I.map(g, (map.x + map.w / 2) * d, (map.y + map.h / 2) * d, 38 * d),
     );
-    this.zone('continue', go, () => this.closeModal());
+    // continuer : le biome d'hiver suivant (après la Grotte, on reste dans son Printemps)
+    this.zone('continue', go, () => {
+      this.closeModal();
+      this.gs.winterNext();
+    });
     this.button(go, false, 0x7fd36a, 1, 1 + 0.05 * Math.sin(time / 200));
     this.ic('play', go.x + go.w / 2, go.y + go.h / 2, 36, () =>
       I.play(g, (go.x + go.w / 2) * d, (go.y + go.h / 2) * d, 34 * d),
@@ -2807,11 +2842,11 @@ export class UiScene extends Phaser.Scene {
     const w = Math.min(380, L.cssW - 24);
     this.chunky({ x: cx - w / 2, y: y - 36, w, h: 76 }, CREAM, CREAM_EDGE, 1, 20, false);
     if (a.daily) this.sunIc(cx - w / 2 + 40, y, 52, false, 8);
-    else if (a.winter) this.winterIc(cx - w / 2 + 40, y, 52);
+    else if (a.winter) this.winterIc(cx - w / 2 + 40, y, 52, false, a.id);
     else this.biomeIc(a.id, cx - w / 2 + 40, y, 52);
     const fi = a.friche ? this.gs.fricheInfo() : null;
     const title = a.winter
-      ? t('winter.title')
+      ? t(`winter.name.${a.id}` as StringKey)
       : a.daily
         ? `${t('daily.title')} · ${t(`biome.${a.id}` as StringKey)}`
         : fi

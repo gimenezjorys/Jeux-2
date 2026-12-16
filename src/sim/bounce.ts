@@ -93,7 +93,7 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   // acte 2 Hiver : sur la glace on glisse (plus vite, moins haut) ; un parfait dégèle le chapeau
   const ice = v.frozen[hit] === 1 && s.thawed[hit] === 0;
   if (ice && !perfect) {
-    vn2 *= T.iceRest;
+    vn2 *= ctx.iceRest;
     vt *= T.iceSlide;
     cap = Math.max(cap, ctx.loadout.vxMax * T.iceCapK);
     out?.push({ t: 'glide', mushroomId: v.ids[hit] });
@@ -101,7 +101,19 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   if (ice && perfect) {
     s.thawed[hit] = 1;
     out?.push({ t: 'thaw', mushroomId: v.ids[hit] });
-  }
+    // M62 : iceComboN parfaits sur la glace d'affilée → les gelés tout proches fondent aussi
+    if (++s.iceRun >= T.iceComboN) {
+      s.iceRun = 0;
+      const xh = v.x[hit];
+      const reach = r + T.iceComboReach + v.maxR;
+      for (let j = lowerBound(v.x, xh - reach); j < n && v.x[j] <= xh + reach; j++) {
+        if (j === hit || v.frozen[j] !== 1 || s.thawed[j] === 1) continue;
+        if (Math.abs(v.x[j] - xh) - v.r[j] - r > T.iceComboReach) continue;
+        s.thawed[j] = 1;
+        out?.push({ t: 'thaw', mushroomId: v.ids[j] });
+      }
+    }
+  } else if (!perfect) s.iceRun = 0;
   s.lastCap = hit;
   s.vx = Math.min(cap, Math.max(T.vxMin, vt * cs + vn2 * sn));
   s.vy = -vt * sn + vn2 * cs;

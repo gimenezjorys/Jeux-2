@@ -47,3 +47,15 @@ N = min(8, ⌈0,6 × gelés du tronçon⌉), 0 si moins de 3 gelés.
 ## Suite (16/12, nuit 6)
 
 La règle retenue (R1, relais « degel2 ») est dans le jeu : « Pré d'hiver » sur la carte après la Clairière (GDD §18). Reste à faire : essai humain, puis Patins, repère du premier champignon, image d'hiver dédiée (mission ChatGPT) et les 3 autres biomes si l'essai plaît.
+
+## Acte 2 complet (16/12, nuit 8)
+
+Ajouts : 4 biomes enchaînés, Patins (rebond glace ×0,70 après le 1er Printemps), combo de dégel (3 parfaits sur glace de suite → chapeaux gelés à 1,5 m fondent aussi). Mesure `tools/etude_hiver.py --biomes 1 2 3 4 --patins`, R1 + degel2, n=4 par source :
+
+| Robot | Acte 2 (min) | Plage |
+|---|---|---|
+| débutant | 44,4 | 33,7–54,2 |
+| moyen | 37,3 | 34,2–44,3 |
+| bon | 39,2 | 32,6–46,3 |
+
+Toutes les parties finies ; pire série sans progrès : 9 lancers ; pire biome seul : 28 min (débutant, Marais). Les robots « bons » ne sont pas plus rapides : la glace casse leurs grands vols, c'est voulu (tout le monde re-apprend).

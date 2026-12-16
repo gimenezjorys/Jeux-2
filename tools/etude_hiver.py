@@ -24,10 +24,10 @@ def gel(V, fz):
     return V + (fz,)
 
 
-def hiver(P, botname, g1, lv, seed, porte):
+def hiver(P, botname, g1, lv, seed, porte, bi=0):
     bot = se.BOTS[botname]
     rng = random.Random(seed * 7919 + 17)
-    B = se.Layout(P, 0)
+    B = se.Layout(P, bi)
     L = B.L
     g = [m[:4] + [1] for m in g1]                     # tous gelés
     if P['ICE'] == 'R2':                              # M63 : le 1er champignon et ses 2 voisins sont chauds
@@ -57,7 +57,7 @@ def hiver(P, botname, g1, lv, seed, porte):
     need = [besoin(k) for k in range(len(relaisL) + 1)]
     depuis = 0
     while True:
-        V = se.view(P, g, lv, P['LEN0'][0])
+        V = se.view(P, g, lv, P['LEN0'][bi])
         fz = [1 if len(m) > 4 and m[4] else 0 for m in g]
         PF = se.pf(P, lv)
         ang, pw = se.choose_aim(PF, gel(V, fz[:]), B, lv, x0, bot, rng, mem)
@@ -118,10 +118,13 @@ def hiver(P, botname, g1, lv, seed, porte):
 
 
 def job(args):
-    P, botname, seed, regle, porte = args
+    P, botname, seed, regle, porte, biomes, patins = args
     r = se.play((P, botname, seed))
-    P2 = dict(P, ICE=regle)
-    return hiver(P2, 'moyen', r['biomes'][0]['g'], r['lv'], seed, porte) | {'source': botname}
+    out = []
+    for bi in biomes:                                 # acte 2 : les biomes d'hiver à la suite ; Patins après le 1er Printemps
+        P2 = dict(P, ICE=regle, ICE_E=patins if bi != biomes[0] and patins else P['ICE_E'])
+        out.append(hiver(P2, 'moyen', r['biomes'][bi]['g'], r['lv'], seed, porte, bi) | {'source': botname, 'bi': bi})
+    return out
 
 
 def main():
@@ -132,12 +135,15 @@ def main():
     ap.add_argument('--regles', default='R1,R2')
     ap.add_argument('--portes', default='distance,degel')
     ap.add_argument('--set', action='append', default=[])
+    ap.add_argument('--biomes', default='0')
+    ap.add_argument('--patins', type=float, default=0.0)
     a = ap.parse_args()
     P = dict(se.P)
     for kv in a.set:
         k, v = kv.split('=', 1)
         P[k] = __import__('json').loads(v)
-    jobs = [(P, s, i, rg, po) for rg in a.regles.split(',') for po in a.portes.split(',')
+    biomes = [int(b) for b in a.biomes.split(',')]
+    jobs = [(P, s, i, rg, po, biomes, a.patins) for rg in a.regles.split(',') for po in a.portes.split(',')
             for s in a.sources.split(',') for i in range(a.n)]
     with mp.Pool(a.procs) as pool:
         res = pool.map(job, jobs)
@@ -146,15 +152,20 @@ def main():
         for po in a.portes.split(','):
             print(f'== {rg}, relais par {po} (hiver joué par le robot moyen, équipement de fin de jeu)')
             for s in a.sources.split(','):
-                rs = res[k:k + a.n]; k += a.n
-                m = lambda f: statistics.mean(f(r) for r in rs)  # noqa: E731
-                rel = [r['relais'][0] for r in rs if r['relais']]
-                print(f"  jardin du robot {s:9s}: {m(lambda r: r['min']):5.1f} min ({min(r['min'] for r in rs):.1f}-{max(r['min'] for r in rs):.1f}), "
-                      f"{m(lambda r: r['n']):5.1f} lancers, finies {sum(r['fini'] for r in rs)}/{len(rs)} ; "
-                      f"glace change le tir {100 * m(lambda r: r['chang']):4.0f} % ; contacts sur glace {100 * m(lambda r: r['ice']):4.0f} % ; "
-                      f"dégel {100 * m(lambda r: r['degel']):4.0f} % de {m(lambda r: r['her']):.0f} ; "
-                      f"sans progrès {100 * m(lambda r: r['sans']):3.0f} % (série max {max(r['serie'] for r in rs)}) ; "
-                      f"1er relais {statistics.median(rel) if rel else float('nan'):.1f} min ; vol moyen {m(lambda r: r['vol']):.0f} s")
+                chunk = res[k:k + a.n]; k += a.n
+                tot = [sum(x['min'] for x in c) for c in chunk]
+                print(f'  [{s}] acte 2 complet : {statistics.mean(tot):.1f} min ({min(tot):.1f}-{max(tot):.1f})')
+                for j, bi in enumerate(biomes):
+                    rs = [c[j] for c in chunk]
+                    print(f'   biome {bi + 1}:', end='')
+                    m = lambda f: statistics.mean(f(r) for r in rs)  # noqa: E731
+                    rel = [r['relais'][0] for r in rs if r['relais']]
+                    print(f" {m(lambda r: r['min']):5.1f} min ({min(r['min'] for r in rs):.1f}-{max(r['min'] for r in rs):.1f}), "
+                          f"{m(lambda r: r['n']):5.1f} lancers, finies {sum(r['fini'] for r in rs)}/{len(rs)} ; "
+                          f"glace change le tir {100 * m(lambda r: r['chang']):4.0f} % ; contacts sur glace {100 * m(lambda r: r['ice']):4.0f} % ; "
+                          f"dégel {100 * m(lambda r: r['degel']):4.0f} % de {m(lambda r: r['her']):.0f} ; "
+                          f"sans progrès {100 * m(lambda r: r['sans']):3.0f} % (série max {max(r['serie'] for r in rs)}) ; "
+                          f"1er relais {statistics.median(rel) if rel else float('nan'):.1f} min ; vol moyen {m(lambda r: r['vol']):.0f} s")
 
 
 if __name__ == '__main__':

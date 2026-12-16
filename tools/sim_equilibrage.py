@@ -43,7 +43,7 @@ P = dict(
     G=16.0,
     V0=18.0, DV=2.0,                 # vitesse de lancer max, + par niveau de Puissance
     PMIN=0.30, AMIN=20.0, AMAX=70.0,
-    ICE=None, ICE_E=0.55, ICE_KT=1.08, ICE_CAP=1.15, ICE_W=0.8, ICE_RAD=4.0,   # étude Hiver (tools/etude_hiver.py), inactive ici
+    ICE=None, ICE_E=0.55, ICE_KT=1.08, ICE_CAP=1.15, ICE_W=0.8, ICE_RAD=4.0, ICE_COMBO=3, ICE_REACH=1.5,   # étude Hiver (tools/etude_hiver.py), inactive ici
     VPLAF=30.0, VXMIN=5.0, VXMAX=9.0, VXVENT=10.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
     BATT0=0,                         # battements en stock sans amélioration
@@ -895,6 +895,14 @@ def advance(P, S, V, B, stop):
                         vt *= P['KT']
                     if ice and parf and P['ICE'] == 'R1':       # R1 : un parfait dégèle ce chapeau
                         V[8][i] = 0; S[37] += 1
+                        S[38] += 1                              # M62 : 3 parfaits sur glace d'affilée -> voisins proches
+                        if S[38] >= P['ICE_COMBO']:
+                            S[38] = 0
+                            for j in range(len(xs)):
+                                if j != i and V[8][j] and abs(xs[j] - xs[i]) - rs[j] - r <= P['ICE_REACH']:
+                                    V[8][j] = 0; S[37] += 1
+                    elif len(V) > 8 and not parf:
+                        S[38] = 0
                     elif len(V) > 8 and not ice and P['ICE'] == 'R2':   # R2 : un chapeau chaud dégèle ses 2 gelés les plus proches
                         near = sorted((abs(xs[j] - xs[i]), j) for j in range(len(xs)) if V[8][j] and abs(xs[j] - xs[i]) <= P['ICE_RAD'])
                         for _, j in near[:2]:

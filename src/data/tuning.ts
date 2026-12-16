@@ -76,9 +76,15 @@ export const TUNING = {
   /** acte 2 Hiver (ETUDE_HIVER.md, M62 R1) : sur un chapeau gelé sans parfait, rebond ×iceRest, glisse ×iceSlide
    * (au lieu de restT), plafond relevé à vxMax × iceCapK ; un parfait (fenêtre × iceWindowK) le dégèle pour de bon */
   iceRest: 0.55,
+  /** Patins (M62, gagnés au 1er Printemps) : rebond vertical sur la glace */
+  iceRestPatins: 0.7,
   iceSlide: 1.08,
   iceCapK: 1.15,
   iceWindowK: 0.8,
+  /** M62 : ce nombre de parfaits sur la glace d'affilée fait fondre aussi les gelés voisins */
+  iceComboN: 3,
+  /** portée de cette onde de dégel, bord à bord (m) */
+  iceComboReach: 1.5,
   skyPuffValue: 1,
   skyGoldValue: 25,
   /** un arc part d'un chapeau à au moins cette distance devant le lance-pierre */

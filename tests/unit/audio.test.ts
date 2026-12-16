@@ -355,6 +355,24 @@ describe('audio : rendu enregistré', () => {
       if (n.kind === 'biquad' && n.type === 'lowpass') expect(n.params.frequency.value).toBeLessThanOrEqual(3500);
   });
 
+  it('musique d’hiver : même grille, plus calme (pas de hochet, mélodie plus rare), consonante', () => {
+    let leadS = 0;
+    let leadW = 0;
+    const penta = new Set([5, 7, 9, 0, 2]);
+    for (let b = 0; b < 64; b++) {
+      const w = musicBar(b, 'winter');
+      expect(w).toEqual(musicBar(b, 'winter'));
+      expect(w.some((n) => n.voice === 'shaker')).toBe(false);
+      for (const n of w) {
+        expect(midiHz(n.midi)).toBeLessThanOrEqual(2000);
+        if (n.voice === 'lead') expect(penta.has(n.midi % 12)).toBe(true);
+      }
+      leadW += w.filter((n) => n.voice === 'lead').length;
+      leadS += musicBar(b).filter((n) => n.voice === 'lead').length;
+    }
+    expect(leadW).toBeLessThan(leadS * 0.85);
+  });
+
   it('musique : partition déterministe, consonante, fondamentales ≤ 2 kHz, mélodie qui varie au tour suivant', () => {
     expect(PROGRESSION).toHaveLength(32);
     expect(musicBar(5)).toEqual(musicBar(5));

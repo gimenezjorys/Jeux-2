@@ -97,7 +97,24 @@ function swing(beat: number): number {
   return beat % 1 === 0.5 ? beat + SWING : beat;
 }
 
-export function chordAt(bar: number): Chord {
+/** Acte 2 Hiver : même tempo, couleur relative mineure (vi d'abord), mélodie plus rare, boîte à musique. */
+export type MusicMood = 'summer' | 'winter';
+
+export const WINTER_PROGRESSION: readonly Chord[] = [
+  ...(['vi', 'IV', 'I', 'V', 'vi', 'IV', 'ii', 'iii'] as const),
+  ...(['IV', 'vi', 'ii', 'V', 'vi', 'iii', 'IV', 'V'] as const),
+  ...(['vi', 'IV', 'I', 'V', 'ii', 'IV', 'V', 'vi'] as const),
+  ...(['IV', 'I', 'ii', 'vi', 'IV', 'V', 'iii', 'vi'] as const),
+];
+const WINTER_RHYTHMS: readonly (readonly number[])[] = [
+  [0, 2],
+  [0, 1.5, 3],
+  [0, 2, 3],
+  [0, 3],
+];
+
+export function chordAt(bar: number, mood: MusicMood = 'summer'): Chord {
+  if (mood === 'winter') return WINTER_PROGRESSION[((bar % 32) + 32) % 32];
   return PROGRESSION[((bar % PROGRESSION.length) + PROGRESSION.length) % PROGRESSION.length];
 }
 
@@ -108,12 +125,13 @@ function leadStart(bar: number): number {
 }
 
 /** Notes de la mesure `bar` (≥ 0), triées par début. Déterministe. */
-export function musicBar(bar: number): MusicNote[] {
+export function musicBar(bar: number, mood: MusicMood = 'summer'): MusicNote[] {
   const b = Math.max(0, Math.floor(bar));
+  const winter = mood === 'winter';
   const cycle = Math.floor(b / PROGRESSION.length);
   const inPhrase = b % 4;
   const section = Math.floor((b % PROGRESSION.length) / 8);
-  const chord = CHORDS[chordAt(b)];
+  const chord = CHORDS[chordAt(b, mood)];
   const r = rng(0x1234 + b * 7919 + cycle * 104729);
   const notes: MusicNote[] = [];
 
@@ -130,8 +148,9 @@ export function musicBar(bar: number): MusicNote[] {
   }
 
   // Mélodie kalimba : marche dans la pentatonique, notes d'accord sur les temps forts.
+  const rhythms = winter ? WINTER_RHYTHMS : RHYTHMS;
   const pattern =
-    inPhrase === 3 ? BREATHS[Math.floor(r() * BREATHS.length)] : RHYTHMS[Math.floor(r() * RHYTHMS.length)];
+    inPhrase === 3 ? BREATHS[Math.floor(r() * BREATHS.length)] : rhythms[Math.floor(r() * rhythms.length)];
   let idx = leadStart(b);
   for (let k = 0; k < inPhrase; k++) idx += k % 2 === 0 ? 1 : -1;
   const chordPcs = chord.map((d) => (KEY + d) % 12);
@@ -158,9 +177,21 @@ export function musicBar(bar: number): MusicNote[] {
       beat: swing(beat),
       dur: long ? 4 - beat : Math.min(1.5, next - beat),
       midi: m,
-      vel: beat === 0 ? 1 : 0.8,
+      vel: (beat === 0 ? 1 : 0.8) * (winter ? 0.8 : 1),
     });
   });
+
+  // Hiver : boîte à musique douce sur les temps 1 et 3 (toujours), aigu de l'accord
+  if (winter)
+    for (const beat of inPhrase === 3 ? [0] : [0, 2])
+      notes.push({
+        voice: 'sparkle',
+        layer: 0,
+        beat,
+        dur: 1,
+        midi: wrap(KEY + chord[(b + beat) % 3], 81),
+        vel: 0.45,
+      });
 
   // Couche 1 : arpège clair en croches (accord, une octave au-dessus de la nappe), et hochet léger.
   const arp = [0, 1, 2, 1, 0, 2, 1, 2];
@@ -176,7 +207,7 @@ export function musicBar(bar: number): MusicNote[] {
       vel: k % 2 ? 0.7 : 1,
     });
   }
-  for (const beat of [0.5, 1.5, 2.5, 3.5])
+  for (const beat of winter ? [] : [0.5, 1.5, 2.5, 3.5])
     notes.push({
       voice: 'shaker',
       layer: 1,

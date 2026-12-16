@@ -9,7 +9,7 @@
  *   caché, reprise sans rafale de notes en retard.
  * - Ne plante jamais : sans AudioContext (Node, navigateur sans Web Audio), tout devient sans effet.
  */
-import { BEAT_S, BEATS_PER_BAR, type MusicNote, midiHz, musicBar } from './music';
+import { BEAT_S, BEATS_PER_BAR, type MusicMood, type MusicNote, midiHz, musicBar } from './music';
 import {
   HELD,
   type HeldSpec,
@@ -250,6 +250,12 @@ export class AudioManager {
     this.clearTimer();
   }
 
+  /** Humeur de la musique (acte 2 : hiver) ; prise à la mesure suivante. */
+  private mood: MusicMood = 'summer';
+  setMusicMood(m: MusicMood): void {
+    this.mood = m;
+  }
+
   /** 0 : visée (nappe, basse, mélodie) ; 1 : vol (arpège clair et hochet en plus). Fondu doux. */
   setMusicIntensity(level: 0 | 1): void {
     const ctx = this.ctx;
@@ -276,7 +282,7 @@ export class AudioManager {
       const beatInBar = m.beat % BEATS_PER_BAR;
       const barStart = m.at - beatInBar * BEAT_S;
       if (audible) {
-        for (const n of musicBar(bar)) {
+        for (const n of musicBar(bar, this.mood)) {
           if (Math.floor(n.beat) !== beatInBar) continue;
           if (n.layer === 1 && this.intensity === 0 && m.at > this.layerTail) continue;
           this.renderNote(n, barStart + n.beat * BEAT_S);

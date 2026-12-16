@@ -95,7 +95,7 @@ export interface RunState {
   /** record de la Friche (parcelles franchies, puis mètres) ; absent tant qu'aucune partie n'est finie */
   friche?: { parcels: number; meters: number };
   /** acte 2 Hiver (src/sim/winter.ts) : présent seulement dans la partie du Pré d'hiver */
-  winter?: { need: number[]; thawSince: number };
+  winter?: { need: number[]; thawSince: number; patins?: boolean };
 }
 
 function freshGarden(biome: BiomeConfig): Garden {
@@ -224,7 +224,8 @@ export function flightContextOf(r: RunState, comfort = 1): FlightContext {
   const sky = buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);
   // acte 2 Hiver : porte fermée tant qu'un relais est éteint
   const shut = !!r.winter && r.relaysLit < r.biome.relays.length;
-  return makeContext(TUNING, r.biome, view, lo, from, sky, shut);
+  const iceRest = r.winter?.patins ? TUNING.iceRestPatins : TUNING.iceRest;
+  return makeContext(TUNING, r.biome, view, lo, from, sky, shut, iceRest);
 }
 
 export function aimAssistActive(r: RunState): boolean {

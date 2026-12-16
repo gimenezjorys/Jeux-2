@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { audio } from '../audio/AudioManager';
 import { fnv1a32 } from '../core/hash';
 import type { BiomeId, UpgradeId } from '../core/types';
-import { BIOME_1, ceilingAt, passagesCrossed } from '../data/biomes';
+import { BIOME_1, ceilingAt, LAST_BIOME, passagesCrossed } from '../data/biomes';
 import {
   frichePetal,
   type HatId,
@@ -35,7 +35,7 @@ import { Juice } from '../render/Juice';
 import { MeadowView, type ViewRect } from '../render/MeadowView';
 import { dotsForMass, MushroomViews } from '../render/MushroomView';
 import { OUTFIT_IMAGES, OutfitView } from '../render/OutfitView';
-import { PAL, THEMES, WINTER_THEME } from '../render/palette';
+import { PAL, THEMES, winterTheme } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
 import { preloadSpecials, SpecialsRender } from '../render/specials';
@@ -95,7 +95,15 @@ import {
   slingX,
   switchBiome,
 } from '../sim/run';
-import { newWinter, parseWinter, type WinterState, winterLanded, winterRun } from '../sim/winter';
+import {
+  hasPatins,
+  newWinter,
+  nextWinter,
+  parseWinter,
+  type WinterState,
+  winterLanded,
+  winterRun,
+} from '../sim/winter';
 import {
   addPendingTouch,
   CORRUPT_KEY,
@@ -211,6 +219,9 @@ export function stateHash(r: RunState): number {
     ]),
   );
 }
+
+/** Biomes qui ont des collines d'hiver dessinées (public/assets/bg/w{id}_*.webp). */
+const WINTER_ART = [1];
 
 export class GameScene extends Phaser.Scene {
   private vp!: Viewport;
@@ -371,9 +382,11 @@ export class GameScene extends Phaser.Scene {
       this.load.image(`bg-far-${id}`, `assets/bg/b${id}_far.webp`);
       this.load.image(`bg-near-${id}`, `assets/bg/b${id}_near.webp`);
     }
-    // acte 2 : collines enneigées du Pré (M64)
-    this.load.image('bg-far-w1', 'assets/bg/w1_far.webp');
-    this.load.image('bg-near-w1', 'assets/bg/w1_near.webp');
+    // acte 2 : collines enneigées (M64 Pré ; M65 ajoutera 2, 3, 4)
+    for (const id of WINTER_ART) {
+      this.load.image(`bg-far-w${id}`, `assets/bg/w${id}_far.webp`);
+      this.load.image(`bg-near-w${id}`, `assets/bg/w${id}_near.webp`);
+    }
     for (const id of ACHIEVEMENTS) this.load.image(`ach-${id}`, `assets/ach/${id}.webp`);
     for (const k of ['t0', 't1', 't2', 't3', 'wild', 'lily'])
       for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.webp`);
@@ -623,6 +636,8 @@ export class GameScene extends Phaser.Scene {
 
   /** le dernier lancer d'hiver vient d'amener le Printemps (bilan à ouvrir) */
   private springNow = false;
+  /** ce Printemps a donné les Patins */
+  private patinsNow = false;
 
   get inWinter(): boolean {
     return this.side === 'winter';
@@ -645,9 +660,18 @@ export class GameScene extends Phaser.Scene {
       open: this.winterOpen,
       active: this.inWinter,
       started: !!st,
+      /** biome d'hiver en cours (1 : Pré) ; Printemps obtenus ; Patins ; acte 2 fini */
+      biome: (st?.biome ?? 1) as BiomeId,
+      springs: st?.springs ?? 0,
+      patins: st ? hasPatins(st) : false,
+      done: (st?.springs ?? 0) >= LAST_BIOME,
       spring: st?.spring ?? false,
       relaysLit: lit,
       relays: st ? need.length : BIOME_1.relays.length,
+      /** ce Printemps vient de donner les Patins (bilan) */
+      patinsNow: this.patinsNow,
+      /** x du premier champignon de ce biome (-1 : aucun) */
+      souvenir: st?.souvenir ?? -1,
       /** dégels faits et demandés pour le prochain relais ; null quand tous les relais sont allumés */
       next: lit < need.length ? { have: Math.min(since, need[lit]), need: need[lit] } : null,
       best: st?.best ?? 0,
@@ -676,7 +700,9 @@ export class GameScene extends Phaser.Scene {
     if (this.phase === 'flight' || this.phase === 'door' || !this.winterOpen) return false;
     if (this.inWinter) return true;
     if (this.inSide) this.exitSide();
-    const st = this.winter ?? this.loadWinter() ?? newWinter(this.run);
+    let st = this.winter ?? this.loadWinter() ?? newWinter(this.run);
+    // Printemps obtenu : on repart dans le biome d'hiver suivant
+    st = nextWinter(st, this.run) ?? st;
     this.winter = st;
     this.saveWinter();
     this.adventure = this.run;
@@ -685,7 +711,24 @@ export class GameScene extends Phaser.Scene {
     this.resetTransient();
     audio.play('relay');
     this.enterAim(true);
-    this.ui.showArrival(1, 'winter');
+    this.ui.showArrival(st.biome, 'winter');
+    return true;
+  }
+
+  /** Bilan du Printemps → biome d'hiver suivant (rien après la Grotte). */
+  winterNext(): boolean {
+    const st = this.winter;
+    const adv = this.adventure;
+    if (!this.inWinter || !st || !adv || this.phase === 'flight' || this.phase === 'door') return false;
+    const nx = nextWinter(st, adv);
+    if (!nx) return false;
+    this.winter = nx;
+    this.saveWinter();
+    this.run = winterRun(nx, adv);
+    this.resetTransient();
+    audio.play('relay');
+    this.enterAim(true);
+    this.ui.showArrival(nx.biome, 'winter');
     return true;
   }
 
@@ -696,8 +739,10 @@ export class GameScene extends Phaser.Scene {
     if (!st || !adv || !this.last) return;
     this.run.spores = adv.spores;
     const was = st.spring;
+    const hadPatins = hasPatins(st);
     winterLanded(st, this.run, this.last.door);
     this.springNow = !was && st.spring;
+    this.patinsNow = this.springNow && !hadPatins && hasPatins(st);
     this.saveWinter();
   }
 
@@ -1009,7 +1054,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Contour pointillé des chapeaux avant l'achat de Chapeau large : la différence se voit. */
   /** Acte 2 : neige sur le sol (bourrelets fixes) et flocons qui tombent (positions tirées du temps, sans état). */
-  private drawSnow(g: Phaser.GameObjects.Graphics, v: ViewRect, px: number, time: number): void {
+  private drawSnow(g: Phaser.GameObjects.Graphics, v: ViewRect, px: number, time: number, flakes = true): void {
     const w = v.right - v.left;
     g.fillStyle(0xf7fbff).fillRect(v.left - 1, -4 * px, w + 2, 12 * px);
     const s0 = Math.floor(v.left / 1.3) - 1;
@@ -1018,7 +1063,7 @@ export class GameScene extends Phaser.Scene {
       g.fillStyle(0xffffff).fillEllipse(j * 1.3, -4 * px, 1.1 + q * 0.8, (10 + 8 * q) * px);
     }
     g.lineStyle(2 * px, 0x9cc7e6, 0.8).lineBetween(v.left - 1, 8 * px, v.right + 1, 8 * px);
-    if (this.juice.reduced) return;
+    if (this.juice.reduced || !flakes) return;
     // flocons : 40 par écran, chute lente et balancement
     const H = v.top;
     for (let i = 0; i < 40; i++) {
@@ -1028,6 +1073,18 @@ export class GameScene extends Phaser.Scene {
       const y = -H + fall;
       g.fillStyle(0xffffff, 0.85).fillCircle(x, y, (2 + (i % 3)) * px);
     }
+  }
+
+  /** Cœur du souvenir (acte 2) : flotte doucement au-dessus du premier champignon. */
+  private drawHeart(g: Phaser.GameObjects.Graphics, x: number, h: number, px: number, time: number): void {
+    const bob = this.juice.reduced ? 0 : 0.12 * Math.sin(time / 420);
+    const y = -(h + bob);
+    const s = 16 * px;
+    g.fillStyle(0xff6f9e, 1);
+    g.fillCircle(x - s * 0.5, y - s * 0.25, s * 0.55);
+    g.fillCircle(x + s * 0.5, y - s * 0.25, s * 0.55);
+    g.fillTriangle(x - s * 1.02, y - s * 0.05, x + s * 1.02, y - s * 0.05, x, y + s * 1.05);
+    g.fillStyle(0xffffff, 0.7).fillCircle(x - s * 0.62, y - s * 0.42, s * 0.18);
   }
 
   /** Glace d'un chapeau gelé (acte 2) : couche bleutée translucide, reflet, givre au bord et petites stalactites. */
@@ -1265,6 +1322,8 @@ export class GameScene extends Phaser.Scene {
 
   private enterAim(first: boolean): void {
     this.phase = 'aim';
+    // acte 2 : musique d'hiver jusqu'au Printemps du biome
+    audio.setMusicMood(this.run.winter && !this.run.doorReached ? 'winter' : 'summer');
     this.aimSnapped = false;
     this.ghostAimAt = -1;
     this.aim = null;
@@ -1896,41 +1955,50 @@ export class GameScene extends Phaser.Scene {
     this.cloudPool.begin();
     this.propPool.begin();
     const winter = !!this.run.winter && !this.run.doorReached; // après le Printemps, le Pré reprend ses couleurs
-    const theme = winter ? WINTER_THEME : THEMES[b.id];
+    const theme = winter ? winterTheme(b.id) : THEMES[b.id];
     this.meadow.theme = theme;
     this.meadow.placeClouds(v);
     this.cloudPool.end();
     this.meadow.ponds = b.ponds;
+    this.meadow.frozenPonds = winter;
     const illustrated = this.hillsFar.length > 0 && this.hillsNear.length > 0;
     this.meadow.drawBack(this.back, v, !illustrated);
     if (illustrated) {
       // collines illustrées propres au biome (M22-M24), sinon celles du Pré teintées
-      const key = winter ? 'w1' : String(b.id);
+      const wKey = `w${b.id}`;
+      const wArt = winter && this.textures.exists(`bg-far-${wKey}`) && this.textures.exists(`bg-near-${wKey}`);
+      const key = wArt ? wKey : String(b.id);
       const own = this.textures.exists(`bg-far-${key}`) && this.textures.exists(`bg-near-${key}`);
       const skin = (imgs: Phaser.GameObjects.Image[], tex: string) => {
         for (const im of imgs) if (im.texture.key !== tex) im.setTexture(tex);
       };
       skin(this.hillsFar, own ? `bg-far-${key}` : 'bg-far');
       skin(this.hillsNear, own ? `bg-near-${key}` : 'bg-near');
-      this.meadow.placeHills(this.hillsFar, v, 0.12, own ? (winter ? 0.36 : 0.5) : 0.6, own ? 0xffffff : theme.tintFar);
+      this.meadow.placeHills(
+        this.hillsFar,
+        v,
+        0.12,
+        own ? (wArt ? 0.36 : 0.5) : 0.6,
+        own && !winter ? 0xffffff : wArt ? 0xffffff : theme.tintFar,
+      );
       this.meadow.placeHills(
         this.hillsNear,
         v,
         0.3,
-        own ? (winter ? 0.26 : 0.3) : 0.34,
-        own ? (winter ? 0xffffff : (theme.artNear ?? 0xffffff)) : theme.tintNear,
+        own ? (wArt ? 0.26 : 0.3) : 0.34,
+        own ? (wArt ? 0xffffff : (theme.artNear ?? 0xffffff)) : theme.tintNear,
       );
     }
     this.mistG.clear();
     this.meadow.drawMist(this.mistG, v);
-    if (winter && !this.textures.exists('bg-far-w1')) {
-      // voile de givre sur les collines du Pré si l'image d'hiver (M64) manque
+    if (winter && !this.textures.exists(`bg-far-w${b.id}`)) {
+      // voile de givre sur les collines sans image d'hiver dédiée (Marais, Crêtes, Grotte)
       const top = -v.top - 1;
       this.mistG.fillGradientStyle(0xeef7ff, 0xeef7ff, 0xf4faff, 0xf4faff, 0.25, 0.25, 0.6, 0.6);
       this.mistG.fillRect(v.left - 1, top, v.right - v.left + 2, v.top + 1);
     }
     this.meadow.drawGround(g, v, b.length);
-    if (winter) this.drawSnow(g, v, px, time);
+    if (winter) this.drawSnow(g, v, px, time, !b.vault);
     if (b.wind.length) this.meadow.drawWind(g, b.wind, TUNING.windY, v, time);
     b.updrafts?.forEach(([a, e], i) => {
       const spent = this.phase !== 'aim' && ((this.flight.updraftMask >> i) & 1) === 1;
@@ -2000,6 +2068,15 @@ export class GameScene extends Phaser.Scene {
         this.drawIce(g, x, cv.h[i], cv.r[i], px, time);
     }
     this.mushPool.end();
+    // acte 2 : au Printemps, ton tout premier champignon de ce biome est marqué d'un cœur (M62, souvenir)
+    const souvX = this.inWinter && this.run.doorReached ? (this.winter?.souvenir ?? -1) : -1;
+    if (souvX >= 0 && souvX > v.left - 2 && souvX < v.right + 2) {
+      let best = -1;
+      for (let i = 0; i < cv.ids.length; i++)
+        if (best < 0 || Math.abs(cv.x[i] - souvX) < Math.abs(cv.x[best] - souvX)) best = i;
+      if (best >= 0 && Math.abs(cv.x[best] - souvX) < 0.5)
+        this.drawHeart(g, cv.x[best], cv.h[best] + cv.r[best] * 0.9 + 0.9, px, time);
+    }
     this.drawCapGhost(g, time, px, v.left, v.right);
     this.drawGhost(g, time, px);
     // pointillés de visée

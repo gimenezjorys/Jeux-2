@@ -151,11 +151,29 @@ export const WINTER_THEME: Theme = {
   grassLight: 0xffffff,
 };
 
+/** Hiver des autres biomes : leurs couleurs, refroidies (ciel plus pâle, collines givrées, herbe enneigée). */
+export function winterTheme(id: 1 | 2 | 3 | 4): Theme {
+  if (id === 1) return WINTER_THEME;
+  const T = THEMES[id];
+  return {
+    ...T,
+    skyTop: id === 4 ? T.skyTop : 0xa9cdee,
+    skyBottom: id === 4 ? T.skyBottom : 0xe6f2ff,
+    tintFar: 0xd6e6ff,
+    tintNear: 0xe0ecff,
+    artNear: 0xe0ecff,
+    grass: 0xe8f3fa,
+    grassLight: 0xffffff,
+  };
+}
+
 export const CAVE = { rock: 0x5e4a86, rockLight: 0x8a74b8, crystal: 0x9ff0ff, crystal2: 0xd2a8ff } as const;
 export const WIND = { line: 0xffffff, band: 0xffffff } as const;
 
 /** Eau des mares (Marais). */
 export const WATER = { deep: 0x3a9bd0, top: 0x7fd8f0, shine: 0xe8fbff, reed: 0x6e8a32, cattail: 0x7a4a26 } as const;
+/** Mare gelée de l'acte 2 : glace claire, fissures blanches, roseaux givrés. */
+export const ICE_POND = { deep: 0x9cc8ea, top: 0xe4f3ff, shine: 0xffffff, reed: 0x8aa48a, cattail: 0x8a6a56 } as const;
 
 /** Mélange linéaire de deux couleurs 0xRRGGBB (u de 0 à 1). */
 export function mix(a: number, b: number, u: number): number {
