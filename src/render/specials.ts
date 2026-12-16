@@ -40,6 +40,8 @@ export class SpecialsRender {
   sound: ((id: 'dandelion') => void) | null = null;
   private squashAt = new Map<number, number>();
   private dandAt = -1;
+  /** pissenlit pris en dernier (celui qui porte la graine ou vient de la lâcher) */
+  private dandIdx = -1;
   private pushEndAt = -1;
   private endPos = { x: 0, y: 0 };
 
@@ -47,6 +49,7 @@ export class SpecialsRender {
     if (e.t === 'bounce' && e.special) this.squashAt.set(specialIndexOfId(e.mushroomId), now);
     else if (e.t === 'dandelion') {
       this.dandAt = now;
+      this.dandIdx = e.index;
       this.pushEndAt = -1;
       this.sound?.('dandelion');
     }
@@ -89,8 +92,12 @@ export class SpecialsRender {
       if (k === 'daisy') this.drawDaisy(g, i, x, v, now, px);
       else if (k === 'shelf') this.drawShelf(g, i, x, v, now, px);
     }
-    const d = v.kind.indexOf('dandelion');
-    if (d >= 0) this.drawDandelion(g, d, v, view, flight, seed, now, px);
+    // pissenlits : tous ceux de la vue (livraison 2 : chaîne du Pré), plus celui qui porte la graine où qu'il soit
+    for (let i = 0; i < v.kind.length; i++) {
+      if (v.kind[i] !== 'dandelion') continue;
+      const near = v.x[i] + 4 >= view.left && v.x[i] - 4 <= view.right;
+      if (near || i === this.dandIdx) this.drawDandelion(g, i, v, view, flight, seed, now, px);
+    }
     this.pool?.end();
   }
 
@@ -144,9 +151,11 @@ export class SpecialsRender {
   ): void {
     const x = v.x[i];
     const hy = v.y[i];
-    const used = !!flight?.dandelionUsed;
-    if (!used) {
+    const mask = flight?.dandelionMask ?? 0;
+    const used = ((mask >> i) & 1) === 1;
+    if (mask === 0) {
       this.dandAt = -1;
+      this.dandIdx = -1;
       this.pushEndAt = -1;
     }
     const pushing = used && flight !== null && flight.pushTicks > 0;
@@ -164,7 +173,7 @@ export class SpecialsRender {
         g.fillStyle(PAL.woodLight).fillCircle(sx + 0.1, -(hy - 0.7), 0.11);
       } else this.head(g, x, hy, 1, 1, px);
     }
-    if (!used) return;
+    if (!used || i !== this.dandIdx) return;
     // tête accrochée à la graine : elle la porte et perd ses aigrettes
     const T = ST.dandelionTicks;
     const left = pushing && flight ? flight.pushTicks / T : 0;

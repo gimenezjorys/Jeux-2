@@ -58,11 +58,15 @@ P = dict(
     DM=2.0,                          # distance de fusion à la plantation (au-delà du rayon de base)
     X_PLANT_MIN=6.0,                 # D11 : abscisse de plantation minimale, comptée depuis le lance-pierre
     NEN_R=1.4, NEN_V=-3.0,           # nénuphar
+    NEN_FLEUR=5.0,                   # livraison 2, Marais : seconde moitié, un parfait sur un nénuphar le fait fleurir (vMin -3 -> +2)
     CAPN=100,                        # plafond de champignons par biome (60 avant la livraison 1, biomes ×2)
     # Livraison 1 (16/12/2026) : biomes ×2, la disposition d'origine (LEN0) répétée ; 3 relais ; gains ×0,55,
     # distance ramenée à la longueur d'origine (le bout du biome rapporte ce qu'il rapportait).
     LEN=[470.0, 580.0, 600.0, 490.0],
     LEN0=[235.0, 290.0, 300.0, 245.0],
+    CRISTAUX=[[], [], [], [[300, 306], [398, 404], [444, 450]]],
+    ASCENDANTS=[[], [], [[399, 405], [453, 459], [532, 538]], []],   # livraison 2, Crêtes : colonnes ascendantes
+    UP_V=13.0,                       # vitesse verticale donnée par une colonne (sous VENT_Y, une fois par colonne et par vol)   # livraison 2, Grotte : plaques qui rendent un battement
     RELAIS=[0.25, 0.5, 0.75],        # D3 : relais à ces fractions de la longueur (le 1er = l'ancien relais de mi-biome)
     GAIN_K=0.55,                     # coefficient des gains d'un lancer (distance, rebonds, ciel, objectifs ; pas la porte)
     MB=[1, 2, 3, 4],
@@ -104,6 +108,7 @@ P.update(
     SPEC_M=[[28.0], [26.0], [35.0], [33.0]],                          # marguerites trampoline (x)
     SPEC_P=[[160.0], [200.0], [200.0], [175.0]],                      # polypores inclinés (x)
     SPEC_D=[[200.0], [], [], []],                                        # pissenlit : Pré seulement
+    SPEC_D2=[[364.0, 390.0, 416.0], [], [], []],     # livraison 2, Pré : chaîne de pissenlits (remplace le répété de 435 m)
     SPEC_M_R=1.1, SPEC_M_H=1.4, SPEC_M_V=12.5, SPEC_M_A=45.0, SPEC_M_VP=14.0, SPEC_M_AP=40.0,
     SPEC_P_R=1.2, SPEC_P_H=1.9, SPEC_P_PHI=25.0, SPEC_P_K=1.1, SPEC_P_KP=1.1,
     SPEC_P_AMIN=20.0, SPEC_P_AMAX=70.0, SPEC_P_VMIN=9.0, SPEC_P_VXMAX=9.0,
@@ -186,13 +191,22 @@ class Layout:
                 if a < L - 10:
                     self.wb += [a, min(b, L)]; self.wa += [sg * P['VENT_A'], 0.0]
                     self.narr += sg > 0
+            # livraison 2 : bords des colonnes ascendantes ajoutés comme zones sans vent (les sauts s'y arrêtent)
+            for a, b in P['ASCENDANTS'][kind]:
+                j = bisect.bisect_right(self.wb, a)
+                assert self.wa[j - 1] == 0.0 and (j == len(self.wb) or self.wb[j] >= b), 'colonne hors vent'
+                self.wb[j:j] = [float(a), float(b)]; self.wa[j:j] = [0.0, 0.0]
             self.wb.append(1e9)
+        self.up = [tuple(z) for z in P['ASCENDANTS'][kind]]
         self.low = [z for z in PASSAGES_ if z[1] < L - 20] if kind == 3 else []
         self.lstart = [a for a, _ in self.low]
         self.ch = P['PLAF']; self.cl = P['PLAF_BAS']; self.cr = P['PLAF_RAMPE']
+        self.cri = [tuple(z) for z in P['CRISTAUX'][kind]]
         # vague 4 : spéciaux (genre 1 marguerite, 2 polypore, 3 pissenlit), dans l'ordre de src/data/specials.ts
         sp = [(x, 1) for x in P['SPEC_M'][kind]] + [(x, 2) for x in P['SPEC_P'][kind]] + [(x, 3) for x in P['SPEC_D'][kind]]
         sp = [(x, k) for x, k in repete(P, kind, [(float(x), k) for x, k in sp], lambda z, l: z[0] < l - 10)]
+        L0 = P['LEN0'][kind]
+        sp = [(x, k) for x, k in sp if not (k == 3 and x >= L0)] + [(float(x), 3) for x in P['SPEC_D2'][kind]]
         sp.sort()
         self.sp = []          # (début, fin de la zone de pas un à un, genre, x, y, r)
         self.keep = []        # zones où rien ne pousse
@@ -379,7 +393,7 @@ def sky_seed(bi):
 
 def build_sky(P, V, B, x0, seed):
     """Ciel habité, même calcul que buildSky (src/sim/sky.ts). Retourne (xs, ys, r2, kinds, arcs, steps, maxR) trié par x."""
-    xs, hs, Rs, rs, vm, tops, maxR = V
+    xs, hs, Rs, rs, vm, tops, maxR = V[:7]
     G = P['G']; L = B.L
     items = []
     arc = 0
@@ -500,17 +514,19 @@ def sky_grab_jump(S, x, y, vx, vy, ax, n, G):
         i += 1
 
 
-def view(P, g, lv):
-    """Tableaux de collision pour un vol (rayon affiché = base × type × Chapeau large borné)."""
+def view(P, g, lv, x_fleur=1e9):
+    """Tableaux de collision pour un vol (rayon affiché = base × type × Chapeau large borné).
+    x_fleur (livraison 2) : à partir de là, un parfait sur un nénuphar le fait fleurir (vMin + NEN_FLEUR)."""
     br, ks = chap_factors(P, g, lv['chapeau'])
-    xs = []; hs = []; Rs = []; rs = []; vm = []; tops = []
+    xs = []; hs = []; Rs = []; rs = []; vm = []; tops = []; vmp = []
     for i, m in enumerate(g):
         t = tier(P, m[1])
         r = br[i] * ks[i]
         xs.append(m[0]); hs.append(P['H'][t]); rs.append(r); Rs.append((r + RG) ** 2)
         vm.append(P['VMIN'][t] + P['RESSORT'] * lv['ressort'] + (P['NEN_V'] if m[2] else 0.0))
+        vmp.append(vm[-1] + (P['NEN_FLEUR'] if m[2] and m[0] >= x_fleur else 0.0))
         tops.append(P['H'][t] + r + RG + 0.02)
-    return (xs, hs, Rs, rs, vm, tops, (max(rs) + RG) if rs else 0.0)
+    return (xs, hs, Rs, rs, vm, tops, (max(rs) + RG) if rs else 0.0, vmp)
 
 
 # ----------------------------------------------------------------------------
@@ -520,7 +536,7 @@ def view(P, g, lv):
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact,
 #                 19 série de rebonds parfaits consécutifs, 20 « bon » armé, 21 série perdue au dernier rebond, 22 tick de ce rebond,
 #                 23 goutte de rosée, 24 ciel (build_sky ou None), 25 masque des ramassages, 26 bouffées, 27 spores dorées,
-#                 28..39 libres, vague 4 : 40 pas de poussée du pissenlit restants, 41 pissenlit pris, 42 genre du dernier spécial touché]
+#                 28 masque des plaques de cristal, 29 masque des colonnes ascendantes, 30 nénuphars en fleur (livraison 2), 31..39 libres, vague 4 : 40 pas de poussée du pissenlit restants, 41 masque des pissenlits pris, 42 genre du dernier spécial touché]
 # ----------------------------------------------------------------------------
 def new_state(P, lv, x0, ang, pw, sky=None):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
@@ -597,7 +613,7 @@ def advance(P, S, V, B, stop):
     -> bulles -> plafond -> chapeaux -> porte -> sol.
     Les sauts de plusieurs pas donnent exactement le même état que les pas un à un."""
     x, y, vx, vy, tick, flaps, nb, mask = S[0], S[1], S[2], S[3], S[4], S[5], S[7], S[8]
-    xs, hs, Rs, rs, vm, tops, maxR = V
+    xs, hs, Rs, rs, vm, tops, maxR = V[:7]
     G = P['G']; GDT = G * DT; kind = B.kind; Lx = B.L
     VXMAX = P['VXMAX']
     lo = -1; hi = -1; Ys = 0.0
@@ -646,6 +662,10 @@ def advance(P, S, V, B, stop):
                         n = 0
                     else:
                         n = min(n, int((B.splo[i] - x) / ((max(vx, VXV) if wind else vx) * DT)))
+        if n > 1 and B.up:            # livraison 2 : pas un à un dans une colonne ascendante pas encore prise
+            for i, (a, b) in enumerate(B.up):
+                if a <= x <= b and not (S[29] >> i) & 1:
+                    n = 0; break
         if n > 1:
             if n > stop - tick:
                 n = stop - tick
@@ -708,6 +728,13 @@ def advance(P, S, V, B, stop):
                 vx = VXV
             elif vx < VXW:
                 vx = VXW
+            if B.up and y < YV:       # livraison 2 : courant ascendant, une fois par colonne et par vol
+                for i, (a, b) in enumerate(B.up):
+                    if a <= x <= b and not (S[29] >> i) & 1:
+                        S[29] |= 1 << i
+                        if vy < P['UP_V']:
+                            vy = P['UP_V']
+                        lo = -1
         elif kind == 0:
             if y > B.blow and B.bx:
                 i = bisect.bisect_left(B.bx, x - 1.9)
@@ -723,13 +750,18 @@ def advance(P, S, V, B, stop):
                 if y + RG > c:
                     y = c - RG; vy = -P['PLAF_E'] * abs(vy); S[12] += 1
                     lo = -1
+                    for i, (a, b) in enumerate(B.cri):   # livraison 2 : plaque de cristal = un battement rendu
+                        if a <= x <= b and not (S[28] >> i) & 1:
+                            S[28] |= 1 << i
+                            if flaps < S[16]:
+                                flaps += 1
         if B.sp:                      # vague 4 : pissenlit, puis marguerite / polypore (avant les chapeaux)
             i = bisect.bisect_right(B.sphi, x)
             if i < len(B.sp) and x >= B.splo[i]:
                 z = B.sp[i]
-                if z[2] == 3:
-                    if not S[41] and (x - z[3]) ** 2 + (y - z[4]) ** 2 < (z[5] + RG) ** 2:
-                        S[41] = 1; S[40] = P['SPEC_D_T']; vx, vy = B.dd; lo = -1
+                if z[2] == 3:                 # livraison 2 : chaque pissenlit une fois par lancer (masque), pas pendant une poussée
+                    if not S[40] and not (S[41] >> i) & 1 and (x - z[3]) ** 2 + (y - z[4]) ** 2 < (z[5] + RG) ** 2:
+                        S[41] |= 1 << i; S[40] = P['SPEC_D_T']; vx, vy = B.dd; lo = -1
                 elif vy < 0.0:
                     h = spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps)
                     if h is not None:
@@ -765,8 +797,10 @@ def advance(P, S, V, B, stop):
                     ph = math.radians(s * P['PHI'])
                     sn = math.sin(ph); cs = math.cos(ph)
                     vn = vx * sn + vy * cs; vt = vx * cs - vy * sn
-                    vn2 = max(P['E'] * abs(vn), vm[i])
                     parf = S[13]
+                    vn2 = max(P['E'] * abs(vn), V[7][i] if parf else vm[i])   # livraison 2 : nénuphar en fleur
+                    if parf and V[7][i] != vm[i]:
+                        S[30] += 1                    # nénuphars en fleur pendant ce vol (mesure)
                     if parf:                          # D1 : rebond parfait, plus fort en série
                         S[19] += 1; ks = min(S[19] - 1, P['PARF_NMAX'])
                         vn2 *= P['PARF_K'] + P['PARF_DK'] * ks; S[13] = 0; S[14] += 1; S[20] = 0; S[21] = 0
@@ -919,7 +953,7 @@ ANGLES = (20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 52.0, 60.0)
 def aim_candidates(P, V, B, lv, x0, nmax):
     """Tirs dont le premier contact est un chapeau (ce que montrent les pointillés),
     classés par une estimation du saut suivant. Validés par la simulation elle-même."""
-    xs, hs, Rs, rs, vm, tops, maxR = V
+    xs, hs, Rs, rs, vm, tops, maxR = V[:7]
     G = P['G']; vmax = P['V0'] + P['DV'] * lv['puissance']; VXMAX = P['VXMAX']
     raw = []
     for i in range(bisect.bisect_right(xs, x0 + 1.0), len(xs)):
@@ -1083,7 +1117,7 @@ def play(args):
         for j in range(3):
             active[j], optr = obj_tire(P, bi, st, active, optr)
         while True:
-            V = view(P, g, lv)
+            V = view(P, g, lv, P['LEN0'][bi])
             ang, pw = choose_aim(P, V, B, lv, x0, bot, rng, mem)
             a2 = max(P['AMIN'], min(P['AMAX'], ang + tgauss(rng, bot['sig_ang'])))
             p2 = max(P['PMIN'], min(1.0, pw * (1 + tgauss(rng, bot['sig_pow']))))

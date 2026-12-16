@@ -9,11 +9,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 import sim_equilibrage as S
 
 P = S.P
-B = S.Layout(P, 0)
+B1 = S.Layout(P, 0)
 
 
-def run(g, lv, deci, permille, touches, x0=0.0):
-    V = S.view(P, g, lv)
+def run(g, lv, deci, permille, touches, x0=0.0, B=None):
+    B = B or B1
+    V = S.view(P, g, lv, P['LEN0'][B.kind])
     st = S.new_state(P, lv, x0, deci / 10.0, permille / 1000.0)
     W = int(round((P['PARF_W'] + P['PARF_DW'] * lv['tempo']) / S.DT))
     Gt = int(round(P['BON_W'] / S.DT))
@@ -223,6 +224,52 @@ def main():
     print(len(out), 'vols ;', sum(len(v['events']) for v in out), 'événements ;',
           sum(1 for v in out for e in v['events'] if e[1] == 'dewSave'), 'séries sauvées par la rosée')
     ciel()
+    variantes()
+
+
+# livraison 2 : la variante de chaque biome (seconde moitié) se voit dans l'état final ; on garde des vols où elle sert
+VARIANTE = {1: lambda st: st[30] != 0, 0: lambda st: bin(st[41]).count('1') >= 2, 2: lambda st: st[29] != 0, 3: lambda st: st[28] != 0}
+
+
+def variantes():
+    """Vols pas à pas partant des relais de la seconde moitié, dans les 4 biomes (livraison 2).
+    Sortie : tests/fixtures/variantes-python.json."""
+    rnd = random.Random(20261220)
+    out = []
+    for kind in range(4):
+        B = S.Layout(P, kind)
+        L0 = P['LEN0'][kind]
+        hit = miss = 0
+        for _ in range(20000):
+            if hit >= 8 and miss >= 2:
+                break
+            x0 = rnd.choice([L0, B.L * 0.75, B.L * 0.75 - rnd.uniform(0, 40)])
+            g = [[float(x), m, 0, 1] for x, m, k in P['START'][kind] if k == 0]
+            for _ in range(rnd.randint(5, 30)):
+                xp = rnd.uniform(L0 * 0.9, B.L - 15)
+                S.plant(P, g, xp, 1 if (kind == 1 and B.in_pond(xp)) else 0, False, 6.0)
+            lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
+                      chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8))
+            deci = rnd.randint(250, 700)
+            permille = rnd.randint(500, 1000)
+            bt = [e[0] for e in run(g, lv, deci, permille, [], x0, B) if e[1] == 'bounce']
+            touches = set()
+            for t in bt[:4]:
+                touches.add(max(1, t - rnd.randint(1, 12 if rnd.random() < 0.6 else 40)))
+            for _ in range(rnd.randint(0, 4)):
+                touches.add(rnd.randint(1, 600))
+            ev = run(g, lv, deci, permille, sorted(touches), x0, B)
+            ok = VARIANTE.get(kind, lambda st: False)(LAST)
+            if ok and hit >= 8 or not ok and miss >= 2:
+                continue
+            hit += ok; miss += not ok
+            out.append(dict(biome=kind + 1, sling=x0, garden=[[m[0], m[1], bool(m[3]), m[2]] for m in g], levels=lv,
+                            angleDeciDeg=deci, powerPermille=permille, touches=sorted(touches), events=ev,
+                            flapsLeft=LAST[5]))
+        print('variantes biome', kind + 1, ':', hit, 'vols où elle sert,', miss, 'sans')
+    path = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'variantes-python.json')
+    with open(path, 'w') as f:
+        json.dump(out, f)
 
 
 def ciel():

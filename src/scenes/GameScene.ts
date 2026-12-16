@@ -1539,7 +1539,19 @@ export class GameScene extends Phaser.Scene {
     this.meadow.drawMist(this.mistG, v);
     this.meadow.drawGround(g, v, b.length);
     if (b.wind.length) this.meadow.drawWind(g, b.wind, TUNING.windY, v, time);
-    if (b.vault) this.meadow.drawVault(g, (x) => ceilingAt(b, x), v);
+    b.updrafts?.forEach(([a, e], i) => {
+      const spent = this.phase !== 'aim' && ((this.flight.updraftMask >> i) & 1) === 1;
+      this.meadow.drawUpdraft(g, a, e, TUNING.windY, v, time, spent);
+    });
+    if (b.vault) {
+      const ceil = (x: number) => ceilingAt(b, x);
+      this.meadow.drawVault(g, ceil, v);
+      b.crystals?.forEach(([a, e], i) => {
+        if (e < v.left - 2 || a > v.right + 2) return;
+        const spent = this.phase !== 'aim' && ((this.flight.crystalMask >> i) & 1) === 1;
+        this.meadow.drawCrystalPlate(g, a, e, ceil, px, time, spent);
+      });
+    }
     const doorGlow = (this.phase === 'result' || this.phase === 'door') && this.last?.door ? 1 : 0;
     this.meadow.drawDoor(g, b.length, px, doorGlow);
     // bulles de pollen (rayon de collision exact)
@@ -1581,6 +1593,7 @@ export class GameScene extends Phaser.Scene {
     if (seedBehind) this.seedView.draw(g, pose, px, time);
     // champignons : rayon de collision du vol en cours (Chapeau large compris)
     const cv = this.ctx.view;
+    this.mviews.bloomFrom = b.gainLength;
     const showTarget = this.phase === 'flight' || (this.phase === 'aim' && this.pathPts > 0);
     this.mushPool.begin();
     for (let i = 0; i < cv.ids.length; i++) {

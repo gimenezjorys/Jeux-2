@@ -311,6 +311,17 @@ Chaque biome est une piste séparée, avec son propre jardin sauvegardé. Améli
 
 Depuis la livraison 1, le second tronçon (L0 → L) répète le premier : mêmes bulles, mares, vents, passages et champignons spéciaux, décalés de L0.
 
+**Variantes de la seconde moitié (livraison 2, 16/12/2026).** Une par biome, lisible sans texte, dessinée par le code, qui ne punit jamais. Les éléments sont surtout après le 3e relais : c'est de là qu'on joue le plus longtemps. Rien de tout cela n'existe dans le lancer du jour (longueur L0).
+
+| Biome | Variante | Règle exacte | Places |
+|---|---|---|---|
+| Pré | Pissenlits en chaîne | Le pissenlit répété (435 m) est remplacé par 3 têtes espacées de 26 m (poussée de 1,5 s puis chute jusqu'à 4,2 m). Chaque pissenlit se prend une fois par lancer, jamais pendant une poussée. | 364, 390, 416 m |
+| Marais | Nénuphar en fleur | Un nénuphar planté au-delà de L0 porte un bouton rose. Un rebond **parfait** dessus le fait fleurir : vMin −3 → +2 pour ce rebond. Un rebond normal reste mou. | mares au-delà de 290 m |
+| Crêtes | Courants ascendants | Colonne de 6 m sous `windY` : la graine qui y entre monte à vy ≥ 13 m/s, une fois par colonne et par lancer. Elle atteint ainsi le vent arrière qui suit. | 399–405, 453–459, 532–538 m |
+| Grotte | Plaques de cristal | Un choc contre la voûte sur une plaque rend un battement, comme une bulle du Pré (borné au stock max + 1), une fois par plaque et par lancer. | 300–306, 398–404, 444–450 m |
+
+Rejetées après critique : l'alternance du vent selon le numéro de lancer (un tir court suffit à retourner le vent), les nénuphars qui coulent (ils ne retirent presque rien et donnent un bonus énorme), l'élan de cristal sur vx (borné à 9, donc invisible). **[SIM]** 60 parties : moyen 82,6 min, bon 53,4, débutant 110 (20/20). Pour le bon, la Grotte (13,7 min) dépasse un peu les Crêtes (12,8).
+
 Longueurs : **vérifié par simulation (15/12/2026)**. La porte est atteinte dès que `x ≥ longueur`, en vol ou au sol.
 
 **Relais (trois par biome, à 25, 50 et 75 % de la longueur).** Le premier lancer dont le vol dépasse un relais l'allume (un vol peut en allumer plusieurs) : un nouveau lance-pierre y sort de terre. Tous les lancers suivants partent du dernier relais allumé. Ses trois sauvages ne poussent pas dans la zone interdite d'un champignon spécial. Trois sauvages poussent alors à 9, 19 et 30 m du relais (masses 2, 2, 1), sauf si la place est déjà prise. Le jardin de la première moitié reste visible et sauvegardé. **[SIM]** relais atteint dans 100 % des parties.

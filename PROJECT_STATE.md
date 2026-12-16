@@ -197,5 +197,12 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   (avant 41), bon 55,1 (avant 27), débutant 113,5 min, 20/20 finies. Effet connu : plus long temps sans achat p90 du moyen
   6,1 min (avant 3,1), surtout en Grotte — la livraison 3 ajoute une ligne de boutique. Check complet vert (252 unitaires,
   44 e2e) ; captures 355×770 et 1280×720 regardées (3 relais sur la barre et la mini-piste).
-- **Prévu** : livraisons 2 à 6 de PLAN_ALLONGEMENT.md (variante par biome, plongée au 2e toucher avec sa ligne de boutique,
+- **Testé (16/12) — livraison 2, une variante par biome dans la seconde moitié** (GDD 7, tableau des variantes) :
+  pissenlits en chaîne (Pré), nénuphar en fleur sur un parfait (Marais), courants ascendants (Crêtes), plaques de cristal
+  qui rendent un battement (Grotte). Proposition critiquée par 2 agents : 3 idées sur 4 remplacées. Miroir Python et
+  nouvelle référence tests/fixtures/variantes-python.json (40 vols pas à pas, 8 par biome où la variante sert, contrôlée
+  par mutation). Robots (60 parties) : moyen 82,6 min, bon 53,4, débutant 110 (20/20). Captures 355×770 et 1280×720
+  regardées. Un défaut trouvé et corrigé : seul le 1er pissenlit d'un biome était dessiné. SIM_VERSION 6 ; jardin du
+  jour inchangé (GEN_VERSION 4).
+- **Prévu** : 3 essais par de vrais joueurs sur les variantes ; livraisons 3 à 6 de PLAN_ALLONGEMENT.md (plongée au 2e toucher avec sa ligne de boutique,
   mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.

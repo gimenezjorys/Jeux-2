@@ -50,16 +50,16 @@ export function dandelionPushStep(s: FlightState, T: Tuning, dt: number): void {
   if (s.pushTicks === 0 && s.vx > T.vxMax) s.vx = T.vxMax;
 }
 
-/** Pissenlit traversé (une fois par lancer) : la vitesse est FIXÉE, la série est gardée. */
+/** Pissenlit traversé (chacun une fois par lancer) : la vitesse est FIXÉE, la série est gardée. */
 export function checkDandelion(s: FlightState, v: SpecialsView, T: Tuning, out: SimEvent[] | null): void {
-  if (s.dandelionUsed) return;
+  if (s.pushTicks > 0) return;
   for (let i = 0; i < v.kind.length; i++) {
-    if (v.kind[i] !== 'dandelion') continue;
+    if (v.kind[i] !== 'dandelion' || (s.dandelionMask >> i) & 1) continue;
     const dx = s.x - v.x[i];
     const dy = s.y - v.y[i];
     const R = v.r[i] + T.seedR;
     if (dx * dx + dy * dy < R * R) {
-      s.dandelionUsed = true;
+      s.dandelionMask |= 1 << i;
       s.pushTicks = ST.dandelionTicks;
       s.vx = DAND[0];
       s.vy = DAND[1];

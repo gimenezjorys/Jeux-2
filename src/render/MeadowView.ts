@@ -270,6 +270,32 @@ export class MeadowView {
     }
   }
 
+  /**
+   * Courant ascendant des Crêtes (variante, livraison 2) : colonne pâle du sol jusqu'au vent, flèches qui montent,
+   * même dessin que le vent tourné vers le haut ; éteinte (`spent`) une fois prise pendant le lancer.
+   */
+  drawUpdraft(g: G, a: number, b: number, y0: number, v: ViewRect, time: number, spent: boolean): void {
+    if (b < v.left - 1 || a > v.right + 1) return;
+    const px = 1 / v.ppm;
+    g.fillStyle(WIND.band, spent ? 0.08 : 0.22).fillRect(a, -y0, b - a, y0);
+    if (spent) return;
+    const speed = 3;
+    for (let k = 0; k < 8; k++) {
+      const x = a + 0.6 + ((b - a - 1.2) * (k + 0.5)) / 8 + (hash01(k * 5 + a) - 0.5) * 0.4;
+      const y = (((time / 1000) * speed + hash01(k * 11 + b) * y0) % y0) + 0.2;
+      const len = (30 + 16 * hash01(k)) * px;
+      if (y + len > y0) continue;
+      g.lineStyle(4 * px, WIND.line, 0.9).lineBetween(x, -y, x, -(y + len));
+      const hk = 8 * px;
+      g.lineBetween(x, -(y + len), x - hk * 0.7, -(y + len - hk)).lineBetween(
+        x,
+        -(y + len),
+        x + hk * 0.7,
+        -(y + len - hk),
+      );
+    }
+  }
+
   /** Voûte de la Grotte : roche du plafond jusqu'en haut de la vue, stalactites et cristaux. */
   drawVault(g: G, ceil: (x: number) => number, v: ViewRect): void {
     const px = 1 / v.ppm;
@@ -469,6 +495,33 @@ export class MeadowView {
     g.lineStyle(3 * px, PAL.outline).strokeEllipse(x, 0, 1.4, 0.6);
     g.lineStyle(3 * px, PAL.grass).lineBetween(x, -0.25, x, -0.6);
     g.fillStyle(PAL.seedLeaf).fillEllipse(x + 0.12, -0.6, 0.24, 0.12);
+  }
+
+  /**
+   * Plaque de cristal de la Grotte (variante, livraison 2) : grappe couleur bulle de pollen sous la voûte, sur toute
+   * la largeur où un choc rend un battement ; éteinte (`spent`) une fois prise pendant le lancer.
+   */
+  drawCrystalPlate(
+    g: G,
+    a: number,
+    e: number,
+    ceil: (x: number) => number,
+    px: number,
+    time: number,
+    spent: boolean,
+  ): void {
+    const glow = spent ? 0.12 : 0.28 + 0.1 * Math.sin(time / 260 + a);
+    const n = Math.max(3, Math.round((e - a) / 0.75));
+    for (let k = 0; k <= n; k++) {
+      const x = a + ((e - a) * k) / n;
+      const c = ceil(x);
+      const h = (0.55 + 0.35 * hash01(k * 13 + a)) * (k % 2 ? 0.8 : 1.15);
+      const w = 0.32;
+      g.fillStyle(PAL.bubble, glow).fillCircle(x, -c + h * 0.5, 0.55);
+      g.fillStyle(spent ? 0xd9d2b0 : PAL.bubble, spent ? 0.6 : 1).fillTriangle(x - w, -c, x + w, -c, x, -c + h);
+      g.lineStyle(2 * px, PAL.outline, spent ? 0.4 : 0.9).strokeTriangle(x - w, -c, x + w, -c, x, -c + h);
+      if (!spent) g.fillStyle(0xffffff, 0.75).fillTriangle(x - w * 0.5, -c, x - w * 0.1, -c, x - w * 0.3, -c + h * 0.5);
+    }
   }
 
   /** Bulle de pollen (rayon de collision exact). */

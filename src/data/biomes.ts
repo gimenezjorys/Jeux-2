@@ -32,6 +32,16 @@ export interface BiomeConfig {
   } | null;
   /** graine du ciel (arcs de spores, spores dorées) ; absente : celle du biome, la même pour tous */
   readonly skySeed?: number;
+  /**
+   * Livraison 2, variante de la Grotte (seconde moitié) : plaques de cristal [début, fin] au plafond. Un choc contre
+   * la voûte sur une plaque rend un battement, comme une bulle du Pré, une fois par plaque et par lancer.
+   */
+  readonly crystals?: ReadonlyArray<readonly [number, number]>;
+  /**
+   * Livraison 2, variante des Crêtes (seconde moitié) : colonnes de courant ascendant [début, fin], placées juste avant
+   * un vent arrière. Sous `windY`, la graine qui y entre monte (vy ≥ `updraftV`), une fois par colonne et par lancer.
+   */
+  readonly updrafts?: ReadonlyArray<readonly [number, number]>;
 }
 
 /**
@@ -175,6 +185,12 @@ export const BIOME_3: BiomeConfig = tiled({
     [245, 267, 1],
   ],
   vault: null,
+  // variante (livraison 2) : avant les vents arrière répétés de 412, 460 et 545 m (3e relais à 450 m)
+  updrafts: [
+    [399, 405],
+    [453, 459],
+    [532, 538],
+  ],
 });
 
 /** Biome 4, la Grotte (GDD 7) : voûte à 11 m, 3 passages bas à 8 m, rampes de 4 m. */
@@ -199,6 +215,12 @@ export const BIOME_4: BiomeConfig = tiled({
       [190, 212],
     ],
   },
+  // variante (livraison 2) : une plaque dans le passage bas de 290-315 m, deux après le 3e relais (367,5 m)
+  crystals: [
+    [300, 306],
+    [398, 404],
+    [444, 450],
+  ],
 });
 
 /** Hauteur de la voûte en x (m), ou +∞ hors Grotte. */

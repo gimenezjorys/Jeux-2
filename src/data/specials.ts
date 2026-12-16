@@ -70,15 +70,30 @@ export const SPECIALS: Readonly<Record<BiomeId, ReadonlyArray<SpecialSpec>>> = {
   ],
 };
 
+/**
+ * Livraison 2, variante du Pré : dans la seconde moitié, le pissenlit répété (435 m) est remplacé par une chaîne de
+ * trois, espacés de la distance d'une poussée suivie de la chute jusqu'à la hauteur de la tête (≈ 26 m), tous après
+ * le 3e relais (352,5 m). Ajoutés APRÈS le tuilage : les indices des spéciaux répétés ne bougent pas.
+ */
+export const DANDELION_CHAIN: Readonly<Record<BiomeId, ReadonlyArray<number>>> = {
+  1: [364, 390, 416],
+  2: [],
+  3: [],
+  4: [],
+};
+
 /** Livraison 1 : les places d'origine, répétées comme la disposition du biome (biomes.ts, tiled), coupées à L − 10. */
 const TILED: Partial<Record<BiomeId, ReadonlyArray<SpecialSpec>>> = {};
 
 export function specialsOf(id: BiomeId): ReadonlyArray<SpecialSpec> {
   const b = BIOMES[id];
   if (!b) return SPECIALS[id] ?? [];
-  TILED[id] ??= tile(SPECIALS[id], b.gainLength, b.length, (s, dx) => ({ kind: s.kind, x: s.x + dx })).filter(
-    (s) => s.x < b.length - 10,
-  );
+  TILED[id] ??= [
+    ...tile(SPECIALS[id], b.gainLength, b.length, (s, dx) => ({ kind: s.kind, x: s.x + dx })).filter(
+      (s) => s.x < b.length - 10 && !(s.kind === 'dandelion' && s.x >= b.gainLength),
+    ),
+    ...(DANDELION_CHAIN[id] ?? []).map((x) => ({ kind: 'dandelion' as const, x })),
+  ];
   return TILED[id];
 }
 
@@ -90,8 +105,10 @@ export function specialRadius(kind: SpecialKind): number {
 /** Zones où rien ne pousse [début, fin] (m), triées. */
 export function keepOutOf(id: BiomeId): Array<readonly [number, number]> {
   const S = SPECIAL_TUNING;
-  return specialsOf(id).map((s) => {
-    const k = specialRadius(s.kind) + S.clear + S.clearCapR;
-    return [s.x - k, s.x + k] as const;
-  });
+  return specialsOf(id)
+    .map((s) => {
+      const k = specialRadius(s.kind) + S.clear + S.clearCapR;
+      return [s.x - k, s.x + k] as const;
+    })
+    .sort((a, b) => a[0] - b[0]);
 }

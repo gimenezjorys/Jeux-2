@@ -41,9 +41,13 @@ export const TUNING = {
   gainK: 0.55,
   lilyR: 1.4,
   lilyVmin: -3,
+  /** livraison 2, Marais : seconde moitié, un rebond PARFAIT sur un nénuphar le fait fleurir (vMin −3 → +2) */
+  lilyBloomV: 5,
   bubbleR: 1.5,
   windY: 6,
   windA: 2,
+  /** livraison 2, Crêtes : vitesse verticale donnée par un courant ascendant (13 m/s : de 1,5 m à ~6,8 m, dans le vent) */
+  updraftV: 13,
   vaultE: 0.3,
   aimAssistLaunches: 3,
   aimAssistMargin: 0.15,

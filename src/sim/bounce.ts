@@ -82,8 +82,10 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   const cs = cosDeg(phi);
   const vn = s.vx * sn + s.vy * cs;
   let vt = s.vx * cs - s.vy * sn;
-  let vn2 = Math.max(T.restN * Math.abs(vn), v.vMin[hit]);
   const { perfect, k, gotDew, savedByDew } = streakAtContact(s, T, false);
+  const vMin = perfect ? v.vMinPerfect[hit] : v.vMin[hit];
+  const bloom = perfect && vMin !== v.vMin[hit];
+  let vn2 = Math.max(T.restN * Math.abs(vn), vMin);
   if (perfect) vn2 *= T.perfectGain + T.perfectStreakStep * k;
   if (vn2 > T.vOutCap) vn2 = T.vOutCap;
   vt *= T.restT;
@@ -98,7 +100,7 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   s.y = v.h[hit] + (dy / d) * R;
   s.bounces++;
   s.flapUsedSinceBounce = false;
-  out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect, streak: s.streak });
+  out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect, streak: s.streak, bloom });
   if (gotDew) out?.push({ t: 'dew' });
   if (savedByDew) out?.push({ t: 'dewSave', streak: s.streak });
 }

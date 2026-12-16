@@ -45,6 +45,8 @@ export type SimEvent =
       perfect: boolean;
       streak: number;
       special?: 'daisy' | 'shelf';
+      /** livraison 2 : parfait sur un nénuphar de la seconde moitié du Marais, qui fleurit */
+      bloom?: boolean;
     }
   /** pissenlit traversé : vitesse fixée pendant la poussée */
   | { t: 'dandelion'; index: number }
@@ -57,6 +59,8 @@ export type SimEvent =
   | { t: 'spore'; index: number; kind: 0 | 1; arc: number; step: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }
+  | { t: 'crystal'; index: number }
+  | { t: 'updraft'; index: number }
   | { t: 'crash'; x: number }
   | { t: 'door' };
 
@@ -92,8 +96,12 @@ export class FlightState {
   vaultHits = 0;
   /** pas restants de poussée du pissenlit (0 = physique normale) */
   pushTicks = 0;
-  /** pissenlit déjà pris pendant ce lancer */
-  dandelionUsed = false;
+  /** pissenlits déjà pris pendant ce lancer (bit = indice du spécial ; livraison 2 : la chaîne du Pré en prend plusieurs) */
+  dandelionMask = 0;
+  /** plaques de cristal de la Grotte déjà touchées pendant ce lancer (bit = indice) */
+  crystalMask = 0;
+  /** colonnes de courant ascendant des Crêtes déjà prises pendant ce lancer (bit = indice) */
+  updraftMask = 0;
   phase: FlightPhase = 'flying';
 
   copyFrom(o: FlightState): void {
@@ -121,7 +129,9 @@ export class FlightState {
     this.windMask = o.windMask;
     this.vaultHits = o.vaultHits;
     this.pushTicks = o.pushTicks;
-    this.dandelionUsed = o.dandelionUsed;
+    this.dandelionMask = o.dandelionMask;
+    this.crystalMask = o.crystalMask;
+    this.updraftMask = o.updraftMask;
     this.phase = o.phase;
   }
 }
@@ -176,7 +186,9 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.windMask = 0;
   s.vaultHits = 0;
   s.pushTicks = 0;
-  s.dandelionUsed = false;
+  s.dandelionMask = 0;
+  s.crystalMask = 0;
+  s.updraftMask = 0;
   s.phase = 'flying';
   return s;
 }
@@ -215,6 +227,16 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
     if (s.vx > T.vxWind) s.vx = T.vxWind;
     else if (s.vx < T.vxMin) s.vx = T.vxMin;
   }
+  // 4 bis. variante des Crêtes : courant ascendant sous le vent (une fois par colonne et par lancer)
+  const up = ctx.biome.updrafts;
+  if (up && s.y < T.windY) {
+    for (let i = 0; i < up.length; i++) {
+      if (s.x < up[i][0] || s.x > up[i][1] || (s.updraftMask >> i) & 1) continue;
+      s.updraftMask |= 1 << i;
+      if (s.vy < T.updraftV) s.vy = T.updraftV;
+      out?.push({ t: 'updraft', index: i });
+    }
+  }
   // 5. bulles
   const bub = ctx.biome.bubbles;
   if (bub.length) {
@@ -239,6 +261,16 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
       s.vy = -T.vaultE * Math.abs(s.vy);
       s.vaultHits++;
       out?.push({ t: 'vault' });
+      // variante de la Grotte : une plaque de cristal rend un battement (une fois par plaque et par lancer)
+      const cr = ctx.biome.crystals;
+      if (cr) {
+        for (let i = 0; i < cr.length; i++) {
+          if (s.x < cr[i][0] || s.x > cr[i][1] || (s.crystalMask >> i) & 1) continue;
+          s.crystalMask |= 1 << i;
+          if (s.flapsLeft < s.flapCap) s.flapsLeft++;
+          out?.push({ t: 'crystal', index: i });
+        }
+      }
     }
   }
   // 6 bis. champignons spéciaux : pissenlit, puis marguerite / polypore (avant les chapeaux)

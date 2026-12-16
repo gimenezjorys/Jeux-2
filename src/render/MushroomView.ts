@@ -59,6 +59,13 @@ export class MushroomViews {
   private readonly anims = new Map<number, Anim>();
   /** images des champignons ; sans elles, dessin par code */
   sprites: SpritePool | null = null;
+  /** livraison 2, Marais : à partir de cette abscisse, un nénuphar porte un bouton qui fleurit sur un parfait */
+  bloomFrom = Number.POSITIVE_INFINITY;
+  private readonly bloomAt = new Map<number, number>();
+
+  bloom(id: number, now: number): void {
+    this.bloomAt.set(id, now);
+  }
 
   private get(id: number): Anim {
     let a = this.anims.get(id);
@@ -113,6 +120,37 @@ export class MushroomViews {
   }
 
   draw(g: G, m: Mushroom, r: number, h: number, now: number, px: number, targeted: boolean): void {
+    this.drawCore(g, m, r, h, now, px, targeted);
+    if (m.type === 'lily' && m.x >= this.bloomFrom) this.drawBud(g, m, r, h, now, px);
+  }
+
+  /**
+   * Bouton rose au sommet d'un nénuphar de la seconde moitié du Marais ; un parfait l'ouvre en fleur (900 ms),
+   * le même retour que le parfait, sans texte : « ici, viser juste fait fleurir ».
+   */
+  private drawBud(g: G, m: Mushroom, r: number, h: number, now: number, px: number): void {
+    const x = m.x;
+    const y = -(h + r * 0.95);
+    const t = (now - (this.bloomAt.get(m.id) ?? NONE)) / 900;
+    const open = t >= 0 && t < 1 ? Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - Math.max(0, t - 0.6) / 0.4) : 0;
+    const pr = Math.max(0.22, 10 * px) * (1 + 1.4 * open);
+    if (open > 0.05) {
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + t;
+        const ex = x + Math.cos(a) * pr * 0.9;
+        const ey = y + Math.sin(a) * pr * 0.9;
+        g.fillStyle(0xff9ec7).fillCircle(ex, ey, pr * 0.62);
+        g.lineStyle(2 * px, PAL.outline, 0.6).strokeCircle(ex, ey, pr * 0.62);
+      }
+      g.fillStyle(PAL.bubble).fillCircle(x, y, pr * 0.45);
+      return;
+    }
+    g.fillStyle(0xff9ec7).fillEllipse(x, y, pr * 1.3, pr * 1.8);
+    g.lineStyle(2.5 * px, PAL.outline, 0.85).strokeEllipse(x, y, pr * 1.3, pr * 1.8);
+    g.lineStyle(2 * px, 0xffffff, 0.6).lineBetween(x - pr * 0.2, y - pr * 0.5, x - pr * 0.2, y + pr * 0.2);
+  }
+
+  private drawCore(g: G, m: Mushroom, r: number, h: number, now: number, px: number, targeted: boolean): void {
     const a = this.anims.get(m.id);
     const ti = tierIndex(m.mass);
     let s = 1;

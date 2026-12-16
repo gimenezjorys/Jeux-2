@@ -13,6 +13,7 @@ export interface JuiceAudio {
 /** Ce que Juice demande aux vues de champignons. */
 export interface JuiceMushrooms {
   squash(id: number, now: number, strength: number): void;
+  bloom(id: number, now: number): void;
 }
 
 /** État de la graine au moment d'un événement (m, y vers le haut). */
@@ -246,6 +247,16 @@ export class Juice {
         this.burst(s.x, s.y, 8, 4, PAL.air, 4, 380, 0, 1, 0, 0.8);
         this.audio.play('windGust');
         break;
+      case 'updraft':
+        this.burst(s.x, s.y, 8, 4, PAL.air, 4, 380, 0, 0, 1, 0.8);
+        this.audio.play('windGust');
+        break;
+      case 'crystal':
+        // même retour qu'une bulle : la Grotte rappelle la règle du Pré (un battement rendu)
+        this.burst(s.x, s.y + 0.3, 12, 5, PAL.bubble, 6, 450, 3);
+        this.ring(s.x, s.y, 20, 60, 300, PAL.bubble, 4);
+        this.audio.play('bubble');
+        break;
       case 'vault':
         this.burst(s.x, s.y + 0.3, 10, 4, PAL.dust, 5, 420, 12, 0, -1, 1);
         if (!this.reduced) this.shakeLeft = Math.max(this.shakeLeft, 90);
@@ -256,6 +267,10 @@ export class Juice {
         // chapeau écrasé : plus fort au parfait (jusqu'à 1,6 au lieu de 1,3)
         const sq = Math.min(1.3, e.speedOut / 16);
         this.mushrooms.squash(e.mushroomId, now, e.perfect ? Math.max(1.2, sq * 1.25) : sq);
+        if (e.bloom) {
+          this.mushrooms.bloom(e.mushroomId, now);
+          this.burst(s.x, s.y - 0.2, 14, 6, 0xff9ec7, 6, 520, 9, 0, 1, 1);
+        }
         this.bounceFaceUntil = now + 220;
         this.burst(s.x, s.y - 0.2, front ? 12 : 9, 6, PAL.spore, 5, 420, 9, front ? 1 : 0, 1, front ? 0.9 : 1.2);
         this.audio.play(front ? 'boingFront' : 'boing', { bounce: s.bounces - 1 });

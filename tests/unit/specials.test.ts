@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { BiomeId } from '../../src/core/types';
 import { BIOME_1, BIOME_2, biomeOf } from '../../src/data/biomes';
-import { keepOutOf, SPECIALS, SPECIAL_TUNING as ST, specialsOf } from '../../src/data/specials';
+import { DANDELION_CHAIN, keepOutOf, SPECIALS, SPECIAL_TUNING as ST, specialsOf } from '../../src/data/specials';
 import { TUNING } from '../../src/data/tuning';
 import { generateDaily } from '../../src/sim/daily';
 import { createFlight, FlightState, makeContext, type SimEvent, stepFlight } from '../../src/sim/flight';
@@ -53,9 +53,12 @@ describe('vague 4 : champignons spéciaux', () => {
         expect(s.x).toBeLessThan(b.gainLength - 15);
       }
       const L0 = b.gainLength;
+      // second tronçon : la même disposition décalée de L0, sauf le pissenlit, remplacé par la chaîne (livraison 2)
       const all = specialsOf(id);
-      expect(all.length).toBe(2 * sp.length);
-      for (const [i, s] of sp.entries()) expect(all[sp.length + i].x).toBeCloseTo(s.x + L0, 9);
+      const again = sp.filter((s) => s.kind !== 'dandelion');
+      for (const [i, s] of again.entries()) expect(all[sp.length + i].x).toBeCloseTo(s.x + L0, 9);
+      expect(all.slice(sp.length + again.length).map((s) => s.x)).toEqual([...DANDELION_CHAIN[id]]);
+      expect(all.length).toBe(sp.length + again.length + DANDELION_CHAIN[id].length);
       // aucun sauvage de départ dans une zone interdite (ceux des relais y sont sautés, cf. run.ts)
       const wild = b.wilds.map((w) => w.x);
       for (const [a, e] of keepOutOf(id)) for (const x of wild) expect(x <= a - 1.2 || x >= e + 1.2).toBe(true);
@@ -223,6 +226,14 @@ describe('vague 4 : champignons spéciaux', () => {
           `${k} biome ${id}`,
         ).toEqual(xs[id - 1]);
     }
+  });
+
+  it('chaîne de pissenlits du Pré : mêmes places que SPEC_D2 du simulateur Python', () => {
+    const py = readFileSync('tools/sim_equilibrage.py', 'utf8');
+    const m = py.match(/SPEC_D2=(\[\[.*?\]\]),/);
+    expect(m).not.toBeNull();
+    const xs = JSON.parse(m?.[1] ?? '[]') as number[][];
+    for (const id of [1, 2, 3, 4] as BiomeId[]) expect(xs[id - 1]).toEqual([...DANDELION_CHAIN[id]]);
   });
 
   it('lancer du jour : mêmes places, aucun sauvage dans une zone interdite', () => {

@@ -11,10 +11,13 @@ export interface GardenView {
   h: Float64Array;
   r: Float64Array;
   vMin: Float64Array;
+  /** vMin d'un rebond parfait (livraison 2 : nénuphar en fleur dans la seconde moitié du Marais) */
+  vMinPerfect: Float64Array;
   maxR: number;
 }
 
-export function buildGardenView(garden: Garden, lo: DerivedLoadout): GardenView {
+/** `bloomFrom` : abscisse à partir de laquelle un nénuphar fleurit sur un parfait (la longueur d'origine du biome). */
+export function buildGardenView(garden: Garden, lo: DerivedLoadout, bloomFrom = Number.POSITIVE_INFINITY): GardenView {
   const ms = garden.mushrooms;
   const n = ms.length;
   const v: GardenView = {
@@ -23,6 +26,7 @@ export function buildGardenView(garden: Garden, lo: DerivedLoadout): GardenView 
     h: new Float64Array(n),
     r: new Float64Array(n),
     vMin: new Float64Array(n),
+    vMinPerfect: new Float64Array(n),
     maxR: 0,
   };
   const br = ms.map(baseR);
@@ -41,6 +45,7 @@ export function buildGardenView(garden: Garden, lo: DerivedLoadout): GardenView 
     v.h[i] = t.h;
     v.r[i] = br[i] * ks[i];
     v.vMin[i] = t.vMin + lo.springBonus + (m.type === 'lily' ? TUNING.lilyVmin : 0);
+    v.vMinPerfect[i] = v.vMin[i] + (m.type === 'lily' && m.x >= bloomFrom ? TUNING.lilyBloomV : 0);
     if (v.r[i] > v.maxR) v.maxR = v.r[i];
   }
   return v;

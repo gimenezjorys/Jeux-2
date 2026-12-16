@@ -7,7 +7,11 @@ import type { Garden } from './garden';
 import type { Levels } from './loadout';
 import { baseR, type Mushroom } from './mushroom';
 
-/** Augmente quand le générateur ou SIM_VERSION change ; écrit dans le texte de partage (ARCH 8). */
+/**
+ * Augmente quand le générateur ou SIM_VERSION change ; écrit dans le texte de partage (ARCH 8).
+ * Exceptions voulues : SIM_VERSION 5 et 6 (livraisons 1 et 2 de l'allongement) ne changent rien au jardin du jour
+ * (longueur L0, aucune variante de seconde moitié), donc GEN_VERSION reste à 4.
+ */
 export const GEN_VERSION = 4;
 export const DAILY_LAUNCHES = 5;
 export const DAILY_HISTORY = 30;
@@ -107,6 +111,8 @@ export function generateDaily(dateKey: number): DailyDef {
     wilds,
     relays: [],
     relayWilds: [],
+    updrafts: [],
+    crystals: [], // variantes de seconde moitié (livraison 2) : hors du jardin du jour
     // ciel du jour : graine du jour, la même pour tous (GDD 17.1 point 3)
     skySeed: fnv1a32(`boingarden|sky|daily|${GEN_VERSION}|${dateKey}`),
   };

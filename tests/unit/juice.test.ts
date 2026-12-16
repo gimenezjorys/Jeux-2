@@ -8,7 +8,7 @@ const bounce = (perfect: boolean) =>
 function make(reduced = false) {
   const played: string[] = [];
   const squash: number[] = [];
-  const j = new Juice({ play: (id) => played.push(id) }, { squash: (_i, _n, k) => squash.push(k) });
+  const j = new Juice({ play: (id) => played.push(id) }, { squash: (_i, _n, k) => squash.push(k), bloom: () => {} });
   j.reduced = reduced;
   return { j, played, squash };
 }

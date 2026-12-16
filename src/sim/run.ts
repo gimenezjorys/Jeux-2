@@ -215,7 +215,7 @@ export function loadoutOf(r: RunState, comfort = 1) {
 /** Contexte de vol de l'état courant (jardin figé, équipement, lance-pierre) ; `comfort` : réglage du joueur. */
 export function flightContextOf(r: RunState, comfort = 1): FlightContext {
   const lo = loadoutOf(r, comfort);
-  const view = buildGardenView(r.garden, lo);
+  const view = buildGardenView(r.garden, lo, r.biome.gainLength);
   const from = slingX(r);
   const sky = buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);
   return makeContext(TUNING, r.biome, view, lo, from, sky);
