@@ -158,3 +158,37 @@ test('effets réduits : aucun ralenti d’apprentissage', async ({ page }) => {
   );
   expect((await coach(page)).slow).toBe(1);
 });
+
+test('fantôme du lancer précédent : pâle en visée, s’efface 3 s après le tirage, caché en vol', async ({ page }) => {
+  const errors = await boot(page);
+  type G = { ghost(): { points: number; endX: number | null; alpha: number } };
+  const ghost = () => page.evaluate(() => (window as unknown as { __boingarden: G }).__boingarden.ghost());
+  expect((await ghost()).points).toBe(0);
+  await page.evaluate(() => {
+    const h = (window as unknown as { __boingarden: Hook }).__boingarden;
+    h.setTimeScale(4);
+    h.launch(450, 700);
+  });
+  await page.waitForFunction(
+    () => (window as unknown as { __boingarden: Hook }).__boingarden.phase() === 'result',
+    null,
+    {
+      timeout: 20_000,
+    },
+  );
+  await page.evaluate(() => (window as unknown as { __boingarden: Hook }).__boingarden.next());
+  const g = await ghost();
+  expect(g.points).toBeGreaterThan(5);
+  expect(g.alpha).toBe(1);
+  // tirage à la souris : le fantôme reste 3 s puis s'efface
+  const vp = page.viewportSize() ?? { width: 800, height: 600 };
+  await page.mouse.move(vp.width * 0.3, vp.height * 0.55);
+  await page.mouse.down();
+  await page.mouse.move(vp.width * 0.3 - 60, vp.height * 0.55 + 40, { steps: 4 });
+  expect((await ghost()).alpha).toBe(1);
+  await page.waitForTimeout(3600);
+  expect((await ghost()).alpha).toBe(0);
+  await page.mouse.up();
+  expect((await ghost()).alpha).toBe(0);
+  expect(errors).toEqual([]);
+});

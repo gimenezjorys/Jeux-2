@@ -135,6 +135,13 @@ const FLAP_TIP_MS = 2600;
 const FLAP_SLOW_MS = 1400;
 const MISS_TIP_MS = 1700;
 const PERFECT_FX_MS = 1300;
+/** fantôme du lancer précédent : un point toutes les 12 pas (0,1 s), pâle, s'efface 3 s après le premier tirage */
+const GHOST_EVERY = 12;
+/** rayon de l'étoile de série (px CSS) */
+const CHAIN_STAR_R = 21;
+const GHOST_ALPHA = 0.35;
+const GHOST_HOLD_MS = 3000;
+const GHOST_FADE_MS = 400;
 
 function prefersReducedMotion(): boolean {
   try {
@@ -253,6 +260,14 @@ export class GameScene extends Phaser.Scene {
   /** « ×N » des rebonds parfaits d'affilée (à partir de 2), à côté de la graine */
   private chainText!: Phaser.GameObjects.Text;
   private chain = { n: 0, at: -1e9 };
+  /**
+   * Fantôme du lancer précédent (GDD 17.1 point 6) : un tracé par biome (ou par jour, au lancer du jour),
+   * en mémoire seulement. Points (x, y) pris toutes les 0,1 s de vol, puis le point de chute.
+   */
+  private ghosts = new Map<string, { pts: number[]; endX: number; endY: number }>();
+  private ghostRec: number[] = [];
+  /** début de la visée (premier tirage) : le fantôme s'efface 3 s après ; −1 = pas encore tiré */
+  private ghostAimAt = -1;
   private tipText!: Phaser.GameObjects.Text;
   private perfectText!: Phaser.GameObjects.Text;
   private gainText!: Phaser.GameObjects.Text;
@@ -360,7 +375,7 @@ export class GameScene extends Phaser.Scene {
     this.gauge = txt(24).setOrigin(0.5, 1);
     this.streakText = txt(26).setOrigin(0.5).setStroke('#ffffff', 6);
     // sous les indices et « Parfait ! », qui passent devant quand la graine les traverse
-    this.chainText = txt(30).setOrigin(0, 0.5).setStroke('#2b1b3a', 7).setColor('#ffd23f').setVisible(false);
+    this.chainText = txt(22).setOrigin(0.5).setStroke('#c2410c', 6).setColor('#ffffff').setVisible(false);
     this.tipText = txt(24).setOrigin(0.5, 1).setStroke('#ffffff', 7);
     this.perfectText = txt(40).setOrigin(0.5).setStroke('#2b1b3a', 8).setColor('#ffd23f');
     this.gainText = txt(26).setOrigin(0, 0.5).setStroke('#ffffff', 6);
@@ -621,6 +636,7 @@ export class GameScene extends Phaser.Scene {
         /* rien */
       }
     }
+    this.ghosts.clear();
     this.run = newRun(BIOME_1);
     this.writable = true;
     this.loadStatus = 'new';
@@ -871,6 +887,7 @@ export class GameScene extends Phaser.Scene {
 
   private enterAim(first: boolean): void {
     this.phase = 'aim';
+    this.ghostAimAt = -1;
     this.aim = null;
     this.drag = null;
     this.buildCtx();
@@ -909,6 +926,7 @@ export class GameScene extends Phaser.Scene {
       this.landCapId = null;
       return;
     }
+    if (this.ghostAimAt < 0) this.ghostAimAt = this.time.now;
     this.shownAim = this.effectiveAim(this.aim);
     const s = createFlight(this.ctx, this.shownAim);
     const r = predictPath(this.ctx, s, 1, 10, this.path);
@@ -939,6 +957,7 @@ export class GameScene extends Phaser.Scene {
     this.touchQueue.length = 0;
     this.touchTicks = [];
     this.lastInputs = { input, touches: this.touchTicks };
+    this.ghostRec = [this.flight.x, this.flight.y];
     this.flightFlaps = 0;
     this.phase = 'flight';
     this.launchAt = this.time.now;
@@ -979,6 +998,9 @@ export class GameScene extends Phaser.Scene {
     audio.setMusicIntensity(0);
     const before = new Map(this.run.garden.mushrooms.map((m) => [m.id, m.mass] as const));
     const firstLaunch = this.run.launches === 0;
+    this.ghostRec.push(f.x, f.y);
+    this.ghosts.set(this.ghostKey(), { pts: this.ghostRec, endX: f.x, endY: f.y });
+    this.ghostRec = [];
     const from = slingX(this.run);
     this.last = endLaunch(this.run, f.x, f.phase === 'door', f.bounces, {
       perfects: f.perfects,
@@ -1177,6 +1199,7 @@ export class GameScene extends Phaser.Scene {
       this.prev.copyFrom(this.flight);
       stepFlight(this.flight, this.ctx, touch, this.simEvents);
       this.acc -= DT_MS;
+      if (this.flight.tick % GHOST_EVERY === 0) this.ghostRec.push(this.flight.x, this.flight.y);
       let replan = false;
       let flapped = false;
       const f = this.flight;
@@ -1200,7 +1223,7 @@ export class GameScene extends Phaser.Scene {
           const gx = e.late ? f.x : this.landX;
           const gy = e.late ? f.y : this.landY;
           this.juice.ring(gx, gy, 10, 30, 220, PAL.air, 4);
-          audio.play('sporeTick', { index: 0 });
+          audio.play('good', { streak: e.streak });
           if (e.late) {
             this.chain.n = e.streak;
             this.chain.at = time;
@@ -1493,6 +1516,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.mushPool.end();
     this.drawCapGhost(g, time, px, v.left, v.right);
+    this.drawGhost(g, time, px);
     // pointillés de visée
     if (this.phase === 'aim' && this.pathPts) {
       const c = this.pathHit ? PAL.aimHit : PAL.aim;
@@ -1739,6 +1763,39 @@ export class GameScene extends Phaser.Scene {
     return pose;
   }
 
+  /** Clé du fantôme : le biome, ou le jour en cours au lancer du jour (jamais celui d'un autre jour). */
+  private ghostKey(): string {
+    return this.inDaily ? `d${this.dailyDef?.dateKey ?? 0}` : `b${this.run.biome.id}`;
+  }
+
+  /** Opacité du fantôme (0..1) : pleine en visée, fondu 3 s après le premier tirage, nulle hors visée. */
+  private ghostAlpha(time: number): number {
+    if (this.phase !== 'aim' || !this.ghosts.has(this.ghostKey())) return 0;
+    if (this.ghostAimAt < 0) return 1;
+    const age = time - this.ghostAimAt - GHOST_HOLD_MS;
+    return age <= 0 ? 1 : Math.max(0, 1 - age / GHOST_FADE_MS);
+  }
+
+  /** Pointillés pâles du lancer précédent et petite croix à sa chute, sous la visée et la graine. */
+  private drawGhost(g: Phaser.GameObjects.Graphics, time: number, px: number): void {
+    const k = this.ghostAlpha(time);
+    const gh = k > 0 ? this.ghosts.get(this.ghostKey()) : undefined;
+    if (!gh) return;
+    const a = GHOST_ALPHA * k;
+    const p = gh.pts;
+    for (let i = 2; i + 3 < p.length; i += 2) {
+      g.fillStyle(PAL.outline, a * 0.5).fillCircle(p[i], -p[i + 1], 3.5 * px);
+      g.fillStyle(0xffffff, a).fillCircle(p[i], -p[i + 1], 2.5 * px);
+    }
+    const x = gh.endX;
+    const y = -gh.endY;
+    const r = 6 * px;
+    g.lineStyle(4.5 * px, PAL.outline, a * 0.6).lineBetween(x - r, y - r, x + r, y + r);
+    g.lineBetween(x + r, y - r, x - r, y + r);
+    g.lineStyle(2.5 * px, 0xffffff, a).lineBetween(x - r, y - r, x + r, y + r);
+    g.lineBetween(x + r, y - r, x - r, y + r);
+  }
+
   /** Nombre de rebonds de la série, qui grossit près de la graine. */
   private drawStreak(time: number, wx: number, wy: number): void {
     const st = this.juice.streak;
@@ -1757,7 +1814,11 @@ export class GameScene extends Phaser.Scene {
     this.streakText.setColor(st.n >= 5 ? '#ff5fa2' : '#2b1b3a').setPosition(sxp, syp);
   }
 
-  /** « ×N » des parfaits d'affilée : à droite de la graine (les « +N » partent au-dessus, les ailes restent dessous), grossit avec la série (chiffres seulement, GDD 2). */
+  /**
+   * Série de parfaits : un chiffre blanc sur une étoile orangée, à droite de la graine (les « +N » partent au-dessus,
+   * les ailes restent dessous). Sans « × » pour ne pas se confondre avec le compteur d'ailes ni le « ×1,25 » du
+   * parfait ; grossit avec la série (chiffres seulement, GDD 2).
+   */
   private drawChain(time: number, wx: number, wy: number, wr: number): void {
     const n = this.chain.n;
     if (this.phase !== 'flight' || n < 2) {
@@ -1767,18 +1828,31 @@ export class GameScene extends Phaser.Scene {
     const d = this.vp.dpr;
     const age = time - this.chain.at;
     const pop = !this.juice.reduced && age < 220 ? 1 + 0.7 * (1 - age / 220) : 1;
-    const grow = 1 + Math.min(n - 2, 6) * 0.14;
+    const grow = 1 + Math.min(n - 2, 6) * 0.1;
     const ppm = this.cam.ppm * d;
     const sxp = this.scale.width / 2 + (wx - this.cam.x) * ppm;
     const syp = this.scale.height / 2 + (this.yc - wy) * ppm;
+    const R = CHAIN_STAR_R * d * grow * pop;
+    const cx = Math.min(sxp + wr * ppm + 4 * d + R, this.scale.width - R - 8 * d);
+    // étoile à cinq branches, légèrement penchée, qui tourne un peu à chaque nouveau cran
+    const u = this.overlay;
+    const rot = -Math.PI / 2 + (this.juice.reduced ? 0 : 0.12 * Math.sin(age / 90) * Math.max(0, 1 - age / 400));
+    u.fillStyle(0xffb020).lineStyle(3 * d, 0xc2410c);
+    u.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 ? R * 0.52 : R;
+      const a = rot + (k * Math.PI) / 5;
+      if (k === 0) u.moveTo(cx + Math.cos(a) * rr, syp + Math.sin(a) * rr);
+      else u.lineTo(cx + Math.cos(a) * rr, syp + Math.sin(a) * rr);
+    }
+    u.closePath();
+    u.fillPath();
+    u.strokePath();
     this.chainText
       .setVisible(true)
-      .setText(`×${n}`)
+      .setText(String(n))
       .setScale(d * pop * grow)
-      .setPosition(
-        Math.min(sxp + wr * ppm + 6 * d, this.scale.width - this.chainText.width * d * grow * pop - 8 * d),
-        syp,
-      );
+      .setPosition(cx, syp + 1 * d);
   }
 
   /** Jauges de tirage et de visée (nombres seulement). */
@@ -1864,6 +1938,11 @@ export class GameScene extends Phaser.Scene {
       setClock: (ms: number) => {
         this.clockMs = ms;
       },
+      /** fantôme du lancer précédent : points gardés et opacité affichée */
+      ghost: () => {
+        const gh = this.ghosts.get(this.ghostKey());
+        return { points: gh ? gh.pts.length / 2 : 0, endX: gh?.endX ?? null, alpha: this.ghostAlpha(this.time.now) };
+      },
       /** anneau de timing, indice affiché, ralenti d'apprentissage et compteurs d'indices */
       coach: () => ({
         ring: this.ring.visible,
@@ -1872,6 +1951,7 @@ export class GameScene extends Phaser.Scene {
         tip: this.activeTip(this.time.now),
         slow: this.coachSlow,
         perfects: this.session.perfects,
+        chain: this.chain.n,
         flaps: this.session.flaps,
         flapsLeft: this.flight.flapsLeft,
         landX: this.landX,
@@ -1948,6 +2028,7 @@ export class GameScene extends Phaser.Scene {
       reset: () => {
         clearPendingFlight(storage());
         this.ui.closeModal();
+        this.ghosts.clear();
         this.run = newRun(BIOME_1);
         this.writable = true;
         this.last = null;

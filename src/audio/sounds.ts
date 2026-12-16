@@ -64,6 +64,12 @@ export function bounceNote(bounce: number): number {
   return PENTATONIC[i];
 }
 
+/** Note du tintement de parfait pour une série de n (1 = premier) : une note de la gamme par cran, une octave
+ * au-dessus de la gamme des rebonds, plafonnée à la 8e note (mi7 ≈ 2,6 kHz). */
+export function streakNote(n: number): number {
+  return 2 * PENTATONIC[Math.max(0, Math.min(PENTATONIC.length - 1, Math.floor(n) - 1))];
+}
+
 const note = (i: number): number => PENTATONIC[((i % 8) + 8) % 8] * 2 ** Math.floor(i / 8);
 
 /** Boing : chute puis remontée de hauteur avec vibrato élastique qui s'éteint. */
@@ -170,14 +176,19 @@ export const SOUNDS = {
   perfect: (s, p) => {
     const f = bounceNote(p.bounce ?? 0);
     boing(s, f, 0.22 * (p.volume ?? 1), p.pan ?? 0);
-    // parfaits d'affilée : le tintement monte d'un demi-ton par cran de série (6 au plus : le plus aigu
-    // reste sous 12 kHz), puis une étincelle aiguë
+    // parfaits d'affilée (GDD 17.1) : le tintement monte d'une note de la gamme pentatonique par cran
+    // (do ré mi sol la do' ré' mi'), plafonné à la 8e ; tintements courts (anti-agression : aigu = bref, < 12 kHz)
     const chain = Math.max(1, p.streak ?? 1);
-    const up = 2 ** (Math.min(chain - 1, 6) / 12);
-    // tintements courts (règle anti-agression : aigu = bref)
-    chime(s, f * 1.5 * up, 0.11, 0.04, 0.25);
-    chime(s, f * 2 * up, 0.07, 0.1, 0.22);
-    if (chain >= 2) chime(s, f * 2.25 * up, 0.04, 0.16, 0.2);
+    const top = streakNote(chain);
+    chime(s, top, 0.11, 0.04, 0.25);
+    chime(s, top * 1.5, 0.06, 0.1, 0.2);
+    if (chain >= 2) chime(s, top * 1.25, 0.04, 0.16, 0.2);
+  },
+  good: (s, p) => {
+    // palier « bon » : la série tient sans monter ; la même note que le dernier parfait, douce et ronde
+    const f = streakNote(Math.max(1, p.streak ?? 1)) / 2;
+    s.tone({ wave: 'triangle', freqs: [[0, f]], dur: 0.22, gain: 0.07, attack: 0.008, lowpass: 2200, pan: p.pan ?? 0 });
+    s.tone({ wave: 'sine', freqs: [[0, f * 2]], dur: 0.14, gain: 0.025, delay: 0.02, attack: 0.006 });
   },
   streakChord: (s, p) => {
     // 5 : do-mi-sol ; 10 : une note plus haut ; 15 : encore plus haut.
