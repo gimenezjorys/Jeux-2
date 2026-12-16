@@ -213,7 +213,12 @@ describe('vague 4 : champignons spéciaux', () => {
       expect(m, k).not.toBeNull();
       const xs = JSON.parse(m?.[1] ?? '[]') as number[][];
       for (const id of [1, 2, 3, 4] as BiomeId[])
-        expect(specialsOf(id).filter((s) => s.kind === kind).map((s) => s.x), `${k} biome ${id}`).toEqual(xs[id - 1]);
+        expect(
+          specialsOf(id)
+            .filter((s) => s.kind === kind)
+            .map((s) => s.x),
+          `${k} biome ${id}`,
+        ).toEqual(xs[id - 1]);
     }
   });
 
