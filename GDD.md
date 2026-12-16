@@ -268,6 +268,7 @@ Quatre améliorations, 37 niveaux, 64 700 spores au total (**v1.2b, 15/12/2026**
 | Chapeau large (chapeau + flèches) | Rayon de tous les champignons +3 %, borné par les voisins (5.4) | 16 | **+9,6 %** |
 | Tempo (métronome) | Fenêtre du rebond parfait +0,01 s (0,10 → 0,18 s) (+0,02 avant la vague 4) | 8 | **+2,3 %** (sous le seuil pour le robot, dont le geste est régulier ; la fenêtre plus large aide surtout un humain irrégulier — à confirmer en test) |
 | Ressort (ressort) | V_min de tous les champignons +1 m/s | 5 | **+7,3 %** (60 parties, incertitude d'environ 1 point) |
+| Plongeon (graine qui pique) — **livraison 3, 16/12/2026** | En vol, quand l'aile n'est plus disponible dans ce saut (ou qu'il n'en reste plus), un toucher fait piquer : vitesse de descente au moins 10 / 12,5 / 15 m/s. Une fois par saut ; jamais si un contact arrive dans la fenêtre du parfait + « bon » + 0,05 s, ni dans les « bon » + 0,05 s qui suivent un contact (les touchers de rythme, en avance ou en retard, ne deviennent jamais un plongeon). **S'achète à partir du Marais** (M56 : une capacité nouvelle à la porte). Absent du lancer du jour | 3 | **+7,4 %** (robot moyen, 40 parties, 83,7 contre 77,9 min ; le robot ne plonge que pour se poser sur un chapeau qu'il dépasserait) |
 
 Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inachetable (robot moyen, 60 parties, référence 41,2 min, 16/12/2026 après la revue de la vague 4). La vague 4 avait affaibli Ressort (+0,5) et Chapeau large (+1 %) pour rallonger la partie : ils ne valaient plus que +3 % chacun, Chapeau large coûtant plus de la moitié des spores. Rendus à +1 m/s et +3 % ; les prix plus hauts (×1,3 et ×1,5 essayés) ne rallongent presque pas la partie (+0,6 et +1,3 min). Puissance a été retirée : elle valait −2,1 % (v1.2), et sa suppression ne change pas la durée de la partie (47,8 contre 48,8 min, 100 parties).
 
@@ -285,6 +286,8 @@ Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inach
 | 8 | 4 300 | 4 450 | — | 1 500 |
 | 9 à 16 | — | — | — | 2 050, 2 300, 2 650, 3 100, 3 600, 4 200, 4 800, 5 500 |
 | **Total** | 12 960 | 14 150 | 2 940 | 34 650 |
+
+Plongeon (livraison 3) : 900, 1 900, 3 000 (total 5 800). Formule M56 : délai cible 1,5 / 2 / 2,5 min × revenu par minute du robot moyen là où il l'achète (590 au Marais, 935 aux Crêtes, 1 211 en Grotte). Les quatre lignes d'origine n'ont pas bougé : 5 améliorations, 40 niveaux, 70 500 spores.
 
 **Bilan après les vagues 3 à 5 et leurs revues [SIM, 16/12/2026, 120 parties]** : fin en 41,0 min (moyen, cible 45-60 : **non atteint**) et 26,8 min (bon, cible 30-45 : **non atteint**). C'est la durée d'avant la vague 4 (43,3 / 29,2 min) moins environ 2 min dues aux spéciaux ; choix assumé : des améliorations qui se sentent plutôt qu'une partie plus longue. Leviers s'il faut rallonger : biomes plus longs ou un spécial de moins par biome (environ 1 min chacun) ; les prix ne jouent presque pas. Plus long temps sans achat, 9e décile : 3,1 min (moyen) et 2,0 min (bon). Premier crash au 9e décile : 6,1 / 6,6 s (la marguerite à 28 m allonge le premier vol ; gardée là pour la découverte : à 43 m, médiane du bon 4,9 s mais 9e décile 6,9 s). Ciel : 6 à 7 % du gain.
 

@@ -10,6 +10,7 @@ import sim_equilibrage as S
 
 P = S.P
 B1 = S.Layout(P, 0)
+PL_G = int(round(0.05 / S.DT))           # livraison 3 : marge du plongeon (TUNING.diveGuard)
 
 
 def run(g, lv, deci, permille, touches, x0=0.0, B=None):
@@ -49,6 +50,9 @@ def run(g, lv, deci, permille, touches, x0=0.0, B=None):
             elif st[5] > 0 and st[4] >= st[11]:
                 S.do_flap(P, st)
                 ev.append([st[4], 'flap'])
+            elif st[33] > 0 and not st[31] and st[4] - st[34] > Gt + PL_G and S.advance(P, st[:], V, B, st[4] + W + Gt + PL_G) != S.BOUNCE:
+                S.do_dive(P, st)              # livraison 3 : plus d'aile dans ce saut, pas de contact proche
+                ev.append([st[4], 'dive'])
             else:
                 ev.append([st[4], 'tapIgnored'])
             continue
@@ -225,6 +229,49 @@ def main():
           sum(1 for v in out for e in v['events'] if e[1] == 'dewSave'), 'séries sauvées par la rosée')
     ciel()
     variantes()
+    plongeons()
+
+
+def plongeons():
+    """Livraison 3 : vols pas à pas avec le plongeon (niveaux 1 à 3), dans les 4 biomes, touchers au hasard
+    et touchers juste avant les contacts. Sortie : tests/fixtures/plongeon-python.json."""
+    rnd = random.Random(20261221)
+    out = []
+    for kind in range(4):
+        B = S.Layout(P, kind)
+        n_dive = n_none = 0
+        for _ in range(5000):
+            if n_dive >= 8 and n_none >= 2:
+                break
+            x0 = rnd.choice([0.0, B.L * 0.25, B.L * 0.5, B.L * 0.75])
+            g = [[float(x), m, 0, 1] for x, m, k in P['START'][kind] if k == 0]
+            for _ in range(rnd.randint(5, 30)):
+                xp = rnd.uniform(6, B.L - 15)
+                S.plant(P, g, xp, 1 if (kind == 1 and B.in_pond(xp)) else 0, False, 6.0)
+            lv = dict(puissance=0, battements=rnd.randint(0, 3), ressort=rnd.randint(0, 5),
+                      chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), plongeon=rnd.randint(1, 3))
+            deci = rnd.randint(250, 700)
+            permille = rnd.randint(500, 1000)
+            bt = [e[0] for e in run(g, lv, deci, permille, [], x0, B) if e[1] == 'bounce']
+            touches = set()
+            for t in bt[:4]:
+                touches.add(max(1, t - rnd.randint(1, 50)))
+                if rnd.random() < 0.5:
+                    touches.add(t + rnd.randint(1, 24))   # toucher de rythme en retard : jamais un plongeon
+            for _ in range(rnd.randint(1, 6)):
+                touches.add(rnd.randint(1, 400))
+            ev = run(g, lv, deci, permille, sorted(touches), x0, B)
+            ok = any(e[1] == 'dive' for e in ev)
+            if ok and n_dive >= 8 or not ok and n_none >= 2:
+                continue
+            n_dive += ok; n_none += not ok
+            out.append(dict(biome=kind + 1, sling=x0, garden=[[m[0], m[1], bool(m[3]), m[2]] for m in g], levels=lv,
+                            angleDeciDeg=deci, powerPermille=permille, touches=sorted(touches), events=ev,
+                            flapsLeft=LAST[5], dives=LAST[32]))
+        print('plongeons biome', kind + 1, ':', n_dive, 'vols avec plongeon,', n_none, 'sans')
+    path = os.path.join(os.path.dirname(__file__), '..', 'tests', 'fixtures', 'plongeon-python.json')
+    with open(path, 'w') as f:
+        json.dump(out, f)
 
 
 # livraison 2 : la variante de chaque biome (seconde moitié) se voit dans l'état final ; on garde des vols où elle sert

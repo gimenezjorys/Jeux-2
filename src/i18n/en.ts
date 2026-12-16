@@ -16,6 +16,9 @@ export const en: Record<StringKey, string> = {
   'upgrade.spring.name': 'Spring',
   'upgrade.spring.tip': 'All mushrooms send you higher',
 
+  'upgrade.dive.name': 'Dive',
+  'upgrade.dive.tip': 'In flight, out of wings, tap to dive',
+
   'shop.flaps.value': '{a} → {b}',
   'shop.flaps.one': '{a}',
   'shop.flaps.unit': 'flaps per launch',
@@ -29,6 +32,10 @@ export const en: Record<StringKey, string> = {
   'shop.wideCap.value': '+{a}% → +{b}%',
   'shop.wideCap.one': '+{a}%',
   'shop.wideCap.unit': 'wider caps',
+  'shop.dive.value': '{a} → {b} m/s',
+  'shop.dive.one': '{a} m/s',
+  'shop.dive.unit': 'dive: 2nd tap in flight',
+  'shop.diveLocked': 'Opens at the Marsh',
   'shop.max': 'Max',
   'shop.missing': '{n} to go',
   'shop.level': '{a}/{b}',

@@ -2,7 +2,7 @@ import type { UpgradeId } from '../core/types';
 import { TUNING } from '../data/tuning';
 
 export type Levels = Readonly<Record<UpgradeId, number>>;
-export const NO_UPGRADES: Levels = { flaps: 0, tempo: 0, spring: 0, wideCap: 0 };
+export const NO_UPGRADES: Levels = { flaps: 0, tempo: 0, spring: 0, wideCap: 0, dive: 0 };
 
 export interface DerivedLoadout {
   vMax: number;
@@ -12,6 +12,9 @@ export interface DerivedLoadout {
   springBonus: number;
   wideCapK: number;
   wideCapLevel: number;
+  /** vitesse de descente du plongeon (0 : pas de plongeon) */
+  diveV: number;
+  diveGuardTicks: number;
 }
 
 /** Tolérances du parfait proposées par « Rythme & confort » (M48) ; le plafond garde un vrai geste de rythme. */
@@ -30,5 +33,7 @@ export function deriveLoadout(lv: Levels, comfort = 1): DerivedLoadout {
     springBonus: TUNING.springPerLevel * lv.spring,
     wideCapK: 1 + TUNING.wideCapPerLevel * lv.wideCap,
     wideCapLevel: lv.wideCap,
+    diveV: lv.dive > 0 ? TUNING.diveV0 + TUNING.diveVPerLevel * lv.dive : 0,
+    diveGuardTicks: Math.round(TUNING.diveGuard * 120),
   };
 }

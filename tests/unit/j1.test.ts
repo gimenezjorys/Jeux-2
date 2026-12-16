@@ -40,8 +40,9 @@ describe('économie (GDD 6.1, 6.2)', () => {
       tempo: [200, 450, 750, 1050, 1700, 2300, 3250, 4450],
       spring: [90, 200, 500, 850, 1300],
       wideCap: [150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
+      dive: [900, 1900, 3000],
     };
-    const totals: Record<UpgradeId, number> = { flaps: 12960, tempo: 14150, spring: 2940, wideCap: 34650 };
+    const totals: Record<UpgradeId, number> = { flaps: 12960, tempo: 14150, spring: 2940, wideCap: 34650, dive: 5800 };
     let sum = 0;
     let levels = 0;
     for (const id of Object.keys(table) as UpgradeId[]) {
@@ -52,14 +53,18 @@ describe('économie (GDD 6.1, 6.2)', () => {
       for (let k = 0; k < table[id].length; k++) expect(nextPrice(lv({ [id]: k }), id)).toBe(table[id][k]);
       expect(nextPrice(lv({ [id]: maxLevel(id) }), id)).toBeNull();
     }
-    expect(sum).toBe(64700);
-    expect(levels).toBe(37);
+    expect(sum).toBe(70500);
+    expect(levels).toBe(40);
   });
-  it('tout acheter coûte 64 700 spores', () => {
+  it('tout acheter coûte 70 500 spores ; le plongeon attend le Marais', () => {
     const r = newRun(BIOME_1);
     r.spores = 100000;
     let spent = 0;
-    for (const id of ['flaps', 'tempo', 'spring', 'wideCap'] as UpgradeId[]) {
+    for (const id of ['flaps', 'tempo', 'spring', 'wideCap', 'dive'] as UpgradeId[]) {
+      if (id === 'dive') {
+        expect(buy(r, 'dive')).toMatchObject({ ok: false, reason: 'locked' });
+        r.unlocked = 2;
+      }
       for (;;) {
         const o = buy(r, id);
         if (!o.ok) {
@@ -69,9 +74,9 @@ describe('économie (GDD 6.1, 6.2)', () => {
         spent += o.price;
       }
     }
-    expect(spent).toBe(64700);
-    expect(r.spores).toBe(100000 - 64700);
-    expect(r.levels).toEqual({ flaps: 8, tempo: 8, spring: 5, wideCap: 16 });
+    expect(spent).toBe(70500);
+    expect(r.spores).toBe(100000 - 70500);
+    expect(r.levels).toEqual({ flaps: 8, tempo: 8, spring: 5, wideCap: 16, dive: 3 });
   });
   it('gain d’un lancer', () => {
     // (distance ramenée à la longueur d'origine + 2 par rebond) × multiplicateur × gainK (0,55)

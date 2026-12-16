@@ -34,7 +34,7 @@ RG = float(os.environ.get('SIM_RG', '0.35'))   # rayon de collision de la graine
 Y0 = 1.5                       # hauteur de départ
 BIG = 10 ** 9
 TICK, BOUNCE, CRASH, DOOR = range(4)
-UPS = ('puissance', 'battements', 'ressort', 'chapeau', 'tempo')      # D4 : Récolte, Coque et Aperçu retirées
+UPS = ('puissance', 'battements', 'ressort', 'chapeau', 'tempo', 'plongeon')      # D4 : Récolte, Coque et Aperçu retirées
 
 # ----------------------------------------------------------------------------
 # Paramètres (GDD v1.2). Le GDD fait foi ; toute valeur changée ici doit l'être là-bas.
@@ -84,7 +84,10 @@ P = dict(
                battements=[60, 300, 600, 900, 1550, 2150, 3100, 4300],
                ressort=[90, 200, 500, 850, 1300],
                chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
-               tempo=[200, 450, 750, 1050, 1700, 2300, 3250, 4450]),
+               tempo=[200, 450, 750, 1050, 1700, 2300, 3250, 4450],
+               plongeon=[900, 1900, 3000]),    # livraison 3 : ouvert dès le Marais (biome 2)
+    PLONGEON_DES=1,                  # indice du premier biome où le plongeon s'achète
+    PL_V0=7.5, PL_DV=2.5,            # livraison 3 : vitesse de descente du plongeon au niveau n (10 ; 12,5 ; 15)
     INTERDIT=None,                   # amélioration rendue inachetable (mesure de sa valeur)
     OBJ_R=dict(dist=20, reb=20, nb=20, parf=20, pal=40, bul=30, nen=30, vent=30, voute=30),
     OBJ_BLOQUE=10,                   # D5 : un objectif non rempli après 10 lancers est remplacé
@@ -543,7 +546,7 @@ def view(P, g, lv, x_fleur=1e9):
 #                 17 masque des zones de vent arrière prises, 18 battements depuis le dernier contact,
 #                 19 série de rebonds parfaits consécutifs, 20 « bon » armé, 21 série perdue au dernier rebond, 22 tick de ce rebond,
 #                 23 goutte de rosée, 24 ciel (build_sky ou None), 25 masque des ramassages, 26 bouffées, 27 spores dorées,
-#                 28 masque des plaques de cristal, 29 masque des colonnes ascendantes, 30 nénuphars en fleur (livraison 2), 31..39 libres, vague 4 : 40 pas de poussée du pissenlit restants, 41 masque des pissenlits pris, 42 genre du dernier spécial touché]
+#                 28 masque des plaques de cristal, 29 masque des colonnes ascendantes, 30 nénuphars en fleur (livraison 2), 31 plongeon pris dans ce saut, 32 plongeons, 33 vitesse du plongeon (livraison 3), 34 tick du dernier contact, 35..39 libres, vague 4 : 40 pas de poussée du pissenlit restants, 41 masque des pissenlits pris, 42 genre du dernier spécial touché]
 # ----------------------------------------------------------------------------
 def new_state(P, lv, x0, ang, pw, sky=None):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
@@ -552,6 +555,9 @@ def new_state(P, lv, x0, ang, pw, sky=None):
     S = [x0, Y0, min(v0 * math.cos(a), P['VXMAX']), v0 * math.sin(a), 0, f0, 0, 0, 0, -1, 0.0, 0, 0,
          0, 0, x0, f0 + 1, 0, 0, 0, 0, 0, -1000, 0, sky, 0, 0, 0]
     S.extend([0] * (43 - len(S)))       # vague 4 : S[40] poussée, S[41] pissenlit pris, S[42] dernier spécial
+    lp = lv.get('plongeon', 0)          # livraison 3 : S[31] plongeon pris dans ce saut, S[32] plongeons, S[33] vitesse (0 : aucun)
+    S[33] = P['PL_V0'] + P['PL_DV'] * lp if lp > 0 else 0.0
+    S[34] = -1000                       # tick du dernier contact (pas de plongeon juste après : toucher de rythme en retard)
     return S
 
 
@@ -773,7 +779,7 @@ def advance(P, S, V, B, stop):
                     h = spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps)
                     if h is not None:
                         x, y, vx, vy, flaps = h
-                        nb += 1; S[9] = -1; S[10] = 0.0; S[11] = 0
+                        nb += 1; S[9] = -1; S[10] = 0.0; S[11] = 0; S[31] = 0; S[34] = tick
                         if sky:
                             sky_grab(S, x, y)
                         ev = BOUNCE
@@ -829,7 +835,7 @@ def advance(P, S, V, B, stop):
                         vx = min(VXMAX, max(vx, P['PARF_VX'] + P['PARF_DVX'] * ks))
                     d = sqrt(hd) or 1.0; R = r + RG
                     x = xs[i] + dx / d * R; y = hs[i] + dy / d * R
-                    nb += 1; S[9] = i; S[10] = s; S[11] = 0
+                    nb += 1; S[9] = i; S[10] = s; S[11] = 0; S[31] = 0; S[34] = tick
                     if sky:
                         sky_grab(S, x, y)
                     ev = BOUNCE
@@ -852,6 +858,43 @@ def do_flap(P, S):
     if P['FX']:                      # vague 4 : vx peut dépasser VXMAX après un spécial ; un battement n'y touche pas
         S[2] = min(S[2] + P['FX'], P['VXMAX'])
     S[11] = BIG; S[18] += 1          # D2 : un seul battement entre deux contacts
+
+
+PL_G = 6                                 # livraison 3 : marge du plongeon en pas (TUNING.diveGuard 0,05 s)
+
+
+def do_dive(P, S):
+    S[3] = min(S[3], -S[33]); S[31] = 1; S[32] += 1     # livraison 3 : une fois par saut
+
+
+def plan_dive(P, S, V, B, bot, rng, noisy, t0, tc):
+    """Tick du plongeon (ou BIG) quand la graine va au sol au tick tc sans aile disponible :
+    le robot cherche l'instant qui le pose sur un chapeau (milieu de la plus longue plage gagnante)."""
+    if S[33] <= 0.0 or S[31] or t0 >= tc:
+        return BIG
+    if noisy and rng.random() < bot['p_inatt']:
+        return BIG                       # inattentif : ne pense pas à plonger
+    succ = []
+    for tk in range(t0, tc, 6):
+        T = S[:]; T[24] = None
+        if advance(P, T, V, B, tk) != TICK or T[40]:
+            continue                     # contact avant, ou poussée du pissenlit (le toucher serait ignoré)
+        do_dive(P, T)
+        ev = advance(P, T, V, B, BIG)
+        if ev == BOUNCE or ev == DOOR:
+            succ.append(tk)
+    if not succ:
+        return BIG
+    best = (0, 0); a = 0
+    for j in range(1, len(succ) + 1):
+        if j == len(succ) or succ[j] - succ[j - 1] > 6:
+            if j - a > best[0]:
+                best = (j - a, (succ[a] + succ[j - 1]) // 2)
+            a = j
+    tk = best[1]
+    if noisy:
+        tk += int(tgauss(rng, bot['sig_flap'] / DT))
+    return max(t0, min(tc - 1, tk))
 
 
 def tgauss(rng, sig):
@@ -906,11 +949,13 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
     Gt = int(round(P['BON_W'] / DT))
     forced = -1
     late_good = False
+    lastc = -1000                         # tick du dernier contact (le plongeon n'est pas tenté juste après)
     while True:
         T = S[:]; T[24] = None
         ev0 = advance(P, T, V, B, BIG)
         tc = T[4]
         ft = BIG
+        act = 0
         if forced >= 0:                       # toucher en retard d'un rebond parfait raté : c'est un battement
             if S[5] > 0 and max(forced, S[4] + 1, S[11], S[4] + S[40] + 1) < tc:
                 ft = max(forced, S[4] + 1, S[11], S[4] + S[40] + 1)   # pas pendant la poussée du pissenlit
@@ -932,11 +977,17 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
                         ft = tp                   # trop tôt : battement involontaire
             elif ev0 != DOOR:
                 ft = plan_flap(P, S, V, B, bot, rng, noisy, tc)
+                if ft == BIG and (S[5] <= 0 or S[11] == BIG):     # livraison 3 : plus d'aile dans ce saut
+                    ft = plan_dive(P, S, V, B, bot, rng, noisy, max(S[4] + 1, lastc + Gt + PL_G + 1, S[4] + S[40] + 1), tc)
+                    act = 1
         ev = advance(P, S, V, B, ft)
         if ev == TICK:
             if S[5] > 0 and S[4] >= S[11]:
                 do_flap(P, S)
+            elif act and S[33] > 0.0 and not S[31] and not S[40]:
+                do_dive(P, S)
             continue
+        lastc = S[4]
         if J is not None:
             J.append((S[0] - S[15], S[18], S[15] == x0))
         S[15] = S[0]; S[18] = 0
@@ -1232,7 +1283,8 @@ def play(args):
             tgame += t + bot['hors_vol']
             # achats
             while bot['achat'] != 'aucun':
-                aff = [(cost(P, k, lv[k]), k) for k in UPS if lv[k] < maxlv[k] and k != P['INTERDIT']]
+                aff = [(cost(P, k, lv[k]), k) for k in UPS if lv[k] < maxlv[k] and k != P['INTERDIT']
+                       and (k != 'plongeon' or bi + (1 if door else 0) >= P['PLONGEON_DES'])]   # comme r.unlocked
                 aff = [c for c in aff if c[0] <= spores]
                 if not aff:
                     break

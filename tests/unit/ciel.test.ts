@@ -45,6 +45,7 @@ function setup(ref: CielRef) {
     flaps: ref.levels.battements,
     spring: ref.levels.ressort,
     wideCap: ref.levels.chapeau,
+    dive: (ref.levels as { plongeon?: number }).plongeon ?? 0,
     tempo: ref.levels.tempo,
   });
   const biome = biomeOf(ref.biome);

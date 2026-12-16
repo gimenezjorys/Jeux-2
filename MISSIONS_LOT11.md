@@ -103,3 +103,13 @@ Same style as the reference icons I attached (same game UI): chunky cartoon game
 ```
 
 Ce que tu me rapportes : les 9 images (une par fichier, fond transparent si possible). Je les recadre, je les passe en WebP et je les branche.
+
+## M58 — ChatGPT (image), conversation de M16 : icône du Plongeon (livraison 3)
+
+Joins 2 images de référence de la boutique (`public/assets/ui/flaps.webp` et `public/assets/ui/spring.webp`). Un seul message, 1 icône.
+
+```
+Same style as the reference icons I attached (same game shop): chunky cartoon game icon, thick dark plum outline (#2b1b3a), soft glossy shading, warm saturated colours, centred, transparent background, square 512x512, readable at 40 px, no text, no letters, no numbers. The "Dive" upgrade: a small round orange seed character with a tiny leaf sprout on top, diving head-first straight down, with three short white speed lines above it and a bold golden downward arrow under it, aiming at a small cream-and-brown cartoon mushroom cap at the bottom. Clear downward motion, playful, not violent.
+```
+
+Ce que tu me rapportes : l'image (fond transparent si possible). Je la recadre, la passe en WebP et la branche (`public/assets/ui/dive.webp`).

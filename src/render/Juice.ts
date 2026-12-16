@@ -235,6 +235,12 @@ export class Juice {
         this.burst(s.x, s.y, 6, 2.5, PAL.air, 4, 300, 0, 0, -1, 0.9);
         this.audio.play('flap');
         break;
+      case 'dive':
+        // livraison 3 : traînée qui remonte derrière la graine, anneau qui se resserre
+        this.burst(s.x, s.y + 0.2, 10, 4, PAL.air, 4, 320, 0, 0, 1, 0.9);
+        this.ring(s.x, s.y, 40, 12, 220, PAL.air, 4);
+        this.audio.play('windGust');
+        break;
       case 'perfectArmed':
         this.ring(s.x, s.y, 30, 14, 180, PAL.gold, 3);
         break;

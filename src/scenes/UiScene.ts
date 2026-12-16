@@ -11,7 +11,7 @@ import { mix, PAL } from '../render/palette';
 import { ACHIEVEMENTS, type AchievementId } from '../sim/achievements';
 import { DT_MS } from '../sim/constants';
 import { DAILY_LAUNCHES, dailyRecords, dailyShareKey, dailyShareLines, generateDaily } from '../sim/daily';
-import { launchGain, nextPrice, offeredUpgrades, scaledGain } from '../sim/economy';
+import { DIVE_FROM_BIOME, launchGain, nextPrice, offeredUpgrades, scaledGain } from '../sim/economy';
 import { COMFORT_STEPS } from '../sim/loadout';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import { skyGain } from '../sim/sky';
@@ -854,7 +854,9 @@ export class UiScene extends Phaser.Scene {
     this.btnLabels(di.active);
     // jardin du jour : équipement imposé, pas de boutique
     if (di.active) return;
-    const canBuy = offeredUpgrades(r.levels).some((id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores);
+    const canBuy = offeredUpgrades(r.levels, r.unlocked).some(
+      (id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores,
+    );
     const pulse = canBuy ? 1 + 0.08 * Math.sin(time / 140) : 1;
     this.button(L.shop, false, canBuy ? 0xffd84a : 0xffffff, 0.95, pulse);
     if (canBuy) {
@@ -1156,10 +1158,12 @@ export class UiScene extends Phaser.Scene {
     const head = 64;
     const gap = 10;
     const launchH = 60;
-    const nRows = 4 / cols;
+    // livraison 3 : 5 cartes ; en 2 colonnes, le bouton Relancer prend la 6e case
+    const nRows = Math.ceil((UPGRADE_ORDER.length + (cols - 1)) / cols);
+    const below = cols === 1 ? 12 + launchH : 0;
     const avail = L.cssH - 2 * m;
-    const rowH = Math.max(76, Math.min(SHOP_ROW, (avail - head - launchH - 24 - (nRows - 1) * gap) / nRows));
-    const h = head + nRows * rowH + (nRows - 1) * gap + 12 + launchH + 12;
+    const rowH = Math.max(76, Math.min(SHOP_ROW, (avail - head - below - 24 - (nRows - 1) * gap) / nRows));
+    const h = head + nRows * rowH + (nRows - 1) * gap + below + 12;
     const P = { x: (L.cssW - w) / 2, y: Math.max(m, (L.cssH - h) / 2), w, h };
     const rw = (w - 24 - (cols - 1) * 12) / cols;
     const rows = UPGRADE_ORDER.map((_, i) => ({
@@ -1168,8 +1172,12 @@ export class UiScene extends Phaser.Scene {
       w: rw,
       h: rowH,
     }));
-    const lw = Math.min(320, w - 24);
-    const launch = { x: P.x + (w - lw) / 2, y: P.y + h - 12 - launchH, w: lw, h: launchH };
+    const lw = Math.min(320, cols === 1 ? w - 24 : rw);
+    const last = { x: P.x + 12 + (rw + 12), y: P.y + head + (nRows - 1) * (rowH + gap) };
+    const launch =
+      cols === 1
+        ? { x: P.x + (w - lw) / 2, y: P.y + h - 12 - launchH, w: lw, h: launchH }
+        : { x: last.x + (rw - lw) / 2, y: last.y + (rowH - launchH) / 2, w: lw, h: launchH };
     return { P, rows, launch };
   }
 
@@ -1197,12 +1205,15 @@ export class UiScene extends Phaser.Scene {
         maximumFractionDigits: 2,
       });
     if (id === 'spring') return (TUNING.springPerLevel * lv).toLocaleString(loc, { maximumFractionDigits: 1 }); // m/s (décimale gardée si le réglage change)
+    if (id === 'dive')
+      return (TUNING.diveV0 + TUNING.diveVPerLevel * Math.max(1, lv)).toLocaleString(loc, { maximumFractionDigits: 1 });
     return i18n.formatInt(Math.round(TUNING.wideCapPerLevel * lv * 100));
   }
 
   /** « 1 → 2 », ou la seule valeur au niveau maximal. */
   private upEffect(id: UpgradeId, lv: number): string {
     if (lv >= maxLevel(id)) return t(`shop.${id}.one` as StringKey, { a: this.upValue(id, lv) });
+    if (id === 'dive' && lv === 0) return t('shop.dive.one', { a: this.upValue(id, 1) });
     return t(`shop.${id}.value` as StringKey, { a: this.upValue(id, lv), b: this.upValue(id, lv + 1) });
   }
 
@@ -1223,7 +1234,8 @@ export class UiScene extends Phaser.Scene {
       const rr = rows[i];
       const lv = r.levels[id];
       const max = maxLevel(id);
-      const locked = locked0 && id !== 'flaps';
+      const diveLocked = id === 'dive' && r.unlocked < DIVE_FROM_BIOME;
+      const locked = (locked0 && id !== 'flaps') || diveLocked;
       const price = nextPrice(r.levels, id);
       const afford = !locked && price !== null && price <= r.spores;
       const fx = this.cardFx?.id === id ? time - this.cardFx.at : 1e9;
@@ -1236,7 +1248,7 @@ export class UiScene extends Phaser.Scene {
       // l'icône reste dans le cadre de la carte (elle dépassait à gauche : retour du 16/12)
       const ix = cr.x + 41;
       const iy = cr.y + cr.h / 2;
-      if (!this.img(id, ix, iy, 58, locked)) {
+      if (id === 'dive' || !this.img(id, ix, iy, 58, locked)) {
         g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
         g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
         g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);
@@ -1280,7 +1292,15 @@ export class UiScene extends Phaser.Scene {
           if (on) g.fillStyle(0xffffff, 0.5).fillCircle((cx - rad * 0.3) * d, (by - rad * 0.3) * d, rad * 0.3 * d);
         }
       if (locked) {
-        const o = this.txt(t('shop.locked'), tx, cr.y + cr.h * 0.7, 15, 0, 0.5, '#7a6a5a');
+        const o = this.txt(
+          t(diveLocked && !locked0 ? 'shop.diveLocked' : 'shop.locked'),
+          tx,
+          cr.y + cr.h * 0.7,
+          15,
+          0,
+          0.5,
+          '#7a6a5a',
+        );
         this.fit(o, tw + bw + 6);
         continue;
       }
@@ -1365,7 +1385,7 @@ export class UiScene extends Phaser.Scene {
   /** Carte choisie à l'ouverture : la première qu'on peut payer, sinon la première proposée. */
   private defaultCard(): UpgradeId {
     const r = this.gs.run;
-    const offered = offeredUpgrades(r.levels);
+    const offered = offeredUpgrades(r.levels, r.unlocked);
     return offered.find((id) => (nextPrice(r.levels, id) ?? Infinity) <= r.spores) ?? offered[0] ?? 'flaps';
   }
 

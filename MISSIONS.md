@@ -98,3 +98,4 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M55 Ce que disent les joueurs (X, Reddit) : rester des heures, aide automatique, après la fin | Grok | reçue |
 | M56 Économie et progression pour un jeu 3 à 5 fois plus long | Claude (claude.ai) | reçue |
 | M57 Icônes : spore, 6 objectifs, relais, record | ChatGPT (image), conversation de M16 | intégrée |
+| M58 Icône du Plongeon (livraison 3) | ChatGPT (image), conversation de M16 | préparée |

@@ -308,9 +308,40 @@ function wideCap(g: G, x: number, y: number, s: number): void {
   poly(g, [x + s * 0.5, y - s * 0.3, x + s * 0.4, y - s * 0.38, x + s * 0.4, y - s * 0.22], O, 0);
 }
 
+/** Plongeon (livraison 3) : une grosse flèche vers le bas, la graine en tête, traits de vitesse, un chapeau en dessous. */
+function dive(g: G, x: number, y: number, s: number): void {
+  mushroom(g, x, y + s * 0.34, s * 0.5, PAL.tiers[0], 1);
+  const lw = Math.max(2, s * 0.07);
+  g.lineStyle(lw, O, 0.8);
+  for (const dx of [-0.26, 0.26]) g.lineBetween(x + dx * s, y - s * 0.5, x + dx * s, y - s * 0.2);
+  poly(
+    g,
+    [
+      x - s * 0.1,
+      y - s * 0.5,
+      x + s * 0.1,
+      y - s * 0.5,
+      x + s * 0.1,
+      y - s * 0.1,
+      x + s * 0.24,
+      y - s * 0.1,
+      x,
+      y + s * 0.14,
+      x - s * 0.24,
+      y - s * 0.1,
+      x - s * 0.1,
+      y - s * 0.1,
+    ],
+    PAL.gold,
+    lw,
+  );
+  seed(g, x, y - s * 0.36, s * 0.5);
+}
+
 export function upgrade(g: G, id: UpgradeId, x: number, y: number, s: number): void {
   if (id === 'flaps') wing(g, x, y, s);
   else if (id === 'wideCap') wideCap(g, x, y, s);
+  else if (id === 'dive') dive(g, x, y, s);
   else if (id === 'tempo') tempo(g, x, y, s);
   else spring(g, x, y, s);
 }

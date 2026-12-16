@@ -15,6 +15,11 @@ export const TUNING = {
   restT: 0.97,
   phiMax: 30,
   flapVy: 6.5,
+  /** livraison 3 : plongeon, vitesse de descente au niveau n = diveV0 + diveVPerLevel × n (10 ; 12,5 ; 15 m/s) */
+  diveV0: 7.5,
+  diveVPerLevel: 2.5,
+  /** pas de plongeon si un contact arrive avant (fenêtre du parfait + « bon ») + cette marge : les touchers de rythme restent des touchers de rythme */
+  diveGuard: 0.05,
   perfectWindow: 0.1,
   /** vague 4 (16/12/2026) : 0,02 avant. Ressort et Chapeau large, affaiblis en vague 4, sont revenus à 1 et 0,03
    * (revue : +1 à +3 % de temps gagné seulement, pour 54 % des spores) */

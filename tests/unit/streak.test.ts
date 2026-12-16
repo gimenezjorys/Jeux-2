@@ -114,6 +114,7 @@ describe('série de rebonds parfaits', () => {
       flaps: ref.levels.battements,
       spring: ref.levels.ressort,
       wideCap: ref.levels.chapeau,
+      dive: (ref.levels as { plongeon?: number }).plongeon ?? 0,
       tempo: ref.levels.tempo,
     });
     const ctx = makeContext(TUNING, BIOME_1, buildGardenView(garden, lo), lo, 0);

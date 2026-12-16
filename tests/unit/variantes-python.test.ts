@@ -44,6 +44,7 @@ describe('livraison 2 : variantes identiques au simulateur Python, pas à pas', 
         flaps: ref.levels.battements,
         spring: ref.levels.ressort,
         wideCap: ref.levels.chapeau,
+        dive: (ref.levels as { plongeon?: number }).plongeon ?? 0,
         tempo: ref.levels.tempo,
       });
       const b = biomeOf(ref.biome);

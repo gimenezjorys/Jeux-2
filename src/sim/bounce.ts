@@ -99,7 +99,9 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   s.x = v.x[hit] + (dx / d) * R;
   s.y = v.h[hit] + (dy / d) * R;
   s.bounces++;
+  s.contactTick = s.tick;
   s.flapUsedSinceBounce = false;
+  s.diveUsedSinceBounce = false;
   out?.push({ t: 'bounce', mushroomId: v.ids[hit], offset: sOff, speedOut: vn2, perfect, streak: s.streak, bloom });
   if (gotDew) out?.push({ t: 'dew' });
   if (savedByDew) out?.push({ t: 'dewSave', streak: s.streak });

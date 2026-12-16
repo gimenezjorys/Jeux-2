@@ -1261,6 +1261,8 @@ export class GameScene extends Phaser.Scene {
           this.session.flaps++;
           this.flightFlaps++;
           this.onFlap(capAhead, sinceBounce, time);
+        } else if (e.t === 'dive') {
+          replan = true;
         } else if (e.t === 'perfectArmed') {
           // l'anneau éclate en or sur le point de contact
           this.juice.ring(this.landX, this.landY, 18, 46, 260, PAL.gold, 7);

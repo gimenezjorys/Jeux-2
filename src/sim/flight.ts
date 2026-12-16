@@ -61,6 +61,7 @@ export type SimEvent =
   | { t: 'vault' }
   | { t: 'crystal'; index: number }
   | { t: 'updraft'; index: number }
+  | { t: 'dive' }
   | { t: 'crash'; x: number }
   | { t: 'door' };
 
@@ -73,6 +74,11 @@ export class FlightState {
   flapsLeft = 0;
   flapCap = 1;
   flapUsedSinceBounce = false;
+  /** livraison 3 : plongeon déjà pris dans ce saut (remis à zéro à chaque contact) */
+  diveUsedSinceBounce = false;
+  dives = 0;
+  /** tick du dernier contact (rebond ou spécial) : un toucher de rythme en retard n'est jamais un plongeon */
+  contactTick = -1000;
   perfectArmed = false;
   bounces = 0;
   perfects = 0;
@@ -113,6 +119,9 @@ export class FlightState {
     this.flapsLeft = o.flapsLeft;
     this.flapCap = o.flapCap;
     this.flapUsedSinceBounce = o.flapUsedSinceBounce;
+    this.diveUsedSinceBounce = o.diveUsedSinceBounce;
+    this.dives = o.dives;
+    this.contactTick = o.contactTick;
     this.perfectArmed = o.perfectArmed;
     this.bounces = o.bounces;
     this.perfects = o.perfects;
@@ -170,6 +179,9 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.flapsLeft = ctx.loadout.flapsMax;
   s.flapCap = ctx.loadout.flapsMax + 1;
   s.flapUsedSinceBounce = false;
+  s.diveUsedSinceBounce = false;
+  s.dives = 0;
+  s.contactTick = -1000;
   s.perfectArmed = false;
   s.bounces = 0;
   s.perfects = 0;
@@ -353,6 +365,19 @@ export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]):
     s.flapsUsed++;
     s.flapUsedSinceBounce = true;
     out.push({ t: 'flap' });
+    return;
+  }
+  // livraison 3 : aile déjà prise (ou plus d'aile) = plongeon, une fois par saut, jamais juste avant un contact
+  if (
+    L.diveV > 0 &&
+    !s.diveUsedSinceBounce &&
+    s.tick - s.contactTick > L.goodTicks + L.diveGuardTicks &&
+    !bounceWithin(s, ctx, L.perfectWindowTicks + L.goodTicks + L.diveGuardTicks)
+  ) {
+    s.vy = Math.min(s.vy, -L.diveV);
+    s.diveUsedSinceBounce = true;
+    s.dives++;
+    out.push({ t: 'dive' });
     return;
   }
   out.push({ t: 'tapIgnored' });

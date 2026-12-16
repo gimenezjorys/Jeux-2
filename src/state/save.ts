@@ -232,7 +232,7 @@ export function migrateV1(o: Record<string, unknown>): Record<string, unknown> {
     relayLit: o.relayLit,
     firstFusionAt: o.firstFusionAt ?? null,
     doorReached: o.doorReached,
-    levels: { flaps: 0, tempo: 0, spring: 0, wideCap: 0 },
+    levels: { flaps: 0, tempo: 0, spring: 0, wideCap: 0, dive: 0 },
     garden: ms.map((m) => [m?.x, m?.mass, m?.type === 'lily' ? 'l' : 'c', m?.wild ? 1 : 0, m?.id]),
     nextId: o.nextId,
     records: { 1: { ...emptyRecords(), distance: o.best } },

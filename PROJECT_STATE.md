@@ -205,5 +205,16 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   regardées. Un défaut trouvé et corrigé : seul le 1er pissenlit d'un biome était dessiné. SIM_VERSION 6 ; jardin du
   jour inchangé (GEN_VERSION 4). Revue du diff : zones interdites qui se chevauchaient (pissenlit 390 / polypore 395)
   fusionnées en TS et en Python, bouton du nénuphar qui flottait avant la pousse ; corrigés, test de non-régression.
-- **Prévu** : 3 essais par de vrais joueurs sur les variantes ; livraisons 3 à 6 de PLAN_ALLONGEMENT.md (plongée au 2e toucher avec sa ligne de boutique,
-  mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.
+- **Testé (16/12) — livraison 3, le Plongeon** (GDD 6.2) : 5e ligne de boutique, 3 niveaux (900 / 1 900 / 3 000, formule M56),
+  ouverte à partir du Marais. En vol, le toucher qui était ignoré (aile déjà prise dans ce saut, ou plus d'aile) fait piquer
+  la graine (10 / 12,5 / 15 m/s), une fois par saut, jamais juste avant ni juste après un contact. Les 4 améliorations d'origine et le
+  lancer du jour sont inchangés (SIM_VERSION reste 6 : aucun vol sans plongeon ne change). Miroir Python et politique du
+  robot (plonger pour se poser sur un chapeau qu'il dépasserait) ; nouvelle référence tests/fixtures/plongeon-python.json
+  (40 vols pas à pas, contrôlée par mutation). Robots (40 parties) : moyen 77,9 min (avant 82,6), bon 52,8, débutant 107,3
+  (20/20) ; valeur du Plongeon +7,4 % ; plus long temps sans achat p90 du moyen 4,9 min (avant 6,1), la boutique n'est
+  plus vidée avant la fin. Revue du diff : un toucher de rythme en retard devenait un plongeon, et le test e2e de la
+  boutique attendait 4 lignes ; corrigés (règle ajoutée en TS, Python et référence, contrôlée par mutation). Boutique : 1 colonne de 5 cartes en portrait, 2 colonnes en paysage avec « Relancer » dans la
+  6e case (vérifié en 355×770, 1280×720 et 740×360). Icône dessinée par le code en attendant M58.
+- **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
+- **Prévu** : 3 essais par de vrais joueurs sur les variantes et le Plongeon ; livraisons 4 à 6 de PLAN_ALLONGEMENT.md
+  (mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.

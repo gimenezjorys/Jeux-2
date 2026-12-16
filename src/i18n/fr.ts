@@ -14,6 +14,9 @@ export const fr = {
   'upgrade.spring.name': 'Ressort',
   'upgrade.spring.tip': 'Tous les champignons renvoient plus haut',
 
+  'upgrade.dive.name': 'Plongeon',
+  'upgrade.dive.tip': 'En vol, sans aile, touche pour piquer',
+
   'shop.flaps.value': '{a} → {b}',
   'shop.flaps.one': '{a}',
   'shop.flaps.unit': 'coups d’ailes / lancer',
@@ -27,6 +30,10 @@ export const fr = {
   'shop.wideCap.value': '+{a} % → +{b} %',
   'shop.wideCap.one': '+{a} %',
   'shop.wideCap.unit': 'chapeaux plus larges',
+  'shop.dive.value': '{a} → {b} m/s',
+  'shop.dive.one': '{a} m/s',
+  'shop.dive.unit': 'plongée : 2e toucher en vol',
+  'shop.diveLocked': 'S’ouvre au Marais',
   'shop.max': 'Max',
   'shop.missing': 'encore {n}',
   'shop.level': '{a}/{b}',

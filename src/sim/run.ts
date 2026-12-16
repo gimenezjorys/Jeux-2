@@ -253,7 +253,7 @@ export function objectiveEnv(r: RunState): ObjectiveEnv {
 
 /** Achat d'un niveau (GDD 6.2) ; refusé si spores insuffisantes, niveau max ou carte pas encore proposée. */
 export function buy(r: RunState, id: UpgradeId, nowMs = r.metrics.lastMs): BuyOutcome {
-  const o = tryBuy(r.spores, r.levels, id);
+  const o = tryBuy(r.spores, r.levels, id, r.unlocked);
   if (o.ok) {
     r.spores = o.spores;
     r.levels = o.levels;

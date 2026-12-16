@@ -105,6 +105,7 @@ export function generateDaily(dateKey: number): DailyDef {
     tempo: rl.int(0, 4),
     spring: rl.int(0, 3),
     wideCap: rl.int(0, 6),
+    dive: 0, // livraison 3 : pas de plongeon au lancer du jour (aucun tirage en plus : jardins du jour inchangés)
   };
   const biome: BiomeConfig = {
     ...base,

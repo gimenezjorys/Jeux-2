@@ -34,10 +34,13 @@ export function nextPrice(levels: Levels, id: UpgradeId): number | null {
   return lv < maxLevel(id) ? UPGRADES[id].prices[lv] : null;
 }
 
-/** Cartes proposées : tant que Battements n'est pas acheté, c'est la seule (GDD 6.2). */
-export function offeredUpgrades(levels: Levels): UpgradeId[] {
+/** Le plongeon s'ouvre à la porte du Pré (livraison 3, M56 : une capacité nouvelle à la porte). */
+export const DIVE_FROM_BIOME = 2;
+
+/** Cartes proposées : tant que Battements n'est pas acheté, c'est la seule (GDD 6.2) ; le plongeon attend le Marais. */
+export function offeredUpgrades(levels: Levels, unlocked: number = DIVE_FROM_BIOME): UpgradeId[] {
   if (levels.flaps === 0) return ['flaps'];
-  return UPGRADE_ORDER.filter((id) => levels[id] < maxLevel(id));
+  return UPGRADE_ORDER.filter((id) => levels[id] < maxLevel(id) && (id !== 'dive' || unlocked >= DIVE_FROM_BIOME));
 }
 
 export type BuyRefusal = 'maxed' | 'notEnough' | 'locked';
@@ -47,10 +50,10 @@ export type BuyOutcome =
   | { ok: false; id: UpgradeId; reason: BuyRefusal };
 
 /** Achat pur : ne modifie rien, renvoie les nouvelles spores et les nouveaux niveaux. */
-export function tryBuy(spores: number, levels: Levels, id: UpgradeId): BuyOutcome {
+export function tryBuy(spores: number, levels: Levels, id: UpgradeId, unlocked: number = DIVE_FROM_BIOME): BuyOutcome {
   const price = nextPrice(levels, id);
   if (price === null) return { ok: false, id, reason: 'maxed' };
-  if (!offeredUpgrades(levels).includes(id)) return { ok: false, id, reason: 'locked' };
+  if (!offeredUpgrades(levels, unlocked).includes(id)) return { ok: false, id, reason: 'locked' };
   if (spores < price) return { ok: false, id, reason: 'notEnough' };
   const level = levels[id] + 1;
   return { ok: true, id, price, level, spores: spores - price, levels: { ...levels, [id]: level } };

@@ -124,7 +124,9 @@ export function bounceOnSpecials(s: FlightState, v: SpecialsView, T: Tuning, out
     s.x = v.x[i] + (dx / d) * R;
     s.y = v.y[i] + (dy / d) * R;
     s.bounces++;
+    s.contactTick = s.tick;
     s.flapUsedSinceBounce = false;
+    s.diveUsedSinceBounce = false;
     out?.push({
       t: 'bounce',
       mushroomId: specialEventId(i),
