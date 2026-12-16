@@ -18,6 +18,9 @@ export interface DerivedLoadout {
   /** M59 : plafonds de vitesse horizontale relevés par la Foulée */
   vxMax: number;
   vxWind: number;
+  /** 16/12 : Tempo renforce chaque parfait (gain de sortie, plafond relevé par cran) */
+  perfectGain: number;
+  capPerStreak: number;
 }
 
 /** Tolérances du parfait proposées par « Rythme & confort » (M48) ; le plafond garde un vrai geste de rythme. */
@@ -40,5 +43,7 @@ export function deriveLoadout(lv: Levels, comfort = 1): DerivedLoadout {
     diveGuardTicks: Math.round(TUNING.diveGuard * 120),
     vxMax: TUNING.vxMax + TUNING.strideStep * lv.stride,
     vxWind: TUNING.vxWind + TUNING.strideStep * lv.stride,
+    perfectGain: TUNING.perfectGain + TUNING.tempoPerfectGain * lv.tempo,
+    capPerStreak: TUNING.perfectCapPerStreak + TUNING.tempoCapPerStreak * lv.tempo,
   };
 }

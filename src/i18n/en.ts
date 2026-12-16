@@ -12,7 +12,7 @@ export const en: Record<StringKey, string> = {
   'upgrade.wideCap.name': 'Wide Cap',
   'upgrade.wideCap.tip': 'All your caps get wider',
   'upgrade.tempo.name': 'Tempo',
-  'upgrade.tempo.tip': 'Perfect bounces are easier to hit',
+  'upgrade.tempo.tip': 'Perfect bounces: easier and stronger',
   'upgrade.spring.name': 'Spring',
   'upgrade.spring.tip': 'All mushrooms send you higher',
 
@@ -26,7 +26,7 @@ export const en: Record<StringKey, string> = {
   'shop.flaps.unit': 'flaps per launch',
   'shop.tempo.value': '{a} → {b} s',
   'shop.tempo.one': '{a} s',
-  'shop.tempo.unit': 'perfect bounce window',
+  'shop.tempo.unit': 'easier, stronger perfects',
   'shop.tempo.unitNew': 'easier perfect bounce',
   'shop.spring.value': '+{a} → +{b} m/s',
   'shop.spring.one': '+{a} m/s',

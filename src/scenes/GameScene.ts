@@ -1539,7 +1539,10 @@ export class GameScene extends Phaser.Scene {
     c.perfectX = this.flight.x;
     c.perfectY = this.flight.y;
     c.perfectWing = this.flight.flapsLeft > this.prev.flapsLeft;
-    c.perfectK = TUNING.perfectGain + TUNING.perfectStreakStep * Math.min(streak - 1, TUNING.perfectStreakCap);
+    c.perfectK =
+      TUNING.perfectGain +
+      TUNING.tempoPerfectGain * this.run.levels.tempo +
+      TUNING.perfectStreakStep * Math.min(streak - 1, TUNING.perfectStreakCap);
     // premier lancer : aucun mot (GDD 2), seuls les gains chiffrés s'affichent
     c.perfectWords = this.run.launches > 0;
   }

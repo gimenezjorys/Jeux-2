@@ -11,16 +11,17 @@ export interface UpgradeDef {
 export const UPGRADE_ORDER: readonly UpgradeId[] = ['flaps', 'stride', 'wideCap', 'tempo', 'spring', 'dive'];
 
 export const UPGRADES: Readonly<Record<UpgradeId, UpgradeDef>> = {
-  flaps: { id: 'flaps', prices: [60, 300, 600, 900, 1550, 2150, 3100, 4300] },
-  tempo: { id: 'tempo', prices: [200, 450, 750, 1050, 1700, 2300, 3250, 4450] },
-  spring: { id: 'spring', prices: [90, 200, 500, 850, 1300] },
+  /* 16/12 (Tempo/Chapeau) : tous les prix ×1,25 arrondis ; Tempo moitié moins cher avant cela */
+  flaps: { id: 'flaps', prices: [75, 375, 750, 1125, 1950, 2700, 3900, 5400] },
+  tempo: { id: 'tempo', prices: [125, 275, 475, 650, 1075, 1450, 2025, 2775] },
+  spring: { id: 'spring', prices: [110, 250, 625, 1075, 1625] },
   /** livraison 3 : ouvert dès le Marais ; prix = délai cible (1,5 / 2 / 2,5 min) × revenu par minute du robot moyen (M56) */
-  dive: { id: 'dive', prices: [900, 1900, 3000] },
+  dive: { id: 'dive', prices: [1125, 2375, 3750] },
   /** M59 (16/12) : Foulée, plafond de vitesse horizontale +strideStep par niveau (9 → 18 m/s) */
-  stride: { id: 'stride', prices: [250, 600, 1100, 1800, 2700, 3800] },
+  stride: { id: 'stride', prices: [325, 750, 1375, 2250, 3375, 4750] },
   wideCap: {
     id: 'wideCap',
-    prices: [150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
+    prices: [190, 375, 625, 875, 1125, 1375, 1625, 1875, 2550, 2875, 3300, 3875, 4500, 5250, 6000, 6875],
   },
 };
 

@@ -47,8 +47,8 @@ P = dict(
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
     BATT0=0,                         # battements en stock sans amélioration
     FJ=8.0, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
-    PARF_W=0.10, PARF_DW=0.01, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
-    PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
+    PARF_W=0.10, PARF_DW=0.015, PARF_K=1.15,  # 16/12 : DW 0,01 avant. D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
+    PARF_DK=0.05, PARF_NMAX=4, PARF_DNMAX=0.0, TEMPO_K=0.05, TEMPO_DCAP=0.5,   # 16/12 : Tempo renforce aussi chaque parfait       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
     BON_W=0.08,                      # palier « bon » : marge après la fenêtre du parfait, et après le contact
     PARF_VX=6.5, PARF_DVX=0.25, PARF_DCAP=2.0, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
@@ -62,7 +62,7 @@ P = dict(
     CAPN=100,                        # plafond de champignons par biome (60 avant la livraison 1, biomes ×2)
     # Livraison 1 (16/12/2026) : biomes ×2, la disposition d'origine (LEN0) répétée ; 3 relais ; gains ×0,55,
     # distance ramenée à la longueur d'origine (le bout du biome rapporte ce qu'il rapportait).
-    LEN=[541.0, 667.0, 690.0, 564.0],   # M59 (16/12) : ×1,15 (round(LEN0 × 2 × 1,15), comme biomes.ts)
+    LEN=[569.0, 702.0, 726.0, 593.0],   # M59 (16/12) : ×1,21 (round(LEN0 × 2 × 1,21), comme biomes.ts)
     LEN0=[235.0, 290.0, 300.0, 245.0],
     CRISTAUX=[[], [], [], [[300, 306], [398, 404], [444, 450]]],
     ASCENDANTS=[[], [], [[399, 405], [453, 459], [532, 538]], []],   # livraison 2, Crêtes : colonnes ascendantes
@@ -78,15 +78,17 @@ P = dict(
            [(10, 2, 0), (22, 2, 0), (50, 2, 0), (80, 2, 0), (110, 2, 0)]],
     START_RELAIS=[(9, 2), (19, 2), (30, 1)],     # sauvages qui poussent après le relais, x compté depuis le relais
     # améliorations : effet par niveau
-    CHAPEAU=0.03, RESSORT=1.0,                  # vague 4 : 0,01 et 0,5 un temps, rendus (revue) ; Tempo 0,02 avant
+    CHAPEAU=0.06, RESSORT=1.0,                  # 16/12 (Tempo/Chapeau) : 0,03 avant
+    # vague 4 : 0,01 et 0,5 un temps, rendus (revue) ; Tempo 0,02 avant
     COUTS=dict(puissance=[],      # v1.2b : Puissance retirée (valeur mesurée nulle une fois la vitesse horizontale plafonnée)
                # 16/12/2026 : moitié haute ×1,2 (moins de temps sans achat en fin de partie, D4)
-               battements=[60, 300, 600, 900, 1550, 2150, 3100, 4300],
-               ressort=[90, 200, 500, 850, 1300],
-               chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
-               tempo=[200, 450, 750, 1050, 1700, 2300, 3250, 4450],
-               plongeon=[900, 1900, 3000],
-               foulee=[250, 600, 1100, 1800, 2700, 3800]),   # M59 (16/12) : Foulée, plafond horizontal +DVX par niveau
+               # 16/12 (Tempo/Chapeau) : tous les prix ×1,25 arrondis, Tempo divisé par 2 avant
+               battements=[75, 375, 750, 1125, 1950, 2700, 3900, 5400],
+               ressort=[110, 250, 625, 1075, 1625],
+               chapeau=[190, 375, 625, 875, 1125, 1375, 1625, 1875, 2550, 2875, 3300, 3875, 4500, 5250, 6000, 6875],
+               tempo=[125, 275, 475, 650, 1075, 1450, 2025, 2775],
+               plongeon=[1125, 2375, 3750],
+               foulee=[325, 750, 1375, 2250, 3375, 4750]),   # M59 (16/12) : Foulée, plafond horizontal +DVX par niveau
     DVX=1.5,    # livraison 3 : ouvert dès le Marais (biome 2)
     PLONGEON_DES=1,                  # indice du premier biome où le plongeon s'achète
     PL_V0=7.5, PL_DV=2.5,            # livraison 3 : vitesse de descente du plongeon au niveau n (10 ; 12,5 ; 15)
@@ -583,7 +585,13 @@ def view(P, g, lv, x_fleur=1e9):
 def pf(P, lv):
     """M59 : la Foulée relève les plafonds de vitesse horizontale (hors vent et dans le vent)."""
     f = lv.get('foulee', 0)
-    return P if not f else dict(P, VXMAX=P['VXMAX'] + P['DVX'] * f, VXVENT=P['VXVENT'] + P['DVX'] * f)
+    Q = P if not f else dict(P, VXMAX=P['VXMAX'] + P['DVX'] * f, VXVENT=P['VXVENT'] + P['DVX'] * f)
+    t = lv.get('tempo', 0)
+    if not t or not (P['PARF_DNMAX'] or P['TEMPO_K'] or P['TEMPO_DCAP']):
+        return Q
+    # étude Tempo : la série compte plus de crans ; un parfait renvoie plus fort ; chaque cran relève plus le plafond
+    return dict(Q, PARF_NMAX=P['PARF_NMAX'] + int(P['PARF_DNMAX'] * t), PARF_K=P['PARF_K'] + P['TEMPO_K'] * t,
+                PARF_DCAP=P['PARF_DCAP'] + P['TEMPO_DCAP'] * t)
 
 
 def new_state(P, lv, x0, ang, pw, sky=None):

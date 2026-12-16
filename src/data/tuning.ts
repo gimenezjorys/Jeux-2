@@ -24,7 +24,11 @@ export const TUNING = {
   perfectWindow: 0.1,
   /** vague 4 (16/12/2026) : 0,02 avant. Ressort et Chapeau large, affaiblis en vague 4, sont revenus à 1 et 0,03
    * (revue : +1 à +3 % de temps gagné seulement, pour 54 % des spores) */
-  perfectWindowPerTempo: 0.01,
+  /** 16/12 (Tempo/Chapeau) : 0,01 avant */
+  perfectWindowPerTempo: 0.015,
+  /** 16/12 : Tempo renforce aussi chaque parfait : + gain de sortie et + relèvement du plafond par cran, par niveau */
+  tempoPerfectGain: 0.05,
+  tempoCapPerStreak: 0.5,
   perfectGain: 1.15,
   /** palier « bon » : un toucher manqué de peu (avant la fenêtre, ou juste après le contact) garde la série sans l'augmenter */
   goodWindow: 0.08,
@@ -41,7 +45,8 @@ export const TUNING = {
   /** M59 (16/12) : Foulée, + plafond de vx (et de vent) par niveau */
   strideStep: 1.5,
   springPerLevel: 1,
-  wideCapPerLevel: 0.03,
+  /** 16/12 (Tempo/Chapeau) : 0,03 avant */
+  wideCapPerLevel: 0.06,
   mergeReach: 2.0,
   plantMin: 6,
   relayBefore: 3,

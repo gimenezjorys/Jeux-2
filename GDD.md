@@ -260,6 +260,8 @@ Une seule monnaie : les **spores**. Pas de monnaie payante, pas d'attente, pas d
 
 ### 6.2 Améliorations permanentes
 
+**Refonte du 16/12/2026 (soir, « améliorations qui se sentent ») — fait foi sur le tableau ci-dessous :** six améliorations, 46 niveaux, 92 175 spores (prix ×1,25 arrondis : Ailes 75…5400, Chapeau large 190…6875, Tempo 125…2775, Ressort 110…1625, Plongeon 1125/2375/3750, Foulée 325…4750 ; liste exacte dans `src/data/upgrades.ts`). **Chapeau large +6 %** par niveau (+96 % au maximum, toujours borné par les voisins). **Tempo** : fenêtre +0,015 s par niveau (0,10 → 0,22 s) et, en plus, chaque parfait renvoie plus fort (gain 1,15 + 0,05 par niveau) et chaque cran de série relève davantage le plafond (+2 + 0,5 m/s par niveau). Biomes ×1,21 (569 / 702 / 726 / 593 m). Valeurs mesurées (robot moyen, 20 parties, temps perdu sans elle) : Tempo +14,6 %, Chapeau large +11,7 %, Foulée +10,0 %, Ailes +9,0 %, Plongeon +6,2 %, Ressort +5,3 %. Durées : moyen 69,9 min, bon 42,6, sans parfait 96,0, débutant 108,3 (ETUDE_AMELIORATIONS.md).
+
 Quatre améliorations, 37 niveaux, 64 700 spores au total (**v1.2b, 15/12/2026** : Puissance retirée, prix lissés ; **16/12/2026** : moitié haute de chaque amélioration ×1,2 après la vague 4). Aucune n'allonge directement un saut : elles donnent de la hauteur, des rebonds sauvés ou une fenêtre plus large. **Le tableau niveau par niveau fait foi** (c'est celui du simulateur). Prix : **vérifié par simulation (15/12/2026)**. La vitesse de lancer est fixe (18 m/s).
 
 | Amélioration (icône) | Effet par niveau | Niveaux | Valeur mesurée [SIM] |

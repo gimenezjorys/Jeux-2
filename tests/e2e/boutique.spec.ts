@@ -84,7 +84,7 @@ for (const lang of ['fr', 'en'] as const)
       expect((await hook<{ ok: boolean }>(page, `return h.buy('${id}')`)).ok, id).toBe(true);
     await shot(page, `milieu-${lang}`, info, lang === 'fr' ? ['wideCap', 'tempo', 'spring'] : []);
     // max
-    await hook(page, 'h.give(80000)'); // total des 5 lignes ouvertes : 74 950 (le Plongeon attend le Marais)
+    await hook(page, 'h.give(90000)'); // total des 5 lignes ouvertes : 84 925 (le Plongeon attend le Marais)
     for (const id of ['flaps', 'stride', 'wideCap', 'tempo', 'spring']) await hook(page, `while (h.buy('${id}').ok);`);
     const lv = (await hook<{ levels: Record<string, number> }>(page, 'return h.state()')).levels;
     expect(lv).toEqual({ flaps: 8, stride: 6, wideCap: 16, tempo: 8, spring: 5, dive: 0 });

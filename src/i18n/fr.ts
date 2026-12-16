@@ -10,7 +10,7 @@ export const fr = {
   'upgrade.wideCap.name': 'Chapeau large',
   'upgrade.wideCap.tip': 'Tous tes chapeaux s’élargissent',
   'upgrade.tempo.name': 'Tempo',
-  'upgrade.tempo.tip': 'Rebond parfait plus facile à réussir',
+  'upgrade.tempo.tip': 'Rebond parfait plus facile et plus fort',
   'upgrade.spring.name': 'Ressort',
   'upgrade.spring.tip': 'Tous les champignons renvoient plus haut',
 
@@ -24,7 +24,7 @@ export const fr = {
   'shop.flaps.unit': 'coups d’ailes / lancer',
   'shop.tempo.value': '{a} → {b} s',
   'shop.tempo.one': '{a} s',
-  'shop.tempo.unit': 'temps pour le parfait',
+  'shop.tempo.unit': 'parfait plus facile et plus fort',
   'shop.tempo.unitNew': 'rebond parfait plus facile',
   'shop.spring.value': '+{a} → +{b} m/s',
   'shop.spring.one': '+{a} m/s',

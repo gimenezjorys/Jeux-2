@@ -206,7 +206,7 @@ test('fumée 3 : rechargement après des lancers, achat à la boutique puis rech
     await waitPhase(page, 'result');
   }
   const s0 = await st(page);
-  if (s0.spores < 60) await page.evaluate((n) => window.__boingarden.give(n), 60 - s0.spores);
+  if (s0.spores < 75) await page.evaluate((n) => window.__boingarden.give(n), 75 - s0.spores);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `test-results/minute-25s-${info.project.name}.png` });
   // boutique au pointeur : seules les Ailes s'achètent tant qu'elles ne sont pas achetées ;
@@ -421,22 +421,23 @@ test('pause : langue immédiate, effets réduits, effacement en double confirmat
 
 test('relais et porte : lance-pierre qui sort de terre, biome terminé, on continue', async ({ page }, info) => {
   const errors = await boot(page);
-  await page.evaluate(() => window.__boingarden.finishAt(135.4, false));
+  await page.evaluate(() => window.__boingarden.finishAt(142.4, false));
   await waitPhase(page, 'result');
   const s = await st(page);
   expect(s.relayLit).toBe(true);
   expect(s.relays).toBe(1); // 1er des 3 relais du Pré (livraison 1)
-  // 3 sauvages poussent après le relais (un peut se confondre avec le champignon planté à côté)
-  expect(s.mushrooms.filter((m) => m.x > 135.3).length).toBeGreaterThanOrEqual(3);
+  // des sauvages poussent après le relais (151, 161, 172 m) ; biomes ×1,21 : celui de 161 m tombe sur la place du
+  // polypore (160 m) et n'est pas planté, un autre peut se confondre avec le champignon planté à côté
+  expect(s.mushrooms.filter((m) => m.x > 142.3).length).toBeGreaterThanOrEqual(2);
   await page.waitForTimeout(1300);
   await page.screenshot({ path: `test-results/relais-${info.project.name}.png` });
   const spores = s.spores;
-  await page.evaluate(() => window.__boingarden.finishAt(541, true));
+  await page.evaluate(() => window.__boingarden.finishAt(569, true));
   await expect.poll(async () => (await st(page)).modal).toBe('door');
   const d = await st(page);
   expect(d.doorReached).toBe(true);
   expect(d.spores - spores).toBeGreaterThanOrEqual(200);
-  expect(d.mushrooms.some((m) => m.x >= 540)).toBe(false);
+  expect(d.mushrooms.some((m) => m.x >= 568)).toBe(false);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `test-results/porte-${info.project.name}.png` });
   expect(d.unlocked).toBe(2);
@@ -703,7 +704,7 @@ test('Pétales et tenues : ramassage en vol sans mot, Herbier, équiper, porte, 
   expect((await page.evaluate(() => window.__boingarden.petals())).trail).toBeNull();
   await click(page, 'close');
   // porte du Pré : rangée de 5 emplacements
-  await page.evaluate(() => window.__boingarden.finishAt(541, true));
+  await page.evaluate(() => window.__boingarden.finishAt(569, true));
   await expect.poll(async () => (await st(page)).modal, { timeout: 8000 }).toBe('door');
   await page.waitForTimeout(300);
   await shot('porte-petales');

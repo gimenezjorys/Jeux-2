@@ -117,3 +117,25 @@ Suite : passer B dans le jeu (miroir TS, boutique, icône Foulée à demander), 
 - Sans parfait / moyen : 1,20. Bon / dernier_moment : 46 % plus rapide.
 - Sauts p90 : 30 à 45 m selon le biome (Crêtes les plus grands). Les anciens plafonds D2 (≤ 32 m) et D3 (45–60 min) sont dépassés par choix : les décisions « jeu plus long » (≈ 80 min) et M59 (« bonds de fou ») les remplacent.
 - Points ouverts : Tempo et Chapeau large ne se sentent pas (à revoir dans un prochain lot) ; objectif « voûte » rempli dans 72 % des parties du robot moyen.
+
+## Tempo et Chapeau large (16/12, soir)
+
+Constat : Tempo −0,8 % et Chapeau large +1,3 % de valeur. Un rebond parfait compte pourtant : le robot moyen qui n'en tente jamais met 86 min, celui qui en tente toujours 66, et avec un geste précis 57. Mais une fenêtre large dès le départ ne fait gagner que 4 min (moyen) et 7 (débutant) : la fenêtre seule ne paie pas les 14 150 spores de Tempo.
+
+Essais (robot moyen, 20 parties ; valeur = temps perdu sans l'amélioration) :
+
+| Essai | Durée moyen | Tempo | Chapeau |
+|---|---|---|---|
+| Base | 73,9 | −0,8 % | +1,3 % |
+| Tempo : +½ cran de série par niveau | 73,5 | −0,4 % | +2,9 % |
+| Tempo : fenêtre +0,02/niveau | 72,0 | +1,8 % | +6,1 % |
+| Chapeau +6 %/niveau | 69,2 | −2,6 % | +8,1 % |
+| + Tempo renforce le parfait (gain +0,05, plafond +0,5/cran par niveau), prix Tempo ÷2, fenêtre +0,015 | 61,3 | +9,9 % | +9,4 % |
+| idem + tous les prix ×1,25 | 65,6 | +6,2 % | +5,2 % |
+| idem + prix ×1,45 | 64,9 | +15,2 % | +10,4 % |
+| **idem prix ×1,25 + biomes ×1,21 (retenu)** | **71,4** | **+13,2 %** | **+8,2 %** |
+| idem biomes ×1,25 | 75,0 | +14,3 % | +14,4 % (débutant 116 min : trop long) |
+
+- Les prix changent peu la durée du robot moyen (65 min à ×1,25 comme à ×1,45) : c'est la distance qui limite, pas les spores. La longueur des biomes est le levier de durée.
+- Vérification complète (40 parties) du réglage retenu : moyen 69,9 min, bon 42,6, sans parfait 96,0 (rapport 1,37, dans la cible 1,25–1,6), débutant 108,3 (inchangé). Toutes les améliorations valent de +5 % à +15 % : Tempo +14,6, Chapeau +11,7, Foulée +10,0, Ailes +9,0, Plongeon +6,2, Ressort +5,3.
+- Premier achat : médiane 48 s (moyen), 60 s (débutant).
