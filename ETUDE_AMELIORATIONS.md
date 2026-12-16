@@ -57,3 +57,26 @@ souvent sous le plafond. Le modèle simplifié des deux études (saut = vx × te
 3. Recaler les prix et la longueur des biomes pour retomber à ≈ 80 min ; vérifier les 5 mesures (durée, progression, valeur du
    parfait, lisibilité, jardin).
 4. Seulement après : jeu, interface de boutique, captures et essais au doigt.
+
+## Balayage des leviers (16/12, robot moyen, 4 parties, un levier à la fois au maximum)
+
+| Levier | Durée | Lancer 0-10 | Saut p50/p95 (10-30) |
+|---|---|---|---|
+| Base | 75,7 min | 58,9 m | 14,5 / 27,0 |
+| Restitution E 0,85→0,95 | 74,4 | 60,6 | 15,2 / 28,2 |
+| Glisse KT 0,97→1,0 | 81,0 | 59,9 | 14,4 / 27,8 |
+| Battement FJ 6,5→10 | 69,9 | 59,0 | 16,4 / 30,9 |
+| Lance-pierre V0 18→26 | 74,9 | 59,5 | 14,6 / 27,4 |
+| Parfait PARF_K 1,15→1,4 | 71,3 | 59,5 | 15,8 / 29,6 |
+| Vitesse min. des champignons +3 | 73,7 | 58,2 | 16,1 / 31,1 |
+| **Plafond horizontal VXMAX 9→14** | **57,4** | 61,7 | 16,8 / **40,2** |
+| Plafond 14 + vitesse min. +3 | 56,0 | 65,8 | 18,0 / 45,9 |
+| Tout au maximum | 41,9 | 71,1 | 28,3 / 56,6 |
+
+Leçons :
+- **Le plafond horizontal est LE levier** : seul, il fait −24 % de durée et +50 % sur les grands sauts (p95). Les autres leviers sont bridés par lui : ils donnent de la hauteur, pas de la distance.
+- Le prototype « Foulée » d'avant (+3 m/s en 6 niveaux) était trop timide pour se voir.
+- La distance médiane d'un lancer bouge peu dans tous les cas : un lancer finit là où s'arrête le jardin planté. Ce qui se sent, ce sont les grands sauts (p95) et la vitesse de progression (durée). Les mesures utiles sont donc : saut p95, durée, et rapport sans parfait / moyen.
+- « Tout au maximum » donne des sauts de 55 m et 42 min de jeu : la marge « bonds de fou » existe, il faudra la payer avec des prix et des biomes plus longs.
+
+Suite : prototype B = Foulée forte (plafond 9→15 m/s sur 6 niveaux) + le parfait relève le plafond pendant une série (pour garder l'intérêt du timing) + battement un peu plus fort ; puis recalage des prix et des longueurs de biome à ≈ 80 min.
