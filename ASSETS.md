@@ -29,4 +29,4 @@ Graphismes dessinés par code (Phaser Graphics), sons et musique générés par 
 | Objets du ciel (bouffée, spore dorée, rosée, plume en bulle, pissenlit, pétale) — `public/assets/fx/` | ChatGPT image (M36), conversation de M16 | Mêmes conditions que M16 | Planche `_external/M36_objets_ciel_chatgpt.png` ; halos recolorés en or |
 | Marguerite trampoline, polypore sur souche — `public/assets/props/daisy_tramp.png`, `shelf.png` | ChatGPT image (M37, variante B) | Mêmes conditions que M16 | Planches `_external/M37_speciaux_*` ; champignon sauvage neuf en réserve |
 | Chapeaux et traînées de la graine — `public/assets/cosm/` | ChatGPT image (M38) | Mêmes conditions que M16 | Planche `_external/M38_tenues_chatgpt.png` |
-| Traînée « herbes folles » — `public/assets/cosm/trail_wild.webp` | **Provisoire** : `trail_leaf.webp` (M38) recolorée par script (teinte −0,17) | Mêmes conditions que M38 (œuvre dérivée de notre propre image) | À remplacer par M60 |
+| Traînée « herbes folles » — `public/assets/cosm/trail_wild.webp` | ChatGPT image (M60, 16/12/2026), recadrée et réduite à 256×111 | Mêmes conditions que M16 | Original `_external/M60_trail_wild_chatgpt.png` |
