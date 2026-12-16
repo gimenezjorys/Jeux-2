@@ -1291,8 +1291,7 @@ def play(args):
                 if t_relais is None:
                     t_relais = tgame + t
                 for dx, wm in P['START_RELAIS']:
-                    if not any(a < relais + dx < b for a, b in B.keep):   # pas près d'un spécial
-                        grow_wild(P, g, relais + dx, wm)
+                    grow_wild(P, g, B.keep_out(relais + dx, relais), wm)   # près d'un spécial : décalé au bord (16/12)
             o = overlaps(P, g, maxlv['chapeau'])
             if o:
                 ov_max = max(ov_max, o)

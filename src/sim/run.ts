@@ -5,7 +5,7 @@ import { TUNING } from '../data/tuning';
 import type { AchievementState } from './achievements';
 import { type BuyOutcome, doorBonus, launchGain, scaledGain, tryBuy } from './economy';
 import { type FlightContext, type FlightOutcome, makeContext } from './flight';
-import { createGarden, type Garden, growWilds, type PlantResult, plantAt } from './garden';
+import { avoidKeepOut, createGarden, type Garden, growWilds, type PlantResult, plantAt } from './garden';
 import { buildGardenView } from './gardenView';
 import { deriveLoadout, type Levels, NO_UPGRADES } from './loadout';
 import { tierIndex } from './mushroom';
@@ -347,7 +347,8 @@ export function endLaunch(
     (px) => inPond(b, px),
   );
   let relayLitNow = false;
-  // relais allumés dans l'ordre ; un long vol peut en passer plusieurs. Sauvages de relais : pas près d'un spécial.
+  // relais allumés dans l'ordre ; un long vol peut en passer plusieurs. Sauvage de relais près d'un spécial : décalé au bord
+  // de la zone (16/12 : il était supprimé, 2 sauvages au lieu de 3 après le 1er relais du Pré).
   const keep = keepOutOf(b.id);
   while (r.relaysLit < b.relays.length && x >= b.relays[r.relaysLit] && !door) {
     const rx = b.relays[r.relaysLit];
@@ -356,9 +357,7 @@ export function endLaunch(
     met.relay ??= mark();
     growWilds(
       r.garden,
-      b.relayWilds
-        .map((w) => ({ x: rx + w.dx, mass: w.mass }))
-        .filter((w) => !keep.some(([a, e]) => w.x > a && w.x < e)),
+      b.relayWilds.map((w) => ({ x: avoidKeepOut(rx + w.dx, keep, rx), mass: w.mass })),
       (px) => inPond(b, px),
     );
   }

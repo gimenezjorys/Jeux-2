@@ -426,8 +426,8 @@ test('relais et porte : lance-pierre qui sort de terre, biome terminé, on conti
   const s = await st(page);
   expect(s.relayLit).toBe(true);
   expect(s.relays).toBe(1); // 1er des 3 relais du Pré (livraison 1)
-  // des sauvages poussent après le relais (151, 161, 172 m) ; biomes ×1,21 : celui de 161 m tombe sur la place du
-  // polypore (160 m) et n'est pas planté, un autre peut se confondre avec le champignon planté à côté
+  // des sauvages poussent après le relais (151, 161, 172 m) ; celui de 161 m, sur la place du polypore (160 m), est
+  // décalé à son bord (164 m) ; celui de 151 m peut se confondre avec le champignon planté à côté
   expect(s.mushrooms.filter((m) => m.x > 142.3).length).toBeGreaterThanOrEqual(2);
   await page.waitForTimeout(1300);
   await page.screenshot({ path: `test-results/relais-${info.project.name}.png` });
