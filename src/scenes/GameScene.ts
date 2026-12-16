@@ -248,6 +248,8 @@ export class GameScene extends Phaser.Scene {
   /** ciel habité : halos (graphismes) puis spores (images du kit) */
   private skyG!: Phaser.GameObjects.Graphics;
   private skyPool!: SpritePool;
+  /** ciel du vol en cours, pris au lâcher : après le vol, buildCtx recalcule le ciel mais skyTaken indexe celui-ci */
+  private flightSky: FlightContext['sky'] | null = null;
   private cloudPool!: SpritePool;
   private seedImg!: Phaser.GameObjects.Image;
   private relayG!: Phaser.GameObjects.Graphics;
@@ -977,6 +979,7 @@ export class GameScene extends Phaser.Scene {
     this.ghostRec = [this.flight.x, this.flight.y];
     this.flightFlaps = 0;
     this.phase = 'flight';
+    this.flightSky = this.ctx.sky;
     this.launchAt = this.time.now;
     this.tour = null;
     this.pathPts = 0;
@@ -1626,7 +1629,8 @@ export class GameScene extends Phaser.Scene {
     const sg = this.skyG;
     sg.clear();
     this.skyPool.begin();
-    const k = this.ctx.sky;
+    // revue vague 3 : pendant le résultat et la porte, garder le ciel du vol (le nouveau est rangé autrement)
+    const k = this.phase === 'aim' ? this.ctx.sky : (this.flightSky ?? this.ctx.sky);
     const v = this.viewRect;
     const taken = this.phase === 'aim' ? null : this.flight.skyTaken;
     const img = this.textures.exists('kit-spore');
