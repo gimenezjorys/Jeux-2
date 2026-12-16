@@ -339,8 +339,23 @@ function dive(g: G, x: number, y: number, s: number): void {
   seed(g, x, y - s * 0.36, s * 0.5);
 }
 
+/** Foulée (M59) : la graine lancée vers l'avant, traits de vitesse derrière, flèche dorée devant. */
+function stride(g: G, x: number, y: number, s: number): void {
+  const lw = Math.max(2, s * 0.07);
+  g.lineStyle(lw, O, 0.85);
+  for (const [dy, l] of [
+    [-0.18, 0.3],
+    [0, 0.42],
+    [0.18, 0.3],
+  ] as const)
+    g.lineBetween(x - s * (0.5 - (0.42 - l)), y + dy * s, x - s * 0.12, y + dy * s);
+  poly(g, [x + s * 0.18, y - s * 0.16, x + s * 0.5, y, x + s * 0.18, y + s * 0.16], PAL.gold, lw);
+  seed(g, x + s * 0.02, y, s * 0.5);
+}
+
 export function upgrade(g: G, id: UpgradeId, x: number, y: number, s: number): void {
   if (id === 'flaps') wing(g, x, y, s);
+  else if (id === 'stride') stride(g, x, y, s);
   else if (id === 'wideCap') wideCap(g, x, y, s);
   else if (id === 'dive') dive(g, x, y, s);
   else if (id === 'tempo') tempo(g, x, y, s);

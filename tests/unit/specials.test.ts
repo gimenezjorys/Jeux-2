@@ -53,12 +53,15 @@ describe('vague 4 : champignons spéciaux', () => {
         expect(s.x).toBeLessThan(b.gainLength - 15);
       }
       const L0 = b.gainLength;
-      // second tronçon : la même disposition décalée de L0, sauf le pissenlit, remplacé par la chaîne (livraison 2)
+      // tronçons suivants : la même disposition décalée de k × L0 (coupée à L − 10), sauf le pissenlit,
+      // remplacé par la chaîne (livraison 2) ; M59 : biomes ×1,15, un 3e tronçon partiel
       const all = specialsOf(id);
-      const again = sp.filter((s) => s.kind !== 'dandelion');
-      for (const [i, s] of again.entries()) expect(all[sp.length + i].x).toBeCloseTo(s.x + L0, 9);
-      expect(all.slice(sp.length + again.length).map((s) => s.x)).toEqual([...DANDELION_CHAIN[id]]);
-      expect(all.length).toBe(sp.length + again.length + DANDELION_CHAIN[id].length);
+      const want: number[] = [];
+      for (let k = 0; k * L0 < b.length; k++)
+        for (const s of sp)
+          if ((k === 0 || s.kind !== 'dandelion') && s.x + k * L0 < b.length - 10) want.push(s.x + k * L0);
+      want.push(...DANDELION_CHAIN[id]);
+      expect(all.map((s) => s.x)).toEqual(want);
       // aucun sauvage de départ dans une zone interdite (ceux des relais y sont sautés, cf. run.ts)
       const wild = b.wilds.map((w) => w.x);
       for (const [a, e] of keepOutOf(id)) for (const x of wild) expect(x <= a - 1.2 || x >= e + 1.2).toBe(true);

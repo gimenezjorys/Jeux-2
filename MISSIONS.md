@@ -101,3 +101,4 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M58 Icône du Plongeon (livraison 3) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/ui/dive.webp |
 | M59 Refonte des améliorations « qui se sentent » (lot 12, MISSIONS_LOT12.md) | Claude (claude.ai, réflexion étendue) + ChatGPT (Réfléchis) | reçue (16/12/2026) — _external/M59_*.md, synthèse ETUDE_AMELIORATIONS.md |
 | M60 Traînée « herbes folles » (récompense des 25 pétales, lot 12) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/cosm/trail_wild.webp |
+| M61 Icône de la Foulée (lot 12) | ChatGPT (image), conversation de M16 | préparée (16/12/2026) — MISSIONS_LOT12.md |

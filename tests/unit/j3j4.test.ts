@@ -53,7 +53,7 @@ describe('J3 — Crêtes : vent', () => {
 
   it('objectif Vent : 4 zones arrière dans les Crêtes', () => {
     const r = newRun(BIOME_3);
-    expect(objectiveEnv(r).windCount).toBe(8);
+    expect(objectiveEnv(r).windCount).toBe(9); // M59 : 3e tronçon partiel
   });
 });
 

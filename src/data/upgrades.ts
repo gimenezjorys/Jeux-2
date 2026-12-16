@@ -8,7 +8,7 @@ export interface UpgradeDef {
 }
 
 /** Ordre d'affichage de la boutique. */
-export const UPGRADE_ORDER: readonly UpgradeId[] = ['flaps', 'wideCap', 'tempo', 'spring', 'dive'];
+export const UPGRADE_ORDER: readonly UpgradeId[] = ['flaps', 'stride', 'wideCap', 'tempo', 'spring', 'dive'];
 
 export const UPGRADES: Readonly<Record<UpgradeId, UpgradeDef>> = {
   flaps: { id: 'flaps', prices: [60, 300, 600, 900, 1550, 2150, 3100, 4300] },
@@ -16,6 +16,8 @@ export const UPGRADES: Readonly<Record<UpgradeId, UpgradeDef>> = {
   spring: { id: 'spring', prices: [90, 200, 500, 850, 1300] },
   /** livraison 3 : ouvert dès le Marais ; prix = délai cible (1,5 / 2 / 2,5 min) × revenu par minute du robot moyen (M56) */
   dive: { id: 'dive', prices: [900, 1900, 3000] },
+  /** M59 (16/12) : Foulée, plafond de vitesse horizontale +strideStep par niveau (9 → 18 m/s) */
+  stride: { id: 'stride', prices: [250, 600, 1100, 1800, 2700, 3800] },
   wideCap: {
     id: 'wideCap',
     prices: [150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],

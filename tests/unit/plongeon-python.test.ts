@@ -46,6 +46,7 @@ describe('livraison 3 : plongeon identique au simulateur Python, pas à pas', ()
         spring: ref.levels.ressort,
         wideCap: ref.levels.chapeau,
         dive: ref.levels.plongeon,
+        stride: (ref.levels as { foulee?: number }).foulee ?? 0,
         tempo: ref.levels.tempo,
       });
       const b = biomeOf(ref.biome);

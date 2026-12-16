@@ -8,9 +8,9 @@ import { newRun, objectiveEnv } from '../../src/sim/run';
 describe('audit J2-J7', () => {
   it('objectifs : après le relais, seuls vent, passages et bulles devant le lance-pierre comptent', () => {
     const r3 = newRun(BIOME_3);
-    expect(objectiveEnv(r3).windCount).toBe(8);
-    r3.relaysLit = 1; // 1er relais = ancien milieu : 2 zones devant + 4 du second tronçon
-    expect(objectiveEnv(r3).windCount).toBe(6);
+    expect(objectiveEnv(r3).windCount).toBe(9);
+    r3.relaysLit = 1; // 1er relais : 2 zones devant + 4 du second tronçon + 1 du 3e (M59)
+    expect(objectiveEnv(r3).windCount).toBe(7);
     r3.relaysLit = 3;
     expect(objectiveEnv(r3).windCount).toBe(2);
     const r4 = newRun(BIOME_4);

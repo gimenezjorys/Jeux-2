@@ -61,3 +61,13 @@ Same style as the two reference trail images I attached (same game, cosmetic tra
 ```
 
 Ce que tu me rapportes : l'image (fond transparent si possible). Je la recadre, la passe en WebP et remplace l'image provisoire (`public/assets/cosm/trail_wild.webp`).
+
+## M61 — ChatGPT (image), conversation de M16 : icône de la Foulée (nouvelle amélioration)
+
+Joins 2 images de référence de la boutique (`public/assets/ui/flaps.webp` et `public/assets/ui/dive.webp`). Un seul message, 1 icône.
+
+```
+Same style as the reference icons I attached (same game shop): chunky cartoon game icon, thick dark plum outline (#2b1b3a), soft glossy shading, warm saturated colours, centred, transparent background, square 512x512, readable at 40 px, no text, no letters, no numbers. The "Stride" upgrade (more top speed forward): a small round orange seed character with a tiny leaf sprout on top, zooming horizontally to the right, leaning forward with a determined happy face, three bold white-and-mint speed lines streaming behind it, a small golden chevron arrow pointing right in front of it. Clear fast forward motion, playful.
+```
+
+Ce que tu me rapportes : l'image (fond transparent si possible). Je la recadre, la passe en WebP et la branche (`public/assets/ui/stride.webp`).

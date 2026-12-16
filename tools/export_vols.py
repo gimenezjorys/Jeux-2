@@ -14,6 +14,7 @@ PL_G = int(round(0.05 / S.DT))           # livraison 3 : marge du plongeon (TUNI
 
 
 def run(g, lv, deci, permille, touches, x0=0.0, B=None):
+    P = S.pf(S.P, lv)                 # M59 : la Foulée relève les plafonds de vx
     B = B or B1
     V = S.view(P, g, lv, P['LEN0'][B.kind])
     st = S.new_state(P, lv, x0, deci / 10.0, permille / 1000.0)
@@ -92,7 +93,7 @@ def special_flights(rnd):
         for _ in range(rnd.randint(0, 25)):
             S.plant(P, g, rnd.uniform(6, 230), 0, False, 6.0)
         lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
-                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8))
+                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), foulee=rnd.randint(0, 6))
         deci = rnd.randint(200, 700)
         permille = rnd.randint(300, 1000)
         bt = free_bounce_ticks(g, lv, deci, permille, x0)
@@ -127,7 +128,7 @@ def main():
         for _ in range(rnd.randint(0, 25)):
             S.plant(P, g, rnd.uniform(6, 200), 0, False, 6.0)
         lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
-                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8))
+                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), foulee=rnd.randint(0, 6))
         deci = rnd.randint(200, 700)
         permille = rnd.randint(300, 1000)
         bt = free_bounce_ticks(g, lv, deci, permille)
@@ -146,7 +147,7 @@ def main():
         for k in range(40):              # jardin régulier et dense : les séries tiennent plus longtemps
             S.plant(P, g, 6.0 + k * rnd.uniform(3.0, 5.0), 0, False, 6.0)
         lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
-                  chapeau=rnd.randint(8, 16), tempo=rnd.randint(0, 8))
+                  chapeau=rnd.randint(8, 16), tempo=rnd.randint(0, 8), foulee=rnd.randint(0, 6))
         deci = rnd.randint(300, 600)
         permille = rnd.randint(600, 1000)
         touches = []
@@ -168,7 +169,7 @@ def main():
         for k in range(40):
             S.plant(P, g, 6.0 + k * rnd.uniform(3.0, 5.0), 0, False, 6.0)
         lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
-                  chapeau=rnd.randint(8, 16), tempo=rnd.randint(0, 8))
+                  chapeau=rnd.randint(8, 16), tempo=rnd.randint(0, 8), foulee=rnd.randint(0, 6))
         deci = rnd.randint(300, 600)
         permille = rnd.randint(600, 1000)
         W = W0(lv)
@@ -249,7 +250,7 @@ def plongeons():
                 xp = rnd.uniform(6, B.L - 15)
                 S.plant(P, g, xp, 1 if (kind == 1 and B.in_pond(xp)) else 0, False, 6.0)
             lv = dict(puissance=0, battements=rnd.randint(0, 3), ressort=rnd.randint(0, 5),
-                      chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), plongeon=rnd.randint(1, 3))
+                      chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), plongeon=rnd.randint(1, 3), foulee=rnd.randint(0, 6))
             deci = rnd.randint(250, 700)
             permille = rnd.randint(500, 1000)
             bt = [e[0] for e in run(g, lv, deci, permille, [], x0, B) if e[1] == 'bounce']
@@ -296,7 +297,7 @@ def variantes():
                 xp = rnd.uniform(L0 * 0.9, B.L - 15)
                 S.plant(P, g, xp, 1 if (kind == 1 and B.in_pond(xp)) else 0, False, 6.0)
             lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
-                      chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8))
+                      chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), foulee=rnd.randint(0, 6))
             deci = rnd.randint(250, 700)
             permille = rnd.randint(500, 1000)
             bt = [e[0] for e in run(g, lv, deci, permille, [], x0, B) if e[1] == 'bounce']
@@ -332,7 +333,7 @@ def ciel():
             xp = rnd.uniform(6, B.L - 20)
             S.plant(P, g, xp, 1 if (kind == 1 and B.in_pond(xp)) else 0, False, 6.0)
         lv = dict(puissance=0, battements=rnd.randint(0, 8), ressort=rnd.randint(0, 5),
-                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8))
+                  chapeau=rnd.randint(0, 16), tempo=rnd.randint(0, 8), foulee=rnd.randint(0, 6))
         x0 = 0.0 if n < 16 else B.L * 0.5
         V = S.view(P, g, lv)
         sky = S.build_sky(P, V, B, x0, S.sky_seed(kind))
@@ -340,8 +341,9 @@ def ciel():
         for _ in range(60):               # jusqu'à 3 vols qui ramassent quelque chose, et 1 qui ne ramasse rien
             deci = rnd.randint(250, 650)
             permille = rnd.randint(500, 1000)
-            st = S.new_state(P, lv, x0, deci / 10.0, permille / 1000.0, sky)
-            while S.advance(P, st, V, B, S.BIG) == S.BOUNCE:
+            PF = S.pf(P, lv)
+            st = S.new_state(PF, lv, x0, deci / 10.0, permille / 1000.0, sky)
+            while S.advance(PF, st, V, B, S.BIG) == S.BOUNCE:
                 pass
             got = st[26] + st[27] > 0
             if sum(1 for f in flights if (f[2] + f[3] > 0) == got) < (3 if got else 1):

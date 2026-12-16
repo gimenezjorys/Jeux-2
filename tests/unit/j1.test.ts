@@ -41,8 +41,16 @@ describe('économie (GDD 6.1, 6.2)', () => {
       spring: [90, 200, 500, 850, 1300],
       wideCap: [150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
       dive: [900, 1900, 3000],
+      stride: [250, 600, 1100, 1800, 2700, 3800],
     };
-    const totals: Record<UpgradeId, number> = { flaps: 12960, tempo: 14150, spring: 2940, wideCap: 34650, dive: 5800 };
+    const totals: Record<UpgradeId, number> = {
+      flaps: 12960,
+      tempo: 14150,
+      spring: 2940,
+      wideCap: 34650,
+      dive: 5800,
+      stride: 10250,
+    };
     let sum = 0;
     let levels = 0;
     for (const id of Object.keys(table) as UpgradeId[]) {
@@ -53,14 +61,14 @@ describe('économie (GDD 6.1, 6.2)', () => {
       for (let k = 0; k < table[id].length; k++) expect(nextPrice(lv({ [id]: k }), id)).toBe(table[id][k]);
       expect(nextPrice(lv({ [id]: maxLevel(id) }), id)).toBeNull();
     }
-    expect(sum).toBe(70500);
-    expect(levels).toBe(40);
+    expect(sum).toBe(80750);
+    expect(levels).toBe(46);
   });
-  it('tout acheter coûte 70 500 spores ; le plongeon attend le Marais', () => {
+  it('tout acheter coûte 80 750 spores ; le plongeon attend le Marais', () => {
     const r = newRun(BIOME_1);
     r.spores = 100000;
     let spent = 0;
-    for (const id of ['flaps', 'tempo', 'spring', 'wideCap', 'dive'] as UpgradeId[]) {
+    for (const id of ['flaps', 'tempo', 'spring', 'wideCap', 'stride', 'dive'] as UpgradeId[]) {
       if (id === 'dive') {
         expect(buy(r, 'dive')).toMatchObject({ ok: false, reason: 'locked' });
         r.unlocked = 2;
@@ -74,9 +82,9 @@ describe('économie (GDD 6.1, 6.2)', () => {
         spent += o.price;
       }
     }
-    expect(spent).toBe(70500);
-    expect(r.spores).toBe(100000 - 70500);
-    expect(r.levels).toEqual({ flaps: 8, tempo: 8, spring: 5, wideCap: 16, dive: 3 });
+    expect(spent).toBe(80750);
+    expect(r.spores).toBe(100000 - 80750);
+    expect(r.levels).toEqual({ flaps: 8, tempo: 8, spring: 5, wideCap: 16, dive: 3, stride: 6 });
   });
   it('gain d’un lancer', () => {
     // (distance ramenée à la longueur d'origine + 2 par rebond) × multiplicateur × gainK (0,55)
@@ -179,7 +187,7 @@ describe('règle du Pré : bulles', () => {
     return { s, bubbleEvents: all.filter((e) => e.t === 'bubble').length };
   };
   it('disposition de référence : 8 bulles', () => {
-    expect(BIOME_1.bubbles.length).toBe(16); // 8 par tronçon d'origine, biome doublé
+    expect(BIOME_1.bubbles.length).toBe(18); // 8 par tronçon d'origine, biome doublé puis ×1,15 (M59 : 2 de plus)
   });
   it('une bulle = +1 battement, une seule fois par vol', () => {
     const [p] = probe([30]);
@@ -206,10 +214,10 @@ describe('porte (GDD 6.1, 4.2)', () => {
   it('+200 × M une seule fois, rien planté, aucun objectif validé', () => {
     const r = newRun(BIOME_1);
     const objs = JSON.stringify(r.objectives);
-    const res = endLaunch(r, 471, true, 4, { nowMs: 5000 });
-    expect(res.x).toBe(470);
+    const res = endLaunch(r, 542, true, 4, { nowMs: 5000 });
+    expect(res.x).toBe(541);
     expect(res.plant).toBeNull();
-    expect(res.baseGain).toBe(133); // ⌊(470 × 235/470 + 8) × 0,55⌋
+    expect(res.baseGain).toBe(133); // ⌊(541 × 235/541 + 8) × 0,55⌋
     expect(res.doorGain).toBe(200); // bonus de porte non réduit
     expect(res.gain).toBe(333);
     expect(res.completed).toEqual([]);
@@ -217,7 +225,7 @@ describe('porte (GDD 6.1, 4.2)', () => {
     expect(r.garden.mushrooms.every((m) => m.wild)).toBe(true);
     expect(r.metrics.door).toEqual({ launch: 1, ms: 5000 });
     expect(r.doorReached).toBe(true);
-    const res2 = endLaunch(r, 470, true, 0);
+    const res2 = endLaunch(r, 541, true, 0);
     expect(res2.doorGain).toBe(0);
     expect(res2.gain).toBe(129);
   });
@@ -337,14 +345,14 @@ describe('objectifs (GDD 9.1)', () => {
     const res = endLaunch(r, 31, false, 3, { perfects: 1, ticks: 500, nowMs: 4000 });
     expect(res.completed.map((c) => c.type)).toEqual(['distance', 'bounces']);
     expect(res.objectiveGain).toBe(22);
-    expect(res.gain).toBe(11 + 22);
-    expect(r.spores).toBe(33);
+    expect(res.gain).toBe(10 + 22); // M59 : biome ×1,15, distance comptée sur L0
+    expect(r.spores).toBe(32);
     expect(res.recordsBeaten).toContain('distance');
     expect(r.records[1].bounces).toBe(3);
     expect(r.metrics.firstCrash).toEqual({ launch: 1, ms: 4000 });
     expect(r.metrics.firstMushroom).toEqual({ launch: 1, ms: 4000 });
     expect(r.metrics.firstFlightTicks).toBe(500);
-    endLaunch(r, 120, false, 0, { nowMs: 9000 });
+    endLaunch(r, 140, false, 0, { nowMs: 9000 }); // 1er relais à L/4 = 135 m (M59)
     expect(r.metrics.relay).toEqual({ launch: 2, ms: 9000 });
   });
 });

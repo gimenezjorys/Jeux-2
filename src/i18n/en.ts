@@ -18,6 +18,8 @@ export const en: Record<StringKey, string> = {
 
   'upgrade.dive.name': 'Dive',
   'upgrade.dive.tip': 'In flight, out of wings, tap to dive',
+  'upgrade.stride.name': 'Stride',
+  'upgrade.stride.tip': 'Your seed flies faster forward',
 
   'shop.flaps.value': '{a} → {b}',
   'shop.flaps.one': '{a}',
@@ -35,6 +37,9 @@ export const en: Record<StringKey, string> = {
   'shop.dive.value': '{a} → {b} m/s',
   'shop.dive.one': '{a} m/s',
   'shop.dive.unit': 'dive: 2nd tap in flight',
+  'shop.stride.value': '{a} → {b} m/s',
+  'shop.stride.one': '{a} m/s',
+  'shop.stride.unit': 'top forward speed',
   'shop.diveLocked': 'Opens at the Marsh',
   'shop.max': 'Max',
   'shop.missing': '{n} to go',

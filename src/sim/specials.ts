@@ -55,12 +55,12 @@ export function buildSpecialsView(id: BiomeId): SpecialsView {
 }
 
 /** Un pas pendant la poussée du pissenlit : vitesse fixée, pas de gravité. */
-export function dandelionPushStep(s: FlightState, T: Tuning, dt: number): void {
+export function dandelionPushStep(s: FlightState, vxMax: number, dt: number): void {
   s.x += s.vx * dt;
   s.y += s.vy * dt;
   s.tick++;
   s.pushTicks--;
-  if (s.pushTicks === 0 && s.vx > T.vxMax) s.vx = T.vxMax;
+  if (s.pushTicks === 0 && s.vx > vxMax) s.vx = vxMax;
 }
 
 /** Pissenlit traversé (chacun une fois par lancer) : la vitesse est FIXÉE, la série est gardée. */

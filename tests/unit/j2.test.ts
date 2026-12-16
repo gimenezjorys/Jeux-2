@@ -6,7 +6,7 @@ import { decodeSave, serialize } from '../../src/state/save';
 
 describe('J2 — Marais et changement de biome', () => {
   it('mares de la disposition de référence', () => {
-    expect(BIOME_2.ponds.length).toBe(16);
+    expect(BIOME_2.ponds.length).toBe(18); // M59 : 3e tronçon partiel
     expect(inPond(BIOME_2, 30)).toBe(true);
     expect(inPond(BIOME_2, 40)).toBe(false);
     expect(inPond(BIOME_1, 30)).toBe(false);
@@ -46,7 +46,7 @@ describe('J2 — Marais et changement de biome', () => {
     expect(doorDone(r, 2)).toBe(false);
     // M_biome = 2 dans le Marais
     switchBiome(r, 2);
-    expect(endLaunch(r, 50, false, 5).baseGain).toBe(38); // ⌊(25 + 10) × 2 × 0,55⌋
+    expect(endLaunch(r, 50, false, 5).baseGain).toBe(34); // ⌊(50 × 290/667 + 10) × 2 × 0,55⌋ (M59 : biome ×1,15)
   });
 
   it('la sauvegarde garde les deux jardins et le biome en cours', () => {

@@ -15,7 +15,7 @@ const garden: Garden = {
 const input = { angleDeciDeg: 450, powerPermille: 650 };
 
 function setup(lv: Partial<Levels>) {
-  const lo = deriveLoadout({ flaps: 1, tempo: 0, spring: 0, wideCap: 0, dive: 0, ...lv });
+  const lo = deriveLoadout({ flaps: 1, tempo: 0, spring: 0, wideCap: 0, dive: 0, stride: 0, ...lv });
   return { lo, ctx: makeContext(TUNING, BIOME_1, buildGardenView(garden, lo), lo, 0) };
 }
 

@@ -180,7 +180,7 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.tick = 0;
   s.x = ctx.slingX;
   s.y = T.startY;
-  s.vx = Math.min(v0 * cosDeg(deg), T.vxMax);
+  s.vx = Math.min(v0 * cosDeg(deg), ctx.loadout.vxMax);
   s.vy = v0 * sinDeg(deg);
   s.flapsLeft = ctx.loadout.flapsMax;
   s.flapCap = ctx.loadout.flapsMax + 1;
@@ -228,13 +228,13 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
       if (ax > 0) {
         if (!((s.windMask >> i) & 1)) out?.push({ t: 'wind', index: i, dir: 1 });
         s.windMask |= 1 << i;
-        if (s.vx >= T.vxWind) ax = 0;
+        if (s.vx >= ctx.loadout.vxWind) ax = 0;
       } else if (s.vx <= T.vxMin) ax = 0;
       break;
     }
   }
   // intégration exacte (pendant la poussée du pissenlit : vitesse fixée, sans gravité)
-  if (push) dandelionPushStep(s, T, DT);
+  if (push) dandelionPushStep(s, ctx.loadout.vxMax, DT);
   else {
     s.x += s.vx * DT + 0.5 * ax * DT * DT;
     s.y += s.vy * DT - 0.5 * g * DT * DT;
@@ -243,7 +243,7 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
     s.tick++;
   }
   if (wind.length) {
-    if (s.vx > T.vxWind) s.vx = T.vxWind;
+    if (s.vx > ctx.loadout.vxWind) s.vx = ctx.loadout.vxWind;
     else if (s.vx < T.vxMin) s.vx = T.vxMin;
   }
   // 4 bis. variante des Crêtes : courant ascendant sous le vent (une fois par colonne et par lancer)

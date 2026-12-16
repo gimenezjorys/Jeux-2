@@ -46,11 +46,11 @@ P = dict(
     VPLAF=30.0, VXMIN=5.0, VXMAX=9.0, VXVENT=10.0,   # D2 : vitesse horizontale plafonnée (hors vent / vent arrière compris)
     E=0.85, KT=0.97, PHI=30.0,       # restitution normale, tangentielle, inclinaison max (°) — D1 : 30°
     BATT0=0,                         # battements en stock sans amélioration
-    FJ=6.5, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
+    FJ=8.0, FX=0.0,                  # battement : +vy, +vx ; un seul battement entre deux contacts
     PARF_W=0.10, PARF_DW=0.01, PARF_K=1.15,   # D1 : fenêtre du rebond parfait (s), + par niveau de Tempo, gain de sortie
     PARF_DK=0.05, PARF_NMAX=4,       # série de parfaits : + gain par cran (au-delà du 1er), crans comptés au plus
     BON_W=0.08,                      # palier « bon » : marge après la fenêtre du parfait, et après le contact
-    PARF_VX=6.5, PARF_DVX=0.25, PARF_DCAP=0.0, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
+    PARF_VX=6.5, PARF_DVX=0.25, PARF_DCAP=2.0, PARF_VXDE=-0.3,      # série de parfaits : vx de sortie minimale, + par cran (borné par VXMAX)
     MASS=[1, 2, 3, 5],               # D6 : 4 paliers
     R=[1.2, 1.6, 2.0, 2.5],
     H=[1.0, 1.4, 1.8, 2.2],
@@ -62,7 +62,7 @@ P = dict(
     CAPN=100,                        # plafond de champignons par biome (60 avant la livraison 1, biomes ×2)
     # Livraison 1 (16/12/2026) : biomes ×2, la disposition d'origine (LEN0) répétée ; 3 relais ; gains ×0,55,
     # distance ramenée à la longueur d'origine (le bout du biome rapporte ce qu'il rapportait).
-    LEN=[470.0, 580.0, 600.0, 490.0],
+    LEN=[541.0, 667.0, 690.0, 564.0],   # M59 (16/12) : ×1,15 (round(LEN0 × 2 × 1,15), comme biomes.ts)
     LEN0=[235.0, 290.0, 300.0, 245.0],
     CRISTAUX=[[], [], [], [[300, 306], [398, 404], [444, 450]]],
     ASCENDANTS=[[], [], [[399, 405], [453, 459], [532, 538]], []],   # livraison 2, Crêtes : colonnes ascendantes
@@ -86,8 +86,8 @@ P = dict(
                chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
                tempo=[200, 450, 750, 1050, 1700, 2300, 3250, 4450],
                plongeon=[900, 1900, 3000],
-               foulee=[]),                     # étude M59 : Foulée, plafond horizontal +DVX par niveau (absente du jeu)
-    DVX=0.5,    # livraison 3 : ouvert dès le Marais (biome 2)
+               foulee=[250, 600, 1100, 1800, 2700, 3800]),   # M59 (16/12) : Foulée, plafond horizontal +DVX par niveau
+    DVX=1.5,    # livraison 3 : ouvert dès le Marais (biome 2)
     PLONGEON_DES=1,                  # indice du premier biome où le plongeon s'achète
     PL_V0=7.5, PL_DV=2.5,            # livraison 3 : vitesse de descente du plongeon au niveau n (10 ; 12,5 ; 15)
     INTERDIT=None,                   # amélioration rendue inachetable (mesure de sa valeur)
@@ -580,6 +580,12 @@ def view(P, g, lv, x_fleur=1e9):
 #                 23 goutte de rosée, 24 ciel (build_sky ou None), 25 masque des ramassages, 26 bouffées, 27 spores dorées,
 #                 28 masque des plaques de cristal, 29 masque des colonnes ascendantes, 30 nénuphars en fleur (livraison 2), 31 plongeon pris dans ce saut, 32 plongeons, 33 vitesse du plongeon (livraison 3), 34 tick du dernier contact, 35..39 libres, vague 4 : 40 pas de poussée du pissenlit restants, 41 masque des pissenlits pris, 42 genre du dernier spécial touché]
 # ----------------------------------------------------------------------------
+def pf(P, lv):
+    """M59 : la Foulée relève les plafonds de vitesse horizontale (hors vent et dans le vent)."""
+    f = lv.get('foulee', 0)
+    return P if not f else dict(P, VXMAX=P['VXMAX'] + P['DVX'] * f, VXVENT=P['VXVENT'] + P['DVX'] * f)
+
+
 def new_state(P, lv, x0, ang, pw, sky=None):
     v0 = (P['V0'] + P['DV'] * lv['puissance']) * pw
     a = math.radians(ang)
@@ -1221,7 +1227,7 @@ def play(args):
             active[j], optr = obj_tire(P, bi, st, active, optr)
         while True:
             V = view(P, g, lv, P['LEN0'][bi])
-            PF = P if not lv['foulee'] else dict(P, VXMAX=P['VXMAX'] + P['DVX'] * lv['foulee'], VXVENT=P['VXVENT'] + P['DVX'] * lv['foulee'])
+            PF = pf(P, lv)
             ang, pw = choose_aim(PF, V, B, lv, x0, bot, rng, mem)
             a2 = max(P['AMIN'], min(P['AMAX'], ang + tgauss(rng, bot['sig_ang'])))
             p2 = max(P['PMIN'], min(1.0, pw * (1 + tgauss(rng, bot['sig_pow']))))

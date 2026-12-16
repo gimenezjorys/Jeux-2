@@ -14,7 +14,8 @@ export const TUNING = {
   restN: 0.85,
   restT: 0.97,
   phiMax: 30,
-  flapVy: 6.5,
+  /** M59 (16/12) : 6,5 avant */
+  flapVy: 8,
   /** livraison 3 : plongeon, vitesse de descente au niveau n = diveV0 + diveVPerLevel × n (10 ; 12,5 ; 15 m/s) */
   diveV0: 7.5,
   diveVPerLevel: 2.5,
@@ -35,6 +36,10 @@ export const TUNING = {
   perfectVxPerStreak: 0.25,
   /** la poussée ne vaut qu'au centre et à l'avant du chapeau (décalage ≥ cette valeur) : l'arrière renvoie toujours haut */
   perfectVxFrom: -0.3,
+  /** M59 (16/12) : chaque cran de la série relève le plafond de vx (au plus perfectStreakCap crans) */
+  perfectCapPerStreak: 2,
+  /** M59 (16/12) : Foulée, + plafond de vx (et de vent) par niveau */
+  strideStep: 1.5,
   springPerLevel: 1,
   wideCapPerLevel: 0.03,
   mergeReach: 2.0,

@@ -8,7 +8,13 @@ import { generateDaily } from '../../src/sim/daily';
  */
 function print(k: number): string {
   const d = generateDaily(k);
-  return JSON.stringify([d.biome.id, d.biome.length, d.biome.skySeed, d.biome.wilds, d.levels]);
+  return JSON.stringify([
+    d.biome.id,
+    d.biome.length,
+    d.biome.skySeed,
+    d.biome.wilds,
+    { ...d.levels, stride: undefined },
+  ]); // M59 : Foulée toujours 0 au lancer du jour
 }
 
 describe('lancer du jour figé', () => {

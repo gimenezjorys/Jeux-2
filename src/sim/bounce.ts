@@ -89,11 +89,13 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   if (perfect) vn2 *= T.perfectGain + T.perfectStreakStep * k;
   if (vn2 > T.vOutCap) vn2 = T.vOutCap;
   vt *= T.restT;
-  s.vx = Math.min(T.vxMax, Math.max(T.vxMin, vt * cs + vn2 * sn));
+  // M59 : la Foulée relève le plafond ; chaque cran de la série aussi
+  const cap = ctx.loadout.vxMax + T.perfectCapPerStreak * Math.min(s.streak, T.perfectStreakCap);
+  s.vx = Math.min(cap, Math.max(T.vxMin, vt * cs + vn2 * sn));
   s.vy = -vt * sn + vn2 * cs;
   // un parfait avance aussi : au centre du chapeau, il ne fait plus que monter
   if (perfect && sOff >= T.perfectVxFrom)
-    s.vx = Math.min(T.vxMax, Math.max(s.vx, T.perfectVxMin + T.perfectVxPerStreak * k));
+    s.vx = Math.min(cap, Math.max(s.vx, T.perfectVxMin + T.perfectVxPerStreak * k));
   const d = Math.sqrt(hd) || 1;
   const R = r + rg;
   s.x = v.x[hit] + (dx / d) * R;

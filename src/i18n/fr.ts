@@ -16,6 +16,8 @@ export const fr = {
 
   'upgrade.dive.name': 'Plongeon',
   'upgrade.dive.tip': 'En vol, sans aile, touche pour piquer',
+  'upgrade.stride.name': 'Foulée',
+  'upgrade.stride.tip': 'Ta graine file plus vite vers l’avant',
 
   'shop.flaps.value': '{a} → {b}',
   'shop.flaps.one': '{a}',
@@ -33,6 +35,9 @@ export const fr = {
   'shop.dive.value': '{a} → {b} m/s',
   'shop.dive.one': '{a} m/s',
   'shop.dive.unit': 'plongée : 2e toucher en vol',
+  'shop.stride.value': '{a} → {b} m/s',
+  'shop.stride.one': '{a} m/s',
+  'shop.stride.unit': 'vitesse max vers l’avant',
   'shop.diveLocked': 'S’ouvre au Marais',
   'shop.max': 'Max',
   'shop.missing': 'encore {n}',

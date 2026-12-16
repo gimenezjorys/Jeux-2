@@ -12,7 +12,7 @@ const garden: Garden = {
   nextId: 2,
   mushrooms: [{ id: 1, x: 20, mass: 2, type: 'common', wild: false }],
 };
-const lo = deriveLoadout({ flaps: 0, tempo: 0, spring: 0, wideCap: 0, dive: 0 });
+const lo = deriveLoadout({ flaps: 0, tempo: 0, spring: 0, wideCap: 0, dive: 0, stride: 0 });
 const ctx = makeContext(TUNING, BIOME_1, buildGardenView(garden, lo), lo, 0);
 
 /** Un contact sur le chapeau : parfait (P), « bon » armé (G) ou raté (X). */

@@ -103,3 +103,17 @@ Réglages retenus (« B4 + biomes ×1,15 ») :
 - Essais intermédiaires : Foulée +1/niveau seule → moyen 68 min, sauts +20 % ; +2/niveau et série +2,5 → trop court (bon 34 min).
 
 Suite : passer B dans le jeu (miroir TS, boutique, icône Foulée à demander), puis vérification complète des critères avec `sim_equilibrage.py --n 40`.
+
+## Dans le jeu (16/12) : vérification complète, `sim_equilibrage.py --n 40 --n2 20`
+
+| Robot | Durée | Avant M59 |
+|---|---|---|
+| moyen (40 parties) | 73,9 min (p10 68, p90 79) | 76,9 |
+| bon (40) | 47,6 | 50,5 |
+| dernier_moment (20) | 88,5 | 83,0 |
+| débutant (20) | 108,5 | 108,4 |
+
+- Valeur de chaque amélioration (temps perdu sans elle, robot moyen) : **Foulée +15,9 %** (la plus utile), Ailes +13,3 %, Ressort +9,5 %, Plongeon +4,5 %, Chapeau large +1,3 %, Tempo −0,8 %.
+- Sans parfait / moyen : 1,20. Bon / dernier_moment : 46 % plus rapide.
+- Sauts p90 : 30 à 45 m selon le biome (Crêtes les plus grands). Les anciens plafonds D2 (≤ 32 m) et D3 (45–60 min) sont dépassés par choix : les décisions « jeu plus long » (≈ 80 min) et M59 (« bonds de fou ») les remplacent.
+- Points ouverts : Tempo et Chapeau large ne se sentent pas (à revoir dans un prochain lot) ; objectif « voûte » rempli dans 72 % des parties du robot moyen.

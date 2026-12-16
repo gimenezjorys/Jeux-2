@@ -50,6 +50,8 @@ export interface BiomeConfig {
  * règles que tools/sim_equilibrage.py (repete) ; relais aux fractions `RELAY_AT`. Les sauvages d'entrée restent au début.
  */
 export const TILES = 2;
+/** M59 (16/12) : biomes ×1,15 en plus, pour garder ≈ 80 min avec la Foulée (Python : LEN) */
+export const LENGTH_K = 1.15;
 export const RELAY_AT = [0.25, 0.5, 0.75] as const;
 
 /** Copies décalées de `items` tous les `p` m tant que le décalage reste sous `L` (même boucle que repete en Python). */
@@ -61,7 +63,7 @@ export function tile<T>(items: ReadonlyArray<T>, p: number, L: number, shift: (i
 
 function tiled(b: BiomeConfig): BiomeConfig {
   const L0 = b.length;
-  const L = L0 * TILES;
+  const L = Math.round(L0 * TILES * LENGTH_K);
   return {
     ...b,
     length: L,

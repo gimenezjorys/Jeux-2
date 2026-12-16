@@ -1280,6 +1280,8 @@ export class UiScene extends Phaser.Scene {
     if (id === 'spring') return (TUNING.springPerLevel * lv).toLocaleString(loc, { maximumFractionDigits: 1 }); // m/s (décimale gardée si le réglage change)
     if (id === 'dive')
       return (TUNING.diveV0 + TUNING.diveVPerLevel * Math.max(1, lv)).toLocaleString(loc, { maximumFractionDigits: 1 });
+    if (id === 'stride')
+      return (TUNING.vxMax + TUNING.strideStep * lv).toLocaleString(loc, { maximumFractionDigits: 1 });
     return i18n.formatInt(Math.round(TUNING.wideCapPerLevel * lv * 100));
   }
 
@@ -1321,7 +1323,7 @@ export class UiScene extends Phaser.Scene {
       // l'icône reste dans le cadre de la carte (elle dépassait à gauche : retour du 16/12)
       const ix = cr.x + 41;
       const iy = cr.y + cr.h / 2;
-      if (!this.img(id, ix, iy, 58, locked)) {
+      if (!this.imgT(`ui-${id}`, ix, iy, 58, locked)) {
         g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
         g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
         g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);

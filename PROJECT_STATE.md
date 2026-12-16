@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Dernière mise à jour : 16/12/2026 (soir) — retours du 16/12 traités : souche, cran de visée, traînées aimantées, pétales de la Friche ; étude M59 des améliorations envoyée aux IA. Avant : livraison 4 (Friche) faite. Avant : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
+Dernière mise à jour : 16/12/2026 (nuit) — M59 dans le jeu : nouvelle amélioration Foulée (plafond de vitesse 9 → 18 m/s), la série de parfaits relève ce plafond, battement 8, biomes ×1,15 (SIM_VERSION 8) ; robots : moyen 74 min, grands sauts +45 % ; icône Foulée dessinée en attendant M61. Avant : retours du 16/12 traités : souche, cran de visée, traînées aimantées, pétales de la Friche ; étude M59 des améliorations envoyée aux IA. Avant : livraison 4 (Friche) faite. Avant : 15/12/2026 (soir) — Phase 5 : jeu complet de A à Z, art illustré des 4 biomes et des 20 succès intégré, couche rétention faite (bandeau « raté de peu », spores en vol, jour ouvert au relais, série avec jour pardonné, code de sauvegarde) ; lien : https://claude.ai/artifact/99HWkSZTV7rbTB6dQaTo2B. M28 (critique des vraies captures) intégrée : lisibilité revue.
 
 ## Où on en est
 - Phase 0 : environnement vérifié, outils gratuits et licences vérifiés (`OUTILS.md`), dossiers `_inbox/` et `_external/` créés, lot 1 de missions envoyé (`MISSIONS.md`).
@@ -238,3 +238,8 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
 - **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
 - **Prévu** : 3 essais par de vrais joueurs sur les variantes et le Plongeon ; livraisons 4 à 6 de PLAN_ALLONGEMENT.md
   (aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.
+
+## M59 : améliorations qui se sentent (16/12/2026, nuit)
+- Testé : balayage des leviers dans les robots (le plafond de vitesse horizontale est le seul levier décisif), prototype B, vérification complète 40 parties (ETUDE_AMELIORATIONS.md). Dans le jeu : Foulée (6 niveaux, boutique 6 lignes vue en 355×770 et 1280×720), plafond relevé par la série, battement 8, biomes ×1,15 ; vols de référence Python régénérés (SIM_VERSION 8), 358 tests unitaires verts, e2e complet lancé (8 échecs = anciennes longueurs et nombre de lignes, corrigés, relancés verts). Jardin du jour inchangé (GEN_VERSION 4).
+- Codé non testé au doigt : la sensation en vol avec la Foulée au maximum (à faire jouer par l'utilisateur).
+- Prévu : icône M61 (ChatGPT) ; revoir Tempo et Chapeau large, qui ne se sentent pas (−1 % et +1 %).
