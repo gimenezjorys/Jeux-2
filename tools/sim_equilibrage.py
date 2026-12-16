@@ -115,6 +115,7 @@ P.update(
     SPEC_M_R=1.1, SPEC_M_H=1.4, SPEC_M_V=12.5, SPEC_M_A=45.0, SPEC_M_VP=14.0, SPEC_M_AP=40.0,
     SPEC_P_R=1.2, SPEC_P_H=1.9, SPEC_P_PHI=25.0, SPEC_P_K=1.1, SPEC_P_KP=1.1,
     SPEC_P_AMIN=20.0, SPEC_P_AMAX=70.0, SPEC_P_VMIN=9.0, SPEC_P_VXMAX=9.0,
+    SPEC_S_DX=-1.94, SPEC_S_H=2.36, SPEC_S_R=0.9,                      # dessus de la souche du polypore (16/12, SIM 7)
     SPEC_D_Y=4.2, SPEC_D_R=1.0, SPEC_D_V=12.0, SPEC_D_A=15.0, SPEC_D_T=180,
     SPEC_CLEAR=1.5, SPEC_CLEAR_CAP=1.2,
 )
@@ -216,7 +217,11 @@ class Layout:
         for x, k in sp:
             r = P['SPEC_M_R'] if k == 1 else (P['SPEC_P_R'] if k == 2 else P['SPEC_D_R'])
             y = P['SPEC_M_H'] if k == 1 else (P['SPEC_P_H'] if k == 2 else P['SPEC_D_Y'])
-            self.sp.append((x - r - RG - 0.05, x + r + RG + 0.05, k, x, y, r))
+            if k == 2:                # polypore + dessus de sa souche : une seule zone, le polypore testé d'abord (TS)
+                xs2 = x + P['SPEC_S_DX']; r2 = P['SPEC_S_R']
+                self.sp.append((min(x - r, xs2 - r2) - RG - 0.05, x + r + RG + 0.05, k, x, y, r, xs2, P['SPEC_S_H'], r2))
+            else:
+                self.sp.append((x - r - RG - 0.05, x + r + RG + 0.05, k, x, y, r))
             kk = r + P['SPEC_CLEAR'] + P['SPEC_CLEAR_CAP']
             self.keep.append((x - kk, x + kk))
         kept = []                                  # zones qui se chevauchent fusionnées (comme keepOutOf, TS)
@@ -564,7 +569,7 @@ def new_state(P, lv, x0, ang, pw, sky=None):
 def spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps):
     """Vague 4 : rebond sur une marguerite (genre 1) ou un polypore (genre 2), comme bounceOnSpecials
     (src/sim/specials.ts). Retourne (x, y, vx, vy, flaps) ou None sans contact."""
-    _, _, k, xs_, ys_, r = z
+    k, xs_, ys_, r = z[2:6]
     dy = y - ys_
     if dy < 0.0:
         return None
@@ -592,7 +597,7 @@ def spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps):
     if k == 1:
         vx, vy = B.dmp if parf else B.dm
     else:                             # polypore : réflexion sur la pente, + gain, angle borné, jamais vers l'arrière
-        sn = B.psn; cs = B.pcs
+        sn, cs = (0.0, 1.0) if k == 4 else (B.psn, B.pcs)    # genre 4 : dessus de la souche, plat
         vn = vx * sn + vy * cs
         if vn < 0:
             vx -= 2 * vn * sn
@@ -616,7 +621,7 @@ def spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps):
             vx = P['SPEC_P_VXMAX']
     d = math.sqrt(d2) or 1.0
     x = xs_ + dx / d * R; y = ys_ + dy / d * R
-    S[42] = k
+    S[42] = 2 if k == 4 else k
     return x, y, vx, vy, flaps
 
 
@@ -777,6 +782,8 @@ def advance(P, S, V, B, stop):
                         S[41] |= 1 << i; S[40] = P['SPEC_D_T']; vx, vy = B.dd; lo = -1
                 elif vy < 0.0:
                     h = spec_hit(P, S, B, z, x, y, vx, vy, tick, flaps)
+                    if h is None and z[2] == 2:
+                        h = spec_hit(P, S, B, (z[0], z[1], 4, z[6], z[7], z[8]), x, y, vx, vy, tick, flaps)
                     if h is not None:
                         x, y, vx, vy, flaps = h
                         nb += 1; S[9] = -1; S[10] = 0.0; S[11] = 0; S[31] = 0; S[34] = tick

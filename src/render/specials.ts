@@ -22,11 +22,13 @@ export function preloadSpecials(load: Phaser.Loader.LoaderPlugin): void {
 
 /** Marguerite : largeur dessinée (m) ; le haut des pétales tombe sur le haut du disque de collision. */
 const DAISY_W = 3.2;
-/** Polypore : point du dessus du chapeau dans l'image (fraction), posé sur le haut du cercle de collision. */
-const SHELF_CAP = [0.6, 0.28] as const;
-const SHELF_H = 4.1;
-/** inclinaison dessinée (rad, sens horaire à l'écran) : le chapeau penche vers l'avant */
-const SHELF_TILT = 0.22;
+/**
+ * Polypore sur souche, droit et posé au sol (retour joueur du 16/12) : pied de la souche (fraction de l'image) planté
+ * au sol sous le centre du chapeau ; hauteur choisie pour que le haut du chapeau tombe sur le haut du disque de
+ * collision (3,1 m) et que le dessus de la souche tombe sur son propre disque (SPECIAL_TUNING.stump*).
+ */
+const SHELF_FOOT = [295 / 400, 305 / 308] as const;
+const SHELF_H = (3.1 / (305 - 34)) * 308;
 /** Pissenlit : tête dans l'image (fraction) et diamètre dessiné de la tête (m) */
 const DAND_HEAD = [0.49, 0.41] as const;
 const DAND_HEAD_D = 2.3;
@@ -127,15 +129,17 @@ export class SpecialsRender {
     if (!im) {
       const a = (ST.shelfPhi * Math.PI) / 180;
       const w = 1.6;
-      g.fillStyle(PAL.wood).fillRect(x - 1.4, -top, 0.9, top);
+      // souche (dessus sur son disque de collision) puis chapeau
+      const sx = x + ST.stumpDx;
+      g.fillStyle(PAL.wood).fillRect(sx - ST.stumpR, -(ST.stumpH + ST.stumpR), 2 * ST.stumpR, ST.stumpH + ST.stumpR);
       g.lineStyle(10 * px, PAL.outline).lineBetween(x - w, -(top + w * Math.tan(a)), x + w, -(top - w * Math.tan(a)));
       g.lineStyle(6 * px, PAL.tiers[1]).lineBetween(x - w, -(top + w * Math.tan(a)), x + w, -(top - w * Math.tan(a)));
       return;
     }
     const k = SHELF_H / im.height;
-    im.setOrigin(SHELF_CAP[0], SHELF_CAP[1])
-      .setPosition(x, -top)
-      .setRotation(SHELF_TILT)
+    im.setOrigin(SHELF_FOOT[0], SHELF_FOOT[1])
+      .setPosition(x, 0.05)
+      .setRotation(0)
       .setScale(k * (1 + sq * 0.3), k * (1 - sq));
   }
 

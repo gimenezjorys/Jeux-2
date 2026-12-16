@@ -10,7 +10,8 @@ import { baseR, type Mushroom } from './mushroom';
 /**
  * Augmente quand le générateur ou SIM_VERSION change ; écrit dans le texte de partage (ARCH 8).
  * Exceptions voulues : SIM_VERSION 5 et 6 (livraisons 1 et 2 de l'allongement) ne changent rien au jardin du jour
- * (longueur L0, aucune variante de seconde moitié), donc GEN_VERSION reste à 4.
+ * (longueur L0, aucune variante de seconde moitié), donc GEN_VERSION reste à 4. SIM_VERSION 7 (dessus de la souche
+ * du polypore solide) change un rebond, pas le jardin : GEN_VERSION reste à 4 (empreinte figée, daily-fige.test.ts).
  */
 export const GEN_VERSION = 4;
 export const DAILY_LAUNCHES = 5;

@@ -10,11 +10,14 @@ import type { FlightState, SimEvent } from './flight';
  * dans un pas, après la voûte : pissenlit, puis marguerite / polypore (s'il y a contact, pas de chapeau ce pas-là).
  */
 export interface SpecialsView {
-  readonly kind: SpecialKind[];
+  /** 'stump' : dessus de la souche d'un polypore, ajouté après tous les autres (les indices des autres ne bougent pas) */
+  readonly kind: Array<SpecialKind | 'stump'>;
   readonly x: number[];
   /** hauteur du centre (disque, polypore) ou de la tête (pissenlit) */
   readonly y: number[];
   readonly r: number[];
+  /** spécial dessiné qui porte ce disque (la souche : son polypore), pour l'écrasement et les événements */
+  readonly link: number[];
 }
 
 /** Identifiant d'un spécial dans les événements de rebond (les champignons ont des ids > 0). */
@@ -31,12 +34,22 @@ const A_MIN = [cosDeg(ST.shelfAMin), sinDeg(ST.shelfAMin)] as const;
 const A_MAX = [cosDeg(ST.shelfAMax), sinDeg(ST.shelfAMax)] as const;
 
 export function buildSpecialsView(id: BiomeId): SpecialsView {
-  const v: SpecialsView = { kind: [], x: [], y: [], r: [] };
-  for (const s of specialsOf(id)) {
+  const v: SpecialsView = { kind: [], x: [], y: [], r: [], link: [] };
+  const list = specialsOf(id);
+  for (const [i, s] of list.entries()) {
     v.kind.push(s.kind);
     v.x.push(s.x);
     v.y.push(s.kind === 'daisy' ? ST.daisyH : s.kind === 'shelf' ? ST.shelfH : ST.dandelionY);
     v.r.push(s.kind === 'daisy' ? ST.daisyR : s.kind === 'shelf' ? ST.shelfR : ST.dandelionR);
+    v.link.push(i);
+  }
+  for (const [i, s] of list.entries()) {
+    if (s.kind !== 'shelf') continue;
+    v.kind.push('stump');
+    v.x.push(s.x + ST.stumpDx);
+    v.y.push(ST.stumpH);
+    v.r.push(ST.stumpR);
+    v.link.push(i);
   }
   return v;
 }
@@ -91,13 +104,15 @@ export function bounceOnSpecials(s: FlightState, v: SpecialsView, T: Tuning, out
       s.vy = o[1];
       speed = perfect ? ST.daisyPerfectV : ST.daisyV;
     } else {
-      // polypore : réflexion sur la pente, + gain, angle borné, jamais vers l'arrière
+      // polypore : réflexion sur la pente (souche : surface plate), + gain, angle borné, jamais vers l'arrière
       let vx = s.vx;
       let vy = s.vy;
-      const vn = vx * SH_SN + vy * SH_CS;
+      const sn = kind === 'stump' ? 0 : SH_SN;
+      const cs = kind === 'stump' ? 1 : SH_CS;
+      const vn = vx * sn + vy * cs;
       if (vn < 0) {
-        vx -= 2 * vn * SH_SN;
-        vy -= 2 * vn * SH_CS;
+        vx -= 2 * vn * sn;
+        vy -= 2 * vn * cs;
       }
       const m = Math.sqrt(vx * vx + vy * vy);
       let sp = m * ST.shelfGain;
@@ -129,12 +144,12 @@ export function bounceOnSpecials(s: FlightState, v: SpecialsView, T: Tuning, out
     s.diveUsedSinceBounce = false;
     out?.push({
       t: 'bounce',
-      mushroomId: specialEventId(i),
+      mushroomId: specialEventId(v.link[i]),
       offset: kind === 'daisy' ? 0 : 0.6,
       speedOut: speed,
       perfect,
       streak: s.streak,
-      special: kind,
+      special: kind === 'stump' ? 'shelf' : kind,
     });
     if (gotDew) out?.push({ t: 'dew' });
     if (savedByDew) out?.push({ t: 'dewSave', streak: s.streak });

@@ -34,6 +34,13 @@ export const SPECIAL_TUNING = {
   shelfVMin: 9,
   /** vitesse horizontale de sortie au plus */
   shelfVxMax: 9,
+  /**
+   * dessus de la souche du polypore (retour joueur du 16/12 : la graine passait au travers) : disque à `stumpDx` du
+   * polypore, centre à `stumpH`, rayon `stumpR` ; même rebond que le polypore, sur une surface plate
+   */
+  stumpDx: -1.94,
+  stumpH: 2.36,
+  stumpR: 0.9,
   /** pissenlit : tête (centre à y, rayon r) ; vitesse FIXÉE (v, angle) pendant `dandelionTicks` pas */
   dandelionY: 4.2,
   dandelionR: 1.0,

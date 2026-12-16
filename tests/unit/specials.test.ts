@@ -9,8 +9,8 @@ import { createFlight, FlightState, makeContext, type SimEvent, stepFlight } fro
 import { avoidKeepOut, createGarden, plantAt } from '../../src/sim/garden';
 import { buildGardenView } from '../../src/sim/gardenView';
 import { deriveLoadout, NO_UPGRADES } from '../../src/sim/loadout';
-import { newRun } from '../../src/sim/run';
-import { bounceOnSpecials, buildSpecialsView, checkDandelion } from '../../src/sim/specials';
+import { loadoutOf, newRun } from '../../src/sim/run';
+import { bounceOnSpecials, buildSpecialsView, checkDandelion, specialEventId } from '../../src/sim/specials';
 import { deserialize, serialize } from '../../src/state/save';
 
 const lo = deriveLoadout(NO_UPGRADES);
@@ -261,10 +261,41 @@ describe('vague 4 : champignons spéciaux', () => {
       const def = generateDaily(20261201 + d);
       const keep = keepOutOf(def.biome.id);
       for (const w of def.biome.wilds) for (const [a, b] of keep) expect(w.x <= a || w.x >= b).toBe(true);
-      expect(makeContext(TUNING, def.biome, buildGardenView(createGarden(def.biome.id), lo), lo, 0).specials.x).toEqual(
-        specialsOf(def.biome.id).map((s) => s.x),
-      );
+      const sv = makeContext(TUNING, def.biome, buildGardenView(createGarden(def.biome.id), lo), lo, 0).specials;
+      const list = specialsOf(def.biome.id);
+      expect(sv.x.slice(0, list.length)).toEqual(list.map((s) => s.x));
+      // puis le dessus de la souche de chaque polypore, dans la zone interdite de son polypore
+      const shelves = list.filter((s) => s.kind === 'shelf');
+      expect(sv.kind.slice(list.length)).toEqual(shelves.map(() => 'stump'));
+      for (const [j, s] of shelves.entries()) {
+        const sx = sv.x[list.length + j];
+        expect(sx).toBeCloseTo(s.x - 1.94, 9);
+        expect(keep.some(([a, b]) => sx - 0.9 > a && sx + 0.9 < b)).toBe(true);
+      }
     }
     expect(BIOME_2.id).toBe(2);
+  });
+});
+
+describe('souche du polypore (retour joueur du 16/12)', () => {
+  it('une graine qui tombe sur le dessus de la souche rebondit vers l’avant, au lieu de passer au travers', () => {
+    const lo = loadoutOf(newRun(biomeOf(1)));
+    const ctx = makeContext(TUNING, biomeOf(1), buildGardenView(createGarden(1), lo), lo, 0);
+    const v = ctx.specials;
+    const i = v.kind.indexOf('stump');
+    const shelf = v.link[i];
+    expect(v.kind[shelf]).toBe('shelf');
+    const s = new FlightState();
+    s.x = v.x[i];
+    s.y = v.y[i] + v.r[i] + TUNING.seedR - 0.01;
+    s.vx = 3;
+    s.vy = -8;
+    const out: SimEvent[] = [];
+    expect(bounceOnSpecials(s, v, TUNING, out)).toBe(true);
+    expect(s.vy).toBeGreaterThan(0);
+    expect(s.vx).toBeGreaterThan(0);
+    const e = out.find((o) => o.t === 'bounce');
+    expect(e && e.t === 'bounce' && e.special).toBe('shelf');
+    expect(e && e.t === 'bounce' && e.mushroomId).toBe(specialEventId(shelf));
   });
 });
