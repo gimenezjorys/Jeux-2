@@ -3,7 +3,17 @@ import { audio } from '../audio/AudioManager';
 import { fnv1a32 } from '../core/hash';
 import type { BiomeId, UpgradeId } from '../core/types';
 import { BIOME_1, ceilingAt, passagesCrossed } from '../data/biomes';
-import { type HatId, isUnlocked, newlyUnlocked, PETALS, petalsHit, type TrailId } from '../data/petals';
+import {
+  frichePetal,
+  type HatId,
+  isUnlocked,
+  newlyUnlocked,
+  PETAL_COUNT,
+  type PetalDef,
+  petalsHitIn,
+  petalsOf,
+  type TrailId,
+} from '../data/petals';
 import { TUNING } from '../data/tuning';
 import { detectLang, i18n, t } from '../i18n/i18n';
 import { aimFromDrag, snapToLast } from '../input/aimMath';
@@ -1438,7 +1448,7 @@ export class GameScene extends Phaser.Scene {
       this.prev.copyFrom(this.flight);
       stepFlight(this.flight, this.ctx, touch, this.simEvents);
       this.acc -= DT_MS;
-      if (!this.inSide) this.checkPetals(this.prev, this.flight, time);
+      this.checkPetals(this.prev, this.flight, time);
       if (this.flight.tick % GHOST_EVERY === 0) this.ghostRec.push(this.flight.x, this.flight.y);
       let replan = false;
       let flapped = false;
@@ -2301,8 +2311,18 @@ export class GameScene extends Phaser.Scene {
 
   /** Ramassage : segment parcouru pendant un pas de simulation (exact, quelle que soit la cadence d'images). */
   private checkPetals(a: FlightState, b: FlightState, time: number): void {
-    const hits = petalsHit(this.run.biome.id, this.petals, a.x, a.y, b.x, b.y);
+    const hits = petalsHitIn(this.petalsHere(), this.petals, a.x, a.y, b.x, b.y);
     for (const id of hits) this.pickPetal(id, time);
+  }
+
+  /** Pétales posés ici : ceux du biome, celui de la parcelle de la Friche, aucun au lancer du jour. */
+  petalsHere(): readonly PetalDef[] {
+    if (this.inDaily) return [];
+    if (this.inFriche) {
+      const p = this.friche ? frichePetal(this.friche.parcel, this.run.biome) : null;
+      return p ? [p] : [];
+    }
+    return petalsOf(this.run.biome.id);
   }
 
   /** instant du dernier pétale ramassé (le bouton de la carte apparaît en vol pour l'accueillir) */
@@ -2311,7 +2331,7 @@ export class GameScene extends Phaser.Scene {
   private pickPetal(id: number, time: number): void {
     this.petalAt = time;
     const before = this.petals.length;
-    const p = PETALS[id];
+    const p = this.petalsHere().find((q) => q.id === id) ?? { x: this.flight.x, y: this.flight.y };
     this.options = { ...this.options, petals: [...this.petals, id].sort((a, b) => a - b) };
     // éclat arc-en-ciel, carillon, puis le pétale s'envole vers le bouton de la carte (Herbier)
     this.juice.ring(p.x, p.y, 8, 70, 480, 0xff9ad5, 7);
@@ -2331,16 +2351,7 @@ export class GameScene extends Phaser.Scene {
   private drawOutfit(g: Phaser.GameObjects.Graphics, pose: ReturnType<GameScene['seedPose']>, time: number): void {
     const reduced = this.juice.reduced;
     const v = this.viewRect;
-    this.outfit.drawPetals(
-      g,
-      this.inSide ? null : this.run.biome.id,
-      this.petals,
-      this.cam.ppm,
-      v.left,
-      v.right,
-      time,
-      reduced,
-    );
+    this.outfit.drawPetals(g, this.petalsHere(), this.petals, this.cam.ppm, v.left, v.right, time, reduced);
     const flying = (this.phase === 'flight' && this.flight.phase === 'flying') || this.phase === 'door';
     this.outfit.drawTrail(this.outfitTrail, flying, pose.x, pose.y, pose.r, time, reduced);
     this.outfit.drawHat(this.outfitHat, pose.r > 0 ? pose : null);
@@ -2352,8 +2363,11 @@ export class GameScene extends Phaser.Scene {
     const hook = {
       /** pétales ramassés, tenue portée ; `givePetals(ids)` les ajoute (tests) */
       petals: () => ({ owned: [...this.petals], hat: this.outfitHat, trail: this.outfitTrail }),
+      /** pétales posés ici (biome, parcelle de la Friche) */
+      petalsHere: () => this.petalsHere().map((p) => ({ id: p.id, x: p.x, y: p.y })),
       givePetals: (ids: number[]) => {
-        for (const id of ids) if (!this.petals.includes(id) && PETALS[id]) this.pickPetal(id, this.time.now);
+        for (const id of ids)
+          if (!this.petals.includes(id) && id >= 0 && id < PETAL_COUNT) this.pickPetal(id, this.time.now);
       },
       equip: (kind: 'hat' | 'trail', id: string | null) => this.equip(kind, id),
       phase: () => this.phase,

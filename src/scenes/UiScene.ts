@@ -2401,6 +2401,7 @@ export class UiScene extends Phaser.Scene {
         hat: gs.outfitHat,
         trail: gs.outfitTrail,
         unlocked: gs.adv.unlocked,
+        fricheOpen: gs.fricheOpen,
         equip: (kind, id) => gs.equip(kind, id),
       },
       (ok) => audio.play(ok ? 'uiTap' : 'deny'),

@@ -1,4 +1,5 @@
 import type { BiomeId } from '../core/types';
+import { type BiomeConfig, ceilingAt } from './biomes';
 
 /**
  * Vague 5 (GDD 17.1 point 5) : pétales arc-en-ciel et tenues de la graine.
@@ -7,9 +8,10 @@ import type { BiomeId } from '../core/types';
  */
 
 export interface PetalDef {
-  /** 0 à 19 : (biome − 1) × 5 + rang */
+  /** 0 à 19 : (biome − 1) × 5 + rang ; 20 à 24 : Friche */
   readonly id: number;
-  readonly biome: BiomeId;
+  /** 0 : Friche (placé selon la parcelle, voir frichePetal) */
+  readonly biome: BiomeId | 0;
   /** position (m) */
   readonly x: number;
   readonly y: number;
@@ -53,11 +55,36 @@ const RAW: ReadonlyArray<readonly [BiomeId, number, number, boolean]> = [
 ];
 
 export const PETALS: readonly PetalDef[] = RAW.map(([biome, x, y, high], i) => ({ id: i, biome, x, y, high }));
-export const PETAL_COUNT = PETALS.length;
+
+/**
+ * Friche (16/12/2026, accord de l'utilisateur) : 5 pétales hauts, un aux parcelles 2, 4, 6, 8 et 10 d'une partie,
+ * aux 3/5 de la parcelle, à 17 m (Grotte : 0,9 m sous la voûte). Ramassés une seule fois pour toujours.
+ */
+export const FRICHE_PETAL_PARCELS: readonly number[] = [2, 4, 6, 8, 10];
+export const FRICHE_PETAL_FIRST = PETALS.length;
+export const PETAL_COUNT = PETALS.length + FRICHE_PETAL_PARCELS.length;
 
 export function petalsOf(biome: BiomeId): readonly PetalDef[] {
   return PETALS.filter((p) => p.biome === biome);
 }
+
+/** Pétale de la parcelle `parcel` de la Friche (null s'il n'y en a pas). */
+export function frichePetal(parcel: number, biome: BiomeConfig): PetalDef | null {
+  const k = FRICHE_PETAL_PARCELS.indexOf(parcel);
+  if (k < 0) return null;
+  const x = Math.round(0.6 * biome.length);
+  const y = Math.min(17, Math.round((ceilingAt(biome, x) - 0.9) * 10) / 10);
+  return { id: FRICHE_PETAL_FIRST + k, biome: 0, x, y, high: true };
+}
+
+/** Les 5 emplacements de la rangée Friche de l'Herbier (positions sans objet). */
+export const FRICHE_SLOTS: readonly PetalDef[] = FRICHE_PETAL_PARCELS.map((_, k) => ({
+  id: FRICHE_PETAL_FIRST + k,
+  biome: 0,
+  x: 0,
+  y: 0,
+  high: true,
+}));
 
 /** Distance du point (px, py) au segment [(x0, y0), (x1, y1)] inférieure à r. */
 export function segmentHits(
@@ -87,9 +114,21 @@ export function petalsHit(
   x1: number,
   y1: number,
 ): number[] {
+  return petalsHitIn(petalsOf(biome), owned, x0, y0, x1, y1);
+}
+
+/** Pétales de la liste `list` (ceux d'ici) pas encore ramassés que la graine touche entre deux positions. */
+export function petalsHitIn(
+  list: readonly PetalDef[],
+  owned: readonly number[],
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): number[] {
   const out: number[] = [];
-  for (const p of PETALS) {
-    if (p.biome !== biome || owned.includes(p.id)) continue;
+  for (const p of list) {
+    if (owned.includes(p.id)) continue;
     if (segmentHits(x0, y0, x1, y1, p.x, p.y, PETAL_PICK_R)) out.push(p.id);
   }
   return out;
@@ -98,7 +137,7 @@ export function petalsHit(
 // ---------------------------------------------------------------- tenues
 
 export const HATS = ['leaf', 'acorn', 'mush', 'flowers', 'straw', 'wizard'] as const;
-export const TRAILS = ['sparkle', 'leaf', 'bubble', 'rainbow'] as const;
+export const TRAILS = ['sparkle', 'leaf', 'bubble', 'rainbow', 'wild'] as const;
 export type HatId = (typeof HATS)[number];
 export type TrailId = (typeof TRAILS)[number];
 
@@ -116,6 +155,8 @@ export const OUTFITS: ReadonlyArray<Outfit & { readonly need: number }> = [
   { kind: 'hat', id: 'straw', need: 15 },
   { kind: 'trail', id: 'rainbow', need: 17 },
   { kind: 'hat', id: 'wizard', need: 20 },
+  // Friche : la traînée des herbes folles demande les 5 pétales de la Friche en plus des 20
+  { kind: 'trail', id: 'wild', need: 25 },
 ];
 
 export function needOf(kind: 'hat' | 'trail', id: string): number {

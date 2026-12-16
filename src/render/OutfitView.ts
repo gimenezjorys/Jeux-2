@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
-import type { BiomeId } from '../core/types';
-import { type HatId, PETALS, type TrailId } from '../data/petals';
+import type { HatId, PetalDef, TrailId } from '../data/petals';
 
 /**
  * Vague 5 (GDD 17.1 point 5) : pétales du biome, chapeau collé à la graine, traînée en vol,
@@ -13,7 +12,7 @@ export const OUTFIT_IMAGES: ReadonlyArray<readonly [string, string]> = [
   ...(['leaf', 'acorn', 'mush', 'flowers', 'straw', 'wizard'] as const).map(
     (k) => [`hat-${k}`, `assets/cosm/hat_${k}.webp`] as const,
   ),
-  ...(['sparkle', 'leaf', 'rainbow', 'bubble'] as const).map(
+  ...(['sparkle', 'leaf', 'rainbow', 'bubble', 'wild'] as const).map(
     (k) => [`trail-${k}`, `assets/cosm/trail_${k}.webp`] as const,
   ),
 ];
@@ -92,7 +91,7 @@ export class OutfitView {
   /** Pétales du biome pas encore ramassés, qui flottent (immobiles en effets réduits). */
   drawPetals(
     g: Phaser.GameObjects.Graphics,
-    biome: BiomeId | null,
+    list: readonly PetalDef[],
     owned: readonly number[],
     ppm: number,
     left: number,
@@ -102,10 +101,10 @@ export class OutfitView {
   ): void {
     let i = 0;
     const px = 1 / ppm;
-    if (biome !== null && this.has('petal')) {
+    if (this.has('petal')) {
       const size = Math.max(PETAL_M, PETAL_MIN_PX * px);
-      for (const p of PETALS) {
-        if (p.biome !== biome || owned.includes(p.id) || i >= this.petals.length) continue;
+      for (const p of list) {
+        if (owned.includes(p.id) || i >= this.petals.length) continue;
         if (p.x < left - 2 || p.x > right + 2) continue;
         const o = this.petals[i++];
         if (o.texture.key !== 'petal') o.setTexture('petal');

@@ -1,6 +1,16 @@
 import type Phaser from 'phaser';
 import type { BiomeId } from '../../core/types';
-import { HATS, isUnlocked, needOf, PETAL_BIOMES, PETAL_COUNT, petalsOf, TRAILS } from '../../data/petals';
+import {
+  FRICHE_SLOTS,
+  HATS,
+  isUnlocked,
+  needOf,
+  PETAL_BIOMES,
+  PETAL_COUNT,
+  type PetalDef,
+  petalsOf,
+  TRAILS,
+} from '../../data/petals';
 import { t } from '../../i18n/i18n';
 import { PAL } from '../../render/palette';
 import * as I from './icons';
@@ -32,6 +42,8 @@ export interface HerbState {
   hat: string | null;
   trail: string | null;
   unlocked: BiomeId;
+  /** Friche ouverte (aventure finie) : sinon sa rangée est sous cadenas */
+  fricheOpen: boolean;
   equip(kind: 'hat' | 'trail', id: string | null): void;
 }
 
@@ -56,8 +68,15 @@ export function petalSlot(ui: HerbUi, x: number, y: number, s: number, got: bool
 }
 
 /** Rangée de 5 emplacements d'un biome, centrée en x (px CSS). */
-export function petalRow(ui: HerbUi, biome: BiomeId, owned: readonly number[], cx: number, y: number, s: number): void {
-  const ps = petalsOf(biome);
+export function petalRow(
+  ui: HerbUi,
+  biome: BiomeId | 0,
+  owned: readonly number[],
+  cx: number,
+  y: number,
+  s: number,
+): void {
+  const ps: readonly PetalDef[] = biome === 0 ? FRICHE_SLOTS : petalsOf(biome);
   const gap = s * 1.18;
   ps.forEach((p, i) => {
     petalSlot(ui, cx + (i - (ps.length - 1) / 2) * gap, y, s, owned.includes(p.id), p.high);
@@ -82,8 +101,9 @@ export function drawHerbarium(ui: HerbUi, st: HerbState, tap: (ok: boolean) => v
   // tenues : 3 ou 4 par rangée selon la place (chapeaux 4 + 2, traînées 4 en portrait)
   const perRow = Math.max(3, Math.min(6, Math.floor(colW / 62)));
   const outfitRows = Math.ceil(HATS.length / perRow) + Math.ceil(TRAILS.length / perRow);
-  // pétales : 4 rangées (médaillon + 5 emplacements)
-  const rowH = wide ? Math.min(62, avail / 4) : Math.max(40, Math.min(50, (avail - outfitRows * 64) / 4));
+  // pétales : 5 rangées (médaillon + 5 emplacements) : 4 biomes et la Friche (graine)
+  const rows = PETAL_BIOMES.length + 1;
+  const rowH = wide ? Math.min(62, avail / rows) : Math.max(36, Math.min(50, (avail - outfitRows * 64) / rows));
   const ps = Math.min(rowH - 8, (colW - 60) / 6.2, 44);
   PETAL_BIOMES.forEach((b, i) => {
     const y = top + i * rowH + rowH / 2;
@@ -91,11 +111,18 @@ export function drawHerbarium(ui: HerbUi, st: HerbState, tap: (ok: boolean) => v
     ui.biomeIc(b, x0 + 20, y, 34, b > st.unlocked);
     petalRow(ui, b, st.petals, x0 + 44 + (colW - 44) / 2, y, ps);
   });
+  {
+    const y = top + PETAL_BIOMES.length * rowH + rowH / 2;
+    const x0 = P.x + 14;
+    if (!ui.imgT('ui-seed', x0 + 20, y, 30, !st.fricheOpen)) I.seed(g, (x0 + 20) * d, y * d, 26 * d);
+    if (!st.fricheOpen) I.lock(ui.gTop, (x0 + 30) * d, (y + 10) * d, 14 * d);
+    petalRow(ui, 0, st.petals, x0 + 44 + (colW - 44) / 2, y, ps);
+  }
 
   // tenues : chapeaux puis traînées ; carré du kit ; portée = cadre doré + coche ;
   // verrouillée = grisée + cadenas + pétales requis
   const ox = wide ? P.x + 28 + colW : P.x + 14;
-  let oy = wide ? top : top + 4 * rowH + 8;
+  let oy = wide ? top : top + rows * rowH + 8;
   const rowsH = P.y + P.h - 14 - oy;
   const step = colW / perRow;
   const cell = Math.max(48, Math.min(84, step - 12, rowsH / outfitRows - 12));

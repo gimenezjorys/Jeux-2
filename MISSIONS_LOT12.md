@@ -51,3 +51,13 @@ MISSION
    heure de jeu, écart entre joueur qui fait des parfaits et celui qui n'en fait pas, durée totale) et les seuils à atteindre.
 Réponds en français. Sois concret, chiffré, critique ; signale ce qui est incertain.
 ```
+
+## M60 — ChatGPT (image), conversation de M16 : traînée « herbes folles » (récompense de la Friche)
+
+Joins 2 images de référence des traînées (`public/assets/cosm/trail_leaf.webp` et `public/assets/cosm/trail_sparkle.webp`). Un seul message, 1 image.
+
+```
+Same style as the two reference trail images I attached (same game, cosmetic trail drawn behind a flying seed): chunky cartoon, thick dark plum outline (#2b1b3a), soft glossy shading, warm saturated colours, transparent background, wide horizontal strip about 2.3:1 (for example 1024x445), elements getting smaller and fainter toward the left, no text, no letters, no numbers. The "wild grass" trail: a playful swirl of golden wild-grass blades, small seed heads and two tiny dandelion fluffs, straw yellow and soft green, as if blown by the wind toward the left. Must read clearly at small size on a sky-blue background.
+```
+
+Ce que tu me rapportes : l'image (fond transparent si possible). Je la recadre, la passe en WebP et remplace l'image provisoire (`public/assets/cosm/trail_wild.webp`).
