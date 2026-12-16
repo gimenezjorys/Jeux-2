@@ -127,20 +127,20 @@ describe('équipement (GDD 6.2)', () => {
     expect(armedWith(0)).toBe(false);
     expect(armedWith(8)).toBe(true);
   });
-  it('Ressort : V_min +0,5 m/s par niveau', () => {
+  it('Ressort : V_min +1 m/s par niveau', () => {
     const g = garden([10, 1], [30, 5]);
     const v0 = buildGardenView(g, deriveLoadout(lv({})));
     const v3 = buildGardenView(g, deriveLoadout(lv({ spring: 3 })));
     expect(v0.vMin[0]).toBe(13);
-    expect(v3.vMin[0]).toBe(14.5);
-    expect(v3.vMin[1]).toBe(17.5 + 1.5);
+    expect(v3.vMin[0]).toBe(16);
+    expect(v3.vMin[1]).toBe(17.5 + 3);
   });
-  it('Chapeau large : +1 % par niveau, borné par les voisins', () => {
-    const g = garden([10, 1], [40, 1], [42.6, 1]);
+  it('Chapeau large : +3 % par niveau, borné par les voisins', () => {
+    const g = garden([10, 1], [40, 1], [42.9, 1]);
     const v = buildGardenView(g, deriveLoadout(lv({ wideCap: 16 })));
-    expect(v.r[0]).toBeCloseTo(1.2 * 1.16, 12);
-    expect(v.r[1]).toBeCloseTo(1.2 * (2.6 / 2.4), 12);
-    expect(v.r[1] + v.r[2]).toBeLessThanOrEqual(2.6 + 1e-12);
+    expect(v.r[0]).toBeCloseTo(1.2 * 1.48, 12);
+    expect(v.r[1]).toBeCloseTo(1.2 * (2.9 / 2.4), 12);
+    expect(v.r[1] + v.r[2]).toBeLessThanOrEqual(2.9 + 1e-12);
     const v0 = buildGardenView(g, deriveLoadout(lv({})));
     expect(v0.r[0]).toBe(1.2);
   });

@@ -203,7 +203,7 @@ Un champignon = `{x, masse, type, sauvage}`. Tout le reste se calcule.
 
 | Spécial | Où | Contact | Parfait | Aspect |
 |---|---|---|---|---|
-| Marguerite trampoline | 1 par biome, tôt (Pré 28 m, Marais 30, Crêtes 35, Grotte 33) ; disque r 1,1 m, centre à 1,4 m | sortie **fixe** 12,5 m/s à 45°, quelle que soit l'arrivée ; la série est **gardée** sans toucher | 14 m/s à 40°, série +1, +1 battement | marguerite géante, le cœur s'écrase, « boing » |
+| Marguerite trampoline | 1 par biome, tôt (Pré 28 m, Marais 26 — sur l’herbe avant la 1re mare —, Crêtes 35, Grotte 33) ; disque r 1,1 m, centre à 1,4 m | sortie **fixe** 12,5 m/s à 45°, quelle que soit l'arrivée ; la série est **gardée** sans toucher | 14 m/s à 40°, série +1, +1 battement | marguerite géante, le cœur s'écrase, « boing » |
 | Polypore incliné | 1 par biome, après le relais (Pré 160 m, Marais 200, Crêtes 200, Grotte 175) ; r 1,2 m, centre à 1,9 m, pente 25° vers l'avant | réflexion sur la pente, vitesse × 1,1 (plancher 9, plafond V_plaf), sortie bornée entre 20° et 70° vers le haut, **jamais vers l'arrière**, vx ≤ 9 ; la série casse comme sur un chapeau (« bon » la garde) | × 1,1 de plus, série +1 | polypore orange sur une souche |
 | Pissenlit | un seul, au Pré, à 200 m (avant la porte) ; tête r 1,0 m à 4,2 m | une fois par lancer : vitesse **fixée** 12 m/s à 15° vers le haut pendant 1,5 s (sans gravité ni vent, touchers sans effet), série gardée, puis physique normale (vx ramené à 9) | — | la graine s'accroche à la tête qui perd ses aigrettes |
 
@@ -233,7 +233,7 @@ Quatre paliers. **Vérifié par simulation (15/12/2026).**
 - **Taille** : palier 4, masse 5. Pas de palier 5, pas de gerbe. Un crash contre un palier 4 plein plante à côté (4.2, règle 9).
 - **Nombre** : 60 champignons par biome ; au-delà, les deux voisins les plus proches fusionnent d'office. **[SIM]** 28 à 34 champignons par biome à la porte en moyenne, 42 au plus sur 300 parties.
 - **À l'écran** : **[SIM]** 6 champignons au plus dans 20 m (largeur du portrait), 8 dans 32 m (paysage).
-- **Chapeau large ne crée jamais de chevauchement** : le facteur d'élargissement de chaque champignon est borné par ses voisins, `k_i = min(k, d_ij / (r_i + r_j))` pour chacun de ses deux voisins `j`, avec `k = 1 + 0,01 × niveau` (0,03 avant la vague 4) et `d_ij` l'écart entre les centres. **[SIM]** 0 chevauchement au niveau 16 sur toutes les parties de tous les robots ; sans la borne, 1 à 6 paires de chapeaux se chevaucheraient dans chaque jardin.
+- **Chapeau large ne crée jamais de chevauchement** : le facteur d'élargissement de chaque champignon est borné par ses voisins, `k_i = min(k, d_ij / (r_i + r_j))` pour chacun de ses deux voisins `j`, avec `k = 1 + 0,03 × niveau` (0,01 un temps pendant la vague 4, rendu après sa revue) et `d_ij` l'écart entre les centres. **[SIM]** 0 chevauchement au niveau 16 sur toutes les parties de tous les robots ; sans la borne, 1 à 6 paires de chapeaux se chevaucheraient dans chaque jardin.
 
 ### 5.5 Lisibilité
 - Le palier se lit de trois façons : taille, nombre de pois, collerette (pas la couleur seule). Un sauvage se lit par sa taille seule.
@@ -262,12 +262,12 @@ Quatre améliorations, 37 niveaux, 64 700 spores au total (**v1.2b, 15/12/2026**
 
 | Amélioration (icône) | Effet par niveau | Niveaux | Valeur mesurée [SIM] |
 |---|---|---|---|
-| Battements (aile) | +1 battement par lancer (0 au départ) | 8 | **+19,8 %** |
-| Chapeau large (chapeau + flèches) | Rayon de tous les champignons +1 %, borné par les voisins (5.4) (+3 % avant la vague 4) | 16 | **+11,1 %** (mesure faite à +3 %) |
-| Tempo (métronome) | Fenêtre du rebond parfait +0,01 s (0,10 → 0,18 s) (+0,02 avant la vague 4) | 8 | **+9,7 %** (mesure faite à +0,02) |
-| Ressort (ressort) | V_min de tous les champignons +0,5 m/s (+1 avant la vague 4) | 5 | **+8,2 %** (mesure faite à +1 ; juste au seuil ; 60 parties, incertitude d'environ 1 point) |
+| Battements (aile) | +1 battement par lancer (0 au départ) | 8 | **+25,4 %** |
+| Chapeau large (chapeau + flèches) | Rayon de tous les champignons +3 %, borné par les voisins (5.4) | 16 | **+9,6 %** |
+| Tempo (métronome) | Fenêtre du rebond parfait +0,01 s (0,10 → 0,18 s) (+0,02 avant la vague 4) | 8 | **+2,3 %** (sous le seuil pour le robot, dont le geste est régulier ; la fenêtre plus large aide surtout un humain irrégulier — à confirmer en test) |
+| Ressort (ressort) | V_min de tous les champignons +1 m/s | 5 | **+7,3 %** (60 parties, incertitude d'environ 1 point) |
 
-Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inachetable (robot moyen, 60 parties, référence 46,8 min). Puissance a été retirée : elle valait −2,1 % (v1.2), et sa suppression ne change pas la durée de la partie (47,8 contre 48,8 min, 100 parties).
+Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inachetable (robot moyen, 60 parties, référence 41,2 min, 16/12/2026 après la revue de la vague 4). La vague 4 avait affaibli Ressort (+0,5) et Chapeau large (+1 %) pour rallonger la partie : ils ne valaient plus que +3 % chacun, Chapeau large coûtant plus de la moitié des spores. Rendus à +1 m/s et +3 % ; les prix plus hauts (×1,3 et ×1,5 essayés) ne rallongent presque pas la partie (+0,6 et +1,3 min). Puissance a été retirée : elle valait −2,1 % (v1.2), et sa suppression ne change pas la durée de la partie (47,8 contre 48,8 min, 100 parties).
 
 **Prix niveau par niveau**
 
@@ -284,7 +284,7 @@ Valeur = temps supplémentaire pour finir quand l'amélioration est rendue inach
 | 9 à 16 | — | — | — | 2 050, 2 300, 2 650, 3 100, 3 600, 4 200, 4 800, 5 500 |
 | **Total** | 12 960 | 14 150 | 2 940 | 34 650 |
 
-**Bilan après les vagues 3 à 5 [SIM, 16/12/2026, 120 parties]** : fin en 46,3 min (moyen, cible 45-60 atteinte) et 29,6 min (bon, cible 30-45 : 2 % en dessous, dans le bruit) ; plus long temps sans achat, 9e décile : 3,5 min (moyen ; 5,6 min avec les anciens prix) et 2,1 min (bon) ; premier crash au 9e décile : 6,1 / 6,6 s (la marguerite à 28 m allonge le premier vol ; cible 6 s). Ciel : 6 à 7 % du gain.
+**Bilan après les vagues 3 à 5 et leurs revues [SIM, 16/12/2026, 120 parties]** : fin en 41,0 min (moyen, cible 45-60 : **non atteint**) et 26,8 min (bon, cible 30-45 : **non atteint**). C'est la durée d'avant la vague 4 (43,3 / 29,2 min) moins environ 2 min dues aux spéciaux ; choix assumé : des améliorations qui se sentent plutôt qu'une partie plus longue. Leviers s'il faut rallonger : biomes plus longs ou un spécial de moins par biome (environ 1 min chacun) ; les prix ne jouent presque pas. Plus long temps sans achat, 9e décile : 3,1 min (moyen) et 2,0 min (bon). Premier crash au 9e décile : 6,1 / 6,6 s (la marguerite à 28 m allonge le premier vol ; gardée là pour la découverte : à 43 m, médiane du bon 4,9 s mais 9e décile 6,9 s). Ciel : 6 à 7 % du gain.
 
 **Rythme d'achat [SIM v1.2b], mesuré partie par partie** (plus long temps sans achat d'une partie, fin comprise) : 9e décile 3,3 min (robot moyen), 2,3 min (robot bon). **Cible de 2 min non atteinte.** Cause : le robot moyen vide la boutique avant la fin du biome 4. À régler sur la maquette avec des joueurs réels (question ouverte 1).
 
@@ -818,8 +818,10 @@ ou un deuxième timing que « toucher au contact ».
    **Fait (16/12/2026)** : règles et places en 5.1 (1 marguerite + 1 polypore par biome, pissenlit au Pré à 200 m), même
    règle dans `src/sim/specials.ts` et `tools/sim_equilibrage.py` (vols de référence qui touchent les trois), SIM_VERSION 3,
    GEN_VERSION 3 ; rendu `src/render/specials.ts` (cœur qui s'écrase, aigrettes qui s'envolent ; effets réduits respectés).
-   Sorties adoucies (12,5 / 14 / 12 m/s au lieu de 15 / 17 / 16) et améliorations affaiblies (Ressort +0,5 m/s, Chapeau large
-   +1 %, Tempo +0,01 s par niveau ; prix inchangés). [SIM 120 parties] fin du jeu : robot moyen 43,5 → 48,2 min,
+   Sorties adoucies (12,5 / 14 / 12 m/s au lieu de 15 / 17 / 16) et Tempo +0,01 s par niveau. Ressort et Chapeau large,
+   affaiblis un temps (+0,5 m/s, +1 %), sont revenus à +1 m/s et +3 % après la revue (voir 6.2 et son bilan).
+   Revue : aide à la visée qui ne vise plus les spéciaux, zone « rien ne pousse » respectée à côté d'un plein, anciens
+   jardins migrés au chargement, marguerite du Marais à 26 m (hors de la 1re mare). Chiffres d'avant la revue : [SIM 120 parties] fin du jeu : robot moyen 43,5 → 48,2 min,
    bon 29,2 → 29,5 min (cible 30–45 : encore un peu court). Revers : boutique vidée plus tôt par rapport à la fin
    (plus long temps sans achat p90, moyen 3,1 → 5,1 min) ; premier crash p90 6,1 s (moyen), la marguerite allonge le 1er vol.
 5. **Collection et cosmétiques** (vague 5) : **5 pétales arc-en-ciel par biome**, à places fixes, certains seulement atteignables en série ;

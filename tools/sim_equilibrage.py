@@ -70,7 +70,7 @@ P = dict(
            [(10, 2, 0), (22, 2, 0), (50, 2, 0), (80, 2, 0), (110, 2, 0)]],
     START_RELAIS=[(9, 2), (19, 2), (30, 1)],     # sauvages qui poussent après le relais, x compté depuis le relais
     # améliorations : effet par niveau
-    CHAPEAU=0.01, RESSORT=0.5,                  # vague 4 (16/12/2026) : 0,03 et 1,0 avant ; Tempo 0,02 avant
+    CHAPEAU=0.03, RESSORT=1.0,                  # vague 4 : 0,01 et 0,5 un temps, rendus (revue) ; Tempo 0,02 avant
     COUTS=dict(puissance=[],      # v1.2b : Puissance retirée (valeur mesurée nulle une fois la vitesse horizontale plafonnée)
                # 16/12/2026 : moitié haute ×1,2 (moins de temps sans achat en fin de partie, D4)
                battements=[60, 300, 600, 900, 1550, 2150, 3100, 4300],
@@ -97,7 +97,7 @@ P = dict(
 # Vague 4 : champignons spéciaux (src/data/specials.ts, mêmes valeurs ; GDD 17.1 point 4). Places fixes par biome.
 # Puissances réduites après équilibrage (16/12/2026) : 1 marguerite + 1 polypore par biome, sorties plus douces.
 P.update(
-    SPEC_M=[[28.0], [30.0], [35.0], [33.0]],                          # marguerites trampoline (x)
+    SPEC_M=[[28.0], [26.0], [35.0], [33.0]],                          # marguerites trampoline (x)
     SPEC_P=[[160.0], [200.0], [200.0], [175.0]],                      # polypores inclinés (x)
     SPEC_D=[[200.0], [], [], []],                                        # pissenlit : Pré seulement
     SPEC_M_R=1.1, SPEC_M_H=1.4, SPEC_M_V=12.5, SPEC_M_A=45.0, SPEC_M_VP=14.0, SPEC_M_AP=40.0,

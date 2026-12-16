@@ -56,7 +56,7 @@ export const SPECIALS: Readonly<Record<BiomeId, ReadonlyArray<SpecialSpec>>> = {
     { kind: 'dandelion', x: 200 },
   ],
   2: [
-    { kind: 'daisy', x: 30 },
+    { kind: 'daisy', x: 26 }, // sur l'herbe avant la 1re mare (27-35 m) : la mare garde ses nénuphars
     { kind: 'shelf', x: 200 },
   ],
   3: [

@@ -175,7 +175,12 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   le plus rare, 18 m au Pré, 3 % des parties du robot moyen sans le viser, 53 % du bon).
 - Revue fantôme : clé biome + place du lance-pierre, montré à partir du 3e lancer, jamais au lancer du jour ; GDD à jour.
 - Bulle « Trop rapide ? Essaie Rythme & confort › » (M48), une seule fois.
-- Équilibrage (120 parties) : moyen 46,3 min, bon 29,6 min ; moitié haute des prix ×1,2 (64 700 spores en tout) : plus long
-  temps sans achat p90 du moyen 5,6 → 3,5 min. Restent hors cible, de peu : bon 2 % sous 30 min, premier crash p90 6,1-6,6 s.
+- Prix : moitié haute ×1,2 (64 700 spores en tout) ; plus long temps sans achat p90 du moyen 5,6 → 3,1 min.
 - e2e « Lancer du jour » : date figée par `page.clock` (échouait depuis le 16/12).
-- **Prévu** : corrections de la revue adverse de la vague 4 ; check complet ; captures ; publication.
+- Revue vague 4 : l'aide à la visée ne vise plus les spéciaux ; à côté d'un palier 4 plein, la plantation ne revient plus
+  dans la zone d'un spécial ; les anciens jardins sont migrés au chargement ; marguerite du Marais à 26 m (elle couvrait
+  la 1re mare) ; test de concordance des places TS / Python.
+- Équilibrage après la revue (120 parties) : Ressort et Chapeau large rendus à +1 m/s et +3 % (ils ne valaient plus que +3 %) ;
+  valeurs : Battements +25 %, Chapeau large +9,6 %, Ressort +7,3 %, Tempo +2,3 %. Fin : moyen 41,0 min, bon 26,8 min
+  (**sous les cibles 45 / 30 min** : choix assumé, les prix ne rallongent presque pas ; leviers notés en GDD 6.2).
+- **Prévu** : check complet ; captures ; publication.

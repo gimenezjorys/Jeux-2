@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { BiomeId } from '../../src/core/types';
 import { BIOME_1, BIOME_2, biomeOf } from '../../src/data/biomes';
@@ -201,6 +202,18 @@ describe('vague 4 : champignons spéciaux', () => {
         ev.length = 0;
       }
       if (first?.t === 'bounce' && inp.powerPermille !== p) expect(first.special).toBeUndefined();
+    }
+  });
+
+  it('mêmes places que les robots Python (tools/sim_equilibrage.py)', () => {
+    const py = readFileSync('tools/sim_equilibrage.py', 'utf8');
+    const kinds = { SPEC_M: 'daisy', SPEC_P: 'shelf', SPEC_D: 'dandelion' } as const;
+    for (const [k, kind] of Object.entries(kinds)) {
+      const m = py.match(new RegExp(`${k}=(\\[\\[.*?\\]\\]),`));
+      expect(m, k).not.toBeNull();
+      const xs = JSON.parse(m?.[1] ?? '[]') as number[][];
+      for (const id of [1, 2, 3, 4] as BiomeId[])
+        expect(specialsOf(id).filter((s) => s.kind === kind).map((s) => s.x), `${k} biome ${id}`).toEqual(xs[id - 1]);
     }
   });
 
