@@ -155,6 +155,8 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   - Décision 5 : « Rythme & confort » (bouton de la Pause) : tolérance du parfait ×1 / ×1,5 / ×2 (plafond 0,25 s, jamais
     réduite), vitesse du jeu 100 / 80 / 60 % (horloge seulement, sim intacte), effets réduits ; choisis par le joueur,
     jamais ajustés en douce ; la tolérance du lâcher est gardée pour le rejeu d'un vol interrompu. ×1 = référence Python inchangée.
+    Une seule bulle discrète « Trop rapide ? Essaie Rythme & confort › » si 8 parfaits sur 10 sont ratés dans les 3 premières
+    minutes (jamais en défi du jour, jamais si le confort est déjà élargi).
   - M48 : 4 paliers de champignons distincts en daltonisme (deutéranopie, protanopie, tritanopie) et en niveaux de gris
     (taille + points du chapeau), vérifié par émulation Chromium.
   - Décision 7 : images en WebP (`tools/en_webp.py`) : build 8,5 → 3,4 Mo ; atlas inutiles pour l'instant.
