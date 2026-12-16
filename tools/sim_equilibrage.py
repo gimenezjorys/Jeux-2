@@ -614,7 +614,7 @@ def advance(P, S, V, B, stop):
                     elif S[20] and S[19] > 0:         # « bon » armé : la série reste, sans monter
                         S[20] = 0
                     elif S[23] and S[19] > 0:         # goutte de rosée : la série est gardée, sans monter
-                        S[23] = 0
+                        S[23] = 0; S[21] = 0; S[22] = tick   # un toucher juste après rend la goutte
                     else:
                         S[20] = 0; S[21] = S[19]; S[19] = 0; S[22] = tick
                     if vn2 > P['VPLAF']:
@@ -739,6 +739,8 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
                 late_good = False
                 if S[21] > 0:
                     S[19] = S[21]; S[21] = 0
+                elif S[19] > 0 and not S[23] and S[22] == S[4]:
+                    S[23] = 1                     # goutte consommée à ce contact : le « bon » en retard la rend
             continue
         return (S[0], S[4] * DT, S[7], ev == DOOR, S[12], S[14], bin(S[8]).count('1'), bin(S[17]).count('1'), S[26], S[27])
 

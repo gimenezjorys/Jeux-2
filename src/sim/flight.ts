@@ -261,6 +261,12 @@ export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]):
     out.push({ t: 'good', late: true, streak: s.streak });
     return;
   }
+  // juste après un contact sauvé par la goutte : « bon » en retard, la goutte est rendue (jamais une aile perdue)
+  if (s.streak > 0 && s.dew === 0 && s.lostStreak === 0 && s.tick - s.lastBounceTick <= L.goodTicks) {
+    s.dew = 1;
+    out.push({ t: 'good', late: true, streak: s.streak });
+    return;
+  }
   if (s.flapsLeft > 0 && !s.flapUsedSinceBounce) {
     s.vy = Math.max(s.vy, 0) + ctx.tuning.flapVy;
     s.flapsLeft--;

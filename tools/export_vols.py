@@ -39,6 +39,9 @@ def run(g, lv, deci, permille, touches):
             elif st[21] > 0 and st[4] - st[22] <= Gt:
                 st[19] = st[21]; st[21] = 0
                 ev.append([st[4], 'good', 1, st[19]])
+            elif st[19] > 0 and not st[23] and st[21] == 0 and st[4] - st[22] <= Gt:
+                st[23] = 1
+                ev.append([st[4], 'good', 1, st[19]])
             elif st[5] > 0 and st[4] >= st[11]:
                 S.do_flap(P, st)
                 ev.append([st[4], 'flap'])
@@ -152,6 +155,8 @@ def main():
             b = nxt[0]
             lastb = b
             if j in miss:
+                if rnd.random() < 0.5:        # toucher juste après le contact : « bon » en retard, la goutte est rendue
+                    touches.append(max((touches[-1] + 1) if touches else 1, b + rnd.randint(1, 8)))
                 continue
             touches.append(max((touches[-1] + 1) if touches else 1, b - rnd.randint(1, 10)))
         ev = run(g, lv, deci, permille, touches)

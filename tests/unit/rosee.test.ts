@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BIOME_1 } from '../../src/data/biomes';
 import { TUNING } from '../../src/data/tuning';
 import { bounceOnCaps } from '../../src/sim/bounce';
-import { createFlight, type FlightState, makeContext, type SimEvent } from '../../src/sim/flight';
+import { applyTouch, createFlight, type FlightState, makeContext, type SimEvent } from '../../src/sim/flight';
 import type { Garden } from '../../src/sim/garden';
 import { buildGardenView } from '../../src/sim/gardenView';
 import { deriveLoadout } from '../../src/sim/loadout';
@@ -80,6 +80,36 @@ describe('goutte de rosée (GDD 17.1 point 3)', () => {
     contacts(s, 'PPPP');
     expect(s.dew).toBe(1);
     createFlight(ctx, { angleDeciDeg: 450, powerPermille: 650 }, s);
+    expect(s.dew).toBe(0);
+  });
+});
+
+describe('goutte de rosée et toucher en retard (revue vague 3)', () => {
+  it('juste après un contact sauvé par la goutte : « bon », la goutte est rendue, aucune aile dépensée', () => {
+    const s = createFlight(ctx, { angleDeciDeg: 450, powerPermille: 650 });
+    const ev = contacts(s, 'PPPPX'); // la goutte sauve la série au 5e contact
+    expect(ev.some((e) => e.t === 'dewSave')).toBe(true);
+    expect(s.dew).toBe(0);
+    const flaps = s.flapsLeft;
+    s.tick += 3;
+    const out: SimEvent[] = [];
+    applyTouch(s, ctx, out);
+    expect(out).toEqual([{ t: 'good', late: true, streak: 4 }]);
+    expect(s.dew).toBe(1);
+    expect(s.flapsLeft).toBe(flaps);
+    // un 2e toucher : c'est un battement
+    const out2: SimEvent[] = [];
+    applyTouch(s, ctx, out2);
+    expect(out2.map((e) => e.t)).toEqual(['flap']);
+  });
+
+  it('bien après le contact : battement, la goutte reste dépensée', () => {
+    const s = createFlight(ctx, { angleDeciDeg: 450, powerPermille: 650 });
+    contacts(s, 'PPPPX');
+    s.tick += lo.goodTicks + 1;
+    const out: SimEvent[] = [];
+    applyTouch(s, ctx, out);
+    expect(out.map((e) => e.t)).toEqual(['flap']);
     expect(s.dew).toBe(0);
   });
 });

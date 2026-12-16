@@ -59,6 +59,8 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   } else if (s.dew > 0 && s.streak > 0) {
     s.dew = 0; // goutte de rosée : la série est gardée, sans monter
     savedByDew = true;
+    s.lostStreak = 0;
+    s.lastBounceTick = s.tick; // un toucher juste après rend la goutte (applyTouch)
   } else {
     s.goodArmed = false;
     s.lostStreak = s.streak;
