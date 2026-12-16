@@ -13,6 +13,8 @@ export interface GardenView {
   vMin: Float64Array;
   /** vMin d'un rebond parfait (livraison 2 : nénuphar en fleur dans la seconde moitié du Marais) */
   vMinPerfect: Float64Array;
+  /** acte 2 Hiver : 1 si le chapeau est gelé */
+  frozen: Uint8Array;
   maxR: number;
 }
 
@@ -27,6 +29,7 @@ export function buildGardenView(garden: Garden, lo: DerivedLoadout, bloomFrom = 
     r: new Float64Array(n),
     vMin: new Float64Array(n),
     vMinPerfect: new Float64Array(n),
+    frozen: new Uint8Array(n),
     maxR: 0,
   };
   const br = ms.map(baseR);
@@ -46,6 +49,7 @@ export function buildGardenView(garden: Garden, lo: DerivedLoadout, bloomFrom = 
     v.r[i] = br[i] * ks[i];
     v.vMin[i] = t.vMin + lo.springBonus + (m.type === 'lily' ? TUNING.lilyVmin : 0);
     v.vMinPerfect[i] = v.vMin[i] + (m.type === 'lily' && m.x >= bloomFrom ? TUNING.lilyBloomV : 0);
+    v.frozen[i] = m.frozen ? 1 : 0;
     if (v.r[i] > v.maxR) v.maxR = v.r[i];
   }
   return v;

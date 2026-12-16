@@ -69,6 +69,7 @@ import {
   predictPath,
   type SimEvent,
   stepFlight,
+  thawedIds,
 } from '../sim/flight';
 import {
   betterRecord,
@@ -1252,6 +1253,7 @@ export class GameScene extends Phaser.Scene {
       puffs: f.puffs,
       golden: f.golden,
       nowMs: this.playMs,
+      thawed: thawedIds(f, this.ctx),
     });
     if (this.inDaily) this.dailyLanded();
     else if (this.inFriche) this.fricheLanded();

@@ -88,9 +88,20 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
   let vn2 = Math.max(T.restN * Math.abs(vn), vMin);
   if (perfect) vn2 *= ctx.loadout.perfectGain + T.perfectStreakStep * k;
   if (vn2 > T.vOutCap) vn2 = T.vOutCap;
-  vt *= T.restT;
   // M59 : la Foulée relève le plafond ; chaque cran de la série aussi
-  const cap = ctx.loadout.vxMax + ctx.loadout.capPerStreak * Math.min(s.streak, T.perfectStreakCap);
+  let cap = ctx.loadout.vxMax + ctx.loadout.capPerStreak * Math.min(s.streak, T.perfectStreakCap);
+  // acte 2 Hiver : sur la glace on glisse (plus vite, moins haut) ; un parfait dégèle le chapeau
+  const ice = v.frozen[hit] === 1 && s.thawed[hit] === 0;
+  if (ice && !perfect) {
+    vn2 *= T.iceRest;
+    vt *= T.iceSlide;
+    cap = Math.max(cap, ctx.loadout.vxMax * T.iceCapK);
+  } else vt *= T.restT;
+  if (ice && perfect) {
+    s.thawed[hit] = 1;
+    out?.push({ t: 'thaw', mushroomId: v.ids[hit] });
+  }
+  s.lastCap = hit;
   s.vx = Math.min(cap, Math.max(T.vxMin, vt * cs + vn2 * sn));
   s.vy = -vt * sn + vn2 * cs;
   // un parfait avance aussi : au centre du chapeau, il ne fait plus que monter

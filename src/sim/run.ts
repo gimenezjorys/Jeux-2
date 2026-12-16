@@ -94,6 +94,8 @@ export interface RunState {
   achievements: AchievementState;
   /** record de la Friche (parcelles franchies, puis mètres) ; absent tant qu'aucune partie n'est finie */
   friche?: { parcels: number; meters: number };
+  /** acte 2 Hiver (src/sim/winter.ts) : présent seulement dans la partie du Pré d'hiver */
+  winter?: { need: number[]; thawSince: number };
 }
 
 function freshGarden(biome: BiomeConfig): Garden {
@@ -220,7 +222,9 @@ export function flightContextOf(r: RunState, comfort = 1): FlightContext {
   const view = buildGardenView(r.garden, lo, r.biome.gainLength);
   const from = slingX(r);
   const sky = buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);
-  return makeContext(TUNING, r.biome, view, lo, from, sky);
+  // acte 2 Hiver : porte fermée tant qu'un relais est éteint
+  const shut = !!r.winter && r.relaysLit < r.biome.relays.length;
+  return makeContext(TUNING, r.biome, view, lo, from, sky, shut);
 }
 
 export function aimAssistActive(r: RunState): boolean {
@@ -277,6 +281,8 @@ export interface LaunchExtras {
   golden?: number;
   /** temps de jeu à la fin du lancer (ms), donné par l'appelant */
   nowMs?: number;
+  /** acte 2 Hiver : champignons dégelés par un parfait pendant le vol (ids) */
+  thawed?: ReadonlyArray<number>;
 }
 
 export interface LaunchResult {
@@ -321,6 +327,15 @@ export function endLaunch(
   if (met.firstFlightTicks === null && extra.ticks !== undefined) met.firstFlightTicks = extra.ticks;
   const record = x > r.best + 0.5;
   r.best = Math.max(r.best, x);
+  // acte 2 Hiver : les dégels du vol sont définitifs ; ceux devant le lance-pierre comptent pour le relais suivant
+  if (extra.thawed?.length) {
+    const from = slingX(r);
+    for (const m of r.garden.mushrooms)
+      if (m.frozen && extra.thawed.includes(m.id)) {
+        delete m.frozen;
+        if (r.winter && m.x >= from) r.winter.thawSince++;
+      }
+  }
   let plant: PlantResult | null = null;
   if (!door) {
     met.firstCrash ??= mark();
@@ -351,6 +366,14 @@ export function endLaunch(
   // de la zone (16/12 : il était supprimé, 2 sauvages au lieu de 3 après le 1er relais du Pré).
   const keep = keepOutOf(b.id);
   while (r.relaysLit < b.relays.length && x >= b.relays[r.relaysLit] && !door) {
+    // acte 2 Hiver : le relais attend ses dégels ; pas de sauvages
+    if (r.winter) {
+      if (r.winter.thawSince < (r.winter.need[r.relaysLit] ?? 0)) break;
+      r.winter.thawSince = 0;
+      r.relaysLit++;
+      relayLitNow = true;
+      continue;
+    }
     const rx = b.relays[r.relaysLit];
     r.relaysLit++;
     relayLitNow = true;
@@ -423,5 +446,6 @@ export function endLaunchFromFlight(r: RunState, o: FlightOutcome, nowMs?: numbe
     puffs: o.puffs,
     golden: o.golden,
     nowMs,
+    thawed: o.thawed,
   });
 }

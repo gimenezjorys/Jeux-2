@@ -26,6 +26,8 @@ export interface FlightContext {
   readonly scratchEvents: SimEvent[];
   /** champignons spéciaux du biome (vague 4) */
   readonly specials: SpecialsView;
+  /** acte 2 Hiver : porte fermée (la graine s'y arrête comme au sol) */
+  readonly doorShut: boolean;
 }
 
 export type FlightPhase = 'flying' | 'crashed' | 'door';
@@ -58,6 +60,8 @@ export type SimEvent =
   /** ramassage dans le ciel : bouffée d'un arc (kind 0) ou spore dorée (kind 1) */
   | { t: 'spore'; index: number; kind: 0 | 1; arc: number; step: number; magnet: boolean; x: number; y: number }
   | { t: 'arcLock'; arc: number }
+  /** acte 2 Hiver : un parfait a dégelé ce chapeau */
+  | { t: 'thaw'; mushroomId: number }
   | { t: 'arcDone'; arc: number; bonus: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }
@@ -97,6 +101,10 @@ export class FlightState {
   skyTaken: Uint8Array = new Uint8Array(0);
   /** 16/12 : par arc, 2 × bouffées prises + 1 si aimanté (copié par valeur) */
   arcState: Uint8Array = new Uint8Array(0);
+  /** acte 2 Hiver : chapeaux dégelés pendant ce lancer (un octet par indice de la vue, copié par valeur) */
+  thawed: Uint8Array = new Uint8Array(0);
+  /** indice (vue) du dernier chapeau touché, -1 sinon : la prévision du toucher sait si c'est de la glace */
+  lastCap = -1;
   puffs = 0;
   golden = 0;
   flapsUsed = 0;
@@ -137,6 +145,9 @@ export class FlightState {
     this.skyTaken = o.skyTaken;
     if (this.arcState.length !== o.arcState.length) this.arcState = new Uint8Array(o.arcState.length);
     this.arcState.set(o.arcState);
+    if (this.thawed.length !== o.thawed.length) this.thawed = new Uint8Array(o.thawed.length);
+    this.thawed.set(o.thawed);
+    this.lastCap = o.lastCap;
     this.puffs = o.puffs;
     this.golden = o.golden;
     this.flapsUsed = o.flapsUsed;
@@ -158,6 +169,7 @@ export function makeContext(
   loadout: DerivedLoadout,
   slingX: number,
   sky: Sky = EMPTY_SKY,
+  doorShut = false,
 ): FlightContext {
   return {
     tuning,
@@ -169,6 +181,7 @@ export function makeContext(
     scratch: new FlightState(),
     scratchEvents: [],
     specials: buildSpecialsView(biome.id),
+    doorShut,
   };
 }
 
@@ -198,6 +211,8 @@ export function createFlight(ctx: FlightContext, input: LaunchInput, into = new 
   s.dew = 0;
   s.skyTaken = new Uint8Array(ctx.sky.n);
   s.arcState = new Uint8Array(ctx.sky.arcN.length);
+  s.thawed = new Uint8Array(ctx.view.x.length);
+  s.lastCap = -1;
   s.puffs = 0;
   s.golden = 0;
   s.flapsUsed = 0;
@@ -302,6 +317,12 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
   // 7. chapeaux
   if (!special) bounceOnCaps(s, ctx, out);
   // 8. porte
+  if (s.x >= ctx.biome.length && ctx.doorShut) {
+    s.x = ctx.biome.length;
+    s.phase = 'crashed';
+    out?.push({ t: 'crash', x: s.x });
+    return;
+  }
   if (s.x >= ctx.biome.length) {
     s.phase = 'door';
     out?.push({ t: 'door' });
@@ -323,12 +344,19 @@ function physicsStep(s: FlightState, ctx: FlightContext, out: SimEvent[] | null)
 function bounceWithin(s: FlightState, ctx: FlightContext, n: number): boolean {
   const w = ctx.scratch;
   w.copyFrom(s);
+  w.lastCap = -1;
   const b0 = w.bounces;
   for (let i = 0; i < n && w.phase === 'flying'; i++) {
     physicsStep(w, ctx, null);
     if (w.bounces > b0) return true;
   }
   return false;
+}
+
+/** Le contact trouvé par la dernière prévision (ctx.scratch) est-il un chapeau gelé ? */
+function onIce(ctx: FlightContext): boolean {
+  const i = ctx.scratch.lastCap;
+  return i >= 0 && ctx.view.frozen[i] === 1 && ctx.scratch.thawed[i] === 0;
 }
 
 export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]): void {
@@ -341,7 +369,11 @@ export function applyTouch(s: FlightState, ctx: FlightContext, out: SimEvent[]):
     out.push({ t: 'tapIgnored' });
     return;
   }
-  if (bounceWithin(s, ctx, ctx.loadout.perfectWindowTicks)) {
+  // acte 2 Hiver : sur la glace, la fenêtre du parfait est plus courte (iceWindowK)
+  if (
+    bounceWithin(s, ctx, ctx.loadout.perfectWindowTicks) &&
+    (!onIce(ctx) || bounceWithin(s, ctx, Math.round(ctx.loadout.perfectWindowTicks * ctx.tuning.iceWindowK)))
+  ) {
     s.perfectArmed = true;
     out.push({ t: 'perfectArmed' });
     return;
@@ -447,6 +479,8 @@ export interface FlightOutcome {
   /** bouffées des arcs et spores dorées ramassées */
   puffs: number;
   golden: number;
+  /** acte 2 Hiver : ids des champignons dégelés pendant le vol */
+  thawed: number[];
   stateHash: number;
 }
 
@@ -454,6 +488,13 @@ export function popcount(n: number): number {
   let c = 0;
   for (let v = n >>> 0; v; v &= v - 1) c++;
   return c;
+}
+
+/** Ids des chapeaux dégelés pendant le vol (acte 2 Hiver). */
+export function thawedIds(s: FlightState, ctx: FlightContext): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < s.thawed.length; i++) if (s.thawed[i]) out.push(ctx.view.ids[i]);
+  return out;
 }
 
 export function simulateFlight(ctx: FlightContext, input: LaunchInput, touchTicks: readonly number[]): FlightOutcome {
@@ -481,6 +522,7 @@ export function simulateFlight(ctx: FlightContext, input: LaunchInput, touchTick
     wind: popcount(s.windMask),
     puffs: s.puffs,
     golden: s.golden,
+    thawed: thawedIds(s, ctx),
     stateHash: fnv1a32(`${s.tick}|${s.x.toFixed(6)}|${s.y.toFixed(6)}|${s.bounces}|${s.phase}`),
   };
 }

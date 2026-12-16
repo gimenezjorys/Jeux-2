@@ -8,6 +8,8 @@ export interface Mushroom {
   mass: number;
   type: MushroomTypeId;
   wild: boolean;
+  /** acte 2 Hiver : chapeau gelé (glisse ; un parfait le dégèle) */
+  frozen?: boolean;
 }
 
 export function tierIndex(mass: number): number {

@@ -73,6 +73,12 @@ export const TUNING = {
   skyGoldR: 0.6,
   /** 16/12 (retour joueur) : un arc allumé par un parfait n'est plus ramassé d'office ; son rayon de ramassage grandit de tant */
   skyMagnetR: 0.8,
+  /** acte 2 Hiver (ETUDE_HIVER.md, M62 R1) : sur un chapeau gelé sans parfait, rebond ×iceRest, glisse ×iceSlide
+   * (au lieu de restT), plafond relevé à vxMax × iceCapK ; un parfait (fenêtre × iceWindowK) le dégèle pour de bon */
+  iceRest: 0.55,
+  iceSlide: 1.08,
+  iceCapK: 1.15,
+  iceWindowK: 0.8,
   skyPuffValue: 1,
   skyGoldValue: 25,
   /** un arc part d'un chapeau à au moins cette distance devant le lance-pierre */
