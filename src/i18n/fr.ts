@@ -156,6 +156,11 @@ export const fr = {
   'options.slowFlight': 'Vol ralenti',
   'options.tapAim': 'Visée par touchers',
   'options.privacy': '🔒 Ta partie reste sur cet appareil. Rien n’est envoyé. ›',
+  'options.comfort': 'Rythme & confort ›',
+  'comfort.title': 'Rythme & confort',
+  'comfort.phrase': 'Chacun son tempo. Rien n’est bloqué, tu peux changer quand tu veux.',
+  'comfort.window': 'Tolérance du parfait',
+  'comfort.speed': 'Vitesse du jeu',
   'data.title': 'Tes données',
   'data.keep':
     'Ce que le jeu garde : ta progression (jardin, spores, pétales, succès, lancer du jour) et tes réglages. Tout reste sur cet appareil.',

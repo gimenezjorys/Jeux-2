@@ -158,6 +158,11 @@ export const en: Record<StringKey, string> = {
   'options.slowFlight': 'Slow flight',
   'options.tapAim': 'Tap aiming',
   'options.privacy': '🔒 Your game stays on this device. Nothing is sent. ›',
+  'options.comfort': 'Rhythm & comfort ›',
+  'comfort.title': 'Rhythm & comfort',
+  'comfort.phrase': 'Everyone has their own tempo. Nothing is locked, change it anytime.',
+  'comfort.window': 'Perfect bounce timing',
+  'comfort.speed': 'Game speed',
   'data.title': 'Your data',
   'data.keep':
     'What the game keeps: your progress (garden, spores, petals, achievements, daily throw) and your settings. Everything stays on this device.',

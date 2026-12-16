@@ -14,11 +14,18 @@ export interface DerivedLoadout {
   wideCapLevel: number;
 }
 
-export function deriveLoadout(lv: Levels): DerivedLoadout {
+/** Tolérances du parfait proposées par « Rythme & confort » (M48) ; le plafond garde un vrai geste de rythme. */
+export const COMFORT_STEPS: readonly number[] = [1, 1.5, 2];
+export const COMFORT_MAX_WINDOW = 0.25;
+
+/** `comfort` : réglage choisi par le joueur (×1 par défaut, jamais ajusté en douce). */
+export function deriveLoadout(lv: Levels, comfort = 1): DerivedLoadout {
+  const w = TUNING.perfectWindow + TUNING.perfectWindowPerTempo * lv.tempo;
+  const pw = comfort > 1 ? Math.max(w, Math.min(COMFORT_MAX_WINDOW, w * comfort)) : w;
   return {
     vMax: TUNING.vMax,
     flapsMax: lv.flaps,
-    perfectWindowTicks: Math.round((TUNING.perfectWindow + TUNING.perfectWindowPerTempo * lv.tempo) * 120),
+    perfectWindowTicks: Math.round(pw * 120),
     goodTicks: Math.round(TUNING.goodWindow * 120),
     springBonus: TUNING.springPerLevel * lv.spring,
     wideCapK: 1 + TUNING.wideCapPerLevel * lv.wideCap,

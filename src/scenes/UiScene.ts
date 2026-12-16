@@ -12,9 +12,11 @@ import { ACHIEVEMENTS, type AchievementId } from '../sim/achievements';
 import { DT_MS } from '../sim/constants';
 import { DAILY_LAUNCHES, dailyRecords, dailyShareKey, dailyShareLines, generateDaily } from '../sim/daily';
 import { launchGain, nextPrice, offeredUpgrades } from '../sim/economy';
+import { COMFORT_STEPS } from '../sim/loadout';
 import { tierIndex } from '../sim/mushroom';
 import { doorDone, endStats, loadoutOf, slingX } from '../sim/run';
 import { skyGain } from '../sim/sky';
+import { SPEED_STEPS } from '../state/save';
 import type { GameScene } from './GameScene';
 import { drawHerbarium, type HerbUi, petalRow } from './ui/herbarium';
 import type { UiImg } from './ui/icons';
@@ -33,7 +35,8 @@ import {
 } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | 'data' | null;
+export type Modal =
+  'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | 'data' | 'comfort' | null;
 
 interface Zone {
   id: string;
@@ -1072,7 +1075,7 @@ export class UiScene extends Phaser.Scene {
       const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? (low ? 640 : 460) : 420);
       const eh = Math.min(fullH, this.modal === 'end' ? 520 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
-    } else if (this.modal === 'data') {
+    } else if (this.modal === 'data' || this.modal === 'comfort') {
       // 4 phrases : un panneau étroit, lisible d'un coup d'œil
       const dw = Math.min(this.L.cssW - 20, 520);
       const dh = Math.min(fullH, this.L.portrait ? 520 : 470);
@@ -1099,6 +1102,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'records') this.drawRecords(time);
     else if (this.modal === 'herbarium') this.drawHerb();
     else if (this.modal === 'data') this.drawData();
+    else if (this.modal === 'comfort') this.drawComfort();
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f) this.focusRing({ x: f.r.x - 4, y: f.r.y - 4, w: f.r.w + 8, h: f.r.h + 8 }, 14);
@@ -1451,15 +1455,9 @@ export class UiScene extends Phaser.Scene {
       small('EN', { x: rx - 56, y, w: 56, h: bh }, () => gs.setOption({ lang: 'en' }), 'lang-en', i18n.lang === 'en');
     }
     {
-      const { y, cy } = band(rFx);
-      const bw = 104;
-      const red = gs.reducedFx;
-      label(t('options.reducedMotion'), rFx.x, cy, rFx.w - bw - 14);
-      const r = { x: rFx.x + rFx.w - bw, y, w: bw, h: bh };
-      // interrupteur du kit ; sans l'image, bouton Oui / Non
-      if (this.imgT(red ? 'kit-toggleOn' : 'kit-toggleOff', r.x + r.w / 2, cy, 96))
-        this.zone('reduced', r, () => gs.setOption({ reducedFx: !red }));
-      else small(t(red ? 'ui.on' : 'ui.off'), r, () => gs.setOption({ reducedFx: !red }), 'reduced', red);
+      // « Rythme & confort » (M48) : tolérance du parfait, vitesse, effets réduits, dans un panneau à part
+      const { y } = band(rFx);
+      small(t('options.comfort'), { x: rFx.x, y, w: rFx.w, h: bh }, () => this.openModal('comfort'), 'comfort');
     }
     if (G.warn) note(t('save.warn'), G.warn);
     // code de sauvegarde : changer d'appareil, ou seule sauvegarde si le navigateur ne garde rien
@@ -2150,12 +2148,91 @@ export class UiScene extends Phaser.Scene {
       }
       y += 10;
     }
-    this.zone('data-back', back, () => {
-      this.modal = 'pause';
-      this.focus = -1;
-      this.blockUntil = this.time.now + 150;
-      audio.play('uiTap');
-    });
+    this.zone('data-back', back, () => this.backToPause());
+    this.button(back, false, 0xffffff, 1);
+    this.fit(this.txt(t('data.back'), back.x + back.w / 2, back.y + (back.h - 2) / 2, 20, 0.5, 0.5), back.w - 16);
+  }
+
+  /** Retour à la Pause depuis un sous-panneau (Tes données, Rythme & confort). */
+  private backToPause(): void {
+    this.modal = 'pause';
+    this.focus = -1;
+    this.blockUntil = this.time.now + 150;
+    audio.play('uiTap');
+  }
+
+  /**
+   * « Rythme & confort » (M48, décision 5) : réglages choisis par le joueur, jamais ajustés en douce.
+   * Tolérance du parfait ×1 / ×1,5 / ×2 (plafond 0,25 s), vitesse du jeu 100 / 80 / 60 %, effets réduits.
+   */
+  private drawComfort(): void {
+    const gs = this.gs;
+    const P = this.panel;
+    const pad = 22;
+    const w = P.w - 2 * pad;
+    const short = P.h < 400;
+    this.ribbon(t('comfort.title'), P.x + P.w / 2, P.y + 28, Math.min(340, P.w - 40), 24);
+    let y = P.y + (short ? 62 : 70);
+    for (const line of this.wrap(t('comfort.phrase'), 16, w)) {
+      this.txt(line, P.x + P.w / 2, y, 16, 0.5, 0.5, '#2f6b2a');
+      y += 21;
+    }
+    y += short ? 4 : 12;
+    const bh = PAUSE_BTN;
+    const pitch = short ? 54 : 62;
+    // une ligne : libellé à gauche, choix à droite (le choix en cours en jaune)
+    const choices = (
+      label: string,
+      id: string,
+      steps: readonly number[],
+      cur: number,
+      text: (v: number) => string,
+      set: (v: number) => void,
+    ) => {
+      const bw = Math.min(76, (w * 0.56 - 12) / steps.length);
+      const x0 = P.x + P.w - pad - steps.length * bw - (steps.length - 1) * 6;
+      this.fit(this.txt(label, P.x + pad, y + bh / 2, 17), x0 - 10 - (P.x + pad));
+      steps.forEach((v, i) => {
+        const r = { x: x0 + i * (bw + 6), y, w: bw, h: bh };
+        this.zone(`${id}-${v}`, r, () => {
+          set(v);
+          audio.play('uiTap');
+        });
+        this.button(r, false, v === cur ? 0xfff3a0 : 0xffffff, 1);
+        this.fit(this.txt(text(v), r.x + r.w / 2, r.y + (r.h - 2) / 2, 17, 0.5, 0.5), r.w - 8);
+      });
+      y += pitch;
+    };
+    const fr = i18n.lang === 'fr';
+    choices(
+      t('comfort.window'),
+      'comfort',
+      COMFORT_STEPS,
+      gs.comfort,
+      (v) => `×${fr ? String(v).replace('.', ',') : v}`,
+      (v) => gs.setOption({ comfort: v === 1 ? undefined : v }),
+    );
+    choices(
+      t('comfort.speed'),
+      'speed',
+      SPEED_STEPS,
+      gs.options.speed ?? 1,
+      (v) => `${Math.round(v * 100)} %`,
+      (v) => gs.setOption({ speed: v === 1 ? undefined : v }),
+    );
+    // effets réduits (déplacés de la Pause) : interrupteur du kit
+    {
+      const red = gs.reducedFx;
+      const r = { x: P.x + P.w - pad - 104, y, w: 104, h: bh };
+      this.fit(this.txt(t('options.reducedMotion'), P.x + pad, y + bh / 2, 17), r.x - 10 - (P.x + pad));
+      this.zone('reduced', r, () => gs.setOption({ reducedFx: !red }));
+      if (!this.imgT(red ? 'kit-toggleOn' : 'kit-toggleOff', r.x + r.w / 2, y + bh / 2, 96)) {
+        this.button(r, false, red ? 0xfff3a0 : 0xffffff, 1);
+        this.txt(t(red ? 'ui.on' : 'ui.off'), r.x + r.w / 2, r.y + (r.h - 2) / 2, 18, 0.5, 0.5);
+      }
+    }
+    const back = { x: P.x + (P.w - 200) / 2, y: P.y + P.h - (short ? 62 : 74), w: 200, h: 52 };
+    this.zone('comfort-back', back, () => this.backToPause());
     this.button(back, false, 0xffffff, 1);
     this.fit(this.txt(t('data.back'), back.x + back.w / 2, back.y + (back.h - 2) / 2, 20, 0.5, 0.5), back.w - 16);
   }

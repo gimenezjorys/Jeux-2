@@ -199,13 +199,13 @@ export function slingX(r: RunState): number {
   return r.relayLit ? r.biome.relayX : 0;
 }
 
-export function loadoutOf(r: RunState) {
-  return deriveLoadout(r.levels);
+export function loadoutOf(r: RunState, comfort = 1) {
+  return deriveLoadout(r.levels, comfort);
 }
 
-/** Contexte de vol de l'état courant (jardin figé, équipement, lance-pierre). */
-export function flightContextOf(r: RunState): FlightContext {
-  const lo = loadoutOf(r);
+/** Contexte de vol de l'état courant (jardin figé, équipement, lance-pierre) ; `comfort` : réglage du joueur. */
+export function flightContextOf(r: RunState, comfort = 1): FlightContext {
+  const lo = loadoutOf(r, comfort);
   const view = buildGardenView(r.garden, lo);
   const from = slingX(r);
   const sky = buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);

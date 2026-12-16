@@ -10,6 +10,7 @@ import { ACHIEVEMENTS } from '../sim/achievements';
 import { SIM_VERSION } from '../sim/constants';
 import { type LaunchInput, simulateFlight } from '../sim/flight';
 import { chainMerge } from '../sim/garden';
+import { COMFORT_STEPS } from '../sim/loadout';
 import type { Mushroom } from '../sim/mushroom';
 import {
   type ActiveObjective,
@@ -59,7 +60,13 @@ export interface Options {
   petals?: number[];
   hat?: HatId | null;
   trail?: TrailId | null;
+  /** « Rythme & confort » (facultatifs) : tolérance du parfait (COMFORT_STEPS) et vitesse du jeu (SPEED_STEPS). */
+  comfort?: number;
+  speed?: number;
 }
+
+/** Vitesses du jeu proposées (M48 : 60 à 100 %) ; la simulation reste identique, seule l'horloge ralentit. */
+export const SPEED_STEPS: readonly number[] = [1, 0.8, 0.6];
 
 /** Compteurs des indices contextuels (rebond parfait, battement, toucher manqué). */
 export interface TipsSeen {
@@ -131,6 +138,8 @@ export interface PendingFlight {
   input: LaunchInput;
   /** numéros de pas (`FlightState.tick` au moment du toucher), croissants */
   touchTicks: number[];
+  /** tolérance du parfait au lâcher (absente = ×1) : le rejeu doit la reprendre */
+  comfort?: number;
 }
 
 // ---------------------------------------------------------------- écriture
@@ -396,6 +405,9 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
     for (const k of TIP_KEYS) tips[k] = isInt(tp[k], 0, 1000) ? (tp[k] as number) : 0;
     options.tips = tips;
   }
+  if (typeof op.comfort === 'number' && COMFORT_STEPS.includes(op.comfort) && op.comfort !== 1)
+    options.comfort = op.comfort;
+  if (typeof op.speed === 'number' && SPEED_STEPS.includes(op.speed) && op.speed !== 1) options.speed = op.speed;
   // pétales et tenues (vague 5) : facultatifs, migration douce (absents = rien de ramassé)
   if (op.petals !== undefined || op.hat !== undefined || op.trail !== undefined)
     Object.assign(options, parseCollection(op));
@@ -497,6 +509,7 @@ export function parsePendingFlight(text: string | null): PendingFlight | null {
       launchNo: o.launchNo,
       input: { angleDeciDeg: a, powerPermille: p },
       touchTicks: ticks,
+      ...(typeof o.comfort === 'number' && COMFORT_STEPS.includes(o.comfort) ? { comfort: o.comfort } : {}),
     };
   } catch {
     return null;
@@ -504,8 +517,9 @@ export function parsePendingFlight(text: string | null): PendingFlight | null {
 }
 
 /** Au lâcher : l'essai est consommé. Renvoie l'objet à compléter à chaque toucher. */
-export function startPendingFlight(st: Storage | null, r: RunState, input: LaunchInput): PendingFlight {
+export function startPendingFlight(st: Storage | null, r: RunState, input: LaunchInput, comfort = 1): PendingFlight {
   const p: PendingFlight = { simVersion: SIM_VERSION, launchNo: r.launches + 1, input: { ...input }, touchTicks: [] };
+  if (comfort !== 1) p.comfort = comfort;
   writePending(st, p);
   return p;
 }
@@ -535,7 +549,7 @@ export function clearPendingFlight(st: Storage | null): void {
 
 /** Rejoue un vol interrompu à l'identique et l'applique (ARCH 7.4). */
 export function replayPendingFlight(r: RunState, p: PendingFlight): LaunchResult {
-  const o = simulateFlight(flightContextOf(r), p.input, p.touchTicks);
+  const o = simulateFlight(flightContextOf(r, p.comfort ?? 1), p.input, p.touchTicks);
   return endLaunchFromFlight(r, o, r.metrics.lastMs);
 }
 

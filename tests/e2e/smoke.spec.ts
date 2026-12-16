@@ -376,8 +376,16 @@ test('pause : langue immédiate, effets réduits, effacement en double confirmat
   expect(await page.evaluate(() => window.__boingarden.texts())).toContain('Resume');
   await click(page, 'lang-fr');
   expect(await page.evaluate(() => window.__boingarden.texts())).toContain('Reprendre');
+  // effets réduits, tolérance et vitesse : panneau « Rythme & confort » (M48)
+  await click(page, 'comfort');
+  expect((await st(page)).modal).toBe('comfort');
   await click(page, 'reduced');
   expect((await st(page)).options.reducedFx).not.toBeNull();
+  await click(page, 'comfort-1.5');
+  await click(page, 'speed-0.8');
+  expect((await st(page)).options).toMatchObject({ comfort: 1.5, speed: 0.8 });
+  await click(page, 'comfort-back');
+  expect((await st(page)).modal).toBe('pause');
   await page.screenshot({ path: `test-results/pause-${info.project.name}.png` });
   await click(page, 'erase');
   await click(page, 'erase-yes');

@@ -195,6 +195,8 @@ export class GameScene extends Phaser.Scene {
   private prev = new FlightState();
   private acc = 0;
   private timeScale = 1;
+  /** vitesse du jeu choisie dans « Rythme & confort » (horloge seulement, la simulation ne change pas) */
+  private gameSpeed = 1;
   private simEvents: SimEvent[] = [];
   private touchQueue: number[] = [];
   private touchTicks: number[] = [];
@@ -443,12 +445,20 @@ export class GameScene extends Phaser.Scene {
     i18n.setLang(o.lang ?? detectLang());
     audio.setVolumes(o.music, o.sfx);
     this.juice.reduced = o.reducedFx ?? prefersReducedMotion();
+    this.gameSpeed = o.speed ?? 1;
+  }
+
+  /** Tolérance du parfait choisie par le joueur (×1 par défaut). */
+  get comfort(): number {
+    return this.options.comfort ?? 1;
   }
 
   /** Change une option (effet immédiat) ; écrite à la fermeture du panneau. */
   setOption(patch: Partial<Options>): void {
     this.options = { ...this.options, ...patch };
     this.applyOptions();
+    // nouvelle tolérance : le contexte de visée est refait tout de suite (anneau et lancer suivant)
+    if (patch.comfort !== undefined && this.phase === 'aim') this.enterAim(false);
   }
 
   get reducedFx(): boolean {
@@ -891,7 +901,7 @@ export class GameScene extends Phaser.Scene {
 
   // ---------- phases ----------
   private buildCtx(): void {
-    this.ctx = flightContextOf(this.run);
+    this.ctx = flightContextOf(this.run, this.comfort);
   }
 
   /** Relance depuis le bandeau de résultat ou l'écran de fin de biome. */
@@ -971,7 +981,7 @@ export class GameScene extends Phaser.Scene {
       this.pending = null;
       this.daily.used++;
       this.saveDaily();
-    } else this.pending = this.writable ? startPendingFlight(storage(), this.run, input) : null;
+    } else this.pending = this.writable ? startPendingFlight(storage(), this.run, input, this.comfort) : null;
     this.acc = 0;
     this.touchQueue.length = 0;
     this.touchTicks = [];
@@ -1196,7 +1206,7 @@ export class GameScene extends Phaser.Scene {
   private tickFlight(time: number, delta: number): void {
     // l'arrêt sur image ne retient que le temps donné à l'accumulateur : la simulation n'est jamais touchée
     // ralenti d'apprentissage : seule l'horloge de la boucle ralentit, les touchers restent datés au bon pas
-    const scale = this.timeScale * this.coachSlow;
+    const scale = this.timeScale * this.gameSpeed * this.coachSlow;
     this.acc += this.juice.consumeFreeze(Math.min(delta, 100)) * scale;
     while (this.acc >= DT_MS && this.flight.phase === 'flying' && !this.juice.frozen) {
       const stepEnd = time - (this.acc - DT_MS) / scale;
@@ -1327,7 +1337,7 @@ export class GameScene extends Phaser.Scene {
    */
   private ringWithLag(tick: number, frac: number, delta: number): RingState {
     if (this.landCapId === null) return { visible: false, gold: false, k: 0 };
-    const perFrame = (Math.min(delta, 100) * this.timeScale * this.coachSlow) / DT_MS;
+    const perFrame = (Math.min(delta, 100) * this.timeScale * this.gameSpeed * this.coachSlow) / DT_MS;
     const lag = Math.max(0, Math.round(this.acc / DT_MS + 0.5 * perFrame));
     const r = timingRing(this.landTick, tick + lag, frac, this.ctx.loadout.perfectWindowTicks);
     if (!r.visible && this.landTick > tick) return { visible: true, gold: false, k: 0 };
