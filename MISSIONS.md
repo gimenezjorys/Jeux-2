@@ -104,4 +104,4 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M61 Icône de la Foulée (lot 12) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/ui/stride.webp |
 | M62 Hiver : critique et règle centrale (lot 13, MISSIONS_LOT13.md) | Claude (claude.ai, réflexion étendue) | reçue (16/12/2026) — _external/M62_hiver_claude.md, ETUDE_HIVER.md |
 | M63 Hiver : ce que font les jeux du genre pour un acte 2 (lot 13) | ChatGPT (Réfléchis + recherche web) | reçue (16/12/2026) — _external/M63_hiver_chatgpt.md, ETUDE_HIVER.md |
-| M64 Collines du Pré d'hiver (2 couches, lot 14, MISSIONS_LOT14.md) | ChatGPT (image), conversation de M16 | préparée |
+| M64 Collines du Pré d'hiver (2 couches, lot 14, MISSIONS_LOT14.md) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/bg/w1_*.webp (damier retiré à la main) |

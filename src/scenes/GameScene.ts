@@ -371,6 +371,9 @@ export class GameScene extends Phaser.Scene {
       this.load.image(`bg-far-${id}`, `assets/bg/b${id}_far.webp`);
       this.load.image(`bg-near-${id}`, `assets/bg/b${id}_near.webp`);
     }
+    // acte 2 : collines enneigées du Pré (M64)
+    this.load.image('bg-far-w1', 'assets/bg/w1_far.webp');
+    this.load.image('bg-near-w1', 'assets/bg/w1_near.webp');
     for (const id of ACHIEVEMENTS) this.load.image(`ach-${id}`, `assets/ach/${id}.webp`);
     for (const k of ['t0', 't1', 't2', 't3', 'wild', 'lily'])
       for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.webp`);
@@ -1039,10 +1042,10 @@ export class GameScene extends Phaser.Scene {
       }
       g.closePath();
     };
-    g.fillStyle(0x9fd8ff, 0.32);
+    g.fillStyle(0x8fd0ff, 0.38);
     path();
     g.fillPath();
-    g.lineStyle(3 * px, 0xeaf8ff, 0.95);
+    g.lineStyle(3.5 * px, 0x5fb4ec, 0.95);
     path();
     g.strokePath();
     // reflet qui passe lentement (la glace brille, on la voit de loin)
@@ -1902,25 +1905,26 @@ export class GameScene extends Phaser.Scene {
     this.meadow.drawBack(this.back, v, !illustrated);
     if (illustrated) {
       // collines illustrées propres au biome (M22-M24), sinon celles du Pré teintées
-      const own = this.textures.exists(`bg-far-${b.id}`) && this.textures.exists(`bg-near-${b.id}`);
-      const skin = (imgs: Phaser.GameObjects.Image[], key: string) => {
-        for (const im of imgs) if (im.texture.key !== key) im.setTexture(key);
+      const key = winter ? 'w1' : String(b.id);
+      const own = this.textures.exists(`bg-far-${key}`) && this.textures.exists(`bg-near-${key}`);
+      const skin = (imgs: Phaser.GameObjects.Image[], tex: string) => {
+        for (const im of imgs) if (im.texture.key !== tex) im.setTexture(tex);
       };
-      skin(this.hillsFar, own ? `bg-far-${b.id}` : 'bg-far');
-      skin(this.hillsNear, own ? `bg-near-${b.id}` : 'bg-near');
-      this.meadow.placeHills(this.hillsFar, v, 0.12, own ? 0.5 : 0.6, own && !winter ? 0xffffff : theme.tintFar);
+      skin(this.hillsFar, own ? `bg-far-${key}` : 'bg-far');
+      skin(this.hillsNear, own ? `bg-near-${key}` : 'bg-near');
+      this.meadow.placeHills(this.hillsFar, v, 0.12, own ? (winter ? 0.36 : 0.5) : 0.6, own ? 0xffffff : theme.tintFar);
       this.meadow.placeHills(
         this.hillsNear,
         v,
         0.3,
-        own ? 0.3 : 0.34,
-        winter ? theme.tintNear : own ? (theme.artNear ?? 0xffffff) : theme.tintNear,
+        own ? (winter ? 0.26 : 0.3) : 0.34,
+        own ? (winter ? 0xffffff : (theme.artNear ?? 0xffffff)) : theme.tintNear,
       );
     }
     this.mistG.clear();
     this.meadow.drawMist(this.mistG, v);
-    if (winter) {
-      // voile de givre sur les collines illustrées (en attendant une image d'hiver dédiée)
+    if (winter && !this.textures.exists('bg-far-w1')) {
+      // voile de givre sur les collines du Pré si l'image d'hiver (M64) manque
       const top = -v.top - 1;
       this.mistG.fillGradientStyle(0xeef7ff, 0xeef7ff, 0xf4faff, 0xf4faff, 0.25, 0.25, 0.6, 0.6);
       this.mistG.fillRect(v.left - 1, top, v.right - v.left + 2, v.top + 1);
