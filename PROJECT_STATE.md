@@ -214,7 +214,8 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   (20/20) ; valeur du Plongeon +7,4 % ; plus long temps sans achat p90 du moyen 4,9 min (avant 6,1), la boutique n'est
   plus vidée avant la fin. Revue du diff : un toucher de rythme en retard devenait un plongeon, et le test e2e de la
   boutique attendait 4 lignes ; corrigés (règle ajoutée en TS, Python et référence, contrôlée par mutation). Boutique : 1 colonne de 5 cartes en portrait, 2 colonnes en paysage avec « Relancer » dans la
-  6e case (vérifié en 355×770, 1280×720 et 740×360). Icône dessinée par le code en attendant M58.
+  6e case (vérifié en 355×770, 1280×720 et 740×360). Icône dessinée par le code en attendant M58. Check complet vert
+  (342 unitaires, 44 e2e) ; page jouable republiée (1797422232-0907).
 - **Codé, non testé par un humain** : le Plongeon au doigt (sensation, découverte par le seul texte de la carte).
 - **Prévu** : 3 essais par de vrais joueurs sur les variantes et le Plongeon ; livraisons 4 à 6 de PLAN_ALLONGEMENT.md
   (mode Friche, aide seulement si prouvée, Hiver) ; coupes M43 et ordre de publication à trancher.
