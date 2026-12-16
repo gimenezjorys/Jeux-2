@@ -27,9 +27,11 @@ export interface SeedAt {
 const MAX_P = 320;
 const MAX_RING = 24;
 const MAX_STAR = 8;
-const FREEZE_MS = 40;
-/** rebond parfait : arrêt plus long, éclair doré, vibration courte */
-const FREEZE_PERFECT_MS = 95;
+/** rebond parfait seulement (GDD 17.1) : court arrêt sur image, éclair doré, coup de caméra vers le bas, vibration */
+const FREEZE_PERFECT_MS = 45;
+/** coup de caméra du parfait : amplitude (px CSS) et amortissement */
+const KICK_PX = 4.5;
+const KICK_MS = 110;
 const FLASH_MS = 220;
 const HAPTIC_MS = 28;
 const SHAKE_MS = 150;
@@ -78,6 +80,7 @@ export class Juice {
   /** vibration du téléphone, branchée par la scène */
   haptic: ((ms: number) => void) | null = null;
   private shakeLeft = 0;
+  private kickLeft = 0;
   private trailAcc = 0;
   private seed = 0x1234567;
   /** Série de rebonds affichée près de la graine. */
@@ -211,9 +214,13 @@ export class Juice {
 
   /** Décalage de secousse en px CSS. */
   shakeOffset(time: number): { x: number; y: number } {
-    if (this.shakeLeft <= 0 || this.reduced) return { x: 0, y: 0 };
+    if (this.reduced) return { x: 0, y: 0 };
+    // parfait : le monde est poussé vers le bas d'un coup, puis revient (amorti, sans aléa)
+    const u = this.kickLeft / KICK_MS;
+    const kick = u > 0 ? -KICK_PX * u * u : 0;
+    if (this.shakeLeft <= 0) return { x: 0, y: kick };
     const k = (this.shakeLeft / SHAKE_MS) * 6;
-    return { x: Math.sin(time * 0.11) * k, y: Math.cos(time * 0.137) * k };
+    return { x: Math.sin(time * 0.11) * k, y: Math.cos(time * 0.137) * k + kick };
   }
 
   // ---------- événements ----------
@@ -246,10 +253,11 @@ export class Juice {
         break;
       case 'bounce': {
         const front = e.offset > 0;
-        this.mushrooms.squash(e.mushroomId, now, e.speedOut / 16);
+        // chapeau écrasé : plus fort au parfait (jusqu'à 1,6 au lieu de 1,3)
+        const sq = Math.min(1.3, e.speedOut / 16);
+        this.mushrooms.squash(e.mushroomId, now, e.perfect ? Math.max(1.2, sq * 1.25) : sq);
         this.bounceFaceUntil = now + 220;
         this.burst(s.x, s.y - 0.2, front ? 12 : 9, 6, PAL.spore, 5, 420, 9, front ? 1 : 0, 1, front ? 0.9 : 1.2);
-        if (!this.reduced) this.freezeLeft = FREEZE_MS;
         this.audio.play(front ? 'boingFront' : 'boing', { bounce: s.bounces - 1 });
         if (e.perfect) {
           this.ring(s.x, s.y - 0.3, 14, 70, 420, PAL.gold, 7);
@@ -259,7 +267,7 @@ export class Juice {
           this.flashLeft = FLASH_MS;
           if (!this.reduced) {
             this.freezeLeft = FREEZE_PERFECT_MS;
-            this.shakeLeft = SHAKE_MS * 0.7;
+            this.kickLeft = KICK_MS;
             this.haptic?.(HAPTIC_MS);
           }
           this.audio.play('perfect', { bounce: s.bounces - 1, streak: e.streak });
@@ -366,6 +374,7 @@ export class Juice {
     const dt = dtMs / 1000;
     this.freezeLeft = Math.max(0, this.freezeLeft);
     this.shakeLeft = Math.max(0, this.shakeLeft - dtMs);
+    this.kickLeft = Math.max(0, this.kickLeft - dtMs);
     this.flashLeft = Math.max(0, this.flashLeft - dtMs);
     if (trail) {
       this.trailAcc += dtMs;
@@ -410,6 +419,7 @@ export class Juice {
     this.sLife.fill(0);
     this.freezeLeft = 0;
     this.shakeLeft = 0;
+    this.kickLeft = 0;
     this.flashLeft = 0;
   }
 

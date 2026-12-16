@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { AudioManager, MIN_ATTACK } from '../../src/audio/AudioManager';
 import { BAR_S, midiHz, musicBar, PROGRESSION } from '../../src/audio/music';
-import { bounceNote, HELD, PENTATONIC, SOUND_IDS, SOUNDS, type SoundId, type Synth } from '../../src/audio/sounds';
+import {
+  bounceNote,
+  HELD,
+  PENTATONIC,
+  SOUND_IDS,
+  SOUNDS,
+  type SoundId,
+  type Synth,
+  streakNote,
+} from '../../src/audio/sounds';
 
 /** Sons du biome 1 demandés (GDD 10, 13.2). */
 const GDD_IDS: SoundId[] = [
@@ -130,6 +139,23 @@ describe('audio', () => {
     expect(PENTATONIC).toHaveLength(8);
     for (let i = 1; i < 8; i++) expect(bounceNote(i)).toBeGreaterThan(bounceNote(i - 1));
     expect(bounceNote(20)).toBe(bounceNote(7));
+  });
+  it("parfait : le tintement monte d'une note pentatonique par cran de série, plafonné, < 12 kHz", () => {
+    const first = (streak: number) => {
+      const fs: number[] = [];
+      SOUNDS.perfect({ tone: (t) => fs.push(...t.freqs.map(([, f]) => f)), noise: () => {} }, { bounce: 0, streak });
+      return fs;
+    };
+    for (let n = 2; n <= 8; n++) expect(streakNote(n)).toBeGreaterThan(streakNote(n - 1));
+    for (let n = 1; n < 8; n++) expect(streakNote(n + 1) / streakNote(n)).toBeLessThan(1.26); // pas de saut > tierce
+    expect(streakNote(30)).toBe(streakNote(8));
+    expect(streakNote(0)).toBe(streakNote(1));
+    for (let n = 1; n <= 30; n++) expect(Math.max(...first(n))).toBeLessThan(12000);
+    expect(first(3)).toContain(streakNote(3));
+    // « bon » : une note douce assortie (même hauteur de gamme que la série)
+    const g: number[] = [];
+    SOUNDS.good({ tone: (t) => g.push(t.freqs[0][1]), noise: () => {} }, { streak: 3 });
+    expect(g).toContain(streakNote(3) / 2);
   });
   it('sans AudioContext : rien ne lève', () => {
     const a = new AudioManager(() => null);

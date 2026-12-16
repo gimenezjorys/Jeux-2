@@ -76,7 +76,7 @@ export class MushroomViews {
   squash(id: number, now: number, strength: number): void {
     const a = this.get(id);
     a.squash = now;
-    a.squashK = Math.min(1.3, Math.max(0.5, strength));
+    a.squashK = Math.min(1.6, Math.max(0.5, strength));
   }
 
   merge(id: number, now: number, dotsBefore: number, tierUpTo4: boolean): void {
