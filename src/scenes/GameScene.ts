@@ -1198,7 +1198,6 @@ export class GameScene extends Phaser.Scene {
     }
     if (!paused && document.visibilityState !== 'hidden') this.playMs += Math.min(delta, 250);
     if (this.phase === 'flight' && !paused) this.tickFlight(time, delta);
-    this.checkPetals(time);
     this.updateCoach(time, delta);
     if (this.phase === 'door' && time - this.doorAt >= DOOR_SLOW_MS) this.enterResult(time);
     const fl = this.phase === 'flight' && this.flight.phase === 'flying';
@@ -1238,6 +1237,7 @@ export class GameScene extends Phaser.Scene {
       this.prev.copyFrom(this.flight);
       stepFlight(this.flight, this.ctx, touch, this.simEvents);
       this.acc -= DT_MS;
+      if (!this.inDaily) this.checkPetals(this.prev, this.flight, time);
       if (this.flight.tick % GHOST_EVERY === 0) this.ghostRec.push(this.flight.x, this.flight.y);
       let replan = false;
       let flapped = false;
@@ -2019,7 +2019,6 @@ export class GameScene extends Phaser.Scene {
   // ---------- pétales arc-en-ciel et tenues (vague 5, GDD 17.1 point 5) ----------
   private outfit!: OutfitView;
   /** dernière position contrôlée de la graine (m), pour le ramassage entre deux images */
-  private petalPrev: { x: number; y: number } | null = null;
 
   /** Pétales ramassés (ids triés), gardés avec les options : jamais la simulation. */
   get petals(): readonly number[] {
@@ -2043,20 +2042,17 @@ export class GameScene extends Phaser.Scene {
     return true;
   }
 
-  /** Ramassage : segment parcouru par la graine depuis l'image précédente (pas pendant le lancer du jour). */
-  private checkPetals(time: number): void {
-    if (this.inDaily || this.phase !== 'flight') {
-      this.petalPrev = null;
-      return;
-    }
-    const f = this.flight;
-    const p0 = this.petalPrev ?? { x: f.x, y: f.y };
-    this.petalPrev = { x: f.x, y: f.y };
-    const hits = petalsHit(this.run.biome.id, this.petals, p0.x, p0.y, f.x, f.y);
+  /** Ramassage : segment parcouru pendant un pas de simulation (exact, quelle que soit la cadence d'images). */
+  private checkPetals(a: FlightState, b: FlightState, time: number): void {
+    const hits = petalsHit(this.run.biome.id, this.petals, a.x, a.y, b.x, b.y);
     for (const id of hits) this.pickPetal(id, time);
   }
 
+  /** instant du dernier pétale ramassé (le bouton de la carte apparaît en vol pour l'accueillir) */
+  petalAt = -1e9;
+
   private pickPetal(id: number, time: number): void {
+    this.petalAt = time;
     const before = this.petals.length;
     const p = PETALS[id];
     this.options = { ...this.options, petals: [...this.petals, id].sort((a, b) => a - b) };

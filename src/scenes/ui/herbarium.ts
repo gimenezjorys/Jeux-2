@@ -73,7 +73,8 @@ export function drawHerbarium(ui: HerbUi, st: HerbState, tap: () => void): void 
   ui.imgT('petal', P.x + P.w - 118, P.y + 32, 24);
   ui.txt(`${n}/${PETAL_COUNT}`, P.x + P.w - 104, P.y + 32, 17, 0, 0.5, SUB);
 
-  const wide = P.w >= 620;
+  // deux colonnes aussi en paysage (téléphone couché : la hauteur manque pour empiler)
+  const wide = P.w >= 620 || (P.w > P.h && P.w >= 480);
   const colW = wide ? (P.w - 42) / 2 : P.w - 28;
   const top = P.y + 66;
   const avail = P.y + P.h - 16 - top;

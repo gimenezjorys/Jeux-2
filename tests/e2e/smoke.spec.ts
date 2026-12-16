@@ -478,8 +478,10 @@ test('Marais : nénuphar dans une mare, carte, retour au Pré, rechargement', as
 test('Lancer du jour : 5 essais, récompense unique, retour à l’aventure, rien rendu au rechargement', async ({
   page,
 }, info) => {
-  const errors = await boot(page);
   const DAY = Date.UTC(2026, 11, 15, 12);
+  // date figée (Date seulement, les minuteries tournent) : le rechargement retrouve le même jour
+  await page.clock.setFixedTime(DAY);
+  const errors = await boot(page);
   await page.evaluate((ms) => window.__boingarden.setClock(ms), DAY);
   // fermé avant la porte du Pré
   expect(await page.evaluate(() => window.__boingarden.enterDaily())).toBe(false);

@@ -842,7 +842,16 @@ export class UiScene extends Phaser.Scene {
     const pc = { x: L.pause.x + L.pause.w / 2, y: L.pause.y + L.pause.h / 2 };
     this.ic('pause', pc.x, pc.y - 2, 30, () => I.pause(g, pc.x * d, pc.y * d, 30 * d));
     this.zone('pause', L.pause, () => this.openPause());
-    if (inFlight) return;
+    if (inFlight) {
+      // pétale ramassé en vol : le bouton de la carte (Herbier) apparaît le temps que le pétale y vole
+      if (time - this.gs.petalAt < 1300) {
+        const k = Math.min(1, (1300 - (time - this.gs.petalAt)) / 300);
+        this.button(L.daily, false, 0xffffff, 0.75 * k);
+        const dc = { x: L.daily.x + L.daily.w / 2, y: L.daily.y + L.daily.h / 2 };
+        this.ic('map', dc.x, dc.y, 46, () => I.map(g, dc.x * d, dc.y * d, 44 * d));
+      }
+      return;
+    }
     this.comfortHint(time);
     const r = this.gs.adv;
     const di = this.gs.dailyInfo();
