@@ -249,7 +249,7 @@ def chain(P, g):
     return up
 
 
-def plant(P, g, x, typ, force=False, xmin=0.0):
+def plant(P, g, x, typ, force=False, xmin=0.0, keep=()):
     """Plante en x (crash). Fusions calculées sur le rayon de base (sans Chapeau large).
     D6 : un palier 4 plein (masse au plafond) ne fusionne plus ; le crash fait grossir le champignon
     non plein le plus proche à portée, sinon un champignon neuf pousse, repoussé jusqu'au bord de
@@ -271,6 +271,10 @@ def plant(P, g, x, typ, force=False, xmin=0.0):
         pousse = True
         r = base_r(P, plein) + P['DM']
         x = plein[0] + r if (x >= plein[0] or plein[0] - r < xmin) else plein[0] - r
+        for a, b in keep:                 # vague 4 : pas de retour dans la zone d'un spécial (garden.ts)
+            if a < x < b:
+                x = b if (plein[0] <= a or a < xmin) else a
+                break
         for m in g:                       # à sa nouvelle place, il peut être à portée d'un autre champignon non plein
             d = abs(x - m[0])
             if m[1] < mcap and d < base_r(P, m) + P['DM'] and d < bd:
@@ -846,8 +850,8 @@ def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
         tc = T[4]
         ft = BIG
         if forced >= 0:                       # toucher en retard d'un rebond parfait raté : c'est un battement
-            if S[5] > 0 and max(forced, S[4] + 1, S[11]) < tc:
-                ft = max(forced, S[4] + 1, S[11])
+            if S[5] > 0 and max(forced, S[4] + 1, S[11], S[4] + S[40] + 1) < tc:
+                ft = max(forced, S[4] + 1, S[11], S[4] + S[40] + 1)   # pas pendant la poussée du pissenlit
             forced = -1
         if ft == BIG:
             if ev0 == BOUNCE:
@@ -969,7 +973,7 @@ def aide_visee(P, V, B, lv, x0, ang, pw):
         d = k * P['AIDE_MARGE'] / 6.0
         p = max(P['PMIN'], min(1.0, pw * (1 + d)))
         S = new_state(P, lv, x0, ang, p); S[5] = 0
-        if advance(P, S, V, B, BIG) == BOUNCE:
+        if advance(P, S, V, B, BIG) == BOUNCE and S[9] >= 0:   # un spécial n'est pas visé (aimAssist.ts)
             sc = (abs(S[10]), abs(d))
             if best is None or sc < best[0]:
                 best = (sc, p)
@@ -1095,7 +1099,7 @@ def play(args):
                 if force and not any(abs(xp - m[0]) < base_r(P, m) + P['DM'] for m in g):
                     fus_forcee = True         # hors de portée normale : la règle de garantie joue
                     d_forcee = min(abs(xp - m[0]) for m in g)
-                new, up, fus, plein = plant(P, g, xp, 1 if (bi == 1 and B.in_pond(xp)) else 0, force, x0 + P['X_PLANT_MIN'])
+                new, up, fus, plein = plant(P, g, xp, 1 if (bi == 1 and B.in_pond(xp)) else 0, force, x0 + P['X_PLANT_MIN'], B.keep)
                 if fus and first_fus is None:
                     first_fus = ng
                 if new and first_new is None:

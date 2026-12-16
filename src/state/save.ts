@@ -3,13 +3,14 @@ import type { BiomeId, MushroomTypeId, UpgradeId } from '../core/types';
 import { BIOME_1, biomeOf, LAST_BIOME } from '../data/biomes';
 import { OBJECTIVE_RULES, OBJECTIVE_TYPES, type ObjectiveType } from '../data/objectives';
 import { type HatId, parseCollection, type TrailId } from '../data/petals';
+import { keepOutOf } from '../data/specials';
 import { MAX_MASS } from '../data/tiers';
 import { TUNING } from '../data/tuning';
 import { maxLevel } from '../data/upgrades';
 import { ACHIEVEMENTS } from '../sim/achievements';
 import { SIM_VERSION } from '../sim/constants';
 import { type LaunchInput, simulateFlight } from '../sim/flight';
-import { chainMerge } from '../sim/garden';
+import { avoidKeepOut, chainMerge } from '../sim/garden';
 import { COMFORT_STEPS } from '../sim/loadout';
 import type { Mushroom } from '../sim/mushroom';
 import {
@@ -273,7 +274,7 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
   r.levels = levels;
 
   // jardin : entrées invalides retirées, puis retrié et refusionné
-  const g = parseGarden(o.garden, o.nextId, L);
+  const g = parseGarden(o.garden, o.nextId, L, r.biome.id);
   if (g) {
     if (g.fixed) fixed = true;
     r.garden.mushrooms = g.garden.mushrooms;
@@ -304,7 +305,7 @@ export function validateBody(raw: unknown): { run: RunState; options: Options; f
         continue;
       }
       const bl = biomeOf(b).length;
-      const sg = parseGarden(sl.garden, sl.nextId, bl);
+      const sg = parseGarden(sl.garden, sl.nextId, bl, b);
       if (!sg) {
         fixed = true;
         continue;
@@ -428,6 +429,7 @@ function parseGarden(
   raw: unknown,
   rawNextId: unknown,
   L: number,
+  biome: BiomeId,
 ): { garden: { biome: BiomeId; mushrooms: Mushroom[]; nextId: number }; fixed: boolean } | null {
   if (!Array.isArray(raw) || raw.length > 4 * TUNING.maxMushrooms) return null;
   let fixed = false;
@@ -457,8 +459,12 @@ function parseGarden(
     }
     seen.add(m.id);
   }
+  // vague 4 : rien ne pousse près d'un spécial ; un champignon d'une ancienne sauvegarde posé
+  // dans une zone en est poussé au bord (migration silencieuse), puis refusionné ci-dessous
+  const keep = keepOutOf(biome);
+  for (const m of ms) m.x = avoidKeepOut(m.x, keep, TUNING.plantMin);
   ms.sort((a, b) => a.x - b.x || a.id - b.id);
-  const garden = { biome: 1 as BiomeId, mushrooms: ms, nextId };
+  const garden = { biome, mushrooms: ms, nextId };
   const n = ms.length;
   chainMerge(garden);
   if (garden.mushrooms.length !== n) fixed = true;

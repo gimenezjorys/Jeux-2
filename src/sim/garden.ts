@@ -97,6 +97,13 @@ export function plantAt(g: Garden, xCrash: number, ctx: PlantContext): PlantResu
     const r = baseR(full) + reach;
     x = x >= full.x || full.x - r < floor ? full.x + r : full.x - r;
     if (ctx.length !== undefined && x > ctx.length - 0.5) x = full.x - r;
+    // le décalage ne doit pas ramener dans la zone d'un spécial : on repousse du côté opposé au plein
+    if (ctx.keepOut)
+      for (const [a, b] of ctx.keepOut) {
+        if (x <= a || x >= b) continue;
+        x = full.x <= a || a < floor ? b : a;
+        break;
+      }
     for (const m of ms) {
       const d = Math.abs(x - m.x);
       if (!isFull(m) && d < baseR(m) + reach && d < bd) {

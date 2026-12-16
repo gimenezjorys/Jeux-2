@@ -8,7 +8,9 @@ import { createFlight, FlightState, makeContext, type SimEvent, stepFlight } fro
 import { avoidKeepOut, createGarden, plantAt } from '../../src/sim/garden';
 import { buildGardenView } from '../../src/sim/gardenView';
 import { deriveLoadout, NO_UPGRADES } from '../../src/sim/loadout';
+import { newRun } from '../../src/sim/run';
 import { bounceOnSpecials, buildSpecialsView, checkDandelion } from '../../src/sim/specials';
+import { deserialize, serialize } from '../../src/state/save';
 
 const lo = deriveLoadout(NO_UPGRADES);
 const ctx1 = () => makeContext(TUNING, BIOME_1, buildGardenView(createGarden(1), lo), lo, 0);
@@ -162,6 +164,44 @@ describe('vague 4 : champignons spéciaux', () => {
     const r = plantAt(g, SPECIALS[1][0].x, { slingX: 0, relayX: 117.5, forceFusion: false, keepOut: keepOutOf(1) });
     expect(r.kind).toBe('planted');
     expect(Math.abs(r.x - SPECIALS[1][0].x)).toBeGreaterThanOrEqual(ST.daisyR + ST.clear + ST.clearCapR - 1e-9);
+  });
+
+  it('à côté d’un palier 4 plein : le décalage ne ramène pas dans la zone (revue vague 4, n° 3)', () => {
+    const [a, b] = keepOutOf(1)[0];
+    const g = createGarden(1);
+    g.mushrooms.push({ id: 1, x: a, mass: 5, type: 'common', wild: false });
+    g.nextId = 2;
+    const r = plantAt(g, a + 1, { slingX: 0, relayX: 117.5, forceFusion: false, keepOut: keepOutOf(1) });
+    expect(r.besideFull).toBe(true);
+    expect(r.x <= a || r.x >= b).toBe(true);
+  });
+
+  it('ancienne sauvegarde : un champignon dans la zone d’un spécial en est poussé au bord', () => {
+    const [a, b] = keepOutOf(1)[0];
+    const r = newRun(BIOME_1);
+    r.garden.mushrooms.push({ id: r.garden.nextId++, x: SPECIALS[1][0].x, mass: 2, type: 'common', wild: false });
+    const back = deserialize(serialize(r));
+    for (const m of back?.garden.mushrooms ?? []) expect(m.x <= a || m.x >= b).toBe(true);
+    expect(back?.garden.mushrooms.length).toBe(r.garden.mushrooms.length);
+  });
+
+  it('aide à la visée : jamais attirée vers un spécial', async () => {
+    const { aimAssist } = await import('../../src/sim/aimAssist');
+    const c = ctx1();
+    const ev: SimEvent[] = [];
+    const s = new FlightState();
+    for (let p = 300; p <= 1000; p += 50) {
+      const inp = aimAssist(c, { angleDeciDeg: 450, powerPermille: p });
+      createFlight(c, inp, s);
+      s.flapsLeft = 0;
+      let first: SimEvent | null = null;
+      while (s.phase === 'flying' && !first) {
+        stepFlight(s, c, false, ev);
+        for (const e of ev) if (e.t === 'bounce' && !first) first = e;
+        ev.length = 0;
+      }
+      if (first?.t === 'bounce' && inp.powerPermille !== p) expect(first.special).toBeUndefined();
+    }
   });
 
   it('lancer du jour : mêmes places, aucun sauvage dans une zone interdite', () => {

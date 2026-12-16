@@ -91,7 +91,7 @@ describe('sauvegarde v2', () => {
       [8, 2, true],
       [14, 3, false],
       [20, 2, true],
-      [27.3, 1, false],
+      [24.2, 1, false], // 27,3 m : dans la zone de la marguerite, poussé au bord (vague 4)
       [36, 1, true],
       [50, 2, true],
       [66, 1, true],

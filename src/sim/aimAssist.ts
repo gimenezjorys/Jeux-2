@@ -18,10 +18,11 @@ export function aimAssist(ctx: FlightContext, input: LaunchInput): LaunchInput {
     let off: number | null = null;
     while (s.phase === 'flying' && off === null) {
       stepFlight(s, ctx, false, ev);
-      for (const e of ev) if (e.t === 'bounce') off = Math.abs(e.offset);
+      // un spécial (marguerite, polypore) n'est pas un chapeau : l'aide ne vise pas les spéciaux
+      for (const e of ev) if (e.t === 'bounce' && off === null) off = e.special ? -1 : Math.abs(e.offset);
       ev.length = 0;
     }
-    if (off === null) continue;
+    if (off === null || off < 0) continue;
     const ad = Math.abs(d);
     if (!best || off < best.off || (off === best.off && ad < best.d)) best = { off, d: ad, p };
   }
