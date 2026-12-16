@@ -3,6 +3,7 @@ import { audio } from '../audio/AudioManager';
 import { fnv1a32 } from '../core/hash';
 import type { BiomeId, UpgradeId } from '../core/types';
 import { BIOME_1, ceilingAt, passagesCrossed } from '../data/biomes';
+import { type HatId, isUnlocked, newlyUnlocked, PETALS, petalsHit, type TrailId } from '../data/petals';
 import { TUNING } from '../data/tuning';
 import { detectLang, i18n, t } from '../i18n/i18n';
 import { aimFromDrag } from '../input/aimMath';
@@ -21,6 +22,7 @@ import {
 import { Juice } from '../render/Juice';
 import { MeadowView, type ViewRect } from '../render/MeadowView';
 import { dotsForMass, MushroomViews } from '../render/MushroomView';
+import { OUTFIT_IMAGES, OutfitView } from '../render/OutfitView';
 import { PAL, THEMES } from '../render/palette';
 import { type SeedExpr, SeedView } from '../render/SeedView';
 import { SpritePool } from '../render/SpritePool';
@@ -313,6 +315,7 @@ export class GameScene extends Phaser.Scene {
     for (const k of ['idle', 'pull', 'flap', 'bounce', 'crash']) this.load.image(`seed-${k}`, `assets/seed/${k}.png`);
     for (const k of ['sling', 'stump', 'cloud', 'daisy', 'pinkflower', 'yellowflower', 'grass', 'bush'])
       this.load.image(`prop-${k}`, `assets/props/${k}.png`);
+    for (const [k, f] of OUTFIT_IMAGES) this.load.image(k, f);
   }
 
   create(): void {
@@ -352,6 +355,7 @@ export class GameScene extends Phaser.Scene {
     this.world = this.add.graphics();
     this.seedImg = this.add.image(0, 0, '__DEFAULT').setVisible(false);
     this.seedView.sprite = this.seedImg;
+    this.outfit = new OutfitView(this, this.seedImg);
     this.overlay = this.add.graphics();
     const txt = (size: number) =>
       this.add.text(0, 0, '', {
@@ -395,6 +399,8 @@ export class GameScene extends Phaser.Scene {
       this.seedImg,
     ]);
     this.cameras.main.ignore(uiObjs);
+    this.uiCam.ignore(this.outfit.world);
+    this.cameras.main.ignore(this.outfit.screen);
     this.layout();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     const onVis = () => this.onVisibility();
@@ -637,6 +643,8 @@ export class GameScene extends Phaser.Scene {
     this.mviews.prune(new Set());
     this.juice.clear();
     this.playMs = 0;
+    // pétales et tenues font partie de la progression : effacés aussi
+    this.options = { ...this.options, petals: [], hat: null, trail: null };
     this.enterAim(true);
   }
 
@@ -1145,6 +1153,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (!paused && document.visibilityState !== 'hidden') this.playMs += Math.min(delta, 250);
     if (this.phase === 'flight' && !paused) this.tickFlight(time, delta);
+    this.checkPetals(time);
     this.updateCoach(time, delta);
     if (this.phase === 'door' && time - this.doorAt >= DOOR_SLOW_MS) this.enterResult(time);
     const fl = this.phase === 'flight' && this.flight.phase === 'flying';
@@ -1476,6 +1485,7 @@ export class GameScene extends Phaser.Scene {
     this.drawSky(time, px);
     // lance-pierres : élastique tendu vers la graine pendant la visée
     const pose = this.seedPose(time);
+    this.drawOutfit(g, pose, time);
     const pouch = this.phase === 'aim' ? { x: pose.x, y: pose.y } : null;
     const sx = slingX(this.run);
     this.meadow.drawSling(g, 0, px, sx === 0 ? pouch : null);
@@ -1894,8 +1904,93 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ---------- crochet de test (?test=1) ----------
+  // ---------- pétales arc-en-ciel et tenues (vague 5, GDD 17.1 point 5) ----------
+  private outfit!: OutfitView;
+  /** dernière position contrôlée de la graine (m), pour le ramassage entre deux images */
+  private petalPrev: { x: number; y: number } | null = null;
+
+  /** Pétales ramassés (ids triés), gardés avec les options : jamais la simulation. */
+  get petals(): readonly number[] {
+    return this.options.petals ?? [];
+  }
+
+  get outfitHat(): HatId | null {
+    return this.options.hat ?? null;
+  }
+
+  get outfitTrail(): TrailId | null {
+    return this.options.trail ?? null;
+  }
+
+  /** Équipe un chapeau ou une traînée débloqués (null : aucun). Faux si verrouillé. */
+  equip(kind: 'hat' | 'trail', id: string | null): boolean {
+    if (id !== null && !isUnlocked(kind, id, this.petals.length)) return false;
+    this.options =
+      kind === 'hat' ? { ...this.options, hat: id as HatId | null } : { ...this.options, trail: id as TrailId | null };
+    this.save();
+    return true;
+  }
+
+  /** Ramassage : segment parcouru par la graine depuis l'image précédente (pas pendant le lancer du jour). */
+  private checkPetals(time: number): void {
+    if (this.inDaily || this.phase !== 'flight') {
+      this.petalPrev = null;
+      return;
+    }
+    const f = this.flight;
+    const p0 = this.petalPrev ?? { x: f.x, y: f.y };
+    this.petalPrev = { x: f.x, y: f.y };
+    const hits = petalsHit(this.run.biome.id, this.petals, p0.x, p0.y, f.x, f.y);
+    for (const id of hits) this.pickPetal(id, time);
+  }
+
+  private pickPetal(id: number, time: number): void {
+    const before = this.petals.length;
+    const p = PETALS[id];
+    this.options = { ...this.options, petals: [...this.petals, id].sort((a, b) => a - b) };
+    // éclat arc-en-ciel, carillon, puis le pétale s'envole vers le bouton de la carte (Herbier)
+    this.juice.ring(p.x, p.y, 8, 70, 480, 0xff9ad5, 7);
+    this.juice.ring(p.x, p.y, 6, 52, 380, PAL.gold, 6);
+    this.juice.ring(p.x, p.y, 4, 36, 300, 0x8fd3ff, 5);
+    audio.play('achievement');
+    const s = this.toScreen(p.x, p.y);
+    this.outfit.fly(s.x, s.y, time);
+    // une tenue débloquée est portée tout de suite (changeable dans l'Herbier)
+    for (const o of newlyUnlocked(before, before + 1)) {
+      if (o.kind === 'hat') this.options.hat = o.id;
+      else this.options.trail = o.id;
+    }
+    this.save();
+  }
+
+  private drawOutfit(g: Phaser.GameObjects.Graphics, pose: ReturnType<GameScene['seedPose']>, time: number): void {
+    const reduced = this.juice.reduced;
+    const v = this.viewRect;
+    this.outfit.drawPetals(
+      g,
+      this.inDaily ? null : this.run.biome.id,
+      this.petals,
+      this.cam.ppm,
+      v.left,
+      v.right,
+      time,
+      reduced,
+    );
+    const flying = (this.phase === 'flight' && this.flight.phase === 'flying') || this.phase === 'door';
+    this.outfit.drawTrail(this.outfitTrail, flying, pose.x, pose.y, pose.r, time, reduced);
+    this.outfit.drawHat(this.outfitHat, pose.r > 0 ? pose : null);
+    const m = this.ui.mapButtonPx();
+    this.outfit.updateFlyers(time, m.x, m.y, 40 * this.vp.dpr, reduced);
+  }
+
   private exposeTestHook(): void {
     const hook = {
+      /** pétales ramassés, tenue portée ; `givePetals(ids)` les ajoute (tests) */
+      petals: () => ({ owned: [...this.petals], hat: this.outfitHat, trail: this.outfitTrail }),
+      givePetals: (ids: number[]) => {
+        for (const id of ids) if (!this.petals.includes(id) && PETALS[id]) this.pickPetal(id, this.time.now);
+      },
+      equip: (kind: 'hat' | 'trail', id: string | null) => this.equip(kind, id),
       phase: () => this.phase,
       run: () => ({
         launches: this.run.launches,

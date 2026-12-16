@@ -100,6 +100,7 @@ export const en: Record<StringKey, string> = {
   'rec.daily': 'Daily Launch',
   'rec.finish': 'Game finished',
   'rec.none': '—',
+  'herb.title': 'Herbarium',
   'unit.s': '{n} s',
   'save.export': 'Copy my code',
   'save.import': 'Paste a code',
