@@ -319,20 +319,20 @@ export class GameScene extends Phaser.Scene {
 
   /** Icônes illustrées de l'interface, chargées avant les deux scènes (UiScene démarre après). */
   preload(): void {
-    for (const k of UI_IMGS) this.load.image(`ui-${k}`, `assets/ui/${k}.png`);
-    for (const k of KIT_FILES) this.load.image(`kit-${k}`, `assets/kit/${k}.png`);
-    this.load.image('bg-far', 'assets/bg/hills_far.png');
-    this.load.image('bg-near', 'assets/bg/hills_near.png');
+    for (const k of UI_IMGS) this.load.image(`ui-${k}`, `assets/ui/${k}.webp`);
+    for (const k of KIT_FILES) this.load.image(`kit-${k}`, `assets/kit/${k}.webp`);
+    this.load.image('bg-far', 'assets/bg/hills_far.webp');
+    this.load.image('bg-near', 'assets/bg/hills_near.webp');
     for (const id of [2, 3, 4]) {
-      this.load.image(`bg-far-${id}`, `assets/bg/b${id}_far.png`);
-      this.load.image(`bg-near-${id}`, `assets/bg/b${id}_near.png`);
+      this.load.image(`bg-far-${id}`, `assets/bg/b${id}_far.webp`);
+      this.load.image(`bg-near-${id}`, `assets/bg/b${id}_near.webp`);
     }
-    for (const id of ACHIEVEMENTS) this.load.image(`ach-${id}`, `assets/ach/${id}.png`);
+    for (const id of ACHIEVEMENTS) this.load.image(`ach-${id}`, `assets/ach/${id}.webp`);
     for (const k of ['t0', 't1', 't2', 't3', 'wild', 'lily'])
-      for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.png`);
-    for (const k of ['idle', 'pull', 'flap', 'bounce', 'crash']) this.load.image(`seed-${k}`, `assets/seed/${k}.png`);
+      for (const part of ['cap', 'stem']) this.load.image(`mush-${k}-${part}`, `assets/mush/${k}_${part}.webp`);
+    for (const k of ['idle', 'pull', 'flap', 'bounce', 'crash']) this.load.image(`seed-${k}`, `assets/seed/${k}.webp`);
     for (const k of ['sling', 'stump', 'cloud', 'daisy', 'pinkflower', 'yellowflower', 'grass', 'bush'])
-      this.load.image(`prop-${k}`, `assets/props/${k}.png`);
+      this.load.image(`prop-${k}`, `assets/props/${k}.webp`);
     for (const [k, f] of OUTFIT_IMAGES) this.load.image(k, f);
   }
 

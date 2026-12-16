@@ -1610,8 +1610,9 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     const d = this.d;
     const g = this.g;
-    // écran bas (paysage) : porte et gains à gauche, boutons à droite
-    const low = P.h < 380;
+    // panneau bas et assez large (paysage) : porte et gains à gauche, boutons à droite ;
+    // en une colonne, le contenu demande ~480 px de haut (sinon « Rester » mord le cadre)
+    const low = P.h < 480 && P.w >= 440;
     // titre sur ruban, après la première minute seulement (aucun mot avant)
     const title = gs.playMs >= 60_000 && (low || P.h >= 430);
     if (title) this.ribbon(t('door.title'), P.x + P.w / 2, P.y + 28, Math.min(320, P.w - 40), 24);

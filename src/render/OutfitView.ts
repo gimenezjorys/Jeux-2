@@ -9,12 +9,12 @@ import { type HatId, PETALS, type TrailId } from '../data/petals';
 
 /** Images à charger (clé Phaser, chemin). */
 export const OUTFIT_IMAGES: ReadonlyArray<readonly [string, string]> = [
-  ['petal', 'assets/fx/petal.png'],
+  ['petal', 'assets/fx/petal.webp'],
   ...(['leaf', 'acorn', 'mush', 'flowers', 'straw', 'wizard'] as const).map(
-    (k) => [`hat-${k}`, `assets/cosm/hat_${k}.png`] as const,
+    (k) => [`hat-${k}`, `assets/cosm/hat_${k}.webp`] as const,
   ),
   ...(['sparkle', 'leaf', 'rainbow', 'bubble'] as const).map(
-    (k) => [`trail-${k}`, `assets/cosm/trail_${k}.png`] as const,
+    (k) => [`trail-${k}`, `assets/cosm/trail_${k}.webp`] as const,
   ),
 ];
 
