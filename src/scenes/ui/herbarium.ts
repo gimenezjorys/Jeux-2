@@ -64,7 +64,8 @@ export function petalRow(ui: HerbUi, biome: BiomeId, owned: readonly number[], c
   });
 }
 
-export function drawHerbarium(ui: HerbUi, st: HerbState, tap: () => void): void {
+/** `tap(ok)` : son du toucher (ok = false : tenue verrouillée, son de refus) */
+export function drawHerbarium(ui: HerbUi, st: HerbState, tap: (ok: boolean) => void): void {
   const { P, d, g } = ui;
   ui.txt(t('herb.title'), P.x + 24, P.y + 32, 26, 0, 0.5);
   ui.closeButton();
@@ -138,8 +139,8 @@ export function drawHerbarium(ui: HerbUi, st: HerbState, tap: () => void): void 
         ui.txt(String(needOf(kind, id)), cx + 1, cy + cell * 0.3, 14, 0, 0.5, SUB);
       }
       ui.zone(`${kind}:${id}`, R, () => {
+        tap(open);
         if (!open) return;
-        tap();
         st.equip(kind, on ? null : id);
       });
     });
