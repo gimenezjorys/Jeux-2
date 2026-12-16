@@ -313,10 +313,10 @@ export const SOUNDS = {
     });
   },
   arcDone: (s) => {
-    chime(s, note(7), 0.09, 0, 0.45);
-    chime(s, note(9), 0.08, 0.07, 0.45);
-    chime(s, note(11), 0.08, 0.14, 0.45);
-    chime(s, note(14), 0.09, 0.21, 0.5);
+    chime(s, note(5), 0.09, 0, 0.45);
+    chime(s, note(7), 0.08, 0.07, 0.45);
+    chime(s, note(9), 0.08, 0.14, 0.45);
+    chime(s, note(12), 0.09, 0.21, 0.5);
   },
   // goutte de rosée gagnée : goutte qui tombe (glissé vers le haut, court)
   dew: (s) => {
