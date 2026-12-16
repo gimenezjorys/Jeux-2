@@ -510,49 +510,50 @@ def sky_take(S, K, i):
 
 
 SKY_BONUS = [8]
+SKY_MAG = 0.8      # 16/12 (retour joueur) : arc allumé = rayon de ramassage + SKY_MAG (plus de ramassage d'office)
+
+
+def sky_hit(S, K, i, dx, dy):
+    r2 = K[2][i]
+    if dx * dx + dy * dy < r2:
+        return True
+    a = K[4][i]
+    if a >= 0 and (S[35] >> a) & 1:
+        R = math.sqrt(r2) + SKY_MAG
+        return dx * dx + dy * dy < R * R
+    return False
 
 
 def sky_grab(S, x, y):
-    """Ramassages du ciel à la position (x, y) d'un pas (sans effet sur la physique). Arc aimanté (S[35]) : pris dès qu'on passe à son aplomb."""
+    """Ramassages du ciel à la position (x, y) d'un pas (sans effet sur la physique). Arc allumé (S[35]) : rayon + SKY_MAG."""
     K = S[24]
-    kx = K[0]; mr = K[6]
+    kx = K[0]; mr = K[6] + SKY_MAG
     i = bisect.bisect_left(kx, x - mr)
     n = len(kx)
     while i < n and kx[i] <= x + mr:
-        if not (S[25] >> i) & 1:
-            a = K[4][i]
-            if a >= 0 and (S[35] >> a) & 1 and kx[i] <= x:
-                sky_take(S, K, i)
-            else:
-                dx = x - kx[i]; dy = y - K[1][i]
-                if dx * dx + dy * dy < K[2][i]:
-                    sky_take(S, K, i)
+        if not (S[25] >> i) & 1 and sky_hit(S, K, i, x - kx[i], y - K[1][i]):
+            sky_take(S, K, i)
         i += 1
 
 
 def sky_grab_jump(S, x, y, vx, vy, ax, n, G):
     """Ramassages pendant un saut de n pas (positions exactes de chaque pas)."""
     K = S[24]
-    kx = K[0]; mr = K[6]
+    kx = K[0]; mr = K[6] + SKY_MAG
     T = n * DT
     xe = x + vx * T + 0.5 * ax * T * T
     i = bisect.bisect_left(kx, x - mr)
     v1 = min(vx, vx + ax * T); v2 = max(vx, vx + ax * T)
     while i < len(kx) and kx[i] <= xe + mr:
         if not (S[25] >> i) & 1:
-            px = kx[i]; py = K[1][i]; r2 = K[2][i]
-            a = K[4][i]
-            if a >= 0 and (S[35] >> a) & 1 and px <= xe:
-                sky_take(S, K, i)
-                i += 1
-                continue
+            px = kx[i]; py = K[1][i]
             j0 = max(1, int((px - mr - x) / (v2 * DT)) - 1)
             j1 = min(n, int((px + mr - x) / (v1 * DT)) + 2)
             for j in range(j0, j1 + 1):
                 t = j * DT
                 dx = x + vx * t + 0.5 * ax * t * t - px
                 dy = y + vy * t - 0.5 * G * t * t - py
-                if dx * dx + dy * dy < r2:
+                if sky_hit(S, K, i, dx, dy):
                     sky_take(S, K, i)
                     break
         i += 1

@@ -41,7 +41,7 @@ import { SpritePool } from '../render/SpritePool';
 import { preloadSpecials, SpecialsRender } from '../render/specials';
 import { computeViewport, type Viewport } from '../render/viewport';
 import { ACHIEVEMENTS, type AchievementLaunch, checkAchievements } from '../sim/achievements';
-import { aimAssist } from '../sim/aimAssist';
+import { aimAssistPick } from '../sim/aimAssist';
 import { DT_MS } from '../sim/constants';
 import {
   DAILY_LAUNCHES,
@@ -321,6 +321,8 @@ export class GameScene extends Phaser.Scene {
   private yc = 0;
   private stretching = false;
   private seenAimCap: number | null = null;
+  /** chapeau gardé par l'aide à la visée (elle ne saute plus d'un chapeau à l'autre : retour joueur du 16/12) */
+  private aimKeepCap: number | null = null;
   private lastInputs: { input: LaunchInput; touches: number[] } | null = null;
   private tour: { start: number; fromX: number; farX: number } | null = null;
   private relayRise: number | null = null;
@@ -1143,7 +1145,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private effectiveAim(a: LaunchInput): LaunchInput {
-    return aimAssistActive(this.run) ? aimAssist(this.ctx, a) : a;
+    if (!aimAssistActive(this.run)) return a;
+    const r = aimAssistPick(this.ctx, a, this.aimKeepCap);
+    this.aimKeepCap = r.cap;
+    return r.input;
   }
 
   private refreshAimPath(): void {
@@ -1914,7 +1919,8 @@ export class GameScene extends Phaser.Scene {
       if (x < v.left - 2 || x > v.right + 2) continue;
       if (taken && i < taken.length && taken[i]) continue;
       const gold = k.kind[i] === 1;
-      // 16/12 : arc aimanté par un parfait sur son départ : il brille et palpite
+      // 16/12 : arc allumé par un parfait sur son départ : il brille et palpite ; le halo montre la vraie zone de
+      // ramassage agrandie (retour joueur : plus de ramassage d'office, il faut toucher le halo)
       const lock = taken !== null && !gold && (this.flight.arcState[k.arc[i]] ?? 0) & 1;
       const bob = still ? 0 : (gold ? 0.12 : 0.06) * Math.sin(time / 320 + i * 0.9);
       const y = -(k.y[i] + bob);
@@ -1925,9 +1931,10 @@ export class GameScene extends Phaser.Scene {
         sg.fillStyle(0xfff6c8, 0.35).fillCircle(x, y, 0.62 * w * pulse);
         sg.lineStyle(3 * px, PAL.gold, 0.8).strokeCircle(x, y, 0.95 * w * pulse);
       } else if (lock) {
-        const pulse = still ? 1 : 1 + 0.2 * Math.sin(time / 90 + i);
-        sg.fillStyle(0xfff6c8, 0.5).fillCircle(x, y, 0.9 * w * pulse);
-        sg.lineStyle(2.5 * px, PAL.gold, 0.9).strokeCircle(x, y, 0.9 * w * pulse);
+        const pulse = still ? 1 : 1 + 0.06 * Math.sin(time / 90 + i);
+        const R = (TUNING.skyPuffR + TUNING.skyMagnetR) * pulse;
+        sg.fillStyle(0xfff6c8, 0.28).fillCircle(x, y, R);
+        sg.lineStyle(2.5 * px, PAL.gold, 0.9).strokeCircle(x, y, R);
       } else sg.fillStyle(PAL.gold, 0.2).fillCircle(x, y, 0.62 * w);
       if (img) {
         const im = this.skyPool.get('kit-spore');

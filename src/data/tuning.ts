@@ -71,6 +71,8 @@ export const TUNING = {
   /** ciel habité (GDD 17.1 point 3) : arcs de bouffées et spores dorées, ramassés une fois par lancer, sans effet sur la physique */
   skyPuffR: 0.6,
   skyGoldR: 0.6,
+  /** 16/12 (retour joueur) : un arc allumé par un parfait n'est plus ramassé d'office ; son rayon de ramassage grandit de tant */
+  skyMagnetR: 0.8,
   skyPuffValue: 1,
   skyGoldValue: 25,
   /** un arc part d'un chapeau à au moins cette distance devant le lance-pierre */

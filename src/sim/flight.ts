@@ -401,14 +401,22 @@ export function stepFlight(s: FlightState, ctx: FlightContext, touch: boolean, o
 export function collectSky(s: FlightState, ctx: FlightContext, out: SimEvent[] | null): void {
   const k = ctx.sky;
   if (k.n === 0) return;
-  for (let i = lowerBound(k.x, s.x - k.maxR); i < k.n && k.x[i] <= s.x + k.maxR; i++) {
+  const M = ctx.tuning.skyMagnetR;
+  const reach = k.maxR + M;
+  for (let i = lowerBound(k.x, s.x - reach); i < k.n && k.x[i] <= s.x + reach; i++) {
     if (s.skyTaken[i]) continue;
     const a = k.arc[i];
-    const magnet = a >= 0 && (s.arcState[a] & 1) === 1 && k.x[i] <= s.x;
-    if (!magnet) {
-      const dx = s.x - k.x[i];
-      const dy = s.y - k.y[i];
-      if (dx * dx + dy * dy >= k.r2[i]) continue;
+    // arc allumé (parfait sur son départ) : rayon de ramassage agrandi, il faut toujours passer tout près
+    const lit = a >= 0 && (s.arcState[a] & 1) === 1;
+    const dx = s.x - k.x[i];
+    const dy = s.y - k.y[i];
+    const d2 = dx * dx + dy * dy;
+    let magnet = false;
+    if (d2 >= k.r2[i]) {
+      if (!lit) continue;
+      const R = Math.sqrt(k.r2[i]) + M;
+      if (d2 >= R * R) continue;
+      magnet = true;
     }
     s.skyTaken[i] = 1;
     const kind = k.kind[i] as 0 | 1;

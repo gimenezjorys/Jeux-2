@@ -171,7 +171,7 @@ describe('ciel habité : règles', () => {
     expect(got.filter((e) => e.t === 'spore').length).toBe(2);
   });
 
-  it("aimant (16/12) : un parfait sur le départ d'un arc l'aimante, l'arc complet rapporte un bonus", () => {
+  it("arc allumé (16/12) : un parfait sur son départ agrandit le ramassage, l'arc complet rapporte un bonus", () => {
     const r = newRun(BIOME_1);
     const c0 = flightContextOf(r);
     let input = { angleDeciDeg: 450, powerPermille: 800 };
@@ -181,12 +181,14 @@ describe('ciel habité : règles', () => {
       const s = createFlight(ctx, input);
       const ev: SimEvent[] = [];
       let bounceX = -1;
+      const path: [number, number][] = [];
       while (s.phase === 'flying') {
         if (armed && !s.perfectArmed) s.perfectArmed = true;
         stepFlight(s, ctx, false, ev);
         if (bounceX < 0 && s.bounces > 0) bounceX = s.x;
+        path.push([s.x, s.y]);
       }
-      return { s, ev, bounceX };
+      return { s, ev, bounceX, path };
     };
     let ref = run(EMPTY_SKY, true);
     // un tir qui rebondit au moins une fois et vole encore 6 m après
@@ -196,13 +198,18 @@ describe('ciel habité : règles', () => {
     }
     expect(ref.bounceX).toBeGreaterThan(0);
     expect(ref.s.x - ref.bounceX).toBeGreaterThan(6);
-    // 3 bouffées hors d'atteinte (très haut), entre le premier rebond et la chute ; tous les chapeaux lancent l'arc 0
+    // 3 bouffées 1,2 m au-dessus de la trajectoire, entre le premier rebond et la chute : hors du rayon normal
+    // (0,85 m), dans le rayon d'un arc allumé (0,85 + 0,8 m) ; tous les chapeaux lancent l'arc 0
     const xs = [1, 2, 3].map((k) => ref.bounceX + ((ref.s.x - ref.bounceX) * k) / 4);
+    const yAt = (x: number) => {
+      const after = ref.path.filter(([px]) => px > ref.bounceX);
+      return after.reduce((b, p) => (Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b))[1];
+    };
     const sky = {
       ...EMPTY_SKY,
       n: 3,
       x: new Float64Array(xs),
-      y: new Float64Array([40, 40, 40]),
+      y: new Float64Array(xs.map((x) => yAt(x) + 1.2)),
       r2: new Float64Array([0.85 * 0.85, 0.85 * 0.85, 0.85 * 0.85]),
       kind: new Uint8Array([0, 0, 0]),
       arc: new Int16Array([0, 0, 0]),
@@ -216,11 +223,15 @@ describe('ciel habité : règles', () => {
     expect(a.ev.filter((e) => e.t === 'spore' && e.magnet).length).toBe(3);
     expect(a.ev.filter((e) => e.t === 'arcDone').length).toBe(1);
     expect(a.s.puffs).toBe(3 + TUNING.skyArcBonus);
-    expect(a.s.x).toBe(ref.s.x); // l'aimant ne touche jamais à la physique
-    // sans parfait : rien n'est aimanté, rien n'est pris
+    expect(a.s.x).toBe(ref.s.x); // l'arc allumé ne touche jamais à la physique
+    // sans parfait : rayon normal, rien n'est pris
     const b = run(sky, false);
     expect(b.s.puffs).toBe(0);
     expect(b.ev.some((e) => e.t === 'arcLock')).toBe(false);
+    // retour joueur du 16/12 : plus de ramassage d'office, une bouffée loin de la trajectoire reste en l'air
+    const far = run({ ...sky, y: new Float64Array([40, 40, 40]) }, true);
+    expect(far.ev.filter((e) => e.t === 'arcLock').length).toBe(1);
+    expect(far.s.puffs).toBe(0);
   });
 
   it('gain du ciel compté dans le gain du lancer (1 × M par bouffée, 25 × M par dorée)', () => {
