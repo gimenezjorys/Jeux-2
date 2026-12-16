@@ -43,11 +43,13 @@ describe('acte 2 Hiver : la glace (M62 R1)', () => {
     expect(ice.vy).toBeLessThan(warm.vy * 0.75);
     expect(ice.thawed[0]).toBe(0);
     expect(out.some((e) => e.t === 'thaw')).toBe(false);
+    expect(out.some((e) => e.t === 'glide')).toBe(true);
   });
 
   it('un parfait sur la glace dégèle le chapeau et rebondit comme un parfait normal', () => {
     const warm = firstBounce(false, 3).s;
     const { s, out } = firstBounce(true, 3);
+    expect(out.map((e) => e.t)).not.toContain('glide');
     expect(out.map((e) => e.t)).toContain('thaw');
     expect(s.thawed[0]).toBe(1);
     expect(s.perfects).toBe(1);

@@ -613,6 +613,11 @@ export class GameScene extends Phaser.Scene {
     return this.side === 'friche';
   }
 
+  /** rebonds sur la glace sans parfait pendant ce lancer (le bandeau d'hiver s'en sert pour apprendre le dégel) */
+  iceGlides = 0;
+  /** chapeaux dégelés pendant le dernier lancer */
+  lastThaws = 0;
+
   /** le dernier lancer d'hiver vient d'amener le Printemps (bilan à ouvrir) */
   private springNow = false;
 
@@ -1322,6 +1327,7 @@ export class GameScene extends Phaser.Scene {
     const input = raw ? a : this.effectiveAim(a);
     createFlight(this.ctx, input, this.flight);
     this.prev.copyFrom(this.flight);
+    this.iceGlides = 0;
     if (this.inDaily) {
       // l'essai du jour est consommé au lâcher (recharger ne le rend pas)
       this.pending = null;
@@ -1397,6 +1403,7 @@ export class GameScene extends Phaser.Scene {
       nowMs: this.playMs,
       thawed: thawedIds(f, this.ctx),
     });
+    this.lastThaws = thawedIds(f, this.ctx).length;
     if (this.inDaily) this.dailyLanded();
     else if (this.inFriche) this.fricheLanded();
     else if (this.inWinter) this.winterLandedNow();
@@ -1612,6 +1619,7 @@ export class GameScene extends Phaser.Scene {
       for (const e of this.simEvents) {
         this.juice.onSim(e, { x: f.x, y: f.y, vx: f.vx, vy: f.vy, bounces: f.bounces }, time);
         this.specials.onSim(e, time);
+        if (e.t === 'glide') this.iceGlides++;
         if (e.t === 'bounce') {
           replan = true;
           this.onBounce(e.perfect, e.streak, time);

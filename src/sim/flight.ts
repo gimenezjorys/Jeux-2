@@ -62,6 +62,8 @@ export type SimEvent =
   | { t: 'arcLock'; arc: number }
   /** acte 2 Hiver : un parfait a dégelé ce chapeau */
   | { t: 'thaw'; mushroomId: number }
+  /** acte 2 Hiver : rebond sur la glace sans parfait (la graine glisse) */
+  | { t: 'glide'; mushroomId: number }
   | { t: 'arcDone'; arc: number; bonus: number }
   | { t: 'wind'; index: number; dir: 1 | -1 }
   | { t: 'vault' }

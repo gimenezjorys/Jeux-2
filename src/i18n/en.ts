@@ -142,6 +142,8 @@ export const en: Record<StringKey, string> = {
   'winter.progress': 'Relay {n}/{m} · melt the ice',
   'winter.spring': 'Spring: your garden is in bloom again',
   'winter.door': 'Door open',
+  'winter.tip': 'Slid! A perfect melts the ice',
+  'winter.thawed': 'Thawed! One more for the relay',
   'winter.reach': 'Reach the relay',
   'spring.title': 'Spring!',
   'spring.sub': 'Your whole Meadow is in bloom again.',

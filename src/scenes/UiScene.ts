@@ -1079,6 +1079,10 @@ export class UiScene extends Phaser.Scene {
         g.fillStyle(i < daily.used ? PAL.sun : 0xffffff, 1).fillCircle(x * d, row * d, 6 * d);
         g.lineStyle(2 * d, PAL.outline).strokeCircle(x * d, row * d, 6 * d);
       }
+    } else if (this.gs.inWinter) {
+      // Hiver : chapeaux dégelés par ce lancer (pas de spores)
+      I.snowflake(g, (B.x + c3 + 14) * d, row * d, 26 * d, 0x9fd8ff);
+      this.txt(`×${this.gs.lastThaws}`, B.x + c3 + 30, row, 24);
     } else if (this.gs.inFriche) {
       // Friche : graines qui restent (pas de spores)
       if (!this.img('seed', B.x + c3 + 14, row, 28)) I.seed(g, (B.x + c3 + 14) * d, row * d, 24 * d);
@@ -1096,6 +1100,12 @@ export class UiScene extends Phaser.Scene {
         B.w - bw - 40,
       );
       if (daily.left <= 0) return;
+    } else if (this.gs.inWinter && (this.gs.lastThaws > 0 || this.gs.iceGlides > 0)) {
+      // apprendre la règle là où elle se voit : on a glissé sans dégeler → le geste ; on a dégelé → bravo
+      const key = this.gs.lastThaws > 0 ? 'winter.thawed' : 'winter.tip';
+      // bandeau étroit (téléphone) : deux lignes plutôt qu'un texte rétréci
+      const tip = B.w < 420 ? t(key).replace(/! /, '!\n') : t(key);
+      this.fit(this.txt(tip, B.x + 20, row2, 18), B.w - bw - 40);
     } else if (this.gs.inFriche && this.gs.fricheInfo().over) {
       this.fit(this.txt(t('friche.over'), B.x + 20, row2, 20), B.w - bw - 40);
     } else if (res.completed.length && !this.gs.inSide) {

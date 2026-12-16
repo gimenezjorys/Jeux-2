@@ -140,6 +140,8 @@ export const fr = {
   'winter.progress': 'Relais {n}/{m} · fais fondre la glace',
   'winter.spring': 'Printemps : ton jardin a refleuri',
   'winter.door': 'Porte ouverte',
+  'winter.tip': 'Glissé ! Un parfait fait fondre la glace',
+  'winter.thawed': 'Dégel ! Un de plus pour le relais',
   'winter.reach': 'Atteins le relais',
   'spring.title': 'Printemps !',
   'spring.sub': 'Tout ton Pré a refleuri.',

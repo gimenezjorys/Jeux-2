@@ -338,6 +338,10 @@ export class Juice {
         this.ring(s.x, s.y, 12, 80, 480, 0x8fe07a, 6);
         this.audio.play('arcLock');
         break;
+      case 'glide':
+        // glace : petite gerbe de givre qui file vers l'avant (on glisse, on ne monte pas)
+        this.burst(s.x, s.y, 6, 3, 0xe6f6ff, 4, 360, 2);
+        break;
       case 'arcLock':
         // parfait sur le départ d'un arc : l'arc s'allume, son halo de ramassage grandit
         this.ring(s.x, s.y, 10, 70, 420, PAL.gold, 6);

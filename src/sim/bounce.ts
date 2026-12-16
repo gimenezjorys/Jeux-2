@@ -96,6 +96,7 @@ export function bounceOnCaps(s: FlightState, ctx: FlightContext, out: SimEvent[]
     vn2 *= T.iceRest;
     vt *= T.iceSlide;
     cap = Math.max(cap, ctx.loadout.vxMax * T.iceCapK);
+    out?.push({ t: 'glide', mushroomId: v.ids[hit] });
   } else vt *= T.restT;
   if (ice && perfect) {
     s.thawed[hit] = 1;
