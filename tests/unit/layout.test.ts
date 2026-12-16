@@ -26,6 +26,11 @@ const SIZES: Array<[number, number]> = [
   [740, 360],
   [1280, 720],
 ];
+/** téléphones en paysage bas (revue : la Pause débordait ou ses libellés devenaient illisibles) */
+const LOW: Array<[number, number]> = [
+  [568, 320],
+  [640, 360],
+];
 
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const within = (a: Rect, b: Rect) =>
@@ -50,17 +55,19 @@ describe('panneau Pause', () => {
     { codeConfirm: false, eraseConfirm: false, warn: false },
     { codeConfirm: false, eraseConfirm: true, warn: false },
     { codeConfirm: true, eraseConfirm: false, warn: true },
+    { codeConfirm: true, eraseConfirm: true, warn: true },
   ];
   it('lignes, alerte et Reprendre tiennent dans le panneau, à l’écran, sans se chevaucher', () => {
-    for (const [w, h] of SIZES) {
+    for (const [w, h] of [...SIZES, ...LOW]) {
       const k = uiScale(w, h);
       const cw = w / k;
       const ch = h / k;
       for (const o of cases) {
         const G = pauseLayout(cw, ch, ch > cw, o);
-        const screen = { x: 0, y: 0, w: cw, h: ch };
+        // le bois du kit déborde de 12 px au-dessus et 8 px dessous : il reste à l'écran
+        const screen = { x: 0, y: 12, w: cw, h: ch - 20 };
         expect(within(G.panel, screen), `${w}x${h}`).toBe(true);
-        const parts = [...G.rows, G.resume, ...(G.warn ? [G.warn] : [])];
+        const parts = [...G.rows, G.resume, G.title, ...(G.warn ? [G.warn] : [])];
         for (const r of parts) expect(within(r, G.panel), `${w}x${h} ${JSON.stringify(o)}`).toBe(true);
         for (let i = 0; i < parts.length; i++)
           for (let j = i + 1; j < parts.length; j++)
@@ -68,6 +75,9 @@ describe('panneau Pause', () => {
         // un bouton (48) + son relief (4) + un espace tiennent dans chaque ligne
         for (const r of G.rows) expect(r.h).toBeGreaterThanOrEqual(PAUSE_BTN + 8);
         expect(G.resume.h * k).toBeGreaterThanOrEqual(TOUCH_MIN);
+        // libellés lisibles : une colonne garde la place d'un libellé, du curseur et de ses boutons
+        for (const r of G.rows) expect(r.w, `${w}x${h}`).toBeGreaterThanOrEqual(240);
+        expect(G.title.w, `${w}x${h}`).toBeGreaterThanOrEqual(120);
       }
     }
   });

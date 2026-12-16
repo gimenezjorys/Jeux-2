@@ -17,7 +17,17 @@ import type { GameScene } from './GameScene';
 import type { UiImg } from './ui/icons';
 import * as I from './ui/icons';
 import { KIT, type KitKey } from './ui/kit';
-import { type HudLayout, hudLayout, inside, PAUSE_BTN, PAUSE_NOTE, pauseLayout, type Rect, uiScale } from './ui/layout';
+import {
+  type HudLayout,
+  hudLayout,
+  inside,
+  PANEL_MV,
+  PAUSE_BTN,
+  PAUSE_NOTE,
+  pauseLayout,
+  type Rect,
+  uiScale,
+} from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
 export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | null;
@@ -27,6 +37,10 @@ interface Zone {
   /** px CSS */
   r: Rect;
   act: () => void;
+  /** curseur : appui et glissé donnent la position x (px CSS) */
+  drag?: (x: number) => void;
+  /** curseur : flèches gauche / droite au clavier */
+  step?: (dir: -1 | 1) => void;
 }
 
 interface TextSlot {
@@ -68,6 +82,10 @@ export class UiScene extends Phaser.Scene {
   /** pièces du kit, sous `g` ; une réserve par pièce, ordre de dessin par profondeur */
   private skins = new Map<KitKey, { o: Phaser.GameObjects.NineSlice; used: boolean }[]>();
   private skinSeq = 0;
+  /** texte hors pool, seulement pour mesurer (textW) */
+  private measure!: Phaser.GameObjects.Text;
+  /** curseur en cours de glissé (id de zone) */
+  private dragId: string | null = null;
   private L!: HudLayout;
   private d = 1;
   /** agrandissement de l'interface (paysage sur grand écran) */
@@ -112,8 +130,18 @@ export class UiScene extends Phaser.Scene {
         .setVisible(false);
       this.texts.push({ o, size: 16, color: INK, stroke: 0, used: false });
     }
+    this.measure = this.add
+      .text(0, 0, '', { fontFamily: FONT, fontSize: '16px', color: INK, fontStyle: 'bold' })
+      .setVisible(false);
     const IE = Phaser.Input.Events;
     this.input.on(IE.POINTER_DOWN, (p: Phaser.Input.Pointer) => this.onDown(p));
+    this.input.on(IE.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
+      if (!this.dragId || !p.isDown) return;
+      this.zones.find((z) => z.id === this.dragId)?.drag?.(p.x / this.d);
+    });
+    this.input.on(IE.POINTER_UP, () => {
+      this.dragId = null;
+    });
     this.layout();
   }
 
@@ -232,6 +260,11 @@ export class UiScene extends Phaser.Scene {
       audio.play('uiTap');
       return;
     }
+    const fz = zs[this.focus];
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && fz?.step) {
+      fz.step(k === 'ArrowLeft' ? -1 : 1);
+      return;
+    }
     if ((k === 'Enter' || k === 'NumpadEnter' || k === 'Space') && !e.repeat) {
       const z = zs[this.focus] ?? (this.modal === 'door' ? zs[0] : undefined);
       if (z) z.act();
@@ -267,14 +300,17 @@ export class UiScene extends Phaser.Scene {
     if (z) {
       this.blockUntil = this.time.now + 150;
       this.focus = this.modal ? this.zones.indexOf(z) : -1;
-      z.act();
+      if (z.drag) {
+        this.dragId = z.id;
+        z.drag(x);
+      } else z.act();
       return;
     }
     if (this.modal && this.time.now - this.openedAt > 200 && !inside(this.panel, x, y)) this.closeModal();
   }
 
-  private zone(id: string, r: Rect, act: () => void): void {
-    this.zones.push({ id, r, act });
+  private zone(id: string, r: Rect, act: () => void, more?: Pick<Zone, 'drag' | 'step'>): void {
+    this.zones.push({ id, r, act, ...more });
   }
 
   // ---------- textes ----------
@@ -419,7 +455,7 @@ export class UiScene extends Phaser.Scene {
   }
 
   /** Pièce du kit étirée sur `r` (px CSS), sous les dessins de `g`. Faux si la texture manque. */
-  private skin(key: KitKey, r: Rect): boolean {
+  private skin(key: KitKey, r: Rect, tint = 0xffffff, alpha = 1): boolean {
     const tex = `kit-${key}`;
     if (!this.textures.exists(tex)) return false;
     let list = this.skins.get(key);
@@ -446,15 +482,27 @@ export class UiScene extends Phaser.Scene {
       .setScale(f)
       .setPosition((r.x + r.w / 2) * d, (r.y + r.h / 2) * d)
       .setDepth(-2 + 0.001 * this.skinSeq++)
+      .setAlpha(alpha)
       .setVisible(true);
+    if (o.tint !== tint) o.setTint(tint);
     return true;
   }
 
   /** Pièce du kit qui remplace un bouton « en relief » de cette couleur, ou null (dessin par code). */
-  private kitFor(face: number, h: number): KitKey | null {
-    if (face === 0x7fd36a) return 'btnGreen';
-    if (face === 0xffd84a) return 'btnYellow';
-    if (face === CREAM || face === 0xffffff) return h > 64 ? 'square' : 'pill';
+  private kitFor(face: number, h: number): { key: KitKey; tint: number } | null {
+    const k = (key: KitKey, tint = 0xffffff) => ({ key, tint });
+    if (face === 0x7fd36a) return k('btnGreen');
+    if (face === 0xffd84a) return k('btnYellow');
+    if (face === CREAM || face === 0xffffff) return k(h > 64 ? 'square' : 'pill');
+    // panneaux : plus rien au vieux style dessiné (le HUD garde ses couleurs)
+    if (!this.modal) return null;
+    if (face === 0x9fe0ff) return k('btnBlue');
+    if (face === 0xfff3a0 || face === PAL.gold) return k('btnYellow');
+    if (face === 0xff9a4a) return k('btnYellow', 0xffb060);
+    // danger (effacer) : pastille du kit teintée de rose
+    if (face === 0xffe4e0) return k('pill', 0xffc8c0);
+    // carte verrouillée de la boutique : grisée
+    if (face === 0xe6dfd4) return k(h > 64 ? 'square' : 'pill', 0xd8d2ca);
     return null;
   }
 
@@ -482,8 +530,8 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const w = r.w * scale;
     const h = r.h * scale;
-    const key = kit ? this.kitFor(face, h) : null;
-    if (key && this.skin(key, { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h: h + 4 })) return;
+    const kf = kit ? this.kitFor(face, h) : null;
+    if (kf && this.skin(kf.key, { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h: h + 4 }, kf.tint)) return;
     const x = (r.x + (r.w - w) / 2) * d;
     const y = (r.y + (r.h - h) / 2) * d;
     const g = this.g;
@@ -628,13 +676,41 @@ export class UiScene extends Phaser.Scene {
 
   /** Largeur (px CSS) qu'aurait `s` à la taille `size`, sans rien afficher. */
   private textW(s: string, size: number): number {
-    const o = this.txt(s, 0, 0, size);
-    if (!o) return s.length * size * 0.55;
-    const w = o.width / this.d;
-    o.setVisible(false);
-    const slot = this.texts.find((k) => k.o === o);
-    if (slot) slot.used = false;
-    return w;
+    // objet dédié : reprendre une place du pool pouvait recycler un texte déjà affiché
+    const o = this.measure;
+    o.setFontSize(Math.round(size * this.d)).setText(s);
+    return o.width / this.d;
+  }
+
+  /**
+   * Titre sur ruban du kit, centré en (cx, cy), au plus `maxW` de large (px CSS).
+   * Sans la place ou sans l'image : texte seul. Renvoie le texte.
+   */
+  private ribbon(
+    s: string,
+    cx: number,
+    cy: number,
+    maxW: number,
+    size = 24,
+    left = false,
+  ): Phaser.GameObjects.Text | null {
+    const h = Math.round(size * 2.1);
+    // queues du ruban : ~ 0.78 h de chaque côté ; le texte tient sur la bande centrale
+    const tail = h * 0.78;
+    const tw = this.textW(s, size);
+    const w = Math.min(maxW, tw + 2 * tail + 10);
+    const room = w - 2 * tail;
+    // `left` : cx est le bord gauche
+    if (left) cx += w / 2;
+    if (room >= Math.min(60, tw + 10) && this.skin('ribbon', { x: cx - w / 2, y: cy - h / 2, w, h })) {
+      const o = this.txt(s, cx, cy - h * 0.06, size, 0.5, 0.5, '#5a2e0a');
+      this.fit(o, room);
+      return o;
+    }
+    // sans ruban : texte seul, dans le crème (le bois occupe les ~6 px du bord)
+    const o = this.txt(s, left ? cx - w / 2 + 8 : cx, cy, size, left ? 0 : 0.5, 0.5);
+    this.fit(o, maxW - 8);
+    return o;
   }
 
   private drawSpores(): void {
@@ -970,14 +1046,20 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const LP = this.L.panel;
-    const h = Math.min(LP.h, this.modal === 'door' ? 400 : this.modal === 'map' ? 480 : LP.h);
+    const h = Math.min(LP.h, this.modal === 'door' ? 450 : this.modal === 'map' ? 480 : LP.h);
+    // écran bas en paysage : panneaux plus larges, à toute la hauteur (le bois reste à l'écran)
+    const low = !this.L.portrait && this.L.cssH < 480;
+    const fullH = this.L.cssH - 2 * PANEL_MV;
     if (this.modal === 'end' || this.modal === 'dailyEnd') {
-      const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? 460 : 420);
-      const eh = Math.min(this.L.cssH - 20, this.modal === 'end' ? 520 : 480);
+      const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? (low ? 640 : 460) : 420);
+      const eh = Math.min(fullH, this.modal === 'end' ? 520 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
     } else if (this.modal === 'shop') this.panel = this.shopGeom().P;
     else if (this.modal === 'pause') this.panel = this.pauseGeom().panel;
-    else this.panel = { ...LP, y: LP.y + (LP.h - h) / 2, h };
+    else if (low) {
+      const w = Math.min(this.modal === 'door' ? 560 : 720, this.L.cssW - 20);
+      this.panel = { x: (this.L.cssW - w) / 2, y: PANEL_MV, w, h: fullH };
+    } else this.panel = { ...LP, y: LP.y + (LP.h - h) / 2, h };
     const P = this.panel;
     this.gBack
       .fillStyle(PAL.outline, this.modal === 'shop' ? 0.45 : 0.35)
@@ -1268,11 +1350,11 @@ export class UiScene extends Phaser.Scene {
   private drawPause(time: number): void {
     const gs = this.gs;
     const G = this.pauseGeom();
-    const P = G.panel;
     const d = this.d;
     const g = this.g;
     const o = gs.options;
-    this.txt(t('ui.pause'), P.x + P.w / 2, G.titleY, 26, 0.5, 0.5);
+    const T = G.title;
+    this.ribbon(t('ui.pause'), T.x + T.w / 2, G.titleY, Math.min(300, T.w), 26);
     const bh = PAUSE_BTN;
     // bande de boutons : le bas de la ligne (une confirmation met son texte au-dessus)
     const band = (R: Rect) => {
@@ -1289,24 +1371,41 @@ export class UiScene extends Phaser.Scene {
       this.fit(this.txt(s, x, cy, this.L.portrait ? 16 : 17), maxW);
     const note = (s: string, R: Rect) =>
       this.fit(this.txt(s, R.x + R.w / 2, R.y + PAUSE_NOTE / 2, 15, 0.5, 0.5, '#9a2b2b'), R.w);
+    // curseur du kit : barre crème, partie vide brune, bouton champignon ; pas de 10 %
     const vol = (R: Rect, key: 'music' | 'sfx', text: string) => {
       const { y, cy } = band(R);
-      const rx = R.x + R.w;
-      const minus = { x: rx - 48 - 76 - 48, y, w: 48, h: bh };
+      const sw = Math.max(120, Math.min(230, R.w * 0.55));
+      const S = { x: R.x + R.w - sw, y, w: sw, h: bh };
       I.speaker(g, (R.x + 13) * d, cy * d, 26 * d, key === 'music');
-      label(text, R.x + 32, cy, minus.x - 10 - (R.x + 32));
+      label(text, R.x + 32, cy, S.x - 10 - (R.x + 32));
       const v = o[key];
-      small('−', minus, () => gs.setOption({ [key]: Math.max(0, Math.round((v - VOL_STEP) * 10) / 10) }), `${key}-`);
-      this.txt(`${Math.round(v * 100)} %`, rx - 48 - 38, cy, 22, 0.5, 0.5);
-      small(
-        '+',
-        { x: rx - 48, y, w: 48, h: bh },
-        () => {
-          gs.setOption({ [key]: Math.min(1, Math.round((v + VOL_STEP) * 10) / 10) });
-          audio.play('uiTap');
-        },
-        `${key}+`,
-      );
+      const x0 = S.x + 20;
+      const x1 = S.x + S.w - 20;
+      const set = (nv: number) => {
+        const q = Math.round(Math.max(0, Math.min(1, nv)) * 10) / 10;
+        if (q === gs.options[key]) return;
+        gs.setOption({ [key]: q });
+        audio.play('uiTap');
+      };
+      // Entrée : un cran plus bas, et repart du haut après 0 ; flèches : un cran
+      this.zone(`${key}`, S, () => set(v <= 0 ? 1 : v - VOL_STEP), {
+        drag: (x) => set((x - x0) / (x1 - x0)),
+        step: (dir) => set(v + dir * VOL_STEP),
+      });
+      const bar = { x: S.x + 4, y: cy - 12, w: S.w - 8, h: 24 };
+      const kx = x0 + (x1 - x0) * v;
+      if (!this.skin('pill', bar)) {
+        g.fillStyle(CREAM, 1).fillRoundedRect(bar.x * d, bar.y * d, bar.w * d, bar.h * d, 12 * d);
+        g.lineStyle(3 * d, PAL.outline).strokeRoundedRect(bar.x * d, bar.y * d, bar.w * d, bar.h * d, 12 * d);
+      }
+      // partie vide, à droite du bouton
+      const ex = Math.min(kx, bar.x + bar.w - 14);
+      if (bar.x + bar.w - 7 - ex > 2)
+        g.fillStyle(0x7a5a3c, 0.9).fillRoundedRect(ex * d, (cy - 6) * d, (bar.x + bar.w - 7 - ex) * d, 12 * d, 6 * d);
+      if (!this.imgT('kit-knob', kx, cy - 3, 40)) {
+        g.fillStyle(0xe8503a, 1).fillCircle(kx * d, cy * d, 15 * d);
+        g.lineStyle(3 * d, PAL.outline).strokeCircle(kx * d, cy * d, 15 * d);
+      }
     };
     const [rMusic, rSfx, rLang, rFx, rCode, rErase] = G.rows;
     vol(rMusic, 'music', t('options.musicVolume'));
@@ -1486,24 +1585,33 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     const d = this.d;
     const g = this.g;
-    const cx = P.x + P.w / 2;
+    // écran bas (paysage) : porte et gains à gauche, boutons à droite
+    const low = P.h < 380;
+    // titre sur ruban, après la première minute seulement (aucun mot avant)
+    const title = gs.playMs >= 60_000 && (low || P.h >= 430);
+    if (title) this.ribbon(t('door.title'), P.x + P.w / 2, P.y + 28, Math.min(320, P.w - 40), 24);
+    const top = title && !low ? 44 : 0;
+    const lx = low ? P.x + P.w * 0.28 : P.x + P.w / 2;
+    const dy = low ? P.y + Math.max(80, P.h * 0.4) : P.y + 80 + top;
     const pulse = 1 + 0.06 * Math.sin(time / 200);
-    g.fillStyle(PAL.accent, 0.35).fillCircle(cx * d, (P.y + 80) * d, 60 * d * pulse);
-    I.door(g, cx * d, (P.y + 80) * d, 84 * d, true);
+    g.fillStyle(PAL.accent, 0.35).fillCircle(lx * d, dy * d, (low ? 52 : 60) * d * pulse);
+    I.door(g, lx * d, dy * d, (low ? 72 : 84) * d, true);
     const rows: Array<[(x: number, y: number) => void, string]> = [
       [(x, y) => this.spore(x, y, 30), `+${i18n.formatInt(res?.doorGain ?? 0)}`],
       [(x, y) => void (this.img('seed', x, y, 36) || I.seed(g, x * d, y * d, 30 * d)), String(gs.run.biomeLaunches)],
     ];
-    let y = P.y + 150;
+    let y = low ? dy + 70 : P.y + 150 + top;
     for (const [icon, s] of rows) {
-      icon(cx - 50, y);
-      this.txt(s, cx - 26, y, 24);
-      y += 44;
+      icon(lx - 50, y);
+      this.txt(s, lx - 26, y, 24);
+      y += low ? 40 : 44;
     }
+    const cx = low ? P.x + P.w * 0.68 : lx;
+    if (low) y = P.y + Math.max(76, P.h * 0.3);
     const cur = gs.run.biome.id;
     const next = (cur + 1) as BiomeId;
     const canGo = next <= gs.run.unlocked && !!BIOMES[next];
-    const bw = Math.min(300, P.w - 40);
+    const bw = Math.min(300, low ? P.w * 0.56 - 24 : P.w - 40);
     if (canGo) {
       const rr = { x: cx - bw / 2, y: y + 4, w: bw, h: 66 };
       this.zone('next', rr, () => this.travel(next));
@@ -1518,7 +1626,7 @@ export class UiScene extends Phaser.Scene {
       this.button(sr, false, 0xffffff, 1);
       this.txt(t('door.stay'), sr.x + sr.w / 2, sr.y + sr.h / 2, 18, 0.5, 0.5);
     } else {
-      this.fit(this.txt(t('door.soon'), cx, y, 18, 0.5, 0.5), P.w - 40);
+      this.fit(this.txt(t('door.soon'), cx, y, 18, 0.5, 0.5), low ? bw : P.w - 40);
       const rr = { x: cx - 60, y: y + 26, w: 120, h: 56 };
       this.zone('continue', rr, () => this.closeModal());
       this.button(rr, false, 0x7fd36a, 1, pulse);
@@ -1536,10 +1644,10 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     const d = this.d;
     const g = this.g;
-    this.txt(t('map.title'), P.x + 24, P.y + 32, 26, 0, 0.5);
     this.closeButton();
     // Records et succès : coupe à côté de la croix
     const tr = { x: P.x + P.w - 112, y: P.y + 8, w: 48, h: 48 };
+    this.ribbon(t('map.title'), P.x + 10, P.y + 32, Math.min(260, tr.x - 56 - (P.x + 10)), 24, true);
     this.button(tr, false, 0xfff3a0, 1);
     this.ic('trophy', tr.x + 24, tr.y + 24, 38, () => I.trophy(g, (tr.x + 24) * d, (tr.y + 24) * d, 38 * d));
     const nAch = ACHIEVEMENTS.filter((id) => r.achievements[id] !== undefined).length;
@@ -1550,17 +1658,25 @@ export class UiScene extends Phaser.Scene {
     });
     const ids = [1, 2, 3, 4, 5];
     const top = P.y + 66;
-    const rowH = Math.min(68, (P.h - 66 - 16) / (ids.length + 1));
-    this.drawDailyRow({ x: P.x + 14, y: top + ids.length * rowH + 4, w: P.w - 28, h: rowH - 8 }, di);
+    // une colonne si les lignes gardent 52 px ; sinon deux (téléphone en paysage), lues de haut en bas
+    const cols = (P.h - 66 - 16) / (ids.length + 1) >= 52 ? 1 : 2;
+    const perCol = Math.ceil((ids.length + 1) / cols);
+    const rowH = Math.min(68, (P.h - 66 - 16) / perCol);
+    const cw = (P.w - 28 - (cols - 1) * 12) / cols;
+    const slot = (i: number) => ({
+      x: P.x + 14 + Math.floor(i / perCol) * (cw + 12),
+      y: top + (i % perCol) * rowH,
+      w: cw,
+      h: rowH - 8,
+    });
+    this.drawDailyRow({ ...slot(ids.length), y: slot(ids.length).y + 4 }, di);
     ids.forEach((id, i) => {
-      const y = top + i * rowH;
-      const R = { x: P.x + 14, y, w: P.w - 28, h: rowH - 8 };
+      const R = slot(i);
       const exists = id <= LAST_BIOME || id === 5;
       const open = id === 5 ? !!r.finished : exists && id <= r.unlocked;
       const here = id === r.biome.id && !di.active;
       const cy = R.y + R.h / 2;
-      if (here) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
-      else if (open) this.chunky(R, 0xffffff, CREAM_EDGE, 1, 14, false);
+      this.mapRow(R, here ? 'here' : open ? 'open' : 'locked');
       const bs = Math.min(50, R.h - 6);
       this.biomeIc(id, R.x + 8 + bs / 2, cy, bs, !open);
       const tx = R.x + 16 + bs;
@@ -1610,26 +1726,36 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const age = time - this.openedAt;
-    const cx = P.x + P.w / 2;
-    // ciel doré de la Clairière
+    // écran bas (paysage) : l'arbre à gauche, titre, bilan et boutons à droite
+    const low = P.h < 480;
+    const sky = low
+      ? { x: P.x + 6, y: P.y + 6, w: P.w * 0.42, h: P.h - 12 }
+      : { x: P.x + 6, y: P.y + 6, w: P.w - 12, h: 210 };
+    const R = low ? { x: sky.x + sky.w + 6, w: P.x + P.w - 6 - (sky.x + sky.w + 6) } : { x: P.x, w: P.w };
+    const cx = R.x + R.w / 2;
+    // ciel doré de la Clairière, dans le crème (le bois commence au bord du panneau)
     g.fillGradientStyle(0xffe9a8, 0xffe9a8, 0xbff0c8, 0xbff0c8, 1).fillRoundedRect(
-      (P.x + 6) * d,
-      (P.y + 6) * d,
-      (P.w - 12) * d,
-      210 * d,
+      sky.x * d,
+      sky.y * d,
+      sky.w * d,
+      sky.h * d,
       18 * d,
     );
     const k = Math.min(1, age / 1400);
-    I.bigTree(g, cx * d, (P.y + 202) * d, 240 * d, k, time);
+    const ts = Math.min(240, sky.h * 1.05, sky.w * 1.1);
+    const tx = sky.x + sky.w / 2;
+    const tb = sky.y + sky.h - 8;
+    I.bigTree(g, tx * d, tb * d, ts * d, k, time);
     // spores qui montent
     for (let i = 0; i < 14; i++) {
       const u = (((time / 2600 + i / 14) % 1) + 1) % 1;
-      const x = P.x + 30 + ((i * 97) % (P.w - 60));
-      const y = P.y + 200 - u * 180;
+      const x = sky.x + 24 + ((i * 97) % (sky.w - 48));
+      const y = tb - 2 - u * (sky.h - 30);
       g.fillStyle(PAL.spore, 0.9 * (1 - u) * k).fillCircle(x * d, y * d, (3 + (i % 3)) * d);
     }
-    this.txt(t('biome.5'), cx, P.y + 236, 28, 0.5, 0.5);
-    this.fit(this.txt(t('end.phrase'), cx, P.y + 266, 17, 0.5, 0.5, '#5a4a60'), P.w - 30);
+    const ty = low ? P.y + 32 : P.y + 236;
+    this.ribbon(t('biome.5'), cx, ty, Math.min(320, R.w - 16), 26);
+    this.fit(this.txt(t('end.phrase'), cx, ty + 32, 17, 0.5, 0.5, '#5a4a60'), R.w - 30);
     const st = endStats(gs.run);
     const cells: Array<[(x: number, y: number) => void, string]> = [
       [(x, y) => void (this.img('seed', x, y, 32) || I.seed(g, x * d, y * d, 28 * d)), i18n.formatInt(st.launches)],
@@ -1639,16 +1765,18 @@ export class UiScene extends Phaser.Scene {
       [(x, y) => this.ic('star', x, y, 28, () => I.star(g, x * d, y * d, 24 * d)), String(st.perfects)],
       [(x, y) => I.mushroom(g, x * d, y * d, 30 * d, PAL.tiers[3], 4), `×${st.biggest}`],
     ];
-    const colW = (P.w - 40) / 2;
+    const colW = (R.w - 40) / 2;
+    const cy0 = ty + (low ? 64 : 68);
+    const pitch = low ? 38 : 42;
     cells.forEach(([icon, v], i) => {
-      const x = P.x + 20 + (i % 2) * colW + 26;
-      const y = P.y + 304 + Math.floor(i / 2) * 42;
+      const x = R.x + 20 + (i % 2) * colW + 26;
+      const y = cy0 + Math.floor(i / 2) * pitch;
       icon(x, y);
-      this.txt(v, x + 24, y, 22);
+      this.fit(this.txt(v, x + 24, y, 22), colW - 52);
     });
     if (age < 1500) return;
-    const by = Math.min(P.y + P.h - 70, P.y + 304 + 3 * 42 + 8);
-    const bw = Math.min(180, (P.w - 50) / 2);
+    const by = Math.min(P.y + P.h - 70, cy0 + 3 * pitch + 8);
+    const bw = Math.min(180, (R.w - 30) / 2);
     const share = { x: cx - bw - 6, y: by, w: bw, h: 56 };
     const cont = { x: cx + 6, y: by, w: bw, h: 56 };
     this.zone('share', share, () => this.share());
@@ -1776,7 +1904,10 @@ export class UiScene extends Phaser.Scene {
     const y = this.toastY() - (1 - k) * (this.toastY() + 60);
     const quiet = this.gs.playMs < 60_000;
     const w = quiet ? 140 : Math.min(360, L.cssW - 24);
-    this.chunky({ x: cx - w / 2, y: y - 36, w, h: 76 }, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.25), 1, 20, false);
+    // cadre du kit teinté d'or (succès) ; sans l'image, l'ancien dessin
+    const box = { x: cx - w / 2, y: y - 36, w, h: 80 };
+    if (!this.skin('square', box, 0xfff0a0))
+      this.chunky({ ...box, h: 76 }, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.25), 1, 20, false);
     this.achIcon(a.id, cx - w / 2 + 40, y, 52, true);
     // première minute : aucun mot (GDD 2), l'icône et une étoile suffisent
     if (quiet) {
@@ -1795,7 +1926,7 @@ export class UiScene extends Phaser.Scene {
     const P = this.panel;
     const d = this.d;
     const g = this.g;
-    this.txt(t('rec.title'), P.x + 24, P.y + 32, 26, 0, 0.5);
+    this.ribbon(t('rec.title'), P.x + 10, P.y + 32, Math.min(280, P.w - 80), 24, true);
     this.closeButton();
     // chiffres : 4 biomes, rebonds, parfaits, plus long vol, lancer du jour
     let bounces = 0;
@@ -1821,18 +1952,26 @@ export class UiScene extends Phaser.Scene {
       [(x, y) => I.wing(g, x * d, y * d, 28 * d), t('unit.s', { n: ((ticks * DT_MS) / 1000).toFixed(1) })],
       [(x, y) => this.sunIc(x, y, 30, false, 4), dr.best ? `${Math.round(dr.best)} m · 🔥${dr.streak}` : t('rec.none')],
     ];
-    const cols = P.w > 560 ? 4 : 3;
+    // écran bas : chiffres sur 4 colonnes et lignes serrées, titre du succès choisi sur la ligne « Succès »
+    const low = P.h < 400;
+    const f = r.finished;
+    // fin atteinte : sur écran bas, une case de plus au lieu d'une ligne
+    if (f && low)
+      cells.push([
+        (x, y) => this.biomeIc(5, x, y, 30),
+        `${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}`,
+      ]);
+    const cols = low && cells.length > 8 ? 5 : P.w > 540 ? 4 : 3;
     const colW = (P.w - 28) / cols;
-    const rowH = 38;
+    const rowH = low ? 34 : 38;
     cells.forEach(([icon, v], i) => {
       const x = P.x + 14 + (i % cols) * colW + 22;
-      const y = P.y + 80 + Math.floor(i / cols) * rowH;
+      const y = P.y + (low ? 76 : 80) + Math.floor(i / cols) * rowH;
       icon(x, y);
       this.fit(this.txt(v, x + 24, y, 19), colW - 52);
     });
-    const f = r.finished;
-    let y = P.y + 80 + Math.ceil(cells.length / cols) * rowH;
-    if (f) {
+    let y = P.y + (low ? 76 : 80) + Math.ceil(cells.length / cols) * rowH;
+    if (f && !low) {
       this.biomeIc(5, P.x + 36, y, 30);
       this.fit(
         this.txt(`${f.launch} · ${t('unit.min', { n: Math.max(1, Math.round(f.ms / 60000)) })}`, P.x + 60, y, 19),
@@ -1842,11 +1981,11 @@ export class UiScene extends Phaser.Scene {
     }
     // succès
     const n = ACHIEVEMENTS.filter((id) => r.achievements[id] !== undefined).length;
-    this.txt(`${t('rec.ach')} ${n}/${ACHIEVEMENTS.length}`, P.x + 24, y + 6, 20, 0, 0.5);
-    const gcols = Math.max(4, Math.min(10, Math.floor((P.w - 28) / 60)));
+    const ho = this.txt(`${t('rec.ach')} ${n}/${ACHIEVEMENTS.length}`, P.x + 24, y + 6, 20, 0, 0.5);
+    const gcols = Math.max(4, Math.min(10, Math.floor((P.w - 28) / 50)));
     const rows = Math.ceil(ACHIEVEMENTS.length / gcols);
     const gy = y + 24;
-    const cell = Math.min(64, (P.w - 28) / gcols, (P.y + P.h - gy - 62) / rows);
+    const cell = Math.min(64, (P.w - 28) / gcols, (P.y + P.h - gy - (low ? 10 : 62)) / rows);
     const gx = P.x + (P.w - gcols * cell) / 2;
     ACHIEVEMENTS.forEach((id, i) => {
       const cx = gx + (i % gcols) * cell + cell / 2;
@@ -1861,10 +2000,48 @@ export class UiScene extends Phaser.Scene {
     });
     const sel = this.recSel;
     const ty = gy + Math.ceil(ACHIEVEMENTS.length / gcols) * cell + 16;
-    if (sel && ty < P.y + P.h - 20) {
+    if (sel && low) {
+      const hx = P.x + 24 + (ho ? ho.width / d : 120) + 16;
+      this.fit(
+        this.txt(
+          `${t(`ach.${sel}` as StringKey)} · ${t(`achd.${sel}` as StringKey)}`,
+          hx,
+          y + 6,
+          15,
+          0,
+          0.5,
+          '#5a4a60',
+        ),
+        P.x + P.w - 20 - hx,
+      );
+    } else if (sel && ty < P.y + P.h - 20) {
       this.fit(this.txt(t(`ach.${sel}` as StringKey), P.x + P.w / 2, ty, 20, 0.5, 0.5), P.w - 30);
       this.fit(this.txt(t(`achd.${sel}` as StringKey), P.x + P.w / 2, ty + 24, 15, 0.5, 0.5, '#5a4a60'), P.w - 30);
     }
+  }
+
+  /**
+   * Fond d'une ligne de la carte : pièce « row » du kit ; ici = teintée de jaune, jour = orangée,
+   * verrouillée = pâle. Sans l'image, l'ancien dessin.
+   */
+  private mapRow(R: Rect, kind: 'here' | 'open' | 'warm' | 'locked'): void {
+    const tint = kind === 'here' ? 0xfff07a : kind === 'warm' ? 0xffd49a : kind === 'locked' ? 0xd8d0c8 : 0xffffff;
+    if (this.skin('row', { ...R, y: R.y - 3, h: R.h + 6 }, tint, kind === 'locked' ? 0.5 : 1)) {
+      if (kind === 'here')
+        this.g
+          .lineStyle(3 * this.d, PAL.gold)
+          .strokeRoundedRect(
+            (R.x + 4) * this.d,
+            (R.y - 1) * this.d,
+            (R.w - 8) * this.d,
+            (R.h + 2) * this.d,
+            16 * this.d,
+          );
+      return;
+    }
+    if (kind === 'locked') return;
+    const face = kind === 'here' ? 0xfff3a0 : kind === 'warm' ? 0xffe7a8 : 0xffffff;
+    this.chunky(R, face, kind === 'open' ? CREAM_EDGE : mix(face, PAL.outline, 0.22), 1, 14, false);
   }
 
   /** Ligne « Lancer du jour » de la carte : fermée avant la porte du Pré, sinon essais restants et meilleur. */
@@ -1873,8 +2050,7 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const cy = R.y + R.h / 2;
     const done = di.left <= 0;
-    if (di.active) this.chunky(R, 0xfff3a0, mix(0xfff3a0, PAL.outline, 0.22), 1, 14, false);
-    else if (di.open) this.chunky(R, 0xffe7a8, mix(0xffe7a8, PAL.outline, 0.22), 1, 14, false);
+    this.mapRow(R, di.active ? 'here' : di.open ? 'warm' : 'locked');
     const bs = Math.min(50, R.h - 6);
     this.sunIc(R.x + 8 + bs / 2, cy, bs, !di.open, 6);
     const tx = R.x + 16 + bs;
@@ -1910,12 +2086,14 @@ export class UiScene extends Phaser.Scene {
       (P.x + 6) * d,
       (P.y + 6) * d,
       (P.w - 12) * d,
-      (short ? 118 : 150) * d,
+      // le ruban du titre (pièce du kit, sous ce dessin) commence sous le ciel
+      (short ? 118 : 72) * d,
       18 * d,
     );
     const k = Math.min(1, age / 600);
     this.sunIc(cx, P.y + (short ? 38 : 52), (short ? 50 : 70) * (0.6 + 0.4 * k));
-    this.txt(t('daily.title'), cx, P.y + (short ? 74 : 98), 24, 0.5, 0.5);
+    if (short) this.txt(t('daily.title'), cx, P.y + 74, 24, 0.5, 0.5);
+    else this.ribbon(t('daily.title'), cx, P.y + 98, Math.min(320, P.w - 40), 22);
     const dk = di.dateKey;
     this.txt(
       new Date(Math.floor(dk / 10000), (Math.floor(dk / 100) % 100) - 1, dk % 100).toLocaleDateString(i18n.lang, {
@@ -1924,7 +2102,7 @@ export class UiScene extends Phaser.Scene {
         month: 'long',
       }),
       cx,
-      P.y + (short ? 98 : 126),
+      P.y + (short ? 98 : 130),
       16,
       0.5,
       0.5,
@@ -1932,11 +2110,11 @@ export class UiScene extends Phaser.Scene {
     );
     this.closeButton();
     // meilleure distance du jour, en grand
-    const by = P.y + (short ? 144 : 184);
+    const by = P.y + (short ? 136 : 184);
     this.ic('flag', cx - 70, by, 40, () => I.flag(g, (cx - 70) * d, by * d, 36 * d, PAL.gold));
     this.txt(`${(di.best * Math.min(1, age / 700)).toFixed(1)} m`, cx - 42, by, 38, 0, 0.5);
     // récompense et série
-    const ry = by + (short ? 44 : 52);
+    const ry = by + (short ? 40 : 52);
     if (di.gotReward > 0) {
       this.spore(cx - 80, ry, 30);
       this.txt(`+${i18n.formatInt(di.gotReward)}`, cx - 60, ry, 24);

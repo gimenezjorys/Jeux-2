@@ -130,6 +130,7 @@ export const fr = {
   'map.locked': 'Passe la porte : {b}',
   'map.soon': 'Bientôt',
   'door.next': '{name}',
+  'door.title': 'Porte franchie !',
   'door.stay': 'Rester',
   'door.soon': 'La suite pousse bientôt !',
 

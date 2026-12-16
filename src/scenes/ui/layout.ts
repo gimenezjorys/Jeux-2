@@ -121,18 +121,24 @@ export interface PauseLayout {
   panel: Rect;
   /** centre du titre */
   titleY: number;
+  /** bande du titre (ruban) */
+  title: Rect;
   /** une bande par ligne, dans l'ordre ; une confirmation ajoute une ligne de texte en haut de sa bande */
   rows: Rect[];
   /** ligne d'alerte « le navigateur ne garde rien », ou null */
   warn: Rect | null;
   resume: Rect;
   cols: 1 | 2;
+  /** écran bas : Reprendre monte dans l'en-tête, à droite du titre */
+  compact: boolean;
 }
 
 /** Hauteur d'un bouton de ligne (zone tactile) ; son relief déborde de 4 px dessous. */
 export const PAUSE_BTN = 48;
 /** Ligne de texte d'une confirmation, au-dessus de ses boutons. */
 export const PAUSE_NOTE = 22;
+/** Marge verticale d'un panneau : le bois du kit déborde de 12 px au-dessus du crème. */
+export const PANEL_MV = 14;
 
 export function pauseLayout(
   cssW: number,
@@ -141,9 +147,8 @@ export function pauseLayout(
   opts: { codeConfirm: boolean; eraseConfirm: boolean; warn: boolean },
 ): PauseLayout {
   const m = 10;
+  const mv = PANEL_MV;
   const pad = 18;
-  const head = 52;
-  const foot = 10 + 52 + 14;
   const cols: 1 | 2 = portrait ? 1 : 2;
   const w = Math.min(cols === 1 ? 420 : 760, cssW - 2 * m);
   const extra = [0, 0, 0, 0, opts.codeConfirm ? PAUSE_NOTE : 0, opts.eraseConfirm ? PAUSE_NOTE : 0];
@@ -153,10 +158,16 @@ export function pauseLayout(
   const extraOf = (c: number) => extra.reduce((s, e, i) => s + (colOf(i) === c ? e : 0), 0) + (c === 0 ? warnH : 0);
   const perCol = cols === 1 ? 6 : 3;
   const maxExtra = Math.max(extraOf(0), extraOf(1));
+  // écran bas (téléphone en paysage) : décidé sur le pire cas (confirmations + alerte) pour que
+  // Reprendre ne saute pas d'un endroit à l'autre quand une confirmation s'ouvre
+  const worst = cols === 1 ? 3 * PAUSE_NOTE + 4 : 2 * PAUSE_NOTE;
+  const compact = 52 + perCol * 56 + worst + 76 > cssH - 2 * mv;
+  const head = compact ? 56 : 52;
+  const foot = compact ? 8 : 10 + 52 + 14;
   // pas des lignes : 60 (bouton + relief + vrai espace), serré jusqu'à 56 si la hauteur manque
-  const pitch = Math.max(56, Math.min(60, Math.floor((cssH - 2 * m - head - foot - maxExtra) / perCol)));
+  const pitch = Math.max(56, Math.min(60, Math.floor((cssH - 2 * mv - head - foot - maxExtra) / perCol)));
   const h = head + perCol * pitch + maxExtra + foot;
-  const P = { x: (cssW - w) / 2, y: Math.max(m, (cssH - h) / 2), w, h: Math.min(h, cssH - 2 * m) };
+  const P = { x: (cssW - w) / 2, y: Math.max(mv, (cssH - h) / 2), w, h: Math.min(h, cssH - 2 * mv) };
   const colW = (w - 2 * pad - (cols - 1) * 24) / cols;
   const yc = [P.y + head, P.y + head];
   const rows: Rect[] = [];
@@ -173,8 +184,17 @@ export function pauseLayout(
       yc[c] += warnH;
     }
   }
-  const rw = Math.min(240, w - 2 * pad);
-  const ry = Math.min(Math.max(yc[0], yc[1]) + 10, P.y + P.h - 14 - 52);
-  const resume = { x: P.x + (w - rw) / 2, y: ry, w: rw, h: 52 };
-  return { panel: P, titleY: P.y + 28, rows, warn, resume, cols };
+  let resume: Rect;
+  let title: Rect;
+  if (compact) {
+    const rw = Math.min(200, colW);
+    resume = { x: P.x + w - pad - rw, y: P.y + 2, w: rw, h: 48 };
+    title = { x: P.x + pad, y: P.y, w: resume.x - 12 - (P.x + pad), h: 50 };
+  } else {
+    const rw = Math.min(240, w - 2 * pad);
+    const ry = Math.min(Math.max(yc[0], yc[1]) + 10, P.y + P.h - 14 - 52);
+    resume = { x: P.x + (w - rw) / 2, y: ry, w: rw, h: 52 };
+    title = { x: P.x + pad, y: P.y, w: w - 2 * pad, h: 52 };
+  }
+  return { panel: P, titleY: title.y + title.h / 2, title, rows, warn, resume, cols, compact };
 }
