@@ -34,7 +34,7 @@ RG = float(os.environ.get('SIM_RG', '0.35'))   # rayon de collision de la graine
 Y0 = 1.5                       # hauteur de départ
 BIG = 10 ** 9
 TICK, BOUNCE, CRASH, DOOR = range(4)
-UPS = ('puissance', 'battements', 'ressort', 'chapeau', 'tempo', 'plongeon')      # D4 : Récolte, Coque et Aperçu retirées
+UPS = ('puissance', 'battements', 'ressort', 'chapeau', 'tempo', 'plongeon', 'foulee')   # foulee : étude M59 (plafond vx)      # D4 : Récolte, Coque et Aperçu retirées
 
 # ----------------------------------------------------------------------------
 # Paramètres (GDD v1.2). Le GDD fait foi ; toute valeur changée ici doit l'être là-bas.
@@ -85,7 +85,9 @@ P = dict(
                ressort=[90, 200, 500, 850, 1300],
                chapeau=[150, 300, 500, 700, 900, 1100, 1300, 1500, 2050, 2300, 2650, 3100, 3600, 4200, 4800, 5500],
                tempo=[200, 450, 750, 1050, 1700, 2300, 3250, 4450],
-               plongeon=[900, 1900, 3000]),    # livraison 3 : ouvert dès le Marais (biome 2)
+               plongeon=[900, 1900, 3000],
+               foulee=[]),                     # étude M59 : Foulée, plafond horizontal +DVX par niveau (absente du jeu)
+    DVX=0.5,    # livraison 3 : ouvert dès le Marais (biome 2)
     PLONGEON_DES=1,                  # indice du premier biome où le plongeon s'achète
     PL_V0=7.5, PL_DV=2.5,            # livraison 3 : vitesse de descente du plongeon au niveau n (10 ; 12,5 ; 15)
     INTERDIT=None,                   # amélioration rendue inachetable (mesure de sa valeur)
@@ -977,6 +979,7 @@ def plan_flap(P, S, V, B, bot, rng, noisy, tc):
 
 # études (tools/etude_trainees.py) : appelé à la fin de chaque vol avec (ciel, masque des ramassages, disposition)
 ARC_HOOK = None
+LAUNCH_HOOK = None      # étude des améliorations (16/12) : (biome, t, x0, x, rebonds, parfaits, sauts, niveaux) par lancer
 
 
 def fly(P, V, B, lv, x0, ang, pw, bot, rng, noisy=True, J=None, sky=None):
@@ -1217,15 +1220,17 @@ def play(args):
             active[j], optr = obj_tire(P, bi, st, active, optr)
         while True:
             V = view(P, g, lv, P['LEN0'][bi])
-            ang, pw = choose_aim(P, V, B, lv, x0, bot, rng, mem)
+            PF = P if not lv['foulee'] else dict(P, VXMAX=P['VXMAX'] + P['DVX'] * lv['foulee'], VXVENT=P['VXVENT'] + P['DVX'] * lv['foulee'])
+            ang, pw = choose_aim(PF, V, B, lv, x0, bot, rng, mem)
             a2 = max(P['AMIN'], min(P['AMAX'], ang + tgauss(rng, bot['sig_ang'])))
             p2 = max(P['PMIN'], min(1.0, pw * (1 + tgauss(rng, bot['sig_pow']))))
             if ng < P['AIDE_LANCERS'] or aide_next:
-                p2 = aide_visee(P, V, B, lv, x0, a2, p2)
+                p2 = aide_visee(PF, V, B, lv, x0, a2, p2)
                 aide_next = False
             J = []
+            x0_launch = x0
             sky = build_sky(P, V, B, x0, sky_seed(bi)) if P['CIEL'] else None
-            x, t, nb, door, nceil, nparf, nbul, nvent, npuff, ngold = fly(P, V, B, lv, x0, a2, p2, bot, rng, J=J, sky=sky)
+            x, t, nb, door, nceil, nparf, nbul, nvent, npuff, ngold = fly(PF, V, B, lv, x0, a2, p2, bot, rng, J=J, sky=sky)
             n += 1; ng += 1
             h = jh[bi]
             for d, nf, prem in J:
@@ -1321,6 +1326,8 @@ def play(args):
             else:
                 sans_rec += 1; serie += 1; serie_max = max(serie_max, serie)
             log.append((bi, tgame, t, x, nb, door, rec, new, up, fus, len(g), gain, nparf, plein))
+            if LAUNCH_HOOK is not None:
+                LAUNCH_HOOK(bi, tgame, x0_launch, x, nb, nparf, J, lv)
             tgame += t + bot['hors_vol']
             # achats
             while bot['achat'] != 'aucun':
