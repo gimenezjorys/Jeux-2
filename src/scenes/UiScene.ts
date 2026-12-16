@@ -1248,7 +1248,7 @@ export class UiScene extends Phaser.Scene {
       // l'icône reste dans le cadre de la carte (elle dépassait à gauche : retour du 16/12)
       const ix = cr.x + 41;
       const iy = cr.y + cr.h / 2;
-      if (id === 'dive' || !this.img(id, ix, iy, 58, locked)) {
+      if (!this.img(id, ix, iy, 58, locked)) {
         g.fillStyle(locked ? 0xbdb3a4 : 0x4fae3c, 1).fillCircle(ix * d, iy * d, 28 * d);
         g.fillStyle(locked ? 0xd8d2c8 : 0x9be36b, 1).fillCircle((ix - 2) * d, (iy - 3) * d, 23 * d);
         g.fillStyle(0xffffff, 0.35).fillCircle((ix - 9) * d, (iy - 11) * d, 7 * d);

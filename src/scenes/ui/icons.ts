@@ -12,6 +12,7 @@ const O = PAL.outline;
 export const UI_IMGS = [
   'flaps',
   'wideCap',
+  'dive',
   'tempo',
   'spring',
   'spore',
