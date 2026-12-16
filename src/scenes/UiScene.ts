@@ -33,7 +33,7 @@ import {
 } from './ui/layout';
 import { dotSize, placeMark, trackSpan, trackStart } from './ui/miniTrack';
 
-export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | null;
+export type Modal = 'shop' | 'pause' | 'door' | 'map' | 'end' | 'dailyEnd' | 'records' | 'herbarium' | 'data' | null;
 
 interface Zone {
   id: string;
@@ -1053,7 +1053,10 @@ export class UiScene extends Phaser.Scene {
     const d = this.d;
     const g = this.g;
     const LP = this.L.panel;
-    const h = Math.min(LP.h, this.modal === 'door' ? 500 : this.modal === 'map' ? 480 : LP.h);
+    const h = Math.min(
+      LP.h,
+      this.modal === 'door' ? 500 : this.modal === 'map' ? 480 : this.modal === 'data' ? 520 : LP.h,
+    );
     // écran bas en paysage : panneaux plus larges, à toute la hauteur (le bois reste à l'écran)
     const low = !this.L.portrait && this.L.cssH < 480;
     const fullH = this.L.cssH - 2 * PANEL_MV;
@@ -1061,6 +1064,11 @@ export class UiScene extends Phaser.Scene {
       const ew = Math.min(this.L.cssW - 20, this.modal === 'end' ? (low ? 640 : 460) : 420);
       const eh = Math.min(fullH, this.modal === 'end' ? 520 : 480);
       this.panel = { x: (this.L.cssW - ew) / 2, y: (this.L.cssH - eh) / 2, w: ew, h: eh };
+    } else if (this.modal === 'data') {
+      // 4 phrases : un panneau étroit, lisible d'un coup d'œil
+      const dw = Math.min(this.L.cssW - 20, 520);
+      const dh = Math.min(fullH, this.L.portrait ? 520 : 470);
+      this.panel = { x: (this.L.cssW - dw) / 2, y: (this.L.cssH - dh) / 2, w: dw, h: dh };
     } else if (this.modal === 'shop') this.panel = this.shopGeom().P;
     else if (this.modal === 'pause') this.panel = this.pauseGeom().panel;
     else if (low) {
@@ -1082,6 +1090,7 @@ export class UiScene extends Phaser.Scene {
     else if (this.modal === 'dailyEnd') this.drawDailyEnd(time);
     else if (this.modal === 'records') this.drawRecords(time);
     else if (this.modal === 'herbarium') this.drawHerb();
+    else if (this.modal === 'data') this.drawData();
     if (this.focus >= this.zones.length) this.focus = -1;
     const f = this.zones[this.focus];
     if (f) this.focusRing({ x: f.r.x - 4, y: f.r.y - 4, w: f.r.w + 8, h: f.r.h + 8 }, 14);
@@ -1523,6 +1532,7 @@ export class UiScene extends Phaser.Scene {
     // charte : rien ne quitte l'appareil (M47) ; la ligne disparaît sur les écrans trop bas
     if (G.privacy) {
       const pr = G.privacy;
+      this.zone('privacy', pr, () => this.openModal('data'));
       this.fit(this.txt(t('options.privacy'), pr.x + pr.w / 2, pr.y + pr.h / 2, 15, 0.5, 0.5, '#5a4a60'), pr.w);
     }
     const rr = G.resume;
@@ -2087,6 +2097,57 @@ export class UiScene extends Phaser.Scene {
       zone: (id, r, act) => this.zone(id, r, act),
       closeButton: () => this.closeButton(),
     };
+  }
+
+  /** « Tes données » (M47, décision 3) : ce que le jeu garde, rien d'envoyé ; Retour ramène à la Pause. */
+  private drawData(): void {
+    const P = this.panel;
+    const pad = 22;
+    const w = P.w - 2 * pad;
+    this.ribbon(t('data.title'), P.x + P.w / 2, P.y + 28, Math.min(320, P.w - 40), 24);
+    const back = { x: P.x + (P.w - 200) / 2, y: P.y + P.h - 74, w: 200, h: 52 };
+    const keys = ['data.keep', 'data.receive', 'data.site', 'data.erase'] as const;
+    // taille qui tient dans la hauteur libre (17 px, puis moins sur les écrans bas, jamais sous 13)
+    const top = P.y + 66;
+    const room = back.y - 12 - top;
+    let size = 17;
+    let blocks = keys.map((k) => this.wrap(t(k), size, w));
+    const need = () => blocks.reduce((a, b) => a + b.length * size * 1.3, 0) + (keys.length - 1) * 10;
+    while (size > 13 && need() > room) {
+      size--;
+      blocks = keys.map((k) => this.wrap(t(k), size, w));
+    }
+    let y = top + size * 0.65;
+    for (const [i, b] of blocks.entries()) {
+      for (const line of b) {
+        this.txt(line, P.x + pad, y, size, 0, 0.5, i === 1 ? '#2f6b2a' : INK);
+        y += size * 1.3;
+      }
+      y += 10;
+    }
+    this.zone('data-back', back, () => {
+      this.modal = 'pause';
+      this.focus = -1;
+      this.blockUntil = this.time.now + 150;
+      audio.play('uiTap');
+    });
+    this.button(back, false, 0xffffff, 1);
+    this.fit(this.txt(t('data.back'), back.x + back.w / 2, back.y + (back.h - 2) / 2, 20, 0.5, 0.5), back.w - 16);
+  }
+
+  /** Coupe un texte en lignes de largeur ≤ maxW (px CSS) à la taille donnée. */
+  private wrap(s: string, size: number, maxW: number): string[] {
+    const out: string[] = [];
+    let cur = '';
+    for (const word of s.split(' ')) {
+      const next = cur ? `${cur} ${word}` : word;
+      if (cur && this.textW(next, size) > maxW) {
+        out.push(cur);
+        cur = word;
+      } else cur = next;
+    }
+    if (cur) out.push(cur);
+    return out;
   }
 
   private drawHerb(): void {

@@ -386,6 +386,11 @@ test('pause : langue immédiate, effets réduits, effacement en double confirmat
   const s = await st(page);
   expect(s.launches).toBe(0);
   expect(s.mushrooms).toHaveLength(3);
+  // « Tes données » (M47) : la ligne 🔒 ouvre l'écran, Retour ramène à la Pause
+  await click(page, 'privacy');
+  expect((await st(page)).modal).toBe('data');
+  await click(page, 'data-back');
+  expect((await st(page)).modal).toBe('pause');
   await click(page, 'resume');
   expect((await st(page)).modal).toBe(null);
   await page.reload();
