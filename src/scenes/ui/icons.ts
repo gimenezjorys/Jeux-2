@@ -13,6 +13,7 @@ export const UI_IMGS = [
   'flaps',
   'wideCap',
   'dive',
+  'stride',
   'tempo',
   'spring',
   'spore',
