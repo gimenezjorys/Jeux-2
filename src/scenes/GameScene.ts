@@ -9,6 +9,8 @@ import { detectLang, i18n, t } from '../i18n/i18n';
 import { aimFromDrag } from '../input/aimMath';
 import { frameCamera, SEED_EDGE } from '../render/camera';
 import {
+  COMFORT_HINT_MS,
+  comfortHintDue,
   emptyTips,
   FLAP_SLOW,
   flapCoachOn,
@@ -298,6 +300,10 @@ export class GameScene extends Phaser.Scene {
   playMs = 0;
   /** mesures de séance (J1-17) */
   private session = { taps: 0, flaps: 0, perfects: 0, lastProgressMs: 0 };
+  /** essais de parfait récents (vrai = réussi), pour la suggestion « Rythme & confort » (M48) */
+  private comfortLog: boolean[] = [];
+  /** suggestion à montrer dès que l'interface le peut (hors vol, après la 1re minute) */
+  comfortHintPending = false;
   private ui!: UiScene;
   /** anciens rayons des chapeaux après un achat de Chapeau large (contour fantôme) */
   private capGhost: { r: Map<number, number>; at: number; shown: boolean } | null = null;
@@ -1303,6 +1309,7 @@ export class GameScene extends Phaser.Scene {
     this.chain.n = streak;
     this.chain.at = time;
     if (!perfect) return;
+    this.comfortTry(true);
     this.session.perfects++;
     this.tips.perfectOk++;
     c.perfectAt = time;
@@ -1319,7 +1326,19 @@ export class GameScene extends Phaser.Scene {
     if (flapCoachOn(this.tips, this.run.levels.flaps)) this.tips.flapOk++;
     if (c.flapTipAt > 0) c.flapTipDone = true;
     c.flapSlow = false;
+    if (missedPerfect(capAhead, sinceBounce, this.ctx.loadout.perfectWindowTicks)) this.comfortTry(false);
     this.onMiss(capAhead, sinceBounce, time);
+  }
+
+  /** M48 : 8 parfaits ratés sur 10 dans les 3 premières minutes → une seule suggestion discrète, jamais d'aide imposée. */
+  private comfortTry(ok: boolean): void {
+    const t = this.tips;
+    if (t.comfortHint > 0 || this.comfort > 1 || this.inDaily || this.playMs > COMFORT_HINT_MS) return;
+    this.comfortLog.push(ok);
+    if (this.comfortLog.length > 10) this.comfortLog.shift();
+    if (!comfortHintDue(this.comfortLog)) return;
+    t.comfortHint = 1;
+    this.comfortHintPending = true;
   }
 
   /** Toucher trop tôt ou trop tard pour le rebond parfait : petit indice, une seule fois. */
@@ -2254,6 +2273,10 @@ export class GameScene extends Phaser.Scene {
       openEnd: () => this.ui.openEnd(),
       saveCode: () => this.saveCode(),
       applySaveCode: (code: string) => this.applySaveCode(code),
+      /** fait apparaître la suggestion « Rythme & confort » (captures, e2e) */
+      comfortHint: () => {
+        this.comfortHintPending = true;
+      },
       /** donne des spores (tests de boutique) */
       give: (n: number) => {
         this.run.spores += n;

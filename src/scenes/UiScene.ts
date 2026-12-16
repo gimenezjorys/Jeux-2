@@ -214,6 +214,8 @@ export class UiScene extends Phaser.Scene {
     for (const id of ids) this.achQueue.push({ id, at: -1 });
   }
   private recSel: AchievementId | null = null;
+  /** moment où la suggestion « Rythme & confort » est apparue */
+  private hintAt = -1e9;
   private lastTime = 0;
 
   /** Bilan du lancer du jour (5 essais faits). */
@@ -841,6 +843,7 @@ export class UiScene extends Phaser.Scene {
     this.ic('pause', pc.x, pc.y - 2, 30, () => I.pause(g, pc.x * d, pc.y * d, 30 * d));
     this.zone('pause', L.pause, () => this.openPause());
     if (inFlight) return;
+    this.comfortHint(time);
     const r = this.gs.adv;
     const di = this.gs.dailyInfo();
     this.drawMapButton(
@@ -2151,6 +2154,35 @@ export class UiScene extends Phaser.Scene {
     this.zone('data-back', back, () => this.backToPause());
     this.button(back, false, 0xffffff, 1);
     this.fit(this.txt(t('data.back'), back.x + back.w / 2, back.y + (back.h - 2) / 2, 20, 0.5, 0.5), back.w - 16);
+  }
+
+  /**
+   * Suggestion « Rythme & confort » (M48) : une bulle discrète au-dessus de Pause, 8 s, une seule fois ;
+   * jamais pendant la première minute (aucun mot). La toucher ouvre le panneau, l'ignorer ne change rien.
+   */
+  private comfortHint(time: number): void {
+    const gs = this.gs;
+    if (gs.comfortHintPending && gs.playMs >= 60_000) {
+      gs.comfortHintPending = false;
+      this.hintAt = time;
+    }
+    if (time - this.hintAt > 8000) return;
+    const L = this.L;
+    const d = this.d;
+    const s = t('comfort.hint');
+    const w = Math.min(L.cssW - 20, this.textW(s, 16) + 28);
+    const r = { x: Math.max(10, L.pause.x + L.pause.w - w), y: L.pause.y - 56, w, h: 40 };
+    const fade = Math.min(1, (8000 - (time - this.hintAt)) / 500);
+    this.zone('comfort-hint', r, () => {
+      this.hintAt = -1e9;
+      this.openPause();
+      this.openModal('comfort');
+    });
+    this.gTop.fillStyle(CREAM, fade).fillRoundedRect(r.x * d, r.y * d, r.w * d, r.h * d, 20 * d);
+    this.gTop.lineStyle(3 * d, FOCUS, fade).strokeRoundedRect(r.x * d, r.y * d, r.w * d, r.h * d, 20 * d);
+    const o = this.txt(s, r.x + r.w / 2, r.y + r.h / 2, 16, 0.5, 0.5);
+    o?.setAlpha(fade);
+    this.fit(o, r.w - 16);
   }
 
   /** Retour à la Pause depuis un sous-panneau (Tes données, Rythme & confort). */

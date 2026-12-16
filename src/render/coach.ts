@@ -20,7 +20,19 @@ export const PERFECT_SLOW = 0.4;
 export const FLAP_SLOW = 0.45;
 
 export function emptyTips(): TipsSeen {
-  return { perfectSeen: 0, perfectOk: 0, flapSeen: 0, flapOk: 0, missSeen: 0 };
+  return { perfectSeen: 0, perfectOk: 0, flapSeen: 0, flapOk: 0, missSeen: 0, comfortHint: 0 };
+}
+
+/** Suggestion « Rythme & confort » (M48) : regardée sur les 3 premières minutes de jeu. */
+export const COMFORT_HINT_MS = 180_000;
+
+/**
+ * M48 : une seule suggestion discrète si le joueur rate au moins 8 parfaits sur ses 10 derniers essais.
+ * `log` : essais de parfait (vrai = réussi), du plus ancien au plus récent.
+ */
+export function comfortHintDue(log: readonly boolean[]): boolean {
+  if (log.length < 10) return false;
+  return log.slice(-10).filter((ok) => !ok).length >= 8;
 }
 
 /** Le rebond parfait est enseigné à partir du 2e lancer : le premier reste sans mot (GDD 2). */

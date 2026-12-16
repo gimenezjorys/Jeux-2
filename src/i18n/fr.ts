@@ -161,6 +161,7 @@ export const fr = {
   'comfort.phrase': 'Chacun son tempo. Rien n’est bloqué, tu peux changer quand tu veux.',
   'comfort.window': 'Tolérance du parfait',
   'comfort.speed': 'Vitesse du jeu',
+  'comfort.hint': 'Trop rapide ? Essaie Rythme & confort ›',
   'data.title': 'Tes données',
   'data.keep':
     'Ce que le jeu garde : ta progression (jardin, spores, pétales, succès, lancer du jour) et tes réglages. Tout reste sur cet appareil.',

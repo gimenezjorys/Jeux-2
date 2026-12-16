@@ -163,6 +163,7 @@ export const en: Record<StringKey, string> = {
   'comfort.phrase': 'Everyone has their own tempo. Nothing is locked, change it anytime.',
   'comfort.window': 'Perfect bounce timing',
   'comfort.speed': 'Game speed',
+  'comfort.hint': 'Too fast? Try Rhythm & comfort ›',
   'data.title': 'Your data',
   'data.keep':
     'What the game keeps: your progress (garden, spores, petals, achievements, daily throw) and your settings. Everything stays on this device.',

@@ -75,9 +75,18 @@ export interface TipsSeen {
   flapSeen: number;
   flapOk: number;
   missSeen: number;
+  /** suggestion « Rythme & confort » déjà montrée (M48 : une seule fois) */
+  comfortHint: number;
 }
 
-export const TIP_KEYS: readonly (keyof TipsSeen)[] = ['perfectSeen', 'perfectOk', 'flapSeen', 'flapOk', 'missSeen'];
+export const TIP_KEYS: readonly (keyof TipsSeen)[] = [
+  'perfectSeen',
+  'perfectOk',
+  'flapSeen',
+  'flapOk',
+  'missSeen',
+  'comfortHint',
+];
 
 export const DEFAULT_OPTIONS: Readonly<Options> = { music: 0.7, sfx: 0.8, lang: null, reducedFx: null };
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BIOME_1 } from '../../src/data/biomes';
 import {
+  comfortHintDue,
   emptyTips,
   flapCoachOn,
   missedPerfect,
@@ -89,5 +90,16 @@ describe('indices : apparition et retrait', () => {
     expect(d.options.tips).toBeUndefined();
     const bad = serialize(run, { ...DEFAULT_OPTIONS, tips: { ...tips, flapOk: -4 } });
     expect(decodeSave(bad).options.tips?.flapOk).toBe(0);
+  });
+});
+
+describe('suggestion « Rythme & confort » (M48)', () => {
+  it('8 parfaits ratés sur les 10 derniers essais, pas avant 10 essais', () => {
+    const miss = (n: number, ok: number) => [...Array(ok).fill(true), ...Array(n).fill(false)];
+    expect(comfortHintDue(miss(9, 0))).toBe(false);
+    expect(comfortHintDue(miss(8, 2))).toBe(true);
+    expect(comfortHintDue(miss(7, 3))).toBe(false);
+    // seuls les 10 derniers comptent
+    expect(comfortHintDue([...Array(20).fill(false), ...Array(3).fill(true), ...Array(7).fill(false)])).toBe(false);
   });
 });
