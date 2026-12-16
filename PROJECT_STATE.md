@@ -185,4 +185,8 @@ Non vérifié : écoute réelle (aucune sortie audio ici), vrai téléphone. Ouv
   (**sous les cibles 45 / 30 min** : choix assumé, les prix ne rallongent presque pas ; leviers notés en GDD 6.2).
 - Check complet vert (typecheck, lint, 252 tests unitaires, build, 44 e2e) ; captures 355×770 et 1280×720 regardées ;
   page jouable republiée (16/12/2026). Le lien `node_modules` commité par erreur pendant une fusion est retiré.
-- **Prévu** : réponses de l'utilisateur sur les coupes M43 et l'ordre de publication ; mise en ligne itch.io (ITCH_PAGE.md).
+- Retour après une partie complète (16/12) : « super bien mais super court ». Corrigé : barre de progression refaite
+  (rainure remplie, relais, record, médaillon du biome suivant), icônes de la boutique dans leur carte. Lot 11 de missions
+  (MISSIONS_LOT11.md) : allonger le jeu 3 à 5 fois (niveaux à plusieurs checkpoints, moteur de niveaux, aide discrète honnête
+  au joueur bloqué, économie), et icônes (spore, objectifs) — ces icônes attendent M57.
+- **Prévu** : intégrer les réponses du lot 11, puis décider du plan pour allonger ; coupes M43 et ordre de publication à trancher.
