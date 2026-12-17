@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 itch/*.zip
 .claude/worktrees/
+_relais/
