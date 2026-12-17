@@ -1015,8 +1015,10 @@ export class UiScene extends Phaser.Scene {
     const g = this.g;
     const d = this.d;
     const row = b.x > a.x;
+    // en portrait, la pastille prend la largeur de son contenu (flocon, compte, relais), pas toute la rangée
+    const want = !wi.next ? 220 : wi.next.need > 0 ? 150 : 120;
     const R = row
-      ? { x: a.x, y: a.y + 2, w: Math.min(220, b.x + b.w - a.x), h: a.h - 4 }
+      ? { x: a.x, y: a.y + 2, w: Math.min(want, b.x + b.w - a.x), h: a.h - 4 }
       : { x: a.x, y: a.y + 2, w: a.w, h: a.h };
     const cy = this.pill(R, 0xe2f3ff, mix(0xe2f3ff, PAL.outline, 0.25), 12);
     const s = Math.min(26, R.h - 10);
