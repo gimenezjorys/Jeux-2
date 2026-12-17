@@ -897,6 +897,7 @@ lancer ; coffres au hasard ; deuxième monnaie ; prestige « replanter » ; mult
 - **Relais** : le relais k se rallume quand on l'atteint après N dégels faits devant le lance-pierre depuis le relais précédent, N = min(8, ⌈0,6 × chapeaux gelés de la section⌉), 0 s'il y en a moins de 3.
 - **Porte** : fermée (la graine s'y arrête) tant que tous les relais ne sont pas rallumés. La porte = le Printemps : tout le jardin dégèle, bilan « Printemps ! ».
 - **Mesures robots** : ~10–12 min pour le Pré, aucun mur > 10 lancers, la glace change le lancer 38–51 % du temps, ~30 % de lancers sans progrès.
+- **Ciel** : pas de bouffées ni de spores dorées en hiver (rien à gagner, elles promettaient des « +n » fictifs).
 - **Combo de dégel** : 3 dégels parfaits de suite font aussi fondre les chapeaux gelés à 1,5 m bord à bord ; un contact sans parfait remet le compte à zéro.
 - **Patins** : gagnés au 1er Printemps ; sur la glace le rebond vertical passe de ×0,55 à ×0,70.
 - **Enchaînement** : après chaque Printemps, « Continuer » mène au biome d'hiver suivant ; après la Grotte, « Tout l'hiver a refleuri ». Sauvegarde gen 2 (gen 1 migrée au Pré).

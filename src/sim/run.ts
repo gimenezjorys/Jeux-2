@@ -21,7 +21,7 @@ import {
   settleObjectives,
   updateRecords,
 } from './objectives';
-import { biomeSkySeed, buildSky, skyGain } from './sky';
+import { biomeSkySeed, buildSky, EMPTY_SKY, skyGain } from './sky';
 
 /** Moment d'une première fois (J1-17) : numéro du lancer et temps de jeu donné par l'appelant. */
 export interface Mark {
@@ -221,7 +221,10 @@ export function flightContextOf(r: RunState, comfort = 1): FlightContext {
   const lo = loadoutOf(r, comfort);
   const view = buildGardenView(r.garden, lo, r.biome.gainLength);
   const from = slingX(r);
-  const sky = buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);
+  // acte 2 Hiver : pas de spores à gagner, donc pas de bouffées dans le ciel (elles promettraient des « +n » fictifs)
+  const sky = r.winter
+    ? EMPTY_SKY
+    : buildSky(TUNING, r.biome, view, r.biome.skySeed ?? biomeSkySeed(r.biome.id), from);
   // acte 2 Hiver : porte fermée tant qu'un relais est éteint
   const shut = !!r.winter && r.relaysLit < r.biome.relays.length;
   const iceRest = r.winter?.patins ? TUNING.iceRestPatins : TUNING.iceRest;

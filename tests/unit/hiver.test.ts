@@ -174,6 +174,9 @@ describe('acte 2 Hiver : le Pré d’hiver', () => {
     expect(nextWinter(st, adv)).toBeNull(); // pas avant le Printemps
     expect(hasPatins(st)).toBe(false);
     expect(flightContextOf(winterRun(st, adv)).iceRest).toBe(TUNING.iceRest);
+    // pas de spores en hiver : pas de bouffées dans le ciel (l'aventure en a)
+    expect(flightContextOf(winterRun(st, adv)).sky.n).toBe(0);
+    expect(flightContextOf(adv).sky.n).toBeGreaterThan(0);
     const r = winterRun(st, adv);
     r.relaysLit = BIOME_1.relays.length;
     winterLanded(st, r, true);
