@@ -105,6 +105,6 @@ Retour du joueur (15/12/2026, soir) : art très réussi, mais interface « basiq
 | M62 Hiver : critique et règle centrale (lot 13, MISSIONS_LOT13.md) | Claude (claude.ai, réflexion étendue) | reçue (16/12/2026) — _external/M62_hiver_claude.md, ETUDE_HIVER.md |
 | M63 Hiver : ce que font les jeux du genre pour un acte 2 (lot 13) | ChatGPT (Réfléchis + recherche web) | reçue (16/12/2026) — _external/M63_hiver_chatgpt.md, ETUDE_HIVER.md |
 | M64 Collines du Pré d'hiver (2 couches, lot 14, MISSIONS_LOT14.md) | ChatGPT (image), conversation de M16 | intégrée (16/12/2026) — public/assets/bg/w1_*.webp (damier retiré à la main) |
-| M65 Collines d'hiver Marais / Crêtes / Grotte (lot 15, MISSIONS_LOT15.md) | ChatGPT (image), conversation de M16 | envoyée (16/12/2026) |
-| M66 Icône des Patins (lot 15) | ChatGPT (image), conversation de M16 | envoyée (16/12/2026) |
-| M67 Critique à froid de l'acte 2 (lot 15) | Claude.ai ou ChatGPT (avec captures) | envoyée (16/12/2026) |
+| M65 Collines d'hiver Marais / Crêtes / Grotte (lot 15, MISSIONS_LOT15.md) | ChatGPT (image), conversation de M16 | intégrée (17/12/2026) — public/assets/bg/w2-w4_*.webp (tools/decoupe_collines.py) |
+| M66 Icône des Patins (lot 15) | ChatGPT (image), conversation de M16 | intégrée (17/12/2026) — public/assets/ui/patins.webp |
+| M67 Critique à froid de l'acte 2 (lot 15) | Claude.ai et ChatGPT (avec captures) | reçue (17/12/2026) — _external/M67_critiques_acte2.md, en partie intégrée |

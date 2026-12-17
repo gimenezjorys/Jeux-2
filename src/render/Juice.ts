@@ -333,9 +333,13 @@ export class Juice {
       }
       case 'thaw':
         // acte 2 Hiver : la glace éclate, le chapeau refleurit
-        this.burst(s.x, s.y, 14, 6, 0xcfeeff, 5, 520, 4);
+        // M67 : le dégel doit se sentir (arrêt sur image, éclats de glace, double anneau blanc puis vert)
+        if (!this.reduced) this.freezeLeft = Math.max(this.freezeLeft, 80);
+        this.burst(s.x, s.y, 24, 8, 0xcfeeff, 6, 620, 4);
+        this.burst(s.x, s.y, 10, 5, 0xffffff, 4, 420, 3);
         this.burst(s.x, s.y, 8, 4, 0xff9ec7, 5, 600, 2);
-        this.ring(s.x, s.y, 12, 80, 480, 0x8fe07a, 6);
+        this.ring(s.x, s.y, 10, 60, 300, 0xffffff, 7);
+        this.ring(s.x, s.y, 12, 100, 520, 0x8fe07a, 6);
         this.audio.play('arcLock');
         break;
       case 'glide':

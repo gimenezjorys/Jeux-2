@@ -1099,21 +1099,52 @@ export class GameScene extends Phaser.Scene {
       }
       g.closePath();
     };
-    g.fillStyle(0x8fd0ff, 0.38);
+    // M67 : la glace doit se voir de loin et en niveaux de gris : coque cyan franche, contour foncé, reflets, grosses stalactites
+    g.fillStyle(0x7fd8ff, 0.58);
     path();
     g.fillPath();
-    g.lineStyle(3.5 * px, 0x5fb4ec, 0.95);
+    g.lineStyle(4.5 * px, 0x2a7fc8, 1);
     path();
     g.strokePath();
-    // reflet qui passe lentement (la glace brille, on la voit de loin)
+    g.lineStyle(2 * px, 0xffffff, 0.8);
+    g.beginPath();
+    for (let k = 3; k <= 9; k++) {
+      const a = Math.PI * (1 - k / 18);
+      const px2 = x + Math.cos(a) * r * 0.86;
+      const py2 = y0 - Math.sin(a) * r * 0.86;
+      if (k === 3) g.moveTo(px2, py2);
+      else g.lineTo(px2, py2);
+    }
+    g.strokePath();
+    // reflets en diagonale qui brillent lentement
     const sh = this.juice.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time / 600 + x);
-    g.fillStyle(0xffffff, 0.35 + 0.35 * sh).fillEllipse(x - r * 0.35, y0 - r * 0.62, r * 0.55, r * 0.18);
-    // stalactites sous le bord
-    g.fillStyle(0xe6f6ff, 0.95);
-    for (const f of [-0.7, -0.25, 0.3, 0.72]) {
+    g.fillStyle(0xffffff, 0.45 + 0.4 * sh);
+    const d = r * 0.12;
+    g.fillTriangle(x - r * 0.5, y0 - r * 0.2, x - r * 0.5 + d, y0 - r * 0.2, x - r * 0.1 + d, y0 - r * 0.78);
+    g.fillTriangle(x - r * 0.5, y0 - r * 0.2, x - r * 0.1, y0 - r * 0.78, x - r * 0.1 + d, y0 - r * 0.78);
+    g.fillStyle(0xffffff, 0.3 + 0.3 * sh).fillCircle(x + r * 0.05, y0 - r * 0.72, r * 0.06);
+    // stalactites sous le bord, avec un contour
+    for (const f of [-0.72, -0.36, 0, 0.36, 0.72]) {
       const ix = x + f * r;
-      const len = r * (0.18 + 0.1 * Math.abs(Math.sin(f * 7)));
-      g.fillTriangle(ix - r * 0.07, y0, ix + r * 0.07, y0, ix, y0 + len);
+      const len = r * (0.32 + 0.14 * Math.abs(Math.sin(f * 7 + 1)));
+      const w = r * 0.09;
+      g.fillStyle(0xe6f6ff, 1).fillTriangle(ix - w, y0, ix + w, y0, ix, y0 + len);
+      g.lineStyle(1.5 * px, 0x2a7fc8, 0.9).strokeTriangle(ix - w, y0, ix + w, y0, ix, y0 + len);
+    }
+    // scintillement : une petite étoile qui passe d'un bord à l'autre
+    if (!this.juice.reduced) {
+      const ph = (time / 1400 + x * 0.37) % 1;
+      if (ph < 0.25) {
+        const a = Math.PI * (0.85 - ph * 2.8);
+        const sx = x + Math.cos(a) * r * 0.95;
+        const sy = y0 - Math.sin(a) * r * 0.95;
+        const k = Math.sin((ph / 0.25) * Math.PI) * r * 0.16;
+        g.fillStyle(0xffffff, 1);
+        g.fillTriangle(sx - k, sy, sx + k, sy, sx, sy - k * 0.25);
+        g.fillTriangle(sx, sy - k, sx, sy + k, sx + k * 0.25, sy);
+        g.fillTriangle(sx - k, sy, sx + k, sy, sx, sy + k * 0.25);
+        g.fillTriangle(sx, sy - k, sx, sy + k, sx - k * 0.25, sy);
+      }
     }
   }
 
