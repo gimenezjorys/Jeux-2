@@ -221,7 +221,7 @@ export function stateHash(r: RunState): number {
 }
 
 /** Biomes qui ont des collines d'hiver dessinées (public/assets/bg/w{id}_*.webp). */
-const WINTER_ART = [1];
+const WINTER_ART = [1, 2, 3, 4];
 
 export class GameScene extends Phaser.Scene {
   private vp!: Viewport;
@@ -1974,18 +1974,23 @@ export class GameScene extends Phaser.Scene {
       };
       skin(this.hillsFar, own ? `bg-far-${key}` : 'bg-far');
       skin(this.hillsNear, own ? `bg-near-${key}` : 'bg-near');
+      // hauteur à l'écran : Pré d'hiver réglé à la main (M64) ; Marais, Crêtes, Grotte d'hiver (M65) gardent
+      // l'échelle des collines d'été du biome (même largeur de motif)
+      const hOf = (k: string) => this.textures.get(k).getSourceImage().height;
+      const wK = (layer: 'far' | 'near', base: number, pre: number) =>
+        b.id === 1 ? pre : Math.min(base, (base * hOf(`bg-${layer}-${wKey}`)) / hOf(`bg-${layer}-${b.id}`));
       this.meadow.placeHills(
         this.hillsFar,
         v,
         0.12,
-        own ? (wArt ? 0.36 : 0.5) : 0.6,
+        own ? (wArt ? wK('far', 0.5, 0.36) : 0.5) : 0.6,
         own && !winter ? 0xffffff : wArt ? 0xffffff : theme.tintFar,
       );
       this.meadow.placeHills(
         this.hillsNear,
         v,
         0.3,
-        own ? (wArt ? 0.26 : 0.3) : 0.34,
+        own ? (wArt ? wK('near', 0.3, 0.26) : 0.3) : 0.34,
         own ? (wArt ? 0xffffff : (theme.artNear ?? 0xffffff)) : theme.tintNear,
       );
     }

@@ -2708,7 +2708,7 @@ export class UiScene extends Phaser.Scene {
     this.fit(this.txt(t(`spring.sub.${wi.biome}` as StringKey), cx, P.y + 196, 20, 0.5, 0.5), P.w - 40);
     // 1er Printemps : les Patins (M62), dits une fois avec leur icône
     if (wi.patinsNow) {
-      I.snowflake(g, (P.x + 34) * d, (P.y + 232) * d, 26 * d, 0x9fd8ff);
+      if (!this.img('patins', P.x + 34, P.y + 232, 34)) I.snowflake(g, (P.x + 34) * d, (P.y + 232) * d, 26 * d, 0x9fd8ff);
       this.fit(this.txt(t('spring.patins'), P.x + 54, P.y + 232, 16, 0, 0.5, '#3a5a80'), P.w - 74);
     }
     // souvenir (M62) : le tout premier champignon de ce biome a refleuri lui aussi
